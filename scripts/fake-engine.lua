@@ -4,7 +4,7 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { oBh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
+STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
 
@@ -100,7 +100,7 @@ function impl.DestructableRestoreLife(d, v) d.life = v end
 
 techCount = {}
 function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 end
-REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", opeo = "Arep", oB00 = "Arep", ewsp = "Aren", uaco = "Arst" }
+REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
 function impl.GetUnitAbilityLevel(u, a) return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
 function impl.SetUnitAbilityLevel(u, a, n) u.levels = u.levels or {}; u.levels[a] = n; return n end
 function impl.CreateGroup() return {} end

@@ -24,6 +24,7 @@ for h in 'Hamg Hmkg Hpal Hblm Obla Ofar Otch Oshd Edem Ekee Emoo Ewar Udea Udre 
     body = re.search(r'^\[%s\]$(.*?)(?=^\[)' % h, heroes, re.M | re.S)[1]
     ids |= set(re.search(r'^heroAbilList = "(.*)"$', body, re.M)[1].split(','))
 ids |= set('ANca ANht AOws AHav ANdr ANso ANrf AUin AOcr AEsh'.split()) # Blood Orc heroes
+ids |= set('ANfl ANfa ANms ANto'.split()) # Naga Sea Witch
 CAPS = {('AHbh', 'DataA'): 60, ('AOcr', 'DataA'): 60, ('ANdb', 'DataA'): 60, ('AOmi', 'DataA'): 6, ('AOcl', 'DataB'): 20, ('AOhw', 'DataB'): 20,
         ('AHbz', 'DataA'): 15, ('ANrf', 'DataA'): 15}
 FREE = {'AEar', 'AEah'} # damage auras may pass 75%

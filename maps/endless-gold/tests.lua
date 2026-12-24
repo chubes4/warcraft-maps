@@ -66,7 +66,7 @@ return {
         assert(count(id, "h00B") == 1, "one free Builder")
         assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 2500, "gold")
         assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
-        assert(techMax[id .. "O0FW"] == 1, "one of each Blood Orc hero")
+        for _, hero in ipairs(CUSTOM_HEROES) do assert(techMax[id .. hero] == 1, "one of each custom hero") end
       end
     end
   end,

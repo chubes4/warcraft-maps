@@ -23,7 +23,7 @@ def known(path):
     path = path.lower()
     return path in text or re.sub(r'\d\.mdl$', '', path) + '"' in text # numbered variations
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
-num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int'}
+num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int'}
 lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
 for typ, meta, base in (('units', um, U), ('upgrades', qm, Q), ('abilities', am, A)):
     for tab in o[typ].values():
@@ -36,6 +36,7 @@ for typ, meta, base in (('units', um, U), ('upgrades', qm, Q), ('abilities', am,
                 if typ == 'abilities' and int(r.get('data') or 0) != m['column']: bad.append(('column', k, m['id']))
                 for i in m['value'].split(',') if m['id'] in lists and m['value'] else []:
                     if i not in lists[m['id']] and i not in own: bad.append((m['id'], k, i))
+                if m['id'] == 'umdl' and not known(m['value']): bad.append(('model', k, m['value']))
                 if str(m['value']).lower().endswith(('.blp', '.mdl')) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |return )"(\w{4})"', lua)):

@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (not yet confirmed to load in Warcraft III)
 ### Basics
-- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead or Blood Orc.
+- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc or Draenei.
 - Start with 2500 gold, 500 lumber, five workers, one Builder and a free first hero.
 - Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
@@ -43,12 +43,19 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Fel Warlord (Cleave, Howl of Terror, War Stomp, Avatar), Blood Warlock (Life Drain, Soul Burn, Rain of Fire, Inferno), Wolf Rider (Net, Rending Throw, Critical Strike, Blood Pack).
 - They research the same Orc upgrades.
+### Naga, Murloc, Draenei
+- All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)
+- One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
+- Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards, and their own tower, the Tidal Guardian. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.
+- Murloc: cheap, weak and fast to train, most cost 1 food. No flyers; Spitters hit air. Heroes: Murloc Chieftain, Night Stalker, Tide Shaman.
+- Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.
+- The game has only two Murloc and three Draenei building models, so some buildings share one, told apart by size and tint.
 
 ## Planned
 - Matt will say more about walls.
 - Blood Orc building models and researches of their own.
 - Tier 2 upgrade for shops, tied to the main base tier. Blood Orcs have no shop yet.
-- Naga race, then Murloc race, each with three unique heroes and custom skins.
+- Shops for Naga, Murlocs and Draenei. Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.
 
 ## Open

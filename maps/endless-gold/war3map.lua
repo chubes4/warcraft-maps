@@ -20,6 +20,9 @@ RACES = {
   { name = "Night Elf", key = "N", hall = "etol", worker = "ewsp" },
   { name = "Undead", key = "U", hall = "unpl", worker = "uaco", blight = true },
   { name = "Blood Orc", key = "B", hall = "oBh1", worker = "oB00" },
+  { name = "Naga", key = "A", hall = "oNh1", worker = "oN00" },
+  { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00" },
+  { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00" },
 }
 
 mode = nil
@@ -706,7 +709,7 @@ function beginMatch()
   startBounty()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do
-    for _, hero in ipairs(BLOOD_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
+    for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
   end
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
   for _, id in ipairs(playing()) do createBase(id) end

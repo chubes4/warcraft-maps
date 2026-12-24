@@ -24,3 +24,4 @@
 - `growPart` sets the king's fortress health and damage from each unit's own starting values.
 - Repair levels: R00R has no effect of its own. `updateRepair` copies its level to each worker's repair ability every 2 seconds.
 - Build times: the BUILDINGS list at the end of objects.js sets 2 seconds. Add new base buildings there.
+- Naga, Murloc and Draenei units copy the game's creeps (own model, sound, missile), with all stats set in `races.js`. Their buildings copy Orc ones with another model. Submerge is left out, because it would turn a unit back into the original creep.
