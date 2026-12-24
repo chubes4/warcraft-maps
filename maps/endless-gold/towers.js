@@ -1,8 +1,5 @@
-// Towers. Each race has its own base tower, which upgrades into eleven kinds, most with three tiers.
-// A kind has the same job for every race. Races differ in models, missiles, multipliers, a trait that
-// four of the kinds gain from tier 2, and two kinds of their own: one special attack, which has a huge
-// fourth tier, and one support tower. Multishot, gold and research towers are ideas from Green TD, and
-// the fourth tier is one from Wintermaul.
+// Towers. Each race has its own base tower, which upgrades into five kinds with three tiers each (Matt: fewer towers).
+// A kind has the same job for every race. Races differ in models, missiles, multipliers and a trait that some kinds gain from tier 2.
 const W = 'Abilities\\Weapons\\', S = 'Abilities\\Spells\\', B = 'buildings\\', O = B + 'other\\'
 const icon = (name) => `ReplaceableTextures\\CommandButtons\\${name}.blp`
 const GROUND = 'ground,structure,debris,item,ward', ALL = 'ground,structure,debris,air,item,ward'
@@ -13,11 +10,12 @@ const KINDS = [
   { kind: 'Siege', key: 'W', icon: 'BTNCannonTower', gold: 300, lumber: 150, attack: 'siege', weapon: 'artillery', damage: 90, sides: 20, cooldown: 2.5, range: 1150, minRange: 250, targets: 'ground,structure,debris,ward', splash: [75, 150, 250], hits: 'ground,structure,enemy,neutral', speed: 700, trait: true, tip: 'Very long range, big splash. Cannot hit nearby units or air.' },
   { kind: 'Splash', key: 'E', icon: 'BTNFlameTower', gold: 220, lumber: 110, attack: 'magic', weapon: 'msplash', damage: 32, sides: 8, cooldown: 1.3, range: 700, targets: ALL, splash: [100, 175, 250], hits: 'ground,air,structure,enemy,neutral', speed: 900, trait: true, tip: 'Splash damage against groups. Hits ground and air.' },
   { kind: 'Slowing', key: 'R', icon: 'BTNColdTower', gold: 160, lumber: 80, attack: 'magic', weapon: 'missile', damage: 14, sides: 4, cooldown: 0.9, range: 800, targets: ALL, speed: 1200, slow: true, tip: 'Low damage, but slows what it hits. Hits ground and air.' },
-  { kind: 'Anti-air', key: 'A', icon: 'BTNFlakCannons', gold: 150, lumber: 60, attack: 'pierce', weapon: 'msplash', damage: 50, sides: 10, cooldown: 0.9, range: 1000, targets: 'air', splash: [50, 100, 175], hits: 'air,enemy,neutral', speed: 1500, tip: 'Splash damage against flyers. Cannot hit ground.' },
+  { kind: 'Anti-air', key: 'A', icon: 'BTNFlakCannons', gold: 150, lumber: 60, attack: 'pierce', weapon: 'msplash', damage: 90, sides: 18, cooldown: 0.8, range: 1200, targets: 'air', splash: [100, 200, 300], hits: 'air,enemy,neutral', speed: 1500, tip: 'Splash damage against flyers. Cannot hit ground.' },
   { kind: 'Melee', key: 'S', icon: 'BTNSteelMelee', gold: 120, lumber: 50, attack: 'normal', weapon: 'instant', damage: 72, sides: 12, cooldown: 1, range: 200, targets: GROUND, speed: 0, health: 1.7, trait: true, tip: 'Very short range, high damage and a lot of health. Cannot hit air.' },
 ]
 const POWER = [1, 2.4, 5, 16], PRICE = [1, 3, 7, 20], HEALTH = [900, 1700, 3000, 6000], SIZE = [1, 1.1, 1.2, 1.4], NUMERAL = ['', ' II', ' III', '']
 const BASE = { gold: 80, lumber: 20 }
+const KEPT = [0, 1, 2, 3, 4] // the kinds in play (Matt: fewer towers). The others stay defined below but are not built.
 
 // Ability recipes. Each gives a base ability, a text and its data for tier n (0 to 2).
 // Data entries are [field, column, value]. Extra entries are ordinary fields.
@@ -90,7 +88,7 @@ const NONE = [255, 255, 255], RED = [255, 120, 120], BLUE = [140, 180, 255], GRE
 // Special attack and support tower. `more` changes the kind's numbers.
 const special = (key, art, more) => ({ key, icon: art, gold: 280, lumber: 160, attack: 'magic', weapon: 'missile', damage: 34, sides: 8, cooldown: 1, range: 850, targets: ALL, speed: 1200, ...more })
 const GOLD_BONUS = [25, 50, 100], GOLD_RANGE = [800, 900, 1000]
-const RESEARCH = ['R0TD', 'R0TH', 'R0TS']
+const RESEARCH = ['R0TD', 'R0TH'] // at every town hall
 // The same for every race, apart from looks and multipliers.
 const SHARED = [
   { kind: 'Multishot', key: 'Z', icon: 'BTNImprovedBows', gold: 240, lumber: 120, attack: 'pierce', weapon: 'missile', damage: 18, sides: 4, cooldown: 1, range: 750, targets: ALL, speed: 1500, multishot: [2, 4, 6],
@@ -209,10 +207,11 @@ function build({ str, int, real, unreal, label, button }) {
     }
     const kinds = [...KINDS, { kind: 'Special', ...r.special }, r.support, ...SHARED]
     units[`${baseId(r)}:hwtw`] = [
-      ...label('Build', r.base[0], 'W', 'Does not attack. Upgrades into eleven kinds of tower, most with three tiers.'), ...button(0, 0), ...skin(r.base[1], r.base[2], 0),
-      int('ugol', BASE.gold), int('ulum', BASE.lumber), str('ureq', ''), str('uabi', 'Abds'), str('uupt', kinds.map((_, i) => towerId(r, i, 0)).join(',')),
+      ...label('Build', r.base[0], 'W', 'Does not attack. Upgrades into five kinds of tower with three tiers each.'), ...button(0, 0), ...skin(r.base[1], r.base[2], 0),
+      int('ugol', BASE.gold), int('ulum', BASE.lumber), str('ureq', ''), str('uabi', 'Abds'), str('uupt', KEPT.map((i) => towerId(r, i, 0)).join(',')),
     ]
     kinds.forEach((k, line) => {
+      if (!KEPT.includes(line)) return
       const [name, model, tint, missile] = r.looks[line]
       const top = k.research ? 0 : line === 6 ? 3 : 2
       for (let n = 0; n <= top; n++) {
@@ -256,13 +255,10 @@ function build({ str, int, real, unreal, label, button }) {
       str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n), str('gar1', icon(art), n),
     ]),
   ]
-  upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 0, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 1)
-  upgrades['R0TH:Rhme'] = research('Tower Health', 'H', 'BTNStoneArchitecture', 1, 100, 'Your towers have 10% more health per level.', 'rhpo', 0.1)
-  upgrades['R0TS:Rhme'] = research('Tower Speed', 'S', 'BTNCommand', 2, 10, 'Your towers attack 5% faster per level.', 'rats', 0.05)
+  upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 1)
+  upgrades['R0TH:Rhme'] = research('Tower Health', 'H', 'BTNStoneArchitecture', 2, 100, 'Your towers have 10% more health per level.', 'rhpo', 0.1)
   return { units, abilities, upgrades }
 }
 
 const BUILDER_OF = Object.fromEntries(TOWERS.map((r) => [r.worker, r.builder]))
-// For the script: how far each gold tower reaches and how much it adds.
-const lua = `GOLD_TOWERS = { ${TOWERS.flatMap((r) => GOLD_BONUS.map((bonus, n) => `${towerId(r, 9, n)} = { ${GOLD_RANGE[n]}, ${bonus} }`)).join(', ')} }`
-module.exports = { lua, TOWERS, KINDS, build, baseId, towerId, BUILDER_OF }
+module.exports = { RESEARCH, TOWERS, KINDS, build, baseId, towerId, BUILDER_OF }

@@ -73,13 +73,13 @@ return {
     end
   end,
 
-  ["waves come at 3:00 then every minute, and grow"] = function()
+  ["waves come at 4:00 then every minute, and grow"] = function()
     start(2, "Co-op against waves", { "Orc", "Undead" })
-    advance(179); assert(wave == 0, "no wave before 3:00")
-    advance(2); assert(wave == 1, "wave 1 at 3:00")
+    advance(239); assert(wave == 0, "no wave before 4:00")
+    advance(2); assert(wave == 1, "wave 1 at 4:00")
     assert(#attackers == 2 * waveSize(1), "wave 1 size")
     advance(58); assert(wave == 1, "no early wave 2")
-    advance(2); assert(wave == 2, "wave 2 at 4:00")
+    advance(2); assert(wave == 2, "wave 2 at 5:00")
     advance(60 * 40); assert(wave == 42, "still going at wave 42, got " .. wave)
     assert(#attackers <= MAX_WAVE_UNITS, "unit cap")
     local grown = 6000 * 1.05 ^ 42
@@ -126,7 +126,7 @@ return {
     config(); main(); advance(1)
     assert(not hasButton("1v1"), "1v1 hidden")
     click(0, "Co-op against waves"); click(0, "Undead"); take(0, BASES[3])
-    advance(200); assert(#attackers == waveSize(1))
+    advance(250); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
   end,
 
@@ -134,7 +134,7 @@ return {
     start(2, "1v1", { "Orc", "Human" })
     assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED, "enemies")
     assert(#mines == 1 * 2, 'one mine each')
-    advance(179); assert(#owned(2) == 0, "three minutes to set up")
+    advance(239); assert(#owned(2) == 0, "four minutes to set up")
     advance(2); assert(wave == 1 and #owned(2) == 2 * waveSize(1), "creeps for both")
     assert(not king and attackers[1].target == 0 and attackers[#attackers].target == 1, "no king in 1v1")
     advance(60); assert(wave == 2, "one round a minute")
@@ -185,7 +185,7 @@ return {
     end
     assert(math.abs(waveHealth(10) - 1.69) < 0.01 and math.abs(waveDamage(30) - 3.12) < 0.01)
     start(1, "Co-op against waves", { "Human" })
-    advance(181); assert(attackers[1].unit.maxLife == 100, "round 1 is not boosted")
+    advance(241); assert(attackers[1].unit.maxLife == 100, "round 1 is not boosted")
     advance(540); assert(wave == 10 and attackers[#attackers].unit.maxLife == 168 and attackers[#attackers].unit.damage[0] == 14)
     strengthen(attackers[1].unit, waveHealth(2000), waveDamage(2000)) -- no overflow
   end,
@@ -214,7 +214,7 @@ return {
 
   ["walls do not keep a player alive, and stuck attackers break them"] = function()
     start(1, "Co-op against waves", { "Human" })
-    advance(181)
+    advance(241)
     local a = attackers[1].unit
     local wall = build(0, "hWH1", a.x + 100, a.y)
     advance(25); assert(a.victim == wall, "stuck attacker hits the wall")
@@ -249,7 +249,7 @@ return {
     for _, base in ipairs(BASES) do
       for _, hall in ipairs(base.halls) do assert(not (hall[1] > 6000 and hall[2] > 6000), "only the king lives there") end
     end
-    advance(181 + 60 * 25)
+    advance(241 + 60 * 25)
     for _, a in ipairs(attackers) do
       assert(math.abs(a.unit.x - CENTER[1]) < 700 and math.abs(a.unit.y - CENTER[2]) < 700, "spawned off center")
     end
@@ -271,7 +271,7 @@ return {
     start(2, "Co-op against waves", { "Human", "Orc" })
     advance(59); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500, "nothing early")
     advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2600, "first pay")
-    advance(120); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2800, "paid with wave 1")
+    advance(180); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2900, "paid with wave 1")
     assert(income[0] == 110, "co-op income grows")
   end,
 
@@ -292,7 +292,7 @@ return {
     assert(income[0] == total and income[1] == BASE_INCOME, "only the summoner earns, at once")
     assert(#owned(3) == 0 and #attackers == 0, "they wait for the round")
     advance(61); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == START_GOLD + total)
-    advance(120); assert(#owned(3) == #SENDS, "all join round 1")
+    advance(180); assert(#owned(3) == #SENDS, "all join round 1")
     for i = 1, #SENDS do
       local a = attackers[i]
       assert(a.unit.owner.id == 3 and a.target == 1 and a.unit.order == 1, "attacks the enemy on its own")
@@ -309,7 +309,7 @@ return {
 
   ["kills pay gold, with a bonus for summoned units"] = function()
     start(2, "1v1", { "Human", "Orc" })
-    train(0, "nS09"); advance(181)
+    train(0, "nS09"); advance(241)
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
     local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(2)[1], owned(3)[1]
     local before = gold(1)
@@ -318,16 +318,20 @@ return {
     before = gold(0); kill(owned(2)[2]); assert(gold(0) == before, "no killer, no gold")
     kill(owned(2)[3], CreateUnit(Player(3), "nS01", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "summoner is paid for its units' kills")
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
-    local function near(name, x, i) local c = owned(2)[i]; c.x, c.y = 5000, 5000; return c, CreateUnit(Player(1), name, 5000 + x, 5000, 0) end
-    local c, mint = near("tOa3", 900, 4)
-    before = gold(1); kill(c, tower); assert(gold(1) == before + 2 * creepBounty(1), "tier 3 gold tower doubles it")
-    RemoveUnit(mint); c = near("tOa1", 900, 5)
-    before = gold(1); kill(c, tower); assert(gold(1) == before + creepBounty(1), "out of a tier 1 gold tower's reach")
+  end,
+
+  ["walls get a post at both ends"] = function()
+    start(2, "Co-op against waves", { "Human", "Orc" })
+    local u = build(0, "hWH1", 5000, 5000)
+    assert(#posts == 1 and posts[1].unit == u, "a mirrored copy")
+    build(0, "hWS1", 5200, 5000); assert(#posts == 1, "none for stubs")
+    u.type = "hWH2"; upgrade(u); assert(#posts == 1, "replaced, not added")
+    u.life = 0; advance(1); assert(#posts == 0, "gone with the wall")
   end,
 
   ["heroes get 50% more experience for creeps and 100% more for summons"] = function()
     start(2, "1v1", { "Human", "Orc" })
-    train(0, "nS09"); advance(181)
+    train(0, "nS09"); advance(241)
     local creep, dragon, x, y = owned(2)[1], owned(3)[1], CENTER[1], CENTER[2]
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
     creep.level, dragon.level = 1, 3
@@ -338,7 +342,7 @@ return {
 
   ["co-op summons march on the king and pay income"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
-    train(1, "nS01"); advance(181)
+    train(1, "nS01"); advance(241)
     local u = owned(4)[1]
     assert(u.order == 1 and attackers[1].unit == u and attackers[1].target == "king", "attacks the king")
     assert(income[1] == BASE_INCOME + SENDS[1].income + WAVE_INCOME and income[0] == BASE_INCOME + WAVE_INCOME, "only the summoner earns")

@@ -2,7 +2,7 @@
 -- Players 3 and 4 are empty slots that own the units players 0 and 1 summon.
 -- SENDS and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
-FIRST_WAVE = 180.0
+FIRST_WAVE = 240.0
 WAVE_EVERY = 60.0
 START_GOLD = 2500
 START_LUMBER = 500
@@ -45,6 +45,8 @@ kingCasts = 0
 guards = {}
 fort = {} -- the king, his towers and his guards
 gates = {}
+wallLooks = {} -- model and scale by wall type
+posts = {} -- walls and their mirrored copies
 isWall = {} -- unit types that are walls or gates
 isGate = {}
 started = false
@@ -211,8 +213,30 @@ end
 
 -- Walls and gates
 
+-- The game's wall models have a post at one end only. A mirrored copy inside the wall adds the other.
+function addPost(u)
+  local look = wallLooks[GetUnitTypeId(u)]
+  if not look then return end
+  updatePosts(u)
+  local copy = AddSpecialEffect(look[1], GetUnitX(u), GetUnitY(u))
+  BlzSetSpecialEffectScale(copy, look[2])
+  BlzSetSpecialEffectYaw(copy, math.rad(90.0)) -- buildings face 270
+  posts[#posts + 1] = { unit = u, copy = copy }
+end
+
+-- Clears the copies of fallen walls, and of one that changes its look.
+-- An ordered list, because every player's game must do this in the same order.
+function updatePosts(changed)
+  local living = {}
+  for _, post in ipairs(posts) do
+    if post.unit ~= changed and isAlive(post.unit) then living[#living + 1] = post else DestroyEffect(post.copy) end
+  end
+  posts = living
+end
+
 function onBuilt()
   local u = GetConstructedStructure()
+  addPost(u)
   local shape = isGate[GetUnitTypeId(u)]
   if shape then addGate(u, shape) end
 end
@@ -220,6 +244,7 @@ end
 -- An upgrade resets a building's color, which would show the wall inside a gate.
 function onUpgraded()
   local u = GetTriggerUnit()
+  addPost(u)
   local shape = isGate[GetUnitTypeId(u)]
   if not shape then return end
   SetUnitVertexColor(u, 255, 255, 255, 0)
@@ -384,6 +409,7 @@ function limitHeroes(id)
 end
 
 function startBuildings()
+  for name, look in pairs(WALL_LOOKS) do wallLooks[FourCC(name)] = look end
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
@@ -404,6 +430,7 @@ function startBuildings()
     TriggerAddAction(training, safe(function() limitHeroes(id) end))
   end
   every(0.5, moveGates)
+  every(0.5, function() updatePosts() end)
   every(2.0, updateRepair)
 end
 
@@ -681,7 +708,7 @@ function spawnWave()
   end
 end
 
--- Both modes. Round 1 comes after three minutes, then one every minute, together with the income.
+-- Both modes. Round 1 comes after four minutes, then one every minute, together with the income.
 function startRounds()
   local timer = CreateTimer()
   local dialog = CreateTimerDialog(timer)
@@ -703,8 +730,6 @@ end
 
 -- Gold for kills
 
-goldTowers = {}
-
 function creepBounty(n)
   return 3 + math.floor(n / 3)
 end
@@ -712,24 +737,6 @@ end
 -- Summoned units pay a bonus on top: a fifth of their lumber price.
 function summonBounty(n, lumber)
   return creepBounty(n) + math.floor(lumber / 5)
-end
-
--- Your best gold tower near a kill adds a share, at least 1.
-function goldTowerBonus(id, x, y, gold)
-  local best, g = 0, CreateGroup()
-  GroupEnumUnitsInRange(g, x, y, 1000.0, nil)
-  local u = FirstOfGroup(g)
-  while u do
-    local t = goldTowers[GetUnitTypeId(u)]
-    if t and GetPlayerId(GetOwningPlayer(u)) == id and GetWidgetLife(u) > 0.4 then
-      local dx, dy = GetUnitX(u) - x, GetUnitY(u) - y
-      if dx * dx + dy * dy <= t[1] * t[1] then best = math.max(best, t[2]) end
-    end
-    GroupRemoveUnit(g, u)
-    u = FirstOfGroup(g)
-  end
-  DestroyGroup(g)
-  return best > 0 and math.max(1, math.floor(gold * best / 100)) or 0
 end
 
 -- Heroes near a kill get extra experience on top of what the game gives them. As in the normal game,
@@ -761,7 +768,6 @@ function onKill()
   if id == 3 or id == 4 then id = id - 3 end -- kills by summoned units pay their summoner
   if id > 1 or not IsUnitEnemy(u, Player(id)) then return end
   addExperience(u, killer, id)
-  gold = gold + goldTowerBonus(id, GetUnitX(u), GetUnitY(u), gold)
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
   local tag = CreateTextTag()
@@ -775,7 +781,6 @@ function onKill()
 end
 
 function startBounty()
-  for name, t in pairs(GOLD_TOWERS) do goldTowers[FourCC(name)] = t end
   local died = CreateTrigger()
   for id = 2, 4 do TriggerRegisterPlayerUnitEvent(died, Player(id), EVENT_PLAYER_UNIT_DEATH, nil) end
   TriggerAddAction(died, safe(onKill))

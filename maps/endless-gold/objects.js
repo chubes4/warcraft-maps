@@ -20,7 +20,7 @@ const worker = (abilities, upgrades) => [
 const hall = (abilities, researches, workers) => [
   str('utra', workers),
   ...(abilities ? [str('uabi', abilities)] : []),
-  str('ures', [...researches, GOLD, LUMBER, REPAIR].join(',')),
+  str('ures', [...researches, GOLD, LUMBER, REPAIR, ...towers.RESEARCH].join(',')),
 ]
 const same = (ids, mods) => Object.fromEntries(ids.map((id) => [id, mods]))
 
@@ -477,6 +477,7 @@ const lua = [
   `REPAIR = '${REPAIR}'`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
   `REPAIRS = ${names(Object.keys(REPAIRS))}`,
+  `WALL_LOOKS = { ${WALLS.slice(0, 6).map(([key, mods], i) => `${key.split(':')[0]} = { ${JSON.stringify(mods.find((m) => m.id === 'umdl').value)}, ${mods.find((m) => m.id === 'usca').value} }`).join(', ')} }`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names(CUSTOM_HEROES)}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES])}`,
@@ -534,6 +535,27 @@ for (const r of towers.TOWERS) {
   const worker = Object.keys(units.custom).find((key) => key.startsWith(r.worker + ':'))
   for (const mods of [worker ? units.custom[worker] : units.original[r.worker], units.custom[`${r.builder}:hpea`]])
     mods.find((m) => m.id === 'uabi').value += ',' + pagesId(r)
+}
+
+// Every hero has an aura (Matt). Heroes without one learn a copy as a fifth spell, so they keep their own four.
+// The copy sits at a free spot, because the original's button could cover another spell.
+const AURAS = {
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0BW,O0MS'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0WR,O0DE'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW'],
+  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0NS'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE'],
+}
+const OWN_SPELLS = {
+  Hmkg: 'AHtc,AHtb,AHbh,AHav', Hblm: 'AHfs,AHbn,AHdr,AHpx', Obla: 'AOwk,AOcr,AOmi,AOww', Ofar: 'AOfs,AOsf,AOcl,AOeq', Oshd: 'AOhw,AOhx,AOsw,AOvd',
+  Edem: 'AEmb,AEim,AEev,AEme', Ewar: 'AEbl,AEfk,AEsh,AEsv', Ulic: 'AUfn,AUfu,AUdr,AUdd', Ucrl: 'AUim,AUts,AUcb,AUls',
+}
+for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
+  abilities.custom[`${copy}:${aura}`] = [...spells[aura], int('abpx', 1), int('abpy', 1), int('arpx', 0), int('arpy', 1)]
+  for (const id of heroes.split(',')) {
+    if (OWN_SPELLS[id]) { units.original[id] = [...(units.original[id] || []), str('uhab', `${OWN_SPELLS[id]},${copy}`)]; continue }
+    const mods = units.custom[Object.keys(units.custom).find((key) => key.startsWith(id + ':'))]
+    mods.find((m) => m.id === 'uhab').value += ',' + copy
+    mods.find((m) => m.id === 'utub').value += ` Also learns ${name}.`
+  }
 }
 
 const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]

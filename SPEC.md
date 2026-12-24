@@ -19,13 +19,14 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Heroes get 50% more experience for creeps and 100% more for summoned units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
+- Every hero has an aura (Matt). Heroes that had none learn one as a fifth spell and keep their own four.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
 - 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
 ### Rounds, both modes
-- Creeps and summoned units spawn in the map center. First round at 3:00, then every minute. Income pays with the rounds: 100 gold, +10 per round, plus summon income.
+- Creeps and summoned units spawn in the map center. First round at 4:00 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus summon income.
 - Units per player 6 / 15 / 25 / 30 (max) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
 - Creeps pay 3 gold, +1 every three rounds. Summoned units also pay a fifth of their lumber price.
@@ -39,16 +40,12 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Summons stay automatic, and there is no mercenary camp for now: the barracks army is enough (Chubes).
 - Built from a worker's Defenses page, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
 ### Towers, walls, gates
+- Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one.
 - No separate Builder (Chubes). Every worker has two build pages, swapped with a button (`T`): the race's own buildings, and Defenses with the race's towers, walls, gates and the Summoning House.
-- Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eleven kinds, most with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
-  - The eleven kinds of a race each have a different model (Matt), all from the game. No imported skins yet.
-  - Every race: single shot, siege, splash, slowing, anti-air and melee, with the race's own models, missiles and strengths.
-  - Every race also has one special attack tower and one support tower with auras. Support towers reveal invisible enemies.
-  - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
+- Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
+  - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.
-  - Ideas from Green TD, for every race: multishot towers (2, 4 or 6 extra targets), gold towers (kills nearby pay 25, 50 or 100% more; only the best one counts) and a Research tower.
-  - Tower research applies to all of a player's towers: damage (about +10% a level, 100 levels, not for ability damage), health (+10%, 100 levels) and attack speed (+5%, 10 levels).
-  - Idea from Wintermaul: each race's special tower has a huge final tier, about 5700 gold and 3200 lumber for Humans, needing a tier 3 hall. No limit on how many.
+  - Tower research at every town hall applies to all of a player's towers: damage (about +10% a level) and health (+10%), 100 levels each.
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
 - Walls 4x1 and 1x4, stubs 1x1, gates 4x1 and 1x4, in build squares (Matt). Each level has its own look: ruins, castle stone, Icecrown. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
