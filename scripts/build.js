@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..')
 const mapName = process.argv[2] || 'first-wave'
 const dir = path.join(root, 'maps', mapName)
 const def = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
+const version = require('./version')(mapName) // shown after the name in the game's map list
 const objectsFile = path.join(dir, 'objects.js')
 const objects = fs.existsSync(objectsFile) ? require(objectsFile) : null
 const layoutFile = path.join(dir, 'layout.js') // trees, ledges and base positions
@@ -88,7 +89,7 @@ function info() {
     saves: 1, editorVersion: 6116, gameVersion: { major: 2, minor: 0, patch: 3, build: 23175 },
     gameDataSet: 0, gameDataVersion: 1, scriptLanguage: 1, supportedModes: 3,
     map: {
-      name: def.name, author: def.author, description: def.description, recommendedPlayers: def.recommendedPlayers,
+      name: version ? `${def.name} v${version}` : def.name, author: def.author, description: def.description, recommendedPlayers: def.recommendedPlayers,
       playableArea: { width: SIZE - EDGE.left - EDGE.right, height: SIZE - EDGE.bottom - EDGE.top },
       mainTileType: 'L',
       flags: { maskedPartiallyVisible: true, fixedPlayerSetting: true, useCustomForces: true },

@@ -1,9 +1,10 @@
-# Every push to main can cut a numbered release with the .w3x files attached.
+# Every map folder with its own homeboy.json is released on its own version, tagged
+# <map>-vX.Y.Z, with its .w3x attached. A push that does not touch a map does not release it.
 #
 # Homeboy picks the version from the commit messages since the last tag:
 # feat: -> minor, fix: or no prefix -> patch; docs:, chore:, test:, ci:, build:
-# and style: do not release. It runs the checks, updates CHANGELOG.md and
-# package.json, tags, and creates the GitHub release.
+# and style: do not release. It runs the checks, updates the map's
+# CHANGELOG.md and package.json, tags, and creates the GitHub release.
 name: Release
 
 permissions:
@@ -30,6 +31,7 @@ jobs:
   release:
     uses: Extra-Chill/homeboy-action/.github/workflows/release.yml@v2
     with:
+      components: all
       dry-run: ${{ inputs.dry-run || false }}
       node-version: '24'
     secrets: inherit

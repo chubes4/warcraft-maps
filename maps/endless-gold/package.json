@@ -1,0 +1,9 @@
+{
+  "name": "endless-gold",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node ../../scripts/test-map.js endless-gold",
+    "release:package": "node ../../scripts/release-package.js endless-gold"
+  }
+}

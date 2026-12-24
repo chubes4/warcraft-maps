@@ -13,7 +13,8 @@ const run = (script, map) => {
   }
 }
 
-for (const map of fs.readdirSync(path.join(root, 'maps'))) {
+const maps = process.env.MAP ? [process.env.MAP] : fs.readdirSync(path.join(root, 'maps'))
+for (const map of maps) {
   test(`${map} builds`, () => { console.log(run('build.js', map)) })
   test(`${map} passes its checks`, () => { console.log(run('check.js', map)) })
 }

@@ -9,7 +9,10 @@ Source for Warcraft III maps, built by script into `.w3x` files.
 - Keep the map spec in `SPEC.md` up to date: add requests as they come in and move them to Built when done.
 
 ## Releases
-- Every push to `main` runs GitHub Actions. Homeboy sets the version, updates `CHANGELOG.md`, tags, and attaches the `.w3x` files to a GitHub release.
-- Commit messages decide the version and become the changelog: `feat: add a naga race` (0.1.0 -> 0.2.0), `fix: gates open for allies` (0.1.0 -> 0.1.1). A scope is fine: `feat(endless-gold): ...`. `docs:`, `chore:`, `test:`, `ci:`, `build:` and `style:` do not release. No prefix counts as a fix.
-- Never edit the version in `package.json` or `package-lock.json`, `CHANGELOG.md`, or tags by hand.
+- Each map has its own version, in `maps/<map>/package.json`. Every push to `main` runs GitHub Actions: Homeboy releases the maps whose folder changed, as `<map>-vX.Y.Z` with the `.w3x` attached, and updates that map's `CHANGELOG.md`.
+- Only commits that touch `maps/<map>/` count. A change in `scripts/` alone does not release a map.
+- Commit messages decide the version and become the changelog: `feat: add a naga race` (0.1.0 -> 0.2.0), `fix: gates open for allies` (0.1.0 -> 0.1.1). `docs:`, `chore:`, `test:`, `ci:`, `build:` and `style:` do not release. No prefix counts as a fix.
+- The build adds the version to the map name in the game. Never put a version in `name` or `file` in `map.json`.
+- Never edit a version, a `CHANGELOG.md`, or a tag by hand.
+- `first-wave` is a test map and is not released. To release a new map, copy `homeboy.json` and `package.json` from `maps/endless-gold/`, change the names, and start at `0.0.0`.
 - The release adds a commit to `main`, so run `git pull --rebase` before you commit or push.
