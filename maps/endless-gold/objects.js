@@ -534,8 +534,8 @@ for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
   }
 }
 
-// Every town hall has an endurance aura and gives armor to the units around it: 3, and 2 more per tier (Matt).
-// They have their own buffs, so they add up with the auras of heroes. A button row of -11 hides an icon, because
+// Every town hall has a Devotion Aura: 3 armor for the units around it, and 2 more per tier (Matt).
+// It has its own buff, so it adds up with the auras of heroes. A button row of -11 hides an icon, because
 // the hall has no free buttons.
 const HALL_AURA_RANGE = 1000, HALL_ARMOR = [3, 5, 7]
 const HALLS = [ // with the normal game's abilities, for halls that do not have a list of their own here
@@ -544,13 +544,11 @@ const HALLS = [ // with the normal game's abilities, for halls that do not have 
   [['unpl', 'unp1', 'unp2']], [['etol', 'etoa', 'etoe']], ...races.RACES.map((r) => [races.hallIds(r)]),
 ]
 const buffs = { original: {}, custom: {
-  'B0HE:BOae': [str('ftip', 'Home Ground'), str('fube', 'Near a town hall: moves 10% faster and attacks 5% faster.')],
-  'B0HD:BHad': [str('ftip', 'Town Hall Armor'), str('fube', 'Near a town hall: 3, 5 or 7 more armor, by the tier of the hall.')],
+  'B0HD:BHad': [str('ftip', 'Town Hall Devotion Aura'), str('fube', 'Near a town hall: 3, 5 or 7 more armor, by the tier of the hall.')],
 } }
 const hidden = [int('abpx', 0), int('abpy', -11)]
-abilities.custom['A0HE:SCae'] = [...hidden, str('anam', 'Town Hall Endurance Aura'), unreal('aare', HALL_AURA_RANGE, 1), str('abuf', 'B0HE', 1)]
 HALL_ARMOR.forEach((armor, n) => {
-  abilities.custom[`A0H${n + 1}:ACav`] = [...hidden, str('anam', `Town Hall Armor ${n + 1}`), unreal('aare', HALL_AURA_RANGE, 1), str('abuf', 'B0HD', 1), data('unreal', 'Had1', armor, 1, 1)]
+  abilities.custom[`A0H${n + 1}:ACav`] = [...hidden, str('anam', `Town Hall Devotion Aura ${n + 1}`), unreal('aare', HALL_AURA_RANGE, 1), str('abuf', 'B0HD', 1), data('unreal', 'Had1', armor, 1, 1)]
 })
 for (const [ids, normal] of HALLS) {
   ids.forEach((id, n) => {
@@ -559,7 +557,7 @@ for (const [ids, normal] of HALLS) {
     const has = mods.find((m) => m.id === 'uabi')
     if (!has && !normal) throw new Error(id + ' has no list of abilities')
     // A new list for each hall, because the tiers share their fields.
-    const list = [...mods.filter((m) => m !== has), str('uabi', `${has ? has.value : normal[n]},A0HE,A0H${n + 1}`)]
+    const list = [...mods.filter((m) => m !== has), str('uabi', `${has ? has.value : normal[n]},A0H${n + 1}`)]
     if (own) units.custom[own] = list
     else units.original[id] = list
   })
