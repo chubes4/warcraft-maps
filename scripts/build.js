@@ -120,6 +120,7 @@ const files = {
 if (objects) {
   files['war3map.w3u'] = ObjectsTranslator.jsonToWar('units', objects.units).buffer
   files['war3map.w3q'] = ObjectsTranslator.jsonToWar('upgrades', objects.upgrades).buffer
+  if (objects.abilities) files['war3map.w3a'] = ObjectsTranslator.jsonToWar('abilities', objects.abilities).buffer
 }
 
 const mpq = new MpqArchive()

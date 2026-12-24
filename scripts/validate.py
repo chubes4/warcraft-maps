@@ -8,14 +8,24 @@ name, ref = sys.argv[1:3]
 D = ref + '/ap/gamedata/2_0/units/'
 o = json.loads(subprocess.check_output(['node', '-p', f'JSON.stringify(require("./maps/{name}/objects.js"))']))
 U, A, Q = (load(D + f) for f in ('unitbalance.slk', 'abilitydata.slk', 'upgradedata.slk'))
+am = load(ref + '/w3x2lni/script/meta/units/abilitymetadata.slk')
 um, qm = load(ref + '/unitmetadata.slk'), load(ref + '/upgrademetadata.slk')
-own = {k.split(':')[0] for t in ('units', 'upgrades') for k in o[t]['custom']}
+own = {k.split(':')[0] for t in ('units', 'upgrades', 'abilities') for k in o[t]['custom']}
 art = glob.glob(D + '*func.txt') + glob.glob(ref + '/w3x2lni/template/Melee/*.ini')
 text = '\n'.join(open(f, errors='replace').read() for f in art).lower().replace('\\\\', '\\')
+# The 2.0 tables miss some Frozen Throne objects, so fall back to the w3x2lni ones.
+def ini(kind):
+    return re.findall(r'^\[(\w{4})\]', open(f'{ref}/w3x2lni/template/Melee/{kind}.ini', errors='replace').read(), re.M)
+for table, kind in ((U, 'unit'), (A, 'ability'), (Q, 'upgrade')):
+    for i in ini(kind): table.setdefault(i, {})
+text += open(ref + '/w3x2lni/template/Custom/destructable.ini', errors='replace').read().lower().replace('\\\\', '\\')
+def known(path):
+    path = path.lower()
+    return path in text or re.sub(r'\d\.mdl$', '', path) + '"' in text # numbered variations
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
-num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal'}
-lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U}
-for typ, meta, base in (('units', um, U), ('upgrades', qm, Q)):
+num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int'}
+lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
+for typ, meta, base in (('units', um, U), ('upgrades', qm, Q), ('abilities', am, A)):
     for tab in o[typ].values():
         for k, mods in tab.items():
             if k.split(':')[-1] not in base: bad.append(('object', k))
@@ -23,9 +33,10 @@ for typ, meta, base in (('units', um, U), ('upgrades', qm, Q)):
                 r = meta.get(m['id'])
                 if not r: bad.append(('field', m['id'])); continue
                 if num.get(r['type'], 'string') != m['type']: bad.append(('type', k, m['id'], r['type'], m['type']))
+                if typ == 'abilities' and int(r.get('data') or 0) != m['column']: bad.append(('column', k, m['id']))
                 for i in m['value'].split(',') if m['id'] in lists and m['value'] else []:
                     if i not in lists[m['id']] and i not in own: bad.append((m['id'], k, i))
-                if str(m['value']).lower().endswith(('.blp', '.mdl')) and m['value'].lower() not in text: bad.append(('art', k, m['value']))
+                if str(m['value']).lower().endswith(('.blp', '.mdl')) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |return )"(\w{4})"', lua)):
     if i not in U and i not in own and i != 'LTlt': bad.append(('lua', i))

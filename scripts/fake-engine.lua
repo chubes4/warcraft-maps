@@ -4,13 +4,14 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true, oC01 = true }
+STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
+FLYERS = { ugar = true, nbdr = true, ufro = true }
 
 function reset()
   now, timers, units, trees, results, printed = 0, {}, {}, {}, {}, {}
   states, alliance, dialogs, leavers, gone, calls = {}, {}, {}, {}, {}, {}
   techMax, trainers = {}, {}
-  deathTriggers, anyDeath, dying, blockers = {}, {}, nil, 0
+  deathTriggers, anyDeath, dying = {}, {}, nil
 end
 reset()
 
@@ -52,7 +53,7 @@ end
 
 function impl.CreateUnit(p, t, x, y)
   local hp = t == "n00K" and 6000 or 100
-  local u = { owner = p, type = t, x = x, y = y, life = hp, maxLife = hp, damage = 10, order = 0 }
+  local u = { owner = p, type = t, x = x, y = y, life = hp, maxLife = hp, damage = { [0] = 10, [1] = 0 }, order = 0 }
   units[#units + 1] = u
   return u
 end
@@ -60,30 +61,46 @@ function impl.GetUnitState(u, s) return s == UNIT_STATE_MAX_LIFE and u.maxLife o
 function impl.SetUnitState(u, s, v) if s == UNIT_STATE_LIFE then u.life = v end end
 function impl.BlzGetUnitMaxHP(u) return u.maxLife end
 function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end
-function impl.BlzGetUnitBaseDamage(u) return u.damage end
-function impl.BlzSetUnitBaseDamage(u, v) assert(math.type(v) == "integer", "damage must be an integer"); u.damage = v end
+function impl.BlzGetUnitBaseDamage(u, i) return u.damage[i] end
+function impl.BlzSetUnitBaseDamage(u, v, i) assert(math.type(v) == "integer", "damage must be an integer"); u.damage[i] = v end
 function impl.GetUnitTypeId(u) return u.type end
 function impl.SetUnitOwner(u, p) u.owner = p end
 function impl.SetUnitPosition(u, x, y) u.x, u.y = x, y end
-function impl.TriggerRegisterPlayerUnitEvent(t, p) trainers[p.id] = t end
+function impl.TriggerRegisterPlayerUnitEvent(t, p, e) trainers[p.id .. e] = t end
 function impl.GetTrainedUnit() return trained end
-function train(id, type) trained = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id]); return trained end
+function train(id, type) trained = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_FINISH]); return trained end
+function impl.GetConstructedStructure() return trained end
+function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); return trained end
+function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
+function impl.GetSpellAbilityId() return spell end
+function cast(u, id) spell = id; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
+function impl.GetPlayerId(p) return p.id end
+function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "-" .. p.id] == bj_ALLIANCE_UNALLIED end
+function impl.IssueTargetOrder(u, order, t) u.order, u.victim = 1, t; return true end
+function impl.SetUnitVertexColor(u, r, g, b, a) u.color = { r, g, b, a } end
+function impl.ModifyGateBJ(op, d) d.open = op == bj_GATEOPERATION_OPEN end
+function impl.RemoveDestructable(d) d.removed = true end
 function impl.GetUnitX(u) return u.x end
 function impl.GetUnitY(u) return u.y end
 function impl.GetOwningPlayer(u) return u.owner end
 function impl.GetTriggerUnit() return dying end
 function impl.GetUnitCurrentOrder(u) return u.order end
 function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"); u.order = 1; return true end
-function impl.IsUnitType(u, t) return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
+function impl.IsUnitType(u, t) if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 
-function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }; trees[#trees + 1] = d; return d end
+function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }
+  if t == "LTlt" then trees[#trees + 1] = d end
+  return d end
 function impl.GetTriggerDestructable() return dying end
-function impl.GetDestructableMaxLife() return 50 end
+function impl.SetDestructableMaxLife(d, v) d.maxLife = v end
+function impl.SetDestructableLife(d, v) d.life = v end
 function impl.DestructableRestoreLife(d, v) d.life = v end
 
 function impl.CreateGroup() return {} end
-function impl.GroupEnumUnitsInRange(g) for i = 1, blockers do g[i] = {} end end
+function impl.GroupEnumUnitsInRange(g, x, y, r)
+  for _, u in ipairs(units) do if (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r then g[#g + 1] = u end end
+end
 function impl.GroupEnumUnitsOfPlayer(g, p)
   for _, u in ipairs(units) do if u.owner == p then g[#g + 1] = u end end
 end

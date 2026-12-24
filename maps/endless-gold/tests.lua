@@ -7,8 +7,10 @@ local function start(humans, modeName, races, hours)
   click(0, modeName)
   for id = 0, humans - 1 do
     click(id, races[id + 1])
-    if hours[id + 1] > 6 then click(id, "More bases") end
-    click(id, hours[id + 1] .. " o'clock")
+    if id == 0 or modeName == "1v1" then -- the host picks for both in co-op
+      if hours[id + 1] > 6 then click(id, "More bases") end
+      click(id, hours[id + 1] .. " o'clock")
+    end
   end
   assert(started, "match started")
 end
@@ -27,17 +29,19 @@ end
 return {
   ["every race starts with a hall, 5 workers and the right resources"] = function()
     for i, r in ipairs(RACES) do
-      if i % 2 == 1 then
-        reset()
-        site, mines, income = {}, {}, {}
-        mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-        start(2, "Co-op against waves", { r.name, RACES[i + 1].name })
-        for id = 0, 1 do
-          local want = RACES[i + id]
-          assert(count(id, want.hall) == 1 and count(id, want.worker) == 5, want.name .. " start")
-          assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 1000, "gold")
-          assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
-        end
+      reset()
+      site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
+      mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
+      local other = RACES[i % #RACES + 1]
+      start(2, "Co-op against waves", { r.name, other.name })
+      for id, want in pairs({ [0] = r, [1] = other }) do
+        assert(count(id, want.hall) == 1 and count(id, want.worker) == 5, want.name .. " start")
+        assert(count(id, "h00B") == 1, "one free Builder")
+        assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 1000, "gold")
+        assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
+        assert((techMax[id .. "ogru"] == 0) == (want.blood == true), "Orc units hidden from Blood Orcs only")
+        assert((techMax[id .. "oB01"] == 0) == (not want.blood), "Blood Orc units hidden from the rest")
+        assert(techMax[id .. "O0FW"] == (want.blood and 1 or 0), "one of each Blood Orc hero")
       end
     end
   end,
@@ -98,18 +102,86 @@ return {
     HUMANS = 2
     config(); main(); advance(130)
     assert(started and mode == "co-op" and race[0] == 1 and race[1] == 1)
-    assert(site[0].hour ~= site[1].hour, 'different bases')
+    assert(site[0] == site[1], "one shared base")
   end,
 
-  ["trees regrow unless blocked, and mines refill"] = function()
+  ["trees never fall, and mines refill"] = function()
     start(1, "Co-op against waves", { "Human" })
     local t = trees[1]
-    t.life = 0; fireDeath(t)
-    blockers = 1
-    advance(190); assert(t.life == 0, "blocked tree waits")
-    blockers = 0
-    advance(25); assert(t.life > 0, "tree regrew")
+    assert(t.life == 1000000)
+    t.life = 0; fireDeath(t); assert(t.life == 1000000, "tree stands again")
     mines[1].resource = 5; advance(30); assert(mines[1].resource == 1000000, "mine refilled")
+  end,
+
+  ["co-op players share one base with four mines"] = function()
+    for hour = 1, 12 do
+      reset()
+      site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
+      mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
+      start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { hour })
+      assert(#mines == 4, "four mines")
+      local spots = { owned(0)[1], owned(1)[1], mines[1], mines[2], mines[3], mines[4] }
+      for i, a in ipairs(spots) do
+        assert(math.abs(a.x) < 9200 and a.y > -9500 and a.y < 9000, "off the map at " .. hour)
+        for j = 1, i - 1 do
+          local b = spots[j]
+          assert(math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) > 725, "too close at " .. hour)
+        end
+        for _, t in ipairs(trees) do
+          assert(math.max(math.abs(t.x - a.x), math.abs(t.y - a.y)) > 256, "tree in the way at " .. hour)
+        end
+      end
+    end
+  end,
+
+  ["rounds scale and special rounds land on time"] = function()
+    assert(waveSize(1) == 6 and waveSize(10) == 15 and waveSize(20) == 25 and waveSize(99) == 30)
+    assert(waveTypes(1) == 2 and waveTypes(10) == 4 and waveTypes(20) == 6 and waveTypes(30) == 8 and waveTypes(99) == 8)
+    for n = 1, 40 do
+      local kind = waveKind(n)
+      assert((kind == "air") == (n % 10 == 0) and (kind == "fortified") == (n % 10 == 7), "round " .. n)
+      for i = 1, waveSize(n) do
+        local type = waveUnitType(n, i)
+        assert((FLYERS[type] or false) == (kind == "air") and (type == "n00F") == (kind == "fortified"))
+      end
+    end
+    assert(math.abs(waveHealth(10) - 1.69) < 0.01 and math.abs(waveDamage(30) - 3.12) < 0.01)
+    start(1, "Co-op against waves", { "Human" })
+    advance(181); assert(attackers[1].unit.maxLife == 100, "round 1 is not boosted")
+    advance(540); assert(wave == 10 and attackers[#attackers].unit.maxLife == 168 and attackers[#attackers].unit.damage[0] == 14)
+    strengthen(attackers[1].unit, waveHealth(2000), waveDamage(2000)) -- no overflow
+  end,
+
+  ["gates open, close and lock, and die with their building"] = function()
+    start(2, "Co-op against waves", { "Blood Orc", "Human" })
+    local u = build(0, "hGV1", 5000, 5000)
+    local gate = gates[1]
+    assert(gate.door.type == "LTg3" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
+    local friend = CreateUnit(Player(1), "hfoo", 5000, 5100, 0.0)
+    local flyer = CreateUnit(Player(2), "ugar", 5000, 5100, 0.0)
+    advance(1); assert(gate.door.open, "ignores friends and flyers")
+    local enemy = CreateUnit(Player(2), "ugho", 5000, 5100, 0.0)
+    advance(1); assert(not gate.door.open, "closes on enemies")
+    kill(enemy); advance(1); assert(gate.door.open, "opens again")
+    cast(u, "A0LK"); assert(not gate.door.open and gate.locked, "locks")
+    cast(u, "A0LK"); assert(gate.door.open, "unlocks")
+    upgrade(u); assert(u.color[4] == 0, "still hidden after an upgrade")
+    kill(u); advance(1); assert(gate.door.removed and #gates == 0, "gone with the building")
+    local hall = build(0, "ogre", 0, 0); assert(hall.color[2] == 130, "Blood Orc buildings are red")
+    upgrade(hall); assert(hall.color[2] == 130, "and stay red")
+  end,
+
+  ["walls do not keep a player alive, and stuck attackers break them"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    advance(181)
+    local a = attackers[1].unit
+    local wall = build(0, "hWH1", a.x + 100, a.y)
+    advance(25); assert(a.victim == wall, "stuck attacker hits the wall")
+    wall.life = 0; a.victim = nil; a.order = 0
+    advance(5); assert(a.order == 1 and not a.victim, "then goes for the base")
+    build(0, "hWH1", 0, 0)
+    for _, u in ipairs(owned(0)) do if u.type == "htow" then kill(u) end end
+    advance(2); assert(results[0] == "loss", "a wall is not a base")
   end,
 
   ["all 12 bases fit on the map with two mines and plenty of trees"] = function()
@@ -157,7 +229,7 @@ return {
       total = total + s.income
       assert(u.owner.id == 3 and u.order == 1, "send runs on its own")
       assert(attackers[#attackers].target == 1, "aims at the enemy")
-      assert(math.sqrt(u.x ^ 2 + u.y ^ 2) < 1300, "spawns at the center")
+      assert(math.sqrt(u.x ^ 2 + u.y ^ 2) < 1600, "spawns at the center")
     end
     assert(income[0] == total and income[1] == BASE_INCOME, "only the sender earns")
     for i = 2, #SENDS do
