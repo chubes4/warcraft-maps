@@ -4,7 +4,7 @@
 
 FIRST_WAVE = 180.0
 WAVE_EVERY = 60.0
-START_GOLD = 1000
+START_GOLD = 2500
 START_LUMBER = 500
 PICK_TIME = 30.0
 TREE_LIFE = 1000000.0
@@ -283,6 +283,27 @@ function nearestWall(u)
   return best
 end
 
+-- Gives every worker the repair level its owner has researched. Runs on a timer, so it also
+-- covers new workers and Peasants coming back from being Militia.
+function updateRepair()
+  for _, id in ipairs(playing()) do
+    local level = GetPlayerTechCount(Player(id), FourCC(REPAIR), true) + 1
+    local g = CreateGroup()
+    GroupEnumUnitsOfPlayer(g, Player(id), nil)
+    local u = FirstOfGroup(g)
+    while u do
+      for _, name in ipairs(REPAIRS) do
+        local ability = FourCC(name)
+        local now = GetUnitAbilityLevel(u, ability)
+        if now > 0 and now ~= level then SetUnitAbilityLevel(u, ability, level) end
+      end
+      GroupRemoveUnit(g, u)
+      u = FirstOfGroup(g)
+    end
+    DestroyGroup(g)
+  end
+end
+
 function startBuildings()
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
@@ -299,6 +320,7 @@ function startBuildings()
     TriggerAddAction(cast, safe(onLock))
   end
   every(0.5, moveGates)
+  every(2.0, updateRepair)
 end
 
 -- Income

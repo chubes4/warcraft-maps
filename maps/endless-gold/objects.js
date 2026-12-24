@@ -6,6 +6,7 @@ const real = (id, value) => ({ id, type: 'real', level: 0, column: 0, value })
 
 const LUMBER = 'Rhlh' // the Human lumber upgrade, opened to every race
 const GOLD = 'R00G'
+const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
 const worker = (abilities, upgrades) => [
@@ -15,7 +16,7 @@ const worker = (abilities, upgrades) => [
 const hall = (abilities, researches, workers) => [
   str('utra', `${workers},h00B`), // h00B is the Builder
   ...(abilities ? [str('uabi', abilities)] : []),
-  str('ures', [...researches, GOLD].join(',')),
+  str('ures', [...researches, GOLD, LUMBER, REPAIR].join(',')),
 ]
 const same = (ids, mods) => Object.fromEntries(ids.map((id) => [id, mods]))
 
@@ -136,7 +137,7 @@ const idOf = ([key]) => key.split(':')[0]
 
 const BUILDER = 'h00B'
 const builder = [
-  ...label('Train', 'Builder', 'B', 'Builds towers, walls and gates, and repairs. Cannot gather or fight.'), ...button(2, 0),
+  ...label('Train', 'Builder', 'B', 'Builds towers, walls and gates, and repairs. Cannot gather or fight.'), ...button(1, 0),
   int('ugol', 100), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('uhpm', 300), int('umvs', 270), int('uaen', 0),
   str('uabi', 'Ahrp'), str('upgr', ''), real('usca', 1.15),
   str('ubui', ['hwtw', idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
@@ -204,7 +205,7 @@ const bloodBase = () => ({
   'oBh2:ostr': bloodHall(1, 'Blood Stronghold', 'Unlocks tier 2.'),
   'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3. Needs a Blood Altar.'),
   'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'Robs,Rotr,Robf'),
-  'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons, armor and lumber gathering.', '', `Rome,Roar,Rora,Rosp,${LUMBER}`),
+  'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'Rome,Roar,Rora,Rosp'),
   'oBal:oalt': bloodBuilding('Blood Altar', 'A', 'Summons and revives heroes.', BLOOD_HEROES.map((h) => h.id).join(','), ''),
   'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2'),
   'oBsl:osld': bloodBuilding('Ritual Lodge', 'S', 'Trains casters.', bloodUnits('oshm', 'odoc', 'ospw'), 'Rowd,Rost,Rowt', 'TWN2'),
@@ -264,11 +265,12 @@ const units = {
     // Argl accepts carried gold and lumber. These halls normally take lumber only.
     ...same(['unpl', 'unp1', 'unp2'], hall('Abgl,Argl', [], 'uaco')),
     ...same(['etol', 'etoa', 'etoe'], hall('Aeat,Aro1,Abdl,Atol,Argl', ['Renb'], 'ewsp')),
-    ofor: [str('ures', `Rome,Roar,Rora,Rosp,${LUMBER}`)],
+    ofor: [str('ures', 'Rome,Roar,Rora,Rosp')],
     hwtw: [str('ureq', ''), str('uupt', TOWERS.map((_, i) => towerId(i)).join(',')), ...button(0, 0)],
     ...Object.fromEntries(FARMS.map((f) => [f.base, farm(f, 1)])),
-    ugrv: [str('ures', `Rume,Ruar,Rura,Rucr,${LUMBER}`)],
-    edob: [str('ures', `Resm,Rema,Resw,Rerh,Reuv,${LUMBER}`), str('uabi', 'Abds,Arlm')],
+    ugrv: [str('ures', 'Rume,Ruar,Rura,Rucr')],
+    hlum: [str('ures', 'Rhac')], // gathering is researched at the town hall
+    edob: [str('ures', 'Resm,Rema,Resw,Rerh,Reuv'), str('uabi', 'Abds,Arlm')],
   },
   custom: {
     ...Object.fromEntries(TOWERS.map((t, i) => [`${towerId(i)}:hgtw`, tower(t, i)])),
@@ -299,12 +301,12 @@ const units = {
 
 // Workers carry 10 of each at first and 5 more per level, up to 50.
 const GATHER_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
-const gathering = (name, key, icon, x, y, gold, lumber) => [
+const gathering = (name, key, icon, x, y, gold, lumber, about = (n) => `Workers carry ${10 + n * 5} ${name.toLowerCase().split(' ')[0]} per trip.`) => [
   int('glvl', 8), int('gglb', gold[0]), int('gglm', gold[1]), int('glmb', lumber[0]), int('glmm', lumber[1]),
   int('gtib', 40), int('gtim', 10), int('gbpx', x), int('gbpy', y),
   ...GATHER_LEVELS.flatMap((n) => [
-    str('gnam', `${name} Gathering ${n}`, n), str('gtp1', `Research ${name} Gathering ${n} [|cffffcc00${key}|r]`, n),
-    str('gub1', `Workers carry ${10 + n * 5} ${name.toLowerCase()} per trip.`, n), str('ghk1', key, n),
+    str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n),
+    str('gub1', about(n), n), str('ghk1', key, n),
     str('greq', n > 5 ? 'TWN3' : n > 2 ? 'TWN2' : '', n), str('gar1', `ReplaceableTextures\\CommandButtons\\${icon}.blp`, n),
   ]),
 ]
@@ -357,13 +359,18 @@ const LAST_ICON = {
 }
 
 const upgrades = {
-  original: { [LUMBER]: gathering('Lumber', 'L', 'BTNHumanLumberUpgrade1', 2, 2, [100, 75], [50, 50]),
+  original: { [LUMBER]: gathering('Lumber Gathering', 'L', 'BTNHumanLumberUpgrade1', 1, 1, [100, 75], [50, 50]),
     ...Object.fromEntries(Object.entries(ENDLESS).map(([id, u]) => [id, endless(u, LAST_ICON[id])])),
     ...Object.fromEntries(Object.entries(TIERS).map(([id, needs]) => [id, needs.map((need, i) => str('greq', need, i + 1))])) },
   custom: {
     [`${GOLD}:Rhlh`]: [
-      ...gathering('Gold', 'G', 'BTNPillage', 1, 0, [150, 100], [100, 50]),
+      ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),
       str('gef1', 'rmin'), unreal('gba1', 5), unreal('gmo1', 5),
+    ],
+    [`${REPAIR}:Rhlh`]: [ // no effect of its own
+      ...gathering('Repair', 'R', 'BTNRepairOn', 2, 1, [100, 75], [50, 50],
+        (n) => `Repairs are ${50 * n}% faster than normal and cost ${25 * n}% more.`),
+      unreal('gba1', 0), unreal('gmo1', 0),
     ],
   },
 }
@@ -381,8 +388,25 @@ const levels = (count, make) => Array.from({ length: count }, (_, i) => make(i +
 const netCooldown = (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3))
 // Hero spells past level 3, from scripts/hero-spells.py.
 const spells = require('./hero-spells.json')
+// Repair for each race. Ability level 1 is normal, and each research level adds one.
+// Speed is +50% and cost +25% of the normal value per level.
+const REPAIRS = {
+  Ahrp: [0.15, 0.6, 75, 'mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln'],
+  Arep: [0, 0, 75, 'mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln'],
+  Aren: [0, 0, 175, 'friend,ground,air,structure,bridge,alive,dead,invu,vuln'],
+  Arst: [0, 0, 175, 'mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln'],
+}
+const REPAIR_TEXT = 'Repairs buildings and mechanical units for gold and lumber. Right-click to repair automatically.'
+const repair = ([buildCost, buildRate, navalRange, targets]) => [
+  int('alev', 9),
+  ...levels(9, (n) => [
+    data('unreal', 'Rep1', 0.35 * (1 + 0.25 * (n - 1)), n, 1), data('unreal', 'Rep2', 1.5 / (1 + 0.5 * (n - 1)), n, 2),
+    data('unreal', 'Rep3', buildCost, n, 3), data('unreal', 'Rep4', buildRate, n, 4), data('unreal', 'Rep5', navalRange, n, 5),
+    unreal('aran', 50, n), str('atar', targets, n), str('atp1', n > 1 ? `Repair ${n - 1} [|cffffcc00R|r]` : 'Repair [|cffffcc00R|r]', n), str('aub1', REPAIR_TEXT, n),
+  ]).flat(),
+]
 const abilities = {
-  original: spells,
+  original: { ...spells, ...Object.fromEntries(Object.entries(REPAIRS).map(([id, r]) => [id, repair(r)])) },
   custom: {
     'A0LK:ANcl': [
       str('anam', 'Lock or Unlock'), str('ahky', 'L'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 0), int('abpy', 2),
@@ -423,8 +447,21 @@ const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
 const lua = [
   `SENDS = { ${SENDS.map((s, i) => `{ id = "${sendId(i)}", income = ${s.income}, lumber = ${s.lumber} }`).join(', ')} }`,
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
+  `REPAIR = '${REPAIR}'`,
+  `REPAIRS = ${names(Object.keys(REPAIRS))}`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `BLOOD_HEROES = ${names(BLOOD_HEROES.map((h) => h.id))}`,
 ].join('\n') + '\n'
+
+// Every building a player can build or upgrade to is done in 2 seconds.
+const BUILDINGS = [
+  'htow', 'hkee', 'hcas', 'hhou', 'hbar', 'hbla', 'halt', 'harm', 'hars', 'hlum', 'hgra', 'hvlt', 'hwtw', 'hgtw', 'hctw', 'hatw',
+  'ogre', 'ostr', 'ofrt', 'otrb', 'obar', 'ofor', 'oalt', 'obea', 'osld', 'otto', 'owtw', 'ovln',
+  'etol', 'etoa', 'etoe', 'emow', 'edos', 'eaom', 'eate', 'eaow', 'eaoe', 'edob', 'etrp', 'eden', 'egol',
+  'unpl', 'unp1', 'unp2', 'uzig', 'uzg1', 'uzg2', 'usep', 'ugrv', 'uaod', 'utod', 'uslh', 'ubon', 'usap', 'ugol', 'utom',
+]
+const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]
+for (const id of BUILDINGS) units.original[id] = quick(units.original[id] || [])
+for (const id of Object.keys(units.custom)) if (BUILDINGS.includes(id.split(':')[1])) units.custom[id] = quick(units.custom[id])
 
 module.exports = { units, upgrades, misc, abilities, destructables, imports, lua }

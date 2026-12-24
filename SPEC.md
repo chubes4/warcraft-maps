@@ -3,12 +3,15 @@
 Status: **built** = in the latest map, **planned** = agreed or requested by Matt, not coded, **open** = needs an answer.
 "(proposed)" marks details Peon suggested that nobody has confirmed.
 
-## Built in v01 (not yet confirmed to load in Warcraft III)
+## Built in v02 (not yet confirmed to load in Warcraft III)
 ### Basics
 - Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead or Blood Orc.
-- Start with 1000 gold, 500 lumber, five workers, one Builder and a free first hero.
+- Start with 2500 gold, 500 lumber, five workers, one Builder and a free first hero.
 - Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
+- Repair research: 8 levels (proposed), each +50% repair speed and +25% repair cost, both of the normal value. Same hall tiers.
+- Gold, lumber and repair research are all at every race's town hall, at any tier.
+- Every building and building upgrade takes 2 seconds (Matt).
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
 - 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right.

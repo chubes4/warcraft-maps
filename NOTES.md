@@ -20,3 +20,5 @@
 - Wall footprints are generated .tga files: 4 pixels per 128 units, red blocks walking, blue blocks building.
 - The map library writes most destructable fields to a separate skin buffer; build.js uses that one.
 - `growPart` sets the king's fortress health and damage from each unit's own starting values.
+- Repair levels: R00R has no effect of its own. `updateRepair` copies its level to each worker's repair ability every 2 seconds.
+- Build times: the BUILDINGS list at the end of objects.js sets 2 seconds. Add new base buildings there.

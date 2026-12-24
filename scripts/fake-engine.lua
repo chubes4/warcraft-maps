@@ -98,6 +98,11 @@ function impl.SetDestructableMaxLife(d, v) d.maxLife = v end
 function impl.SetDestructableLife(d, v) d.life = v end
 function impl.DestructableRestoreLife(d, v) d.life = v end
 
+techCount = {}
+function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 end
+REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", opeo = "Arep", oB00 = "Arep", ewsp = "Aren", uaco = "Arst" }
+function impl.GetUnitAbilityLevel(u, a) return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
+function impl.SetUnitAbilityLevel(u, a, n) u.levels = u.levels or {}; u.levels[a] = n; return n end
 function impl.CreateGroup() return {} end
 function impl.GroupEnumUnitsInRange(g, x, y, r)
   for _, u in ipairs(units) do if (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r then g[#g + 1] = u end end

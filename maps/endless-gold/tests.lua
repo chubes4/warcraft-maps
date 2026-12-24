@@ -64,7 +64,7 @@ return {
         assert(count(id, want.hall) == 1 and count(id, want.worker) == 5, want.name .. " start")
         assert(state(id, PLAYER_STATE_FOOD_CAP_CEILING) == 100000, "no food cap")
         assert(count(id, "h00B") == 1, "one free Builder")
-        assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 1000, "gold")
+        assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 2500, "gold")
         assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
         assert(techMax[id .. "O0FW"] == 1, "one of each Blood Orc hero")
       end
@@ -246,10 +246,20 @@ return {
 
   ["income pays every minute, with the rounds"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
-    advance(59); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 1000, "nothing early")
-    advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 1100, "first pay")
-    advance(120); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 1300, "paid with wave 1")
+    advance(59); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500, "nothing early")
+    advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2600, "first pay")
+    advance(120); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2800, "paid with wave 1")
     assert(income[0] == 110, "co-op income grows")
+  end,
+
+  ["repair research reaches every worker, old and new"] = function()
+    start(2, "Co-op against waves", { "Human", "Blood Orc" })
+    advance(3); techCount["0R00R"] = 3
+    local late = train(0, "hpea")
+    advance(3)
+    assert(late.levels.Ahrp == 4, "new worker")
+    for _, u in ipairs(owned(0)) do assert(not u.levels or u.levels.Ahrp == 4, "all workers") end
+    for _, u in ipairs(owned(1)) do assert(not u.levels, "other player keeps level 1") end
   end,
 
   ["summons join the next round against the enemy and raise income"] = function()
