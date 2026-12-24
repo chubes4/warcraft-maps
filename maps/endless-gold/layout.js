@@ -253,7 +253,7 @@ const lua = [
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = 88; y >= -92; y -= 2) {
