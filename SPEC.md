@@ -77,6 +77,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Open
 - Does the latest map load in Warcraft III?
-- Are four mines right for the shared co-op base? Are the three Blood Orc heroes right?
+- Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
 - Summon prices were set before gathering went up to 50 per trip, and may be too cheap.

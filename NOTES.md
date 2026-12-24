@@ -36,3 +36,4 @@
 - Prices: `objects.js` rewrites them in one pass at the end, using `stock-costs.json` (from `scripts/stock-costs.py`). Building upgrades charge the difference between totals, so the first building's old lumber is taken off every later tier.
 - Wall models are about 290 (ruins, castle) or 370 (Icecrown) long and scaled to 256. Gate doors are `B1GH`-`B3GH` and `B1GV`-`B3GV`, one per level; the script swaps the door after an upgrade.
 - Tower models use `fit(path, width, height)` in `towers.js`, with sizes read from the game's stand animation bounds.
+- Post builds in chat under their normal file name (`endless-gold.w3x`), with no suffix. Homeboy handles versions (Matt).
