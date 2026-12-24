@@ -1,6 +1,6 @@
 -- Endless Gold. Players 0 to 7 are people. Player 8 owns the creeps and the enemy king.
--- Players 9 to 16 are empty slots that own the units players 0 to 7 summon.
--- SENDS and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
+-- Players 9 to 16 are empty slots that own the armies of players 0 to 7.
+-- UNIT_GOLD and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
 SLOTS = 8 -- slots for people
 FOE = 8 -- owns the creeps and the enemy king
@@ -12,6 +12,8 @@ PICK_TIME = 30.0
 LOOK_TIME = 4.0 -- how long you see a base before the question comes back
 CREEP_XP = 0.5 -- extra hero experience on top of the normal amount
 SUMMON_XP = 1.0
+ARMY_INCOME = 0.05 -- a trained unit adds this part of its price to the income
+MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
 TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
@@ -42,8 +44,9 @@ wave = 0
 attackers = {}
 chooser = nil -- who picks the mode
 nextRoad = {} -- which entrance each player's last attacker was sent to
-sends = {} -- Summoning House units by type
-queued = {} -- unit types each player has summoned for the next round
+armyTurn = {} -- which enemy entrance each army's last unit was sent to
+armyUnits = {} -- price of every unit that marches on its own, by type
+queued = {} -- units each player has trained that still wait for round 1 or for room
 bounty = {} -- gold for killing a unit
 king = nil
 kingCasts = 0
@@ -664,30 +667,29 @@ function findBuilding(id)
   return found
 end
 
--- Everything spawns at the center of the map. n spreads a group out in rows of ten.
-function spawnPoint(n)
-  return CENTER[1] + ((n - 1) % 10 - 4.5) * 112.0, CENTER[2] + (2.5 - math.floor((n - 1) / 10) % 6) * 112.0
+-- Spreads a group out around a spot, six to a row.
+function spread(spot, n)
+  return spot[1] + ((n - 1) % 6 - 2.5) * 112.0, spot[2] + (2.5 - math.floor((n - 1) / 6) % 6) * 112.0
 end
 
--- target is a player number, or "king" for units summoned in co-op.
-function addAttacker(u, target)
-  attackers[#attackers + 1] = { unit = u, target = target, x = 0.0, y = 0.0, still = 0 }
-  if target == "king" then
-    IssuePointOrder(u, "attack", KING_SPOT[1], KING_SPOT[2])
-  else
-    -- Entrances take turns, so each gets an equal share.
-    local roads = site[target].roads
-    nextRoad[target] = (nextRoad[target] or 0) % #roads + 1
-    local a = attackers[#attackers]
-    a.road, a.step = roads[nextRoad[target]], 1
-    march(a)
-  end
+-- Entrances take turns, so each gets an equal share.
+function takeTurn(turns, key, roads)
+  turns[key] = (turns[key] or 0) % #roads + 1
+  return roads[turns[key]]
+end
+
+-- target is a player number, or "king" for armies in co-op. from is the player whose army it is, nil for creeps.
+function addAttacker(u, target, road, from)
+  local a = { unit = u, target = target, road = road, step = 1, from = from, x = 0.0, y = 0.0, still = 0 }
+  attackers[#attackers + 1] = a
+  march(a)
 end
 
 -- Attack along the road to an entrance, and to the player's hall once inside.
 function march(a)
   local spot = a.road and a.road[a.step]
   local x, y
+  if not spot and a.target == "king" then spot = KING_SPOT end
   if spot then x, y = spot[1], spot[2] else x, y = home(a.target) end
   IssuePointOrder(a.unit, "attack", x, y)
 end
@@ -758,20 +760,24 @@ function spawnWave()
   if gameOver then return end
   wave = wave + 1
   pushAttackers()
-  local slot, marching = 0, {}
+  local slots, marching = {}, {}
   local most = math.min(100, MAX_WAVE_UNITS // math.max(1, #standing()))
-  for _, a in ipairs(attackers) do marching[a.target] = (marching[a.target] or 0) + 1 end
-  releaseSummons()
+  for _, a in ipairs(attackers) do
+    if not a.from then marching[a.target] = (marching[a.target] or 0) + 1 end
+  end
+  releaseArmies()
   for _, id in ipairs(standing()) do
     for _, kind in ipairs(byType(wave)) do
       if (marching[id] or 0) >= most then break end
       marching[id] = (marching[id] or 0) + 1
-      slot = slot + 1
-      local x, y = spawnPoint(slot)
+      -- Creeps come out of the enemy base, at the start of the road to this entrance.
+      local road = takeTurn(nextRoad, id, site[id].roads)
+      slots[road[1][1]] = (slots[road[1][1]] or 0) + 1
+      local x, y = spread(road[1], slots[road[1][1]])
       local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
       strengthen(u, waveHealth(wave), waveDamage(wave))
       bounty[u] = creepBounty(wave)
-      addAttacker(u, id)
+      addAttacker(u, id, road)
     end
     income[id] = income[id] + WAVE_INCOME
   end
@@ -802,7 +808,7 @@ end
 function startCoop()
   createKing()
   every(3.0, recallGuards)
-  say("Hold out against endless rounds. To win, march to the top right corner and kill the enemy king. He grows stronger every round.")
+  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Buy legendary items in the middle of the map. He grows stronger every round.")
 end
 
 -- Gold for kills
@@ -811,9 +817,9 @@ function creepBounty(n)
   return 3 + math.floor(n / 3)
 end
 
--- Summoned units pay a bonus on top: a fifth of their lumber price.
-function summonBounty(n, lumber)
-  return creepBounty(n) + math.floor(lumber / 5)
+-- Army units pay a tenth of their price on top.
+function armyBounty(n, price)
+  return creepBounty(n) + math.floor(price / 10)
 end
 
 -- Heroes near a kill get extra experience on top of what the game gives them. As in the normal game,
@@ -842,7 +848,7 @@ function onKill()
   bounty[u] = nil
   if not gold or not killer or gameOver then return end
   local id = GetPlayerId(GetOwningPlayer(killer))
-  if id > FOE then id = id - FOE - 1 end -- kills by summoned units pay their summoner
+  if id > FOE then id = id - FOE - 1 end -- kills by an army pay its owner
   if id >= SLOTS or not IsUnitEnemy(u, Player(id)) then return end
   addExperience(u, killer, id)
   local p = Player(id)
@@ -863,58 +869,120 @@ function startBounty()
   TriggerAddAction(died, safe(onKill))
 end
 
--- Summoning House
+-- Armies. Every unit a player trains, apart from workers and heroes, marches on the enemy by itself.
 
--- A summoned unit pays its income at once, then waits and joins the next round.
-function onSend(id)
+-- Players who still live in the same base.
+function roommates(id)
+  local ids = {}
+  for _, other in ipairs(standing()) do if site[other] == site[id] then ids[#ids + 1] = other end end
+  return ids
+end
+
+-- Which entrances a player's units appear at. Alone: one unit at each of the two entrances closest to the
+-- hall. Together: one entrance each, shared out so that both are as close to their own hall as possible.
+-- A base with a single entrance uses that one for everything.
+function spawnEntrances(id)
+  local base = site[id]
+  local function gap(who, i)
+    local hall, road = base.halls[seats[who]], base.lanes[i]
+    local dx, dy = hall[1] - road[#road - 1][1], hall[2] - road[#road - 1][2]
+    return math.sqrt(dx * dx + dy * dy)
+  end
+  if #base.lanes == 1 then return #roommates(id) > 1 and { 1 } or { 1, 1 } end
+  local mate
+  for _, other in ipairs(roommates(id)) do if other ~= id then mate = other end end
+  local best, pick
+  for i = 1, #base.lanes do
+    for j = 1, #base.lanes do
+      local cost = gap(id, i) + gap(mate or id, j)
+      if i ~= j and (not best or cost < best) then best, pick = cost, { i, j } end
+    end
+  end
+  return mate and { pick[1] } or pick
+end
+
+-- From just outside the player's entrance to the enemy: straight to the king's gate in co-op,
+-- through the middle of the map to one of the enemy's entrances in versus.
+function armyRoad(id, entrance, target)
+  local way, road = (target == "king" and site[id].roads or site[id].lanes)[entrance], {}
+  for i = #way - 1, 1, -1 do road[#road + 1] = way[i] end
+  if target ~= "king" then
+    local there = takeTurn(armyTurn, id, site[target].lanes)
+    for i = 2, #there do road[#road + 1] = there[i] end
+  end
+  return road
+end
+
+function onTrained(id)
   local u = GetTrainedUnit()
-  local send = sends[GetUnitTypeId(u)]
-  if not send or gameOver then return end
+  local type = GetUnitTypeId(u)
+  local price = armyUnits[type]
+  if not price or gameOver then return end
   RemoveUnit(u)
-  queued[id][#queued[id] + 1] = send
-  income[id] = income[id] + send.income
-  tell(id, GetObjectName(FourCC(send.id)) .. " joins round " .. (wave + 1) .. " at the map center (" .. #queued[id] .. " waiting).")
+  income[id] = income[id] + math.ceil(price * ARMY_INCOME)
+  queued[id][#queued[id] + 1] = type
+  releaseArmy(id)
+  if #queued[id] == 1 then
+    tell(id, wave == 0 and "Your army marches when round 1 starts." or "Your army is at its limit. New units march as others fall.")
+  end
 end
 
--- In 1v1 they join the creeps and grow with them. In co-op they start a little closer to
--- the king, so they do not run into the round that spawns at the same moment.
-function releaseSummons()
-  for _, id in ipairs(standing()) do
-    for i, send in ipairs(queued[id]) do
-      local x, y = spawnPoint((i - 1) % 50 + 1)
-      if mode == "co-op" then x, y = x + 1280.0, y + 1280.0 end
-      local u = CreateUnit(Player(FOE + 1 + id), FourCC(send.id), x, y, 270.0)
+function releaseArmy(id)
+  if wave == 0 or gameOver or #queued[id] == 0 then return end
+  local target = mode == "co-op" and "king" or nextFoe(id)
+  if not target then return end
+  local room = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing()))
+  for _, a in ipairs(attackers) do if a.from == id and isAlive(a.unit) then room = room - 1 end end
+  local entrances = spawnEntrances(id)
+  while #queued[id] > 0 and room >= #entrances do
+    local type = table.remove(queued[id], 1)
+    for _, entrance in ipairs(entrances) do
+      local road = armyRoad(id, entrance, target)
+      local u = CreateUnit(Player(FOE + 1 + id), type, road[1][1], road[1][2], 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
-      if mode == "versus" then strengthen(u, waveHealth(wave), waveDamage(wave)) end
-      bounty[u] = summonBounty(wave, send.lumber)
-      addAttacker(u, mode == "co-op" and "king" or nextFoe(id))
+      for _, order in ipairs(AUTOCASTS) do IssueImmediateOrder(u, order) end
+      bounty[u] = armyBounty(wave, armyUnits[type])
+      addAttacker(u, target, road, id)
+      room = room - 1
     end
-    if #queued[id] > 0 then
-      local x, y = spawnPoint(1)
-      if mode == "co-op" then x, y = x + 1280.0, y + 1280.0 end
-      PingMinimapForPlayer(Player(id), x, y, 5.0)
-      tell(id, "Your " .. #queued[id] .. " summoned units are marching. See the minimap ping.")
-    end
-    queued[id] = {}
   end
 end
 
-function startSummons()
-  sends = {}
-  for _, s in ipairs(SENDS) do sends[FourCC(s.id)] = s end
+function releaseArmies()
+  for _, id in ipairs(standing()) do releaseArmy(id) end
+end
+
+-- Nobody controls these units, so their spells are switched to automatic. Units without the spell ignore it.
+AUTOCASTS = { "healon", "slowon", "innerfireon", "bloodluston", "curseon", "raisedeadon", "faeriefireon", "abolishmagicon", "frostarmoron", "webon" }
+
+-- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
+function shareResearch(id)
+  local tech = GetResearched()
+  after(0.1, function()
+    SetPlayerTechResearched(Player(FOE + 1 + id), tech, GetPlayerTechCount(Player(id), tech, true))
+  end)
+end
+
+function startArmies()
+  armyUnits, armyTurn = {}, {}
+  for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end
+  for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
+  for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end
   for _, id in ipairs(playing()) do
-    local trained = CreateTrigger()
+    local trained, researched = CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
-    TriggerAddAction(trained, safe(function() onSend(id) end))
+    TriggerAddAction(trained, safe(function() onTrained(id) end))
+    TriggerRegisterPlayerUnitEvent(researched, Player(id), EVENT_PLAYER_UNIT_RESEARCH_FINISH, nil)
+    TriggerAddAction(researched, safe(function() shareResearch(id) end))
   end
-  -- Marks the spot where every wave and summoned unit appears.
-  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ncp3"), CENTER[1], CENTER[2], 270.0)
+  every(1.0, releaseArmies)
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
 end
 
 -- 1v1
 
 function startVersus()
-  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. Units from your Summoning House attack the next player in line and raise your income.")
+  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Buy legendary items in the middle of the map.")
 end
 
 -- Choosing mode, race and base
@@ -952,14 +1020,14 @@ function beginMatch()
   local friends, foes = bj_ALLIANCE_ALLIED_VISION, bj_ALLIANCE_UNALLIED
   local together = mode == "co-op"
   for id = 0, SLOTS - 1 do
-    local summons = FOE + 1 + id
+    local army = FOE + 1 + id
     relate(id, FOE, foes)
-    relate(summons, FOE, together and foes or bj_ALLIANCE_ALLIED)
+    relate(army, FOE, together and foes or bj_ALLIANCE_ALLIED)
     for other = 0, SLOTS - 1 do
       relate(id, FOE + 1 + other, (together or other == id) and friends or foes)
       if other > id then
         relate(id, other, together and friends or foes)
-        relate(summons, FOE + 1 + other, bj_ALLIANCE_ALLIED) -- summoned units pass each other on the road
+        relate(army, FOE + 1 + other, bj_ALLIANCE_ALLIED)
       end
     end
     income[id] = BASE_INCOME
@@ -967,7 +1035,7 @@ function beginMatch()
     SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)
   end
   startBuildings()
-  startSummons()
+  startArmies()
   startBounty()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do

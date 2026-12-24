@@ -100,7 +100,7 @@ const farm = (f, n) => [
 const idOf = ([key]) => key.split(':')[0]
 
 // A worker has two build pages. A button swaps it, in no time, with a twin that has the same stats but
-// builds towers, walls, gates and the Summoning House. The twins differ only in which tower they build.
+// builds towers, walls and gates. The twins differ only in which tower they build.
 const pagesId = (r) => `A0D${r.code}`
 // The looks of the game's own workers, for their twins. Custom races keep theirs in races.js.
 const WORKER_LOOKS = {
@@ -120,7 +120,7 @@ const workerLook = (code) => {
 }
 const builder = (r) => [
   ...worker('Ahar,Ahrp', []), ...workerLook(r.code),
-  str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
+  str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3])].join(',')),
 ]
 
 // Blood Orcs have their own buildings, units, heroes and army research. Their buildings work like Orc ones
@@ -229,34 +229,6 @@ const misc = [
 // Later co-op waves. A slow, armored abomination that breaks walls and towers.
 const PLATED = 'n00F'
 
-// Summoning House units. Stronger units give less income per lumber, so cheap sends build an economy
-// and expensive ones win games.
-const SENDS = [
-  { base: 'nkob', name: 'Kobold', key: 'Q', lumber: 20, income: 5 },
-  { base: 'ngna', name: 'Gnoll Poacher', key: 'W', lumber: 40, income: 9 },
-  { base: 'nogr', name: 'Ogre Warrior', key: 'E', lumber: 70, income: 15 },
-  { base: 'nfrl', name: 'Furbolg', key: 'A', lumber: 130, income: 24 },
-  { base: 'nomg', name: 'Ogre Magi', key: 'S', lumber: 190, income: 33 },
-  { base: 'nrdk', name: 'Red Dragon Whelp', key: 'D', lumber: 220, income: 36, air: true },
-  { base: 'nwwd', name: 'White Dire Wolf', key: 'Z', lumber: 300, income: 45 },
-  { base: 'ninf', name: 'Infernal', key: 'X', lumber: 450, income: 63 },
-  { base: 'nadr', name: 'Blue Dragon', key: 'C', lumber: 700, income: 90, air: true },
-]
-const sendId = (i) => `nS0${i + 1}`
-const send = (s, i) => [
-  ...label('Summon', s.name, s.key, `Joins the next round and attacks the enemy on its own.${s.air ? ' Flies.' : ''} |cffffcc00+${s.income} gold every minute.|r`),
-  ...button(i % 3, Math.floor(i / 3)), str('ureq', ''),
-  int('ugol', 0), int('ulum', s.lumber), int('ufoo', 0), int('ubld', 2),
-]
-
-const CAMPS = ['oC01', 'oC02', 'oC03']
-const camp = (tier, name, gold, lumber, requires, tip) => [
-  ...label(tier === 0 ? 'Build' : 'Upgrade to', name, tier === 0 ? 'S' : 'R', tip),
-  ...(tier === 0 ? button(2, 1) : button(3, 0)),
-  int('ugol', gold), int('ulum', lumber), int('ubld', 30), str('ureq', requires), str('ures', ''), str('urac', 'human'),
-  str('utra', SENDS.slice(0, (tier + 1) * 3).map((_, i) => sendId(i)).join(',')), str('uupt', CAMPS[tier + 1] || ''),
-]
-
 const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook })
 const defenses = towers.build({ str, int, real, unreal, label, button })
 const KING_SPELLS = ['AUcs', 'AUav', 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
@@ -295,10 +267,6 @@ const units = {
       str('unam', 'Plated Abomination'), str('udty', 'fort'), str('ua1t', 'siege'), int('umvs', 200),
       int('uclr', 150), int('uclg', 160), int('uclb', 180),
     ],
-    ...Object.fromEntries(SENDS.map((s, i) => [`${sendId(i)}:${s.base}`, send(s, i)])),
-    'oC01:obar': camp(0, 'Summoning House', 100, 50, '', 'Summons units that attack the enemy on their own. Every summon costs lumber and raises your income.'),
-    'oC02:obar': camp(1, 'Summoning House II', 300, 150, 'TWN2', 'Unlocks tier 2 summons. Needs a tier 2 town hall.'),
-    'oC03:obar': camp(2, 'Summoning House III', 700, 400, 'TWN3', 'Unlocks tier 3 summons. Needs a tier 3 town hall.'),
     // A real hero. 20 strength is worth 500 health and 20 damage, so he starts at 6000 and about 70.
     'U00K:Ubal': [
       str('unam', 'Enemy King'), str('upro', 'Enemy King'), int('upru', 1), int('uhpm', 5500), unreal('udef', 5), int('ua1b', 50),
@@ -442,7 +410,7 @@ const abilities = {
     ...Object.fromEntries(towers.TOWERS.map((r) => [`${pagesId(r)}:Abrf`, [
       str('anam', 'Build Pages'), str('ahky', 'T'), str('auhk', 'T'), str('areq', ''), int('abpx', 2), int('abpy', 2), int('aubx', 2), int('auby', 2),
       str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'), str('auar', 'ReplaceableTextures\\CommandButtons\\BTNBasicStruct.blp'),
-      str('atp1', 'Defenses [|cffffcc00T|r]', 1), str('aub1', 'Changes the build menu to towers, walls, gates and the Summoning House.', 1),
+      str('atp1', 'Defenses [|cffffcc00T|r]', 1), str('aub1', 'Changes the build menu to towers, walls and gates.', 1),
       str('aut1', 'Town Buildings [|cffffcc00T|r]', 1), str('auu1', "Changes the build menu back to your race's own buildings.", 1),
       int('amcs', 0, 1), unreal('adur', 0, 1), unreal('ahdu', 0, 1), unreal('acdn', 0, 1),
       data('string', 'Eme1', r.worker, 1, 1), str('Emeu', r.builder, 1),
@@ -485,7 +453,6 @@ const abilities = {
 const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
 const lua = [
   towers.lua,
-  `SENDS = { ${SENDS.map((s, i) => `{ id = "${sendId(i)}", income = ${s.income}, lumber = ${s.lumber} }`).join(', ')} }`,
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
   `REPAIR = '${REPAIR}'`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
@@ -577,7 +544,7 @@ for (const id of Object.keys(units.custom)) if (BUILDINGS.includes(id.split(':')
 
 // Matt's price rule: placing a building or training a unit costs gold only. Half of the lumber price moves
 // into the gold price. Upgrading a building still costs its usual gold and lumber, and so does research.
-// Summons are the exception: lumber is what they cost by design. Units train in 2 seconds.
+// Units train in 2 seconds.
 const STOCK = require('./stock-costs.json') // the game's own [gold, lumber], from scripts/stock-costs.py
 const TIER_CHAINS = [['htow', 'hkee', 'hcas'], ['ogre', 'ostr', 'ofrt'], ['etol', 'etoa', 'etoe'], ['unpl', 'unp1', 'unp2']]
 const isBuilding = (id) => BUILDINGS.includes(id)
@@ -593,11 +560,42 @@ const trainable = new Set([...listed('utra').map(([to]) => to), ...Object.keys(S
 const rootOf = (id) => (upgradedFrom[id] ? rootOf(upgradedFrom[id]) : id)
 const oldPrice = Object.fromEntries(objects.map((o) => [o.id, ['ugol', 'ulum'].map((name, i) => field(o, name) ?? STOCK[o.base]?.[i])]))
 for (const o of objects) {
-  if (SENDS.some((_, i) => sendId(i) === o.id) || !(o.building || trainable.has(o.id))) continue
+  if (!(o.building || trainable.has(o.id))) continue
   const [gold, lumber] = oldPrice[o.id], paid = oldPrice[rootOf(o.id)][1] // lumber the first building used to cost
   if (![gold, lumber, paid].every(Number.isFinite)) throw new Error('no price for ' + o.id)
   o.table[o.key] = [...o.table[o.key].filter((m) => !['ugol', 'ulum', ...(o.building ? [] : ['ubld'])].includes(m.id)),
     int('ugol', gold + Math.ceil(paid / 10) * 5), int('ulum', o.building ? Math.max(0, lumber - paid) : 0), ...(o.building ? [] : [int('ubld', 2)])]
 }
 
-module.exports = { BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua }
+// What each army unit costs, for the income it adds and the gold it is worth to its killer.
+const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
+
+// The Legendary Shop in the middle of the map (Chubes): very expensive, very powerful. Heroes carry six items.
+const LEGENDS = [
+  { name: 'Worldbreaker', key: 'Q', icon: 'BTNClawsOfAttack', gold: 6000, tip: '+150 attack damage.', spells: ['AItn'], values: [[['int', 'Iatt', 150]]] },
+  { name: 'Heart of the Mountain', key: 'W', icon: 'BTNPeriapt1', gold: 5000, tip: '+3000 health.', spells: ['AIlf'], values: [[['int', 'Ilif', 3000]]] },
+  { name: 'Crown of Ages', key: 'E', icon: 'BTNHelmutPurple', gold: 8000, tip: '+50 strength, agility and intelligence.', spells: ['AIx5'], values: [[['int', 'Iagi', 50], ['int', 'Iint', 50], ['int', 'Istr', 50]]] },
+  { name: 'Mask of the Dread Lord', key: 'A', icon: 'BTNMaskOfDeath', gold: 5000, tip: 'Heals the hero for 75% of the damage of every attack.', spells: ['AIva'], values: [[['unreal', 'Ivam', 0.75]]] },
+  { name: 'Gauntlets of Fury', key: 'S', icon: 'BTNGlove', gold: 5000, tip: '+150% attack speed.', spells: ['AIsx'], values: [[['unreal', 'Isx1', 1.5]]] },
+  { name: 'Bulwark of Argus', key: 'D', icon: 'BTNRunedBracers', gold: 5000, tip: '+40 armor.', spells: ['AId5'], values: [[['unreal', 'Idef', 40]]] },
+  { name: 'Mantle of Ragnaros', key: 'Z', icon: 'BTNCloakOfFlames', gold: 7000, tip: 'Burns all ground enemies around the hero for 250 damage every second.', spells: ['AIcf'], values: [[['int', 'Icfd', 250], ['area', 'aare', 400]]] },
+  { name: 'The Endless Crown', key: 'X', icon: 'BTNHelmutPurple', gold: 25000, tip: '+100 to all attributes, +300 attack damage and +5000 health.', spells: ['AIx5', 'AItn', 'AIlf'],
+    values: [[['int', 'Iagi', 100], ['int', 'Iint', 100], ['int', 'Istr', 100]], [['int', 'Iatt', 300]], [['int', 'Ilif', 5000]]] },
+]
+LEGENDS.forEach((l, i) => {
+  const gives = l.spells.map((base, n) => {
+    const id = `A${'LMN'[n]}G${i + 1}`
+    abilities.custom[`${id}:${base}`] = l.values[n].map(([type, field, value], c) => (type === 'area' ? unreal(field, value, 1) : data(type, field, value, 1, c + 1)))
+    return id
+  })
+  items.custom[`I0L${i + 1}:ckng`] = [
+    str('unam', l.name), str('utip', `Buy ${l.name} [|cffffcc00${l.key}|r]`), str('utub', l.tip), str('ides', l.tip), str('uhot', l.key),
+    str('iico', `ReplaceableTextures\\CommandButtons\\${l.icon}.blp`), str('iabi', gives.join(',')), int('igol', l.gold), int('ilum', 0),
+    int('ubpx', i % 3), int('ubpy', Math.floor(i / 3)), int('isto', 8), int('istr', 30), int('isst', 0),
+  ]
+})
+units.custom['n0LS:ngme'] = [
+  str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
+]
+
+module.exports = { BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua: lua + `UNIT_GOLD = { ${prices.join(', ')} }\n` }

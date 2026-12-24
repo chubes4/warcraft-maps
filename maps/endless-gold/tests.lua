@@ -259,7 +259,7 @@ return {
     advance(60 * 12); local per = {}
     for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
     for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
-    train(7, "nS01"); advance(60); assert(#owned(16) == 1 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
+    train(7, "hfoo"); advance(1); assert(#owned(16) == 2 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
     kill(king); for id = 0, 7 do assert(results[id] == "win") end
   end,
 
@@ -267,10 +267,10 @@ return {
     start(8, "Versus, last one standing", { "Human", "Orc" })
     assert(alliance["0-7"] == bj_ALLIANCE_UNALLIED and alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
     razeBase(1); assert(not next(results), "the others play on")
-    train(0, "nS01"); train(7, "nS01"); advance(241)
+    train(0, "hfoo"); train(7, "hfoo"); advance(241)
     local aims = {}
     for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > 8 then aims[o] = a.target end end
-    assert(aims[9] == 2 and aims[16] == 0, "summons go to the next player in line")
+    assert(aims[9] == 2 and aims[16] == 0, "armies go to the next player in line")
     for id = 2, 7 do razeBase(id) end
     assert(results[0] == "win" and results[7] == "loss", "last one wins")
   end,
@@ -382,7 +382,7 @@ return {
     end
   end,
 
-  ["the enemy base is top right and waves spawn in the center"] = function()
+  ["the enemy base is top right and sends the waves"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
     assert(king.x > 8000 and king.y > 8000, "king top right")
     for _, base in ipairs(BASES) do
@@ -390,7 +390,7 @@ return {
     end
     advance(241 + 60 * 25)
     for _, a in ipairs(attackers) do
-      assert(math.abs(a.unit.x - CENTER[1]) < 700 and math.abs(a.unit.y - CENTER[2]) < 700, "spawned off center")
+      assert(a.unit.x > 8000 and a.unit.y > 8000, "creeps come from the enemy base")
     end
   end,
 
@@ -424,38 +424,77 @@ return {
     for _, u in ipairs(owned(1)) do assert(not u.levels, "other player keeps level 1") end
   end,
 
-  ["summons join the next round against the enemy and raise income"] = function()
+  ["trained units spawn outside the entrances and march on the enemy alone"] = function()
     start(2, "1v1", { "Undead", "Night Elf" }, { 9, 2 })
-    local total = BASE_INCOME
-    for _, s in ipairs(SENDS) do train(0, s.id); total = total + s.income end
-    assert(income[0] == total and income[1] == BASE_INCOME, "only the summoner earns, at once")
-    assert(#owned(9) == 0 and #attackers == 0, "they wait for the round")
-    advance(61); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == START_GOLD + total)
-    advance(180); assert(#owned(9) == #SENDS, "all join round 1")
-    for i = 1, #SENDS do
-      local a = attackers[i]
-      assert(a.unit.owner.id == 9 and a.target == 1 and a.unit.order == 1, "attacks the enemy on its own")
-      assert(math.abs(a.unit.x - CENTER[1]) < 700 and math.abs(a.unit.y - CENTER[2]) < 700, "spawns at the center")
+    local price = UNIT_GOLD.uabo
+    train(0, "uabo"); train(0, "uaco"); train(0, "Udea")
+    assert(income[0] == BASE_INCOME + math.ceil(price * ARMY_INCOME) and income[1] == BASE_INCOME, "only the trainer earns, at once")
+    assert(#owned(9) == 0 and count(0, "uabo") == 0 and count(0, "Udea") == 1, "armies wait for round 1, heroes stay")
+    advance(241); assert(#owned(9) == 2, "alone, every unit comes twice")
+    train(0, "uabo"); assert(#owned(9) == 4, "at once after round 1")
+    for _, a in ipairs(attackers) do
+      if a.from then
+        assert(a.from == 0 and a.target == 1 and a.unit.owner.id == 9 and a.unit.order == 1, "attacks the enemy on its own")
+        local goal = a.road[#a.road]
+        assert(math.abs(goal[1] - BASES[2].halls[1][1]) < 6000 and math.abs(goal[2] - BASES[2].halls[1][2]) < 6000, "ends at the enemy")
+      end
     end
-    advance(60); assert(#owned(9) == #SENDS, "each joins only one round")
-    for i = 2, #SENDS do
-      assert(SENDS[i].income / SENDS[i].lumber < SENDS[i - 1].income / SENDS[i - 1].lumber, "bigger summons are less efficient")
+    assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-8"] == bj_ALLIANCE_ALLIED)
+    research(0, "Rume", 3); advance(1); assert(techCount["9Rume"] == 3, "armies get their player's research")
+  end,
+
+  ["alone you get both entrances, together one each"] = function()
+    for i, base in ipairs(BASES) do
+      local function spots(id)
+        local found = {}
+        for _, a in ipairs(attackers) do if a.from == id then found[#found + 1] = a.road[1] end end
+        return found
+      end
+      restart(); start(1, "Co-op against waves", { "Human" }, { i })
+      train(0, "hfoo"); advance(241)
+      local own = spots(0)
+      assert(#own == 2 and (own[1][1] ~= own[2][1] or own[1][2] ~= own[2][2]) == (base.ways > 1), "alone in " .. base.name)
+      for _, spot in ipairs(own) do
+        local near = false
+        for _, lane in ipairs(base.lanes) do near = near or lane[#lane - 1][1] == spot[1] and lane[#lane - 1][2] == spot[2] end
+        assert(near, "right outside an entrance")
+      end
+      restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { i, i })
+      train(0, "hfoo"); train(1, "ogru"); advance(241)
+      local a, b = spots(0), spots(1)
+      assert(#a == 1 and #b == 1, "one each in " .. base.name)
+      assert((a[1][1] ~= b[1][1] or a[1][2] ~= b[1][2]) == (base.ways > 1), "their own entrance in " .. base.name)
+      razeBase(1); train(0, "hfoo"); assert(#spots(0) == 3, "both entrances once the ally is out")
     end
-    assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
-    assert(alliance["9-8"] == bj_ALLIANCE_ALLIED, "creeps and summons do not fight each other")
-    local before = income[0]; train(0, "ogru"); assert(income[0] == before, "normal units are not summons")
+  end,
+
+  ["armies have a limit and the rest wait"] = function()
+    start(8, "Co-op against waves", { "Human" })
+    for _ = 1, 40 do train(0, "hfoo") end
+    advance(241); assert(#owned(9) == 30 and #queued[0] == 25, "30 each with eight players")
+    for i = 1, 4 do kill(owned(9)[i], owned(FOE)[1]) end
+    advance(1.1); local alive = 0
+    for _, u in ipairs(owned(9)) do if u.life > 0 then alive = alive + 1 end end
+    assert(alive == 30 and #queued[0] == 23, "the next march as others fall")
+  end,
+
+  ["the legendary shop stands in the middle"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local found
+    for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end
+    assert(found and found.x == CENTER[1] and found.y == CENTER[2])
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()
     start(2, "1v1", { "Human", "Orc" })
-    train(0, "nS09"); advance(241)
+    train(0, "hgry"); advance(241)
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
     local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(9)[1]
     local before = gold(1)
     kill(creep, tower); assert(gold(1) == before + creepBounty(1), "creep")
-    kill(dragon, tower); assert(gold(1) == before + 2 * creepBounty(1) + 140, "summoned unit")
+    kill(dragon, tower); assert(gold(1) == before + 2 * creepBounty(1) + UNIT_GOLD.hgry // 10, "army unit")
     before = gold(0); kill(owned(FOE)[2]); assert(gold(0) == before, "no killer, no gold")
-    kill(owned(FOE)[3], CreateUnit(Player(9), "nS01", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "summoner is paid for its units' kills")
+    kill(owned(FOE)[3], CreateUnit(Player(9), "hfoo", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "paid for its army's kills")
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
   end,
 
@@ -470,8 +509,9 @@ return {
 
   ["heroes get 50% more experience for creeps and 100% more for summons"] = function()
     start(2, "1v1", { "Human", "Orc" })
-    train(0, "nS09"); advance(241)
-    local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], CENTER[1], CENTER[2]
+    train(0, "hgry"); advance(241)
+    local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], 0.0, 0.0
+    for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
     creep.level, dragon.level = 1, 3
     kill(creep, hero); assert(hero.xp == 6 and second.xp == 6, "half of 25, split")
@@ -479,15 +519,14 @@ return {
     kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 36, "none for towers")
   end,
 
-  ["co-op summons march on the king and pay income"] = function()
+  ["co-op armies march on the king"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
-    train(1, "nS01"); advance(241)
-    local u = owned(10)[1]
-    assert(u.order == 1 and attackers[1].unit == u and attackers[1].target == "king", "attacks the king")
-    assert(income[1] == BASE_INCOME + SENDS[1].income + WAVE_INCOME and income[0] == BASE_INCOME + WAVE_INCOME, "only the summoner earns")
-    assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-1"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
-    u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
-    for _ = 1, 150 do train(0, "nS01") end
-    advance(60); assert(#attackers == 151 + 2 * (waveSize(1) + waveSize(2)), "summons do not crowd out creeps")
+    train(1, "uabo"); advance(241)
+    local u, mine = owned(10)[1], nil
+    for _, a in ipairs(attackers) do if a.unit == u then mine = a end end
+    assert(u.order == 1 and mine.target == "king", "attacks the king")
+    for _, spot in ipairs(mine.road) do u.x, u.y = spot[1], spot[2]; advance(1.1) end
+    assert(not mine.road, "at the king's gate"); u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
+    assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
   end,
 }

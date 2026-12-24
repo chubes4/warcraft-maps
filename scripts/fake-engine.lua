@@ -4,7 +4,7 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
+STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, hWH1 = true, hGH1 = true, hGV1 = true }
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
 
@@ -69,6 +69,9 @@ function impl.GetUnitTypeId(u) return u.type end
 function impl.SetUnitOwner(u, p) u.owner = p end
 function impl.SetUnitPosition(u, x, y) u.x, u.y = x, y end
 function impl.TriggerRegisterPlayerUnitEvent(t, p, e) trainers[p.id .. e] = t end
+function impl.GetResearched() return researched end
+function impl.SetPlayerTechResearched(p, tech, n) techCount[p.id .. tech] = n end
+function research(id, tech, n) techCount[id .. tech] = n; researched = tech; run(trainers[id .. EVENT_PLAYER_UNIT_RESEARCH_FINISH]) end
 function impl.GetTrainedUnit() return trained end
 function train(id, type) trained = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_FINISH]); return trained end
 function impl.GetConstructedStructure() return trained end

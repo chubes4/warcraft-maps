@@ -12,13 +12,13 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Repair research: 8 levels (proposed), each +50% repair speed and +25% repair cost, both of the normal value. Same hall tiers.
 - Gold, lumber and repair research are all at every race's town hall, at any tier.
 - Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt).
-- Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price. Summons still cost lumber.
+- Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price.
 - Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).
 - One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
 - Heroes never share a model with a normal unit (Chubes).
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
-- Heroes get 50% more experience for creeps and 100% more for summoned units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
+- Heroes get 50% more experience for creeps and 100% more for enemy army units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
 - Every hero has an aura (Matt). Heroes that had none learn one as a fifth spell and keep their own four.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
@@ -29,24 +29,28 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
 ### Rounds, both modes
 - Each round splits evenly over the entrances of every base in play, with a mix of unit types at each (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
-- Creeps and summoned units spawn in the map center. First round at 4:00 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus summon income.
+- Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 4:00 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus army income.
 - Units per player 6 / 15 / 25 / 30 (max) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
-- Creeps pay 3 gold, +1 every three rounds. Summoned units also pay a fifth of their lumber price.
+- Creeps pay 3 gold, +1 every three rounds. Army units also pay a tenth of their price.
 ### Co-op
 - Everyone picks their own base. Picking one that an ally has puts you in it with them (Chubes), at most two players per base (Matt), in all 18 bases. Each has their own hall, mine, workers, resources and race. The list shows who is where. Idle players get an empty base.
 - With more than two players the fortress has more health: x1.5 with 3, x4 with 8 (proposed). At most 200 creeps at once, shared evenly, never more than 100 per player.
 - Endless until the enemy king dies. Lost when all players' buildings are gone; walls and gates do not count.
 - King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
 ### Versus
-- Every player for themselves, one per base. The last one standing wins. Summons attack the next living player in line.
+- Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line.
 - Single bases, one mine each. Won when the opponent's base falls.
-### Summoning House
-- Summons stay automatic, and there is no mercenary camp for now: the barracks army is enough (Chubes).
-- Built from a worker's Defenses page, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
+### Armies
+- Every unit a player trains, apart from workers and heroes, marches on the enemy by itself and cannot be controlled (Chubes). There is no Summoning House.
+- They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). In a base with one entrance everything uses that one.
+- In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
+- (proposed) Units trained before round 1 wait for it. Each adds 5% of its price to the income per minute, and pays its killer a tenth of its price on top of the creep gold. They get their player's research, and use no food once they march. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
+### Legendary Shop
+- In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates
 - Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one.
-- No separate Builder (Chubes). Every worker has two build pages, swapped with a button (`T`): the race's own buildings, and Defenses with the race's towers, walls, gates and the Summoning House.
+- No separate Builder (Chubes). Every worker has two build pages, swapped with a button (`T`): the race's own buildings, and Defenses with the race's towers, walls and gates.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
   - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.
@@ -74,7 +78,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The game has only two Murloc building models, so some buildings share one, told apart by size and tint. Its Draenei huts look like troll huts, so Draenei use seven different arcane stone and crystal buildings instead (Chubes).
 
 ## Planned
-- (open) Armies that fight on their own, like War of the Races or Survival Chaos (Chubes). Peon proposes: every army building sends a free squad each round, bigger with more buildings and higher tiers, and this replaces the Summoning House. Trained units stay under control.
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.
@@ -82,4 +85,3 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ## Open
 - Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
-- Summon prices were set before gathering went up to 50 per trip, and may be too cheap.

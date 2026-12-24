@@ -10,7 +10,7 @@ o = json.loads(subprocess.check_output(['node', '-p', f'JSON.stringify(require("
 U, A, Q = (load(D + f) for f in ('unitbalance.slk', 'abilitydata.slk', 'upgradedata.slk'))
 am = load(ref + '/w3x2lni/script/meta/units/abilitymetadata.slk')
 um, qm = load(ref + '/unitmetadata.slk'), load(ref + '/upgrademetadata.slk')
-own = {k.split(':')[0] for t in ('units', 'upgrades', 'abilities') for k in o[t]['custom']}
+own = {k.split(':')[0] for t in ('units', 'upgrades', 'abilities', 'items') for k in o.get(t, {}).get('custom', {})}
 art = glob.glob(D + '*func.txt') + glob.glob(ref + '/w3x2lni/template/Melee/*.ini')
 text = '\n'.join(open(f, errors='replace').read() for f in art).lower().replace('\\\\', '\\')
 # The 2.0 tables miss some Frozen Throne objects, so fall back to the w3x2lni ones.
@@ -27,7 +27,7 @@ bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
 num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int'}
 lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
 I = {i: {} for i in re.findall(r'^\[(\w{4})\]', open(ref + '/w3x2lni/template/Custom/item.ini', errors='replace').read(), re.M)}
-lists['umki'] = I
+lists['umki'] = lists['usei'] = I
 for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q), ('abilities', am, A)):
     for tab in o.get(typ, {}).values():
         for k, mods in tab.items():

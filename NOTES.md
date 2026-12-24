@@ -10,7 +10,7 @@
 - The fix after that: add the files the World Editor always writes (minimap, strings, mmp, w3c, w3r, conversation.json), light setting 0 and terrain format 11. The missing minimap is the main suspect, not proven.
 - Modern editor-saved maps start with `MPQ`, with no `HM3W` header. Real ones to compare with are in War3Net's test data (Drake53/War3Net), cloned in `/srv/peon/home/real`.
 - Building upgrades charge the difference between the two buildings' prices, so objects.js lists totals for towers and War Camps.
-- Players 0-7 are people, 8 owns creeps and king, 9-16 are empty slots that own the summons of players 0-7.
+- Players 0-7 are people, 8 owns creeps and king, 9-16 are empty slots that own the armies of players 0-7.
 - Ramps: one high row of points and two low rows all carry the ramp flag, at least four points wide. Copied from real maps and HiveWE's rules, never seen in game yet.
 - `objects.lua` in objects.js generates the SENDS table, so prices and income live in one place.
 - The spec, planned work and open questions are in `SPEC.md`. Update it whenever a feature is requested or built.

@@ -315,8 +315,9 @@ for (let y = -SIZE / 2; y < SIZE / 2; y++) {
     treeRows.push(list([from * T + 64 + '.0', y * T + 64 + '.0', x - from + 1, JSON.stringify(tree), looks]))
   }
 }
-// Roads from the center to every entrance. They go around all bases, so nobody takes a shortcut through one.
-// Each is a list of tiles with a straight, open line between them. The last two are just outside and just inside the entrance.
+// Roads to every entrance: from the enemy base (roads) and from the center (lanes). They go around all bases,
+// so nobody takes a shortcut through one. Each is a list of tiles with a straight, open line between them.
+// The first is where it starts. The last two are just outside and just inside the entrance.
 const roadblock = new Set()
 for (const k of grid.keys()) {
   const [x, y] = point(k)
@@ -328,8 +329,9 @@ for (const b of [...BASES, KING]) {
   for (let x = -b.w; x < b.w; x++) for (let y = -b.h; y < b.h; y++) if (inside(b, x, y)) roadblock.add(key(cx + x, cy + y))
 }
 const onRoad = (x, y) => x >= 7 - SIZE / 2 && x < SIZE / 2 - 7 && y >= 5 - SIZE / 2 && y < SIZE / 2 - 9 && !roadblock.has(key(x, y))
-const cameFrom = new Map([[key(...CENTER), null]])
-for (const queue = [CENTER]; queue.length;) {
+function explore(starts) {
+ const cameFrom = new Map(starts.map((t) => [key(...t), null]))
+ for (const queue = [...starts]; queue.length;) {
   const [x, y] = queue.shift()
   for (const [i, j] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) {
     const k = key(x + i, y + j)
@@ -337,37 +339,47 @@ for (const queue = [CENTER]; queue.length;) {
     cameFrom.set(k, [x, y])
     queue.push([x + i, y + j])
   }
+ }
+ return cameFrom
 }
 function straight([x0, y0], [x1, y1]) {
   const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4))
   for (let i = 0; i <= steps; i++) if (!onRoad(Math.round(x0 + (x1 - x0) * i / steps), Math.round(y0 + (y1 - y0) * i / steps))) return false
   return true
 }
-for (const b of BASES) {
-  const [cx, cy] = middle(b)
-  b.roads = b.gates.map(([side, start, width]) => {
-    const along = start + Math.floor(width / 2)
-    const at = (out) => { const [x, y] = tileAt(b, side, along, out); return [cx + x, cy + y] }
-    const mouth = at(RING + 2)
-    assert(cameFrom.has(key(...mouth)), b.name + ': no road to the ' + side + ' entrance')
-    const steps = []
-    for (let t = mouth; t; t = cameFrom.get(key(...t))) steps.unshift(t)
-    const road = []
-    for (let i = 0; i < steps.length - 1;) {
-      let next = steps.length - 1
-      while (next > i + 1 && !straight(steps[i], steps[next])) next--
-      road.push(steps[next])
-      i = next
-    }
-    return [...road, at(-3)]
-  })
+const kingDoors = KING.gates.map(([side, start, width]) => {
+  const [x, y] = tileAt(KING, side, start + Math.floor(width / 2), RING + 7)
+  return [middle(KING)[0] + x, middle(KING)[1] + y]
+})
+for (const [name, starts] of [['roads', kingDoors], ['lanes', [CENTER]]]) {
+  const cameFrom = explore(starts)
+  for (const b of BASES) {
+    const [cx, cy] = middle(b)
+    b[name] = b.gates.map(([side, start, width]) => {
+      const at = (out) => { const [x, y] = tileAt(b, side, start + Math.floor(width / 2), out); return [cx + x, cy + y] }
+      const mouth = at(RING + 2)
+      assert(cameFrom.has(key(...mouth)), b.name + ': no road to the ' + side + ' entrance')
+      const steps = []
+      for (let t = mouth; t; t = cameFrom.get(key(...t))) steps.unshift(t)
+      const road = [steps[0]]
+      for (let i = 0; i < steps.length - 1;) {
+        let next = steps.length - 1
+        while (next > i + 1 && !straight(steps[i], steps[next])) next--
+        road.push(steps[next])
+        i = next
+      }
+      return [...road, at(-3)]
+    })
+  }
 }
+const roadList = (roads) => list(roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0'])))))
 
 const lua = [
   'BASES = {',
   ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', ways = ' + b.gates.length +
     ', region = ' + JSON.stringify(REGION_MAP[4 - b.at[1]][b.at[0]]) +
-    ', roads = ' + list(b.roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0']))))) +
+    ', roads = ' + roadList(b.roads) +
+    ', lanes = ' + roadList(b.lanes) +
     ', halls = ' + list(b.halls.map((h) => spot(b, h))) +
     ', mines = ' + list(b.mines.map((m) => list(m.map((s) => spot(b, s))))) + ' },'),
   '}',
