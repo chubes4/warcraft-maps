@@ -43,7 +43,7 @@ function terrain() {
   const n = SIZE + 1
   const points = Array.from({ length: n * n }, (_, i) => ({ x: i % n, y: SIZE - Math.floor(i / n) })) // top row first
   const fill = (v) => points.map(() => v)
-  return TerrainTranslator.jsonToWar({
+  return olderTerrain(TerrainTranslator.jsonToWar({
     tileset: 'L', customTileset: Boolean(layout),
     tilePalette: layout ? layout.GROUND : ['Ldrt', 'Ldro', 'Ldrg', 'Lrok', 'Lgrs', 'Lgrd'],
     cliffTilePalette: layout ? layout.CLIFFS : ['CLdi', 'CLgr'],
@@ -54,8 +54,68 @@ function terrain() {
     groundTexture: points.map(groundTile),
     groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) ? layout.cliffAt(p.x - SIZE / 2, p.y - SIZE / 2) << 4 : 0xf0)),
     layerHeight: points.map((p) => (isRaised(p) ? 3 : 2)),
-  }).buffer
+  }).buffer)
 }
+
+// The library writes terrain format 12, from patch 3.0. Format 11 is what 2.0.3 writes and both read.
+// The only difference is that a point's ground tile takes one byte instead of two (no flags are in use).
+function olderTerrain(buffer) {
+  const n = (SIZE + 1) ** 2
+  const head = Buffer.from(buffer.subarray(0, buffer.length - n * 8))
+  head.writeInt32LE(11, 4)
+  const body = Buffer.alloc(n * 7)
+  for (let i = 0; i < n; i++) {
+    const from = head.length + i * 8
+    if (buffer.readUInt16LE(from + 4) > 15) throw new Error('Terrain format 11 has room for 16 ground tiles and no flags here')
+    buffer.copy(body, i * 7, from, from + 5)
+    buffer.copy(body, i * 7 + 5, from + 6, from + 8)
+  }
+  return Buffer.concat([head, body])
+}
+
+// The picture shown in the map list and the corner of the screen: a 256x256 BLP with a palette.
+const GROUND_COLORS = {
+  Lgrs: [52, 84, 34], Lgrd: [80, 84, 44], Ldrt: [98, 78, 52], Agrs: [38, 78, 48], Avin: [48, 66, 40], Cgrs: [58, 74, 32],
+  Cpos: [74, 60, 44], Fgrs: [104, 88, 36], Fdrt: [104, 74, 46], Wsnw: [198, 208, 220], Wsng: [140, 156, 140], Zsan: [176, 150, 98],
+  Bdsr: [150, 112, 70], Bdrh: [122, 80, 52], Zgrs: [88, 100, 48], Idki: [70, 72, 86],
+}
+function minimap() {
+  const names = layout ? layout.GROUND : ['Lgrs']
+  const palette = [[0, 0, 0], [24, 44, 24], [92, 86, 80], ...names.map((name) => GROUND_COLORS[name])]
+  const pixels = Buffer.alloc(256 * 256)
+  for (let py = 0; py < 256; py++) {
+    for (let px = 0; px < 256; px++) {
+      const x = Math.floor((px / 256) * SIZE), y = SIZE - 1 - Math.floor((py / 256) * SIZE)
+      const thing = layout && layout.grid.get((x - SIZE / 2) + ',' + (y - SIZE / 2))
+      const ground = 3 + (layout ? layout.groundAt(x - SIZE / 2, y - SIZE / 2) : 0)
+      pixels[py * 256 + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' ? 2 : ground
+    }
+  }
+  const head = Buffer.alloc(156 + 1024)
+  head.write('BLP1', 0, 'latin1')
+  ;[1, 0, 256, 256, 5, 0].forEach((v, i) => head.writeUInt32LE(v, 4 + i * 4)) // palette, no alpha, size, no alpha list, one size only
+  head.writeUInt32LE(head.length, 28)
+  head.writeUInt32LE(pixels.length, 92)
+  palette.forEach(([r, g, b], i) => head.set([b, g, r, 255], 156 + i * 4))
+  return Buffer.concat([head, pixels])
+}
+
+// Start locations on the minimap picture.
+function minimapIcons() {
+  const colors = [[255, 3, 3], [0, 66, 255], [28, 230, 185]]
+  const out = Buffer.alloc(8 + def.startLocations.length * 16)
+  out.writeInt32LE(def.startLocations.length, 4)
+  def.startLocations.forEach(([x, y], i) => {
+    const at = 8 + i * 16
+    out.writeInt32LE(2, at)
+    out.writeInt32LE(Math.round((x / (SIZE * 128) + 0.5) * 256), at + 4)
+    out.writeInt32LE(Math.round((0.5 - y / (SIZE * 128)) * 256), at + 8)
+    out.set([colors[i][2], colors[i][1], colors[i][0], 255], at + 12)
+  })
+  return out
+}
+const ints = (...values) => { const b = Buffer.alloc(values.length * 4); values.forEach((v, i) => b.writeInt32LE(v, i * 4)); return b }
+
 
 function pathing() {
   const n = SIZE * 4
@@ -100,7 +160,7 @@ function info() {
     },
     prologue: none, loadingScreen: { background: -1, ...none },
     fog: { type: 0, startHeight: 3000, endHeight: 5000, density: 0.5, color: [0, 0, 0] },
-    globalWeather: '', customSoundEnvironment: '', customLightEnv: 'L', water: [255, 255, 255],
+    globalWeather: '', customSoundEnvironment: '', customLightEnv: '\0', water: [255, 255, 255],
     forceDefaultCameraZoom: 0, forceMaxCameraZoom: 0, forceMinCameraZoom: 0,
     players: [
       { playerNum: 0, type: 1, race: 1, name: 'Player 1', startingPos: start(0) },
@@ -118,7 +178,14 @@ function units() {
   }))).buffer
 }
 
+// The World Editor always writes every file here, even when empty, so this build does too.
 const files = {
+  'conversation.json': Buffer.from('{\n    "stringTablePath": "war3map.wts",\n    "conversation": {}\n}'),
+  'war3map.wts': Buffer.from('\ufeffSTRING 1\r\n{\r\n' + def.name + '\r\n}\r\n\r\n'),
+  'war3map.mmp': minimapIcons(),
+  'war3map.w3c': ints(0, 0), // cameras
+  'war3map.w3r': ints(5, 0), // regions
+  'war3mapMap.blp': minimap(),
   'war3map.w3i': info(),
   'war3map.w3e': terrain(),
   'war3map.wpm': pathing(),

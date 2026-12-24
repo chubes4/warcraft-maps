@@ -4,7 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const assert = require('assert')
 const { LuaFactory } = require('wasmoon')
-const { InfoTranslator, TerrainTranslator, UnitsTranslator, DoodadsTranslator, ObjectsTranslator } = require('wc3maptranslator')
+const { InfoTranslator, UnitsTranslator, DoodadsTranslator, ObjectsTranslator } = require('wc3maptranslator')
 const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').default
 
 const root = path.join(__dirname, '..')
@@ -22,9 +22,22 @@ const info = InfoTranslator.warToJson(file('war3map.w3i')).json
 assert.equal(info.scriptLanguage, 1)
 assert.equal(info.players.length, 3)
 assert.deepEqual(info.forces.map((f) => f.players), [['red', 'blue'], ['teal']])
-const terrain = TerrainTranslator.warToJson(file('war3map.w3e')).json
-const { width, height } = terrain.map
-assert.equal(terrain.groundHeight.length, (width + 1) * (height + 1))
+// Terrain format 11: a header, then 7 bytes per map point.
+const terrain = file('war3map.w3e')
+const tiles = terrain.readInt32LE(13), cliffs = terrain.readInt32LE(17 + tiles * 4)
+const sizeAt = 21 + (tiles + cliffs) * 4
+const width = terrain.readInt32LE(sizeAt) - 1, height = terrain.readInt32LE(sizeAt + 4) - 1
+assert.equal(terrain.readInt32LE(4), 11)
+assert.equal(terrain.length, sizeAt + 16 + (width + 1) * (height + 1) * 7)
+for (let i = sizeAt + 16; i < terrain.length; i += 7) {
+  assert(terrain[i + 4] < tiles, 'ground tile')
+  assert([2, 3].includes(terrain[i + 6] & 15), 'cliff level')
+}
+// Files the World Editor always writes. Maps without them crashed the game's map list or were not shown.
+for (const name of ['conversation.json', 'war3map.wts', 'war3map.mmp', 'war3map.w3c', 'war3map.w3r']) file(name)
+const minimap = file('war3mapMap.blp')
+assert.equal(minimap.toString('latin1', 0, 4), 'BLP1')
+assert.equal(minimap.length, minimap.readUInt32LE(28) + minimap.readUInt32LE(92))
 assert.equal(file('war3map.wpm').length, 16 + width * height * 16)
 assert.equal(file('war3map.shd').length, width * height * 16)
 assert.equal(UnitsTranslator.warToJson(file('war3mapUnits.doo')).json.length, 3)
