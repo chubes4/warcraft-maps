@@ -27,6 +27,7 @@ function distance(px, py, [[ax, ay], [bx, by]]) {
 }
 
 function groundTile(p) {
+  if (layout) return layout.groundAt(p.x - SIZE / 2, p.y - SIZE / 2)
   const x = (p.x - SIZE / 2) * 128, y = (p.y - SIZE / 2) * 128
   if ((def.dirtPaths || []).some((path) => distance(x, y, path) < 260)) return 0 // dirt
   return (p.x * 7 + p.y * 13) % 11 === 0 ? 2 : 4 // grassy dirt patches on grass
@@ -42,15 +43,15 @@ function terrain() {
   const points = Array.from({ length: n * n }, (_, i) => ({ x: i % n, y: SIZE - Math.floor(i / n) })) // top row first
   const fill = (v) => points.map(() => v)
   return TerrainTranslator.jsonToWar({
-    tileset: 'L', customTileset: false,
-    tilePalette: ['Ldrt', 'Ldro', 'Ldrg', 'Lrok', 'Lgrs', 'Lgrd'],
-    cliffTilePalette: ['CLdi', 'CLgr'],
+    tileset: 'L', customTileset: Boolean(layout),
+    tilePalette: layout ? layout.GROUND : ['Ldrt', 'Ldro', 'Ldrg', 'Lrok', 'Lgrs', 'Lgrd'],
+    cliffTilePalette: layout ? layout.CLIFFS : ['CLdi', 'CLgr'],
     map: { width: SIZE, height: SIZE, offset: { x: -SIZE * 64, y: -SIZE * 64 } },
     groundHeight: fill(0x2000), waterHeight: fill(0x2000),
     boundaryFlag: points.map((p) => !inside(p.x, p.y)),
     flags: fill(0),
     groundTexture: points.map(groundTile),
-    groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) ? 0x10 : 0xf0)),
+    groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) ? layout.cliffAt(p.x - SIZE / 2, p.y - SIZE / 2) << 4 : 0xf0)),
     layerHeight: points.map((p) => (isRaised(p) ? 3 : 2)),
   }).buffer
 }

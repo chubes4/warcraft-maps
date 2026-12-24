@@ -5,6 +5,7 @@ HUMANS = 2
 impl = {}
 NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
 STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
+TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
 
 function reset()
@@ -90,7 +91,7 @@ function impl.IsUnitType(u, t) if t == UNIT_TYPE_FLYING then return FLYERS[u.typ
 function impl.SetResourceAmount(u, v) u.resource = v end
 
 function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }
-  if t == "LTlt" then trees[#trees + 1] = d end
+  if TREE_TYPES[t] then trees[#trees + 1] = d end
   return d end
 function impl.GetTriggerDestructable() return dying end
 function impl.SetDestructableMaxLife(d, v) d.maxLife = v end

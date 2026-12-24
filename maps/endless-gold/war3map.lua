@@ -144,8 +144,8 @@ end
 -- Map setup
 
 -- Trees never fall. They are not truly invulnerable, because workers must be able to hit them.
-function growTree(x, y)
-  local tree = CreateDestructable(FourCC("LTlt"), x, y, GetRandomReal(0.0, 360.0), GetRandomReal(0.9, 1.1), GetRandomInt(0, 9))
+function growTree(x, y, kind, looks)
+  local tree = CreateDestructable(FourCC(kind), x, y, GetRandomReal(0.0, 360.0), GetRandomReal(0.9, 1.1), GetRandomInt(0, looks - 1))
   SetDestructableMaxLife(tree, TREE_LIFE)
   SetDestructableLife(tree, TREE_LIFE)
   TriggerRegisterDeathEvent(treeFell, tree)
@@ -162,9 +162,17 @@ function createForests()
     after(first * 0.002, function()
       for i = first, math.min(first + 39, #TREES) do
         local row = TREES[i]
-        for n = 0, row[3] - 1 do growTree(row[1] + n * 128.0, row[2]) end
+        for n = 0, row[3] - 1 do growTree(row[1] + n * 128.0, row[2], row[4], row[5]) end
       end
     end)
+  end
+end
+
+function startSnow()
+  for _, spot in ipairs(SNOW) do
+    local half = CELL / 2.0
+    local area = Rect(spot[1] - half, spot[2] - half, spot[1] + half, spot[2] + half)
+    EnableWeatherEffect(AddWeatherEffect(area, FourCC("SNls")), true)
   end
 end
 
@@ -743,6 +751,7 @@ function main()
   SetMapMusic("Music", true, 0)
   InitBlizzard()
   safe(createForests)()
+  safe(startSnow)()
   safe(watchLeavers)()
   after(1.0, chooseMode)
 end

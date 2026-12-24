@@ -117,6 +117,52 @@ for (let changed = true; changed;) {
   changed = thin.length > 0
 }
 
+// Regions give each part of the map its own ground and trees. ground is the main tile, a tile
+// mixed into it, and the tile at entrances. A map can use 16 ground tiles and 2 cliff looks.
+const REGIONS = {
+  grassland: { ground: ['Lgrs', 'Lgrd', 'Ldrt'], cliff: 'CLdi', tree: 'LTlt', looks: 10 },
+  forest: { ground: ['Agrs', 'Avin', 'Ldrt'], cliff: 'CLdi', tree: 'ATtr', looks: 5 },
+  felwood: { ground: ['Cgrs', 'Cpos', 'Cpos'], cliff: 'CLdi', tree: 'CTtr', looks: 5 },
+  autumn: { ground: ['Fgrs', 'Fdrt', 'Fdrt'], cliff: 'CLdi', tree: 'FTtw', looks: 10 },
+  winter: { ground: ['Wsnw', 'Wsng', 'Wsng'], cliff: 'CWsn', tree: 'WTst', looks: 10 },
+  desert: { ground: ['Zsan', 'Bdsr', 'Bdsr'], cliff: 'CLdi', tree: 'BTtw', looks: 10 },
+  badlands: { ground: ['Bdrh', 'Bdsr', 'Ldrt'], cliff: 'CLdi', tree: 'BTtw', looks: 10 },
+  ruins: { ground: ['Zgrs', 'Zsan', 'Zsan'], cliff: 'CLdi', tree: 'ZTtw', looks: 10 },
+  wasteland: { ground: ['Idki', 'Bdrh', 'Idki'], cliff: 'CLdi', tree: 'ITtw', looks: 10 },
+}
+const REGION_MAP = [ // the 5 by 5 cells, top row first
+  ['winter', 'winter', 'autumn', 'autumn', 'wasteland'],
+  ['winter', 'autumn', 'autumn', 'badlands', 'wasteland'],
+  ['grassland', 'forest', 'grassland', 'badlands', 'badlands'],
+  ['grassland', 'forest', 'ruins', 'badlands', 'desert'],
+  ['felwood', 'felwood', 'ruins', 'desert', 'desert'],
+]
+const GROUND = [...new Set(Object.values(REGIONS).flatMap((r) => r.ground))]
+const CLIFFS = [...new Set(Object.values(REGIONS).map((r) => r.cliff))]
+assert(GROUND.length <= 16 && CLIFFS.length <= 2, 'too many ground or cliff tiles')
+
+// Borders wander a little, but stay in the lanes between bases.
+function regionAt(x, y) {
+  const cell = (v) => Math.max(0, Math.min(4, Math.floor(v / CELL) + 2))
+  const wx = x + Math.sin(y / 4) + Math.sin(y / 1.7), wy = y + Math.sin(x / 4) + Math.sin(x / 1.7)
+  return REGIONS[REGION_MAP[4 - cell(wy - CENTER[1] + CELL / 2)][cell(wx - CENTER[0] + CELL / 2)]]
+}
+
+const worn = new Set() // bare ground around entrances
+for (const b of [...BASES, KING]) {
+  for (const [x, y] of b.gates.flatMap((g) => gateTiles(b, g))) {
+    for (let i = -1; i <= 2; i++) for (let j = -1; j <= 2; j++) worn.add(key(middle(b)[0] + x + i, middle(b)[1] + y + j))
+  }
+}
+// Patches come from a few overlapping waves, so they look natural and never change between builds.
+function groundAt(x, y) {
+  const { ground } = regionAt(x, y)
+  const patch = Math.sin(x / 2.3 + Math.sin(y / 3.1) * 2) + Math.sin(y / 2.7 + Math.sin(x / 3.7) * 2)
+  if (worn.has(key(x, y)) || Math.hypot(x - CENTER[0], y - CENTER[1]) < 7) return GROUND.indexOf(ground[2])
+  return GROUND.indexOf(ground[patch > 1.1 ? 1 : 0])
+}
+const cliffAt = (x, y) => CLIFFS.indexOf(regionAt(x, y).cliff)
+
 // Checks. A broken base stops the build.
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 function flood(from, blocked) {
@@ -178,17 +224,18 @@ for (const b of [...BASES, KING]) {
 }
 assert(!problems.length, problems.join('\n'))
 
-// What the script needs. Positions are in game units, trees are rows of [x, y, length].
+// What the script needs. Positions are in game units, trees are rows of [x, y, length, type, looks].
 const T = 128
 const spot = (b, [x, y]) => '{ ' + (middle(b)[0] + x) * T + '.0, ' + (middle(b)[1] + y) * T + '.0 }'
 const list = (items) => '{ ' + items.join(', ') + ' }'
 const treeRows = []
 for (let y = -SIZE / 2; y < SIZE / 2; y++) {
   for (let x = -SIZE / 2; x < SIZE / 2; x++) {
-    if (grid.get(key(x, y)) !== 'T' || grid.get(key(x - 1, y)) === 'T') continue
-    let length = 1
-    while (grid.get(key(x + length, y)) === 'T') length++
-    treeRows.push(list([x * T + 64 + '.0', y * T + 64 + '.0', length]))
+    if (grid.get(key(x, y)) !== 'T') continue
+    const { tree, looks } = regionAt(x, y)
+    const from = x
+    while (grid.get(key(x + 1, y)) === 'T' && regionAt(x + 1, y).tree === tree) x++
+    treeRows.push(list([from * T + 64 + '.0', y * T + 64 + '.0', x - from + 1, JSON.stringify(tree), looks]))
   }
 }
 const lua = [
@@ -200,9 +247,12 @@ const lua = [
   'KING_SPOT = ' + spot(KING, [0, 0]),
   'CENTER = ' + list(CENTER.map((v) => v * T + '.0')),
   'TREES = ' + list(treeRows),
+  'SNOW = ' + list(REGION_MAP.flatMap((row, i) => row.flatMap((name, c) => (name === 'winter'
+    ? [spot({ at: [c, 4 - i] }, [0, 0])] : [])))) + ' -- middles of the snowy cells',
+  'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { SIZE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = 88; y >= -92; y -= 2) {
