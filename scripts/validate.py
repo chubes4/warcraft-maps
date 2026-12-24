@@ -23,7 +23,7 @@ def known(path):
     path = path.lower()
     return path in text or re.sub(r'\d\.mdl$', '', path) + '"' in text # numbered variations
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
-num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int'}
+num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int'}
 lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
 for typ, meta, base in (('units', um, U), ('upgrades', qm, Q), ('abilities', am, A)):
     for tab in o[typ].values():

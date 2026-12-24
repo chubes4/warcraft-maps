@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (not yet confirmed to load in Warcraft III)
 ### Basics
-- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc or Draenei.
+- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
 - Start with 2500 gold, 500 lumber, five workers, one Builder and a free first hero.
 - Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
@@ -35,7 +35,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eleven kinds, most with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
   - Every race: single shot, siege, splash, slowing, anti-air and melee, with the race's own models, missiles and strengths.
   - Every race also has one special attack tower and one support tower with auras. Support towers reveal invisible enemies.
-  - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts.
+  - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.
   - Ideas from Green TD, for every race: multishot towers (2, 4 or 6 extra targets), gold towers (kills nearby pay 25, 50 or 100% more; only the best one counts) and a Research tower.
   - Tower research applies to all of a player's towers: damage (about +10% a level, 100 levels, not for ability damage), health (+10%, 100 levels) and attack speed (+5%, 10 levels).
@@ -53,19 +53,20 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Fel Warlord (Cleave, Howl of Terror, War Stomp, Avatar), Blood Warlock (Life Drain, Soul Burn, Rain of Fire, Inferno), Wolf Rider (Net, Rending Throw, Critical Strike, Blood Pack).
 - They research the same Orc upgrades.
-### Naga, Murloc, Draenei
+### Naga, Murloc, Draenei, Pandaren
 - All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)
 - One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
 - Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.
 - Murloc: cheap, weak and fast to train, most cost 1 food. No flyers; Spitters hit air. Heroes: Murloc Chieftain, Night Stalker, Tide Shaman.
 - Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.
+- Pandaren: balanced and sturdy, strong with buffs. Bamboo Guard, Keg Tosser, Firework Cart, Mistweaver, Brewmaster Adept, Ember Dancer, Stone Guardian and the Jade Dragon flyer. Heroes: Brewmaster (the game's own spells), Ember Monk, Mist Sage. The game has no Pandaren buildings, so they use neutral ones, such as the Tavern as town hall.
 - The game has only two Murloc and three Draenei building models, so some buildings share one, told apart by size and tint.
 
 ## Planned
 - Matt will say more about walls.
 - Blood Orc building models and researches of their own.
 - Tier 2 upgrade for shops, tied to the main base tier. Blood Orcs have no shop yet.
-- Shops for Naga, Murlocs and Draenei. Imported building models, with the creator's permission.
+- Shops for Naga, Murlocs, Draenei and Pandaren. Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.
 
 ## Open

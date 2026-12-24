@@ -15,7 +15,7 @@ for f in glob.glob(ref + '/ap/gamedata/2_0/enus-strings/units/*abilitystrings.tx
     body = open(f, encoding='utf-8-sig', errors='replace').read()
     for m in re.finditer(r'^\[(\w{4})\]\s*$(.*?)(?=^\[|\Z)', body, re.M | re.S):
         n = re.search(r'^Name=(.*)$', m[2], re.M)
-        if n: strings[m[1]] = n[1].strip()
+        if n: strings[m[1]] = n[1].strip().strip('"')
 abilities = {}
 for m in re.finditer(r'^\[(\w{4})\]$(.*?)(?=^\[|\Z)', text, re.M | re.S):
     abilities[m[1]] = dict(re.findall(r'^(\w+) = (\{.*?\}|.*?)$', m[2], re.M | re.S))
@@ -25,6 +25,7 @@ for h in 'Hamg Hmkg Hpal Hblm Obla Ofar Otch Oshd Edem Ekee Emoo Ewar Udea Udre 
     ids |= set(re.search(r'^heroAbilList = "(.*)"$', body, re.M)[1].split(','))
 ids |= set('ANca ANht AOws AHav ANdr ANso ANrf AUin AOcr AEsh'.split()) # Blood Orc heroes
 ids |= set('ANfl ANfa ANms ANto'.split()) # Naga Sea Witch
+ids |= set('ANbf ANdh ANdb ANef'.split()) # Pandaren Brewmaster
 CAPS = {('AHbh', 'DataA'): 60, ('AOcr', 'DataA'): 60, ('ANdb', 'DataA'): 60, ('AOmi', 'DataA'): 6, ('AOcl', 'DataB'): 20, ('AOhw', 'DataB'): 20,
         ('AHbz', 'DataA'): 15, ('ANrf', 'DataA'): 15}
 FREE = {'AEar', 'AEah'} # damage auras may pass 75%
@@ -98,6 +99,9 @@ for i in sorted(ids):
             kind = 'int' if isinstance(v[-1], float) else 'string'
             for n in range(old + 1, top + 1):
                 mods.append({'id': mid, 'type': kind, 'level': n, 'column': column, 'value': int(v[-1]) if kind == 'int' else v[-1]})
+    if i == 'ANef': # the game has stronger versions of all three pandaren
+        for m in mods:
+            if m['id'] == 'Nef1' and m['level'] >= 4: m['value'] = 'npn4,npn5,npn6'
     out[i] = mods
 json.dump(out, open(f'maps/{name}/hero-spells.json', 'w'), separators=(',', ':'))
 for i in sorted(out):

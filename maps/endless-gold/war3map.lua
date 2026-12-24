@@ -23,6 +23,7 @@ RACES = {
   { name = "Naga", key = "A", hall = "oNh1", worker = "oN00", builder = "h0NB" },
   { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00", builder = "h0MB" },
   { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00", builder = "h0DB" },
+  { name = "Pandaren", key = "P", hall = "oPh1", worker = "oP00", builder = "h0PB" },
 }
 
 mode = nil

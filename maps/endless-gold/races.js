@@ -1,4 +1,4 @@
-// Naga, Murloc and Draenei. Units keep their own game model, sound and missile through `base`.
+// Naga, Murloc, Draenei and Pandaren. Units keep their own game model, sound and missile through `base`.
 // Every number that matters is set here, because the originals are creeps and campaign units.
 // Buildings are copies of Orc ones (so halls, altars and footprints work) wearing each race's own models.
 const icon = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
@@ -110,6 +110,42 @@ const RACES = [
         missile: 'FarseerMissile\\FarseerMissile', speed: 300, abilities: 'AEer,AHbn,AEah,AEsf', tip: 'Caster. Entangling Roots, Banish, Thorns Aura and Starfall.' },
     ],
   },
+  {
+    name: 'Pandaren', code: 'P', sound: 'Furbolg',
+    worker: { name: 'Red Panda Farmhand', model: UNITS + 'creeps\\FurbolgPanda\\FurbolgPanda', icon: 'FurbolgPanda', scale: 0.7 },
+    farm: { name: 'Rice Granary', gold: 110, lumber: 25, health: 600 },
+    weapons: ['Tempered Staves', 'PandarenWeaponUp'], armor: ['Padded Robes', 'PandarenArmorUp'],
+    buildings: {
+      hall: [['Brewhouse', 'Great Brewhouse', 'Grand Brewhouse'], OTHER + 'Tavern\\Tavern', 'Tavern', 1.15],
+      barracks: ['Training Hall', OTHER + 'Mercenary\\Mercenary', 'MercenaryCamp', 0.75],
+      forge: ['Cooperage', OTHER + 'Merchant\\Merchant', 'Merchant', 0.8, [255, 200, 150]],
+      altar: ['Fountain of Ancestors', OTHER + 'FountainOfLife\\FountainOfHealth', 'FountainOfLife', 0.7, [170, 255, 200]],
+      farm: ['Rice Granary', OTHER + 'GrainWarehouse\\GrainWarehouse', 'GenericHumanBuilding', 0.6],
+      lodge: ['Mist Temple', OTHER + 'ArcaneObservatory\\ArcaneObservatory', 'ArcaneObservatory', 0.6, [170, 255, 210]],
+      elite: ['Jade Roost', OTHER + 'DragonBuildingGreen\\DragonBuildingGreen', 'GreenDragonRoost', 1.2],
+    },
+    research: { barracks: [], lodge: [], elite: [] },
+    units: [
+      { at: 'barracks', base: 'nfrp', name: 'Bamboo Guard', key: 'G', gold: 165, lumber: 0, food: 2, time: 21, hp: 540, armor: 2, plus: 13, sides: 3, scale: 0.95, tip: 'Sturdy melee fighter.' },
+      { at: 'barracks', base: 'npn2', name: 'Keg Tosser', key: 'K', gold: 195, lumber: 25, food: 2, time: 24, hp: 400, armor: 0, plus: 16, sides: 5, attack: 'pierce', range: 500, cooldown: 1.6, speed: 270,
+        model: CREEP + 'PandarenBrewmaster\\PandarenBrewmaster', icon: 'PandarenBrewmaster', missile: 'BrewmasterMissile\\BrewmasterMissile', sound: 'PandarenBrewmaster', scale: 0.65, defense: 'medium', abilities: '', tip: 'Throws kegs. Hits ground and air.' },
+      { at: 'barracks', base: 'ebal', name: 'Firework Cart', key: 'F', gold: 225, lumber: 60, food: 3, time: 40, hp: 340, armor: 1, plus: 46, sides: 12, missile: 'RocketMissile\\RocketMissile', abilities: '', needs: 'FORGE,TWN2', tip: 'Very long range siege weapon. Strong against buildings.' },
+      { at: 'lodge', base: 'npn2', name: 'Mistweaver', key: 'M', gold: 150, lumber: 25, food: 2, time: 26, hp: 360, armor: 0, plus: 9, sides: 3, attack: 'magic', speed: 270, scale: 0.65, defense: 'none', abilities: 'Anh1', tip: 'Healer. Hits ground and air.' },
+      { at: 'lodge', base: 'npn2', name: 'Brewmaster Adept', key: 'B', gold: 190, lumber: 40, food: 3, time: 30, hp: 450, armor: 1, plus: 13, sides: 4, attack: 'magic', speed: 270,
+        model: CREEP + 'PandarenBrewmaster\\PandarenBrewmaster', icon: 'StrongDrink', missile: 'BrewmasterMissile\\BrewmasterMissile', sound: 'PandarenBrewmaster', scale: 0.75, tint: [150, 255, 180], defense: 'none', abilities: 'ACbl,ACif', tip: 'Caster. Strong brews: Bloodlust and Inner Fire.' },
+      { at: 'lodge', base: 'npn1', name: 'Ember Dancer', key: 'E', gold: 240, lumber: 45, food: 3, time: 30, hp: 620, armor: 1, plus: 21, sides: 6, scale: 0.7, abilities: 'Apig', tip: 'Melee fighter. Burns enemies around it.' },
+      { at: 'elite', base: 'npn3', name: 'Stone Guardian', key: 'S', gold: 370, lumber: 100, food: 5, time: 45, hp: 1350, armor: 5, plus: 29, sides: 7, scale: 0.9, abilities: 'ANta,ACpv', tip: 'Heavy tank. Taunts enemies and pounds the ground.' },
+      { at: 'elite', base: 'ngdk', name: 'Jade Dragon', key: 'J', gold: 430, lumber: 130, food: 5, time: 48, hp: 900, armor: 2, plus: 36, sides: 8, speed: 320, scale: 0.9, targets: 'ground,structure,debris,air,item,ward', tip: 'Heavy flyer. Hits ground and air.' },
+    ],
+    heroes: [
+      { id: 'O0PB', base: 'Otch', name: 'Brewmaster', proper: 'Master Tao Goldpaw', key: 'B', model: CREEP + 'PandarenBrewmaster\\PandarenBrewmaster', icon: 'PandarenBrewmaster', scale: 1, sound: 'PandarenBrewmaster',
+        speed: 290, abilities: 'ANbf,ANdh,ANdb,ANef', tip: 'Melee tank. Breath of Fire, Drunken Haze, Drunken Brawler and Storm, Earth, And Fire.' },
+      { id: 'O0PE', base: 'Obla', name: 'Ember Monk', proper: 'Lian of the Embers', key: 'E', model: CREEP + 'FirePandarenBrewmaster\\FirePandarenBrewmaster', icon: 'FireBrewmaster', scale: 1.05, sound: 'FirePandarenBrewmaster',
+        speed: 320, abilities: 'AHfs,AEbl,AOcr,AHpx', tip: 'Fast fighter. Flame Strike, Blink, Critical Strike and Phoenix.' },
+      { id: 'O0PM', base: 'Ofar', name: 'Mist Sage', proper: 'Sage Mei Stillwater', key: 'M', model: CREEP + 'StormPandarenBrewmaster\\StormPandarenBrewmaster', icon: 'StormBrewmaster', scale: 1, sound: 'StormPandarenBrewmaster',
+        missile: 'FarseerMissile\\FarseerMissile', speed: 300, abilities: 'AOhw,AHbn,AHab,ANto', tip: 'Support caster. Healing Wave, Banish, Brilliance Aura and Tornado.' },
+    ],
+  },
 ]
 
 const buildingId = (r, part) => `o${r.code}${part}`
@@ -158,6 +194,10 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
           int('ua1b', u.plus), int('ua1d', 1), int('ua1s', u.sides), ...(u.attack ? [str('ua1t', u.attack)] : u.base === 'nnrg' ? [str('ua1t', 'normal')] : []),
           ...(u.range ? [int('ua1r', u.range), unreal('uacq', u.range)] : []), ...(u.cooldown ? [unreal('ua1c', u.cooldown)] : []),
           ...(u.scale ? [real('usca', u.scale)] : []), ...(u.abilities === undefined ? [str('uabi', '')] : [str('uabi', u.abilities)]),
+          ...(u.model ? [str('umdl', u.model)] : []), ...(u.icon ? [str('uico', icon(u.icon))] : []), ...(u.sound ? [str('usnd', u.sound)] : []),
+          ...(u.missile ? [str('ua1m', `Abilities\\Weapons\\${u.missile}.mdl`)] : []), ...(u.defense ? [str('udty', u.defense)] : []),
+          ...(u.tint ? [int('uclr', u.tint[0]), int('uclg', u.tint[1]), int('uclb', u.tint[2])] : []),
+          ...(u.targets ? [int('uaen', 1), str('ua1g', u.targets)] : []), // one attack for both ground and air
           str('upgr', [weaponsId(r), armorId(r), u.extraUpgrades].filter(Boolean).join(',')),
         ]
       })

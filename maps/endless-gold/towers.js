@@ -54,6 +54,9 @@ const chill = slowAura('Chilling Air', [0, 0.1, 0.15])
 const barrage = (damage, extra, range, missile) => recipe('Aroc', 'Multishot', 'BTNImprovedBows', (n) => `Every attack also shoots up to ${extra[n]} enemies nearby for ${damage} damage each.`,
   (n) => [['unreal', 'Efk1', 1, damage], ['unreal', 'Efk2', 2, damage * extra[n]], ['int', 'Efk3', 3, extra[n]]],
   () => [['unreal', 'aare', range], ['string', 'atar', 'ground,air,structure,enemy,neutral'], ['string', 'amat', missile], ['int', 'amsp', 1500]])
+const kindle = (name, art, step, blast) => recipe('ANic', name, art, (n) => `Every hit in a row on the same enemy deals ${step[n]} more damage. Enemies that die burning explode for ${blast[n]}.`,
+  (n) => [['unreal', 'Nic1', 1, step[n]], ['unreal', 'Nic2', 2, blast[n]], ['unreal', 'Nic3', 3, 100], ['unreal', 'Nic4', 4, blast[n] / 2], ['unreal', 'Nic5', 5, 180], ['unreal', 'Nic6', 6, 0.2]],
+  () => [['int', 'aher', 0], ['int', 'alev', 1], ['unreal', 'adur', 4], ['unreal', 'ahdu', 4]])
 const feedback = recipe('Afbk', 'Feedback', 'BTNManaBurn', (n) => `Burns ${[20, 45, 90, 250][n]} mana per hit, dealing that much damage. Extra damage to summoned units.`,
   (n) => [['unreal', 'fbk1', 1, [20, 45, 90, 250][n]], ['unreal', 'fbk3', 3, [8, 18, 36, 100][n]], ['unreal', 'fbk5', 5, [20, 50, 110, 300][n]]])
 
@@ -69,7 +72,11 @@ const tidal = [B + 'naga\\TidalGuardian\\TidalGuardian', 1, 85], coral = [B + 'n
 const murloc = [O + 'MurlocHut0\\MurlocHut0', 0.6, 80], murlocTall = [O + 'MurlocHut1\\MurlocHut1', 0.65, 80]
 const hut = [O + 'DraneiHut0\\DraneiHut0', 0.5, 80], hutTall = [O + 'DraneiHut1\\DraneiHut1', 0.5, 80], chieftain = [O + 'ChieftainHut\\ChieftainHut', 0.5, 100]
 
+const pagoda = [O + 'MageTower\\MageTower', 0.5, 150], stand = [O + 'FruitStand\\FruitStand', 0.9, 70]
+const camp = [O + 'Mercenary\\Mercenary', 0.4, 70], observatory = [O + 'ArcaneObservatory\\ArcaneObservatory', 0.4, 150]
+
 const M = {
+  keg: W + 'BrewmasterMissile\\BrewmasterMissile.mdl', rocket: W + 'RocketMissile\\RocketMissile.mdl',
   arrow: W + 'GuardTowerMissile\\GuardTowerMissile.mdl', cannon: W + 'CannonTowerMissile\\CannonTowerMissile.mdl', boulder: W + 'catapult\\catapultmissile.mdl',
   root: W + 'AncientProtectorMissile\\AncientProtectorMissile.mdl', fire: W + 'FireBallMissile\\FireBallMissile.mdl', dragon: W + 'RedDragonBreath\\RedDragonMissile.mdl',
   frost: W + 'ZigguratFrostMissile\\ZigguratFrostMissile.mdl', lich: W + 'LichMissile\\LichMissile.mdl', bolt: W + 'FarseerMissile\\FarseerMissile.mdl', spirit: W + 'ZigguratMissile\\ZigguratMissile.mdl',
@@ -159,6 +166,14 @@ const TOWERS = [
     final: 'Light of Argus',
     special: special('D', 'BTNEnergyTower', { damage: 95, sides: 20, cooldown: 2.2, range: 1100, tip: 'Slow, heavy shots from far away.' }), specialAbilities: [crit('Focus', [20, 25, 30, 35], [2, 2.5, 3, 4])],
     support: support('BTNDevotion'), auras: [armor('Light of the Naaru', [2, 4, 7]), heal('Holy Radiance', [0.005, 0.01, 0.015])] },
+  { code: 'P', worker: 'oP00', builder: 'h0PB', race: 'Pandaren', damage: 1.05, price: 1.05, health: 1.1, slow: slow('Strong Drink', 'BTNStrongDrink', [0.25, 0.35, 0.45]),
+    trait: kindle('Burning Brew', 'BTNIncinerate', [0, 1, 3], [0, 20, 50]), base: ['Garden Post', stand, DARK],
+    looks: [['Keg Tower', pagoda, NONE, M.keg], ['Firework Mortar', defense('second'), GREEN, M.rocket], ['Dragon Breath Tower', defense('third'), GREEN, M.dragon], ['Strong Drink Stand', stand, BLUE, M.keg],
+      ['Kite Cutter Tower', pagoda, BLUE, M.rocket], ['Sparring Post', camp, NONE], ['Firecracker Tower', pagoda, RED, M.rocket], ['Tea House', observatory, GREEN, M.moon],
+      ['Hundred Kegs Tower', pagoda, GOLD, M.keg], ['Market Stall', stand, GOLD, M.keg], ['Scroll Library', observatory, PURPLE]],
+    final: 'Celestial Fireworks',
+    special: special('D', 'BTNFlare', { damage: 9, sides: 2, cooldown: 0.25, speed: 1800, tip: 'Never stops firing.' }), specialAbilities: [slow('Dazzle', 'BTNFlare', [0.1, 0.15, 0.2, 0.3], [0, 0, 0, 0])],
+    support: support('BTNTavern'), auras: [haste('Festival Spirit', [0.08, 0.15, 0.25]), heal('Soothing Tea', [0.005, 0.01, 0.015])] },
 ]
 
 const baseId = (r) => `t${r.code}00`
@@ -178,7 +193,7 @@ function build({ str, int, real, unreal, label, button }) {
         str('anam', ab.name), int('abpx', x), int('abpy', 2), str('aart', icon(ab.art)), str('areq', ''),
         str('atp1', ab.name, 1), str('aub1', ab.tip(n), 1),
         ...ab.data(n).map(([type, field, column, value]) => ({ id: field, type, level: 1, column, value })),
-        ...ab.extra(n).map(([type, field, value]) => ({ id: field, type, level: ['amat', 'amsp'].includes(field) ? 0 : 1, column: 0, value })),
+        ...ab.extra(n).map(([type, field, value]) => ({ id: field, type, level: ['amat', 'amsp', 'aher', 'alev'].includes(field) ? 0 : 1, column: 0, value })),
       ]
       return id
     }
