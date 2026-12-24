@@ -68,7 +68,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Imported custom skins, and wall styles per race.
 
 ## Open
-- Chubes asks for "actual units to fight back": is the barracks army enough, or should summons be controllable?
+- Chubes asked for "actual units to fight back". Summons stay automatic (Chubes, decided). Is the barracks army enough, or add a mercenary camp that sells controllable units for gold? (proposed)
 - Does the latest map load in Warcraft III?
 - Are four mines right for the shared co-op base? Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
