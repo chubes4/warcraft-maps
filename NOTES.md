@@ -51,3 +51,4 @@
 - `SPELLS` in `war3map.lua` lists the spells the script casts for units nobody controls. Add a line when a new unit gets an active spell.
 - Our own models: `scripts/models/kit.js` builds .mdx files from shapes in code (version 800, checked with a sanity test on save), `scripts/models/textures.js` draws textures, `scripts/models/preview.js` renders ours and the game's own to a PNG. Blood Orc walls are in `maps/endless-gold/walls.js`; see them with `node scripts/preview-walls.js out.png [close]`. Not proven in game.
 - The parser in `mdx-m3-viewer-th` cannot read the game's current models (version 1800), only older versions such as ours. `preview.js` has its own reader.
+- `node scripts/preview-gates.js <folder>` draws walls and gates of every race at all levels, closed and open. `preview.js` poses a model when given a time. The game only uses animation keys inside the current sequence.

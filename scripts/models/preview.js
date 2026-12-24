@@ -1,7 +1,8 @@
 // Draws models to a PNG, roughly as the game's camera sees them. Reads our models and the game's own.
 // const { scene, png, game } = require('./models/preview')
 // scene([{ model: bytes, textures: { path: { size, rgb } }, at: [x, y], yaw: 270, scale: 1 }], { eye, look, width, height })
-// It shows the first pose, without shadows. Whether a model works in the game only the game can tell.
+// A thing with a time (in the model's own frames) is posed by its animations then; without one it shows the raw shape.
+// No shadows or particles. Whether a model works in the game only the game can tell.
 const zlib = require('zlib'), fs = require('fs'), os = require('os'), path = require('path')
 const { parsers } = require('mdx-m3-viewer-th')
 const CDN = 'https://cdn.hiveworkshop.com/assets/wc3/war3.w3mod/'
@@ -28,7 +29,8 @@ async function gameTexture(file) {
 }
 
 // Parts of a model: corners, normals, texture places, triangles, and how each is painted. Works for all versions.
-function read(b) {
+function read(b, time) {
+  const pose = time === undefined ? null : posed(b, time)
   const parts = [], textures = [], materials = []
   const version = b.readUInt32LE(12)
   for (let i = 4; i + 8 <= b.length;) {
@@ -49,13 +51,77 @@ function read(b) {
           return Array.from({ length: b.readUInt32LE(at + 4) * each }, (_, n) => b[reader](at + 8 + n * width))
         }
         const mats = b.indexOf('MATS', g), count = b.readUInt32LE(mats + 4)
-        parts.push({ version, points: list('VRTX', 3, 'readFloatLE', 4), normals: list('NRMS', 3, 'readFloatLE', 4), faces: list('PVTX', 1, 'readUInt16LE', 2),
+        const groups = list('GNDX', 1, 'readUInt8', 1), sizes = list('MTGC', 1, 'readUInt32LE', 4), nodes = list('MATS', 1, 'readUInt32LE', 4)
+        parts.push({ version, bones: groups.map((n) => { const first = sizes.slice(0, n).reduce((q, v) => q + v, 0); return nodes.slice(first, first + sizes[n]) }), points: list('VRTX', 3, 'readFloatLE', 4), normals: list('NRMS', 3, 'readFloatLE', 4), faces: list('PVTX', 1, 'readUInt16LE', 2),
           uvs: list('UVBS', 2, 'readFloatLE', 4), material: b.readUInt32LE(mats + 8 + count * 4) })
       }
     }
     i = end
   }
-  return parts.map((p) => ({ ...p, look: materials[p.material], texture: textures[materials[p.material].texture] }))
+  if (pose) {
+    parts.forEach((p, n) => {
+      p.hidden = pose.hidden.has(n)
+      const move = (list, turnOnly) => p.bones.flatMap((bones, i) => {
+        const all = bones.map((id) => pose.place(id, list.slice(i * 3, i * 3 + 3), turnOnly))
+        return [0, 1, 2].map((c) => all.reduce((q, v) => q + v[c], 0) / all.length)
+      })
+      p.points = move(p.points, false)
+      p.normals = move(p.normals, true)
+    })
+  }
+  return parts.filter((p) => !p.hidden).map((p) => ({ ...p, look: materials[p.material], texture: textures[materials[p.material].texture] }))
+}
+
+// Where the bones of a model are at a time, and which parts have faded out. Curves are drawn as straight lines.
+function posed(b, time) {
+  // Only keys inside the animation being played count. A part without any stays as it was built.
+  const range = [time, time], sequences = b.indexOf('SEQS')
+  for (let p = sequences + 8; p < sequences + 8 + b.readUInt32LE(sequences + 4); p += 132) {
+    const [first, last] = [b.readUInt32LE(p + 80), b.readUInt32LE(p + 84)]
+    if (first <= time && time <= last) range.splice(0, 2, first, last)
+  }
+  const nodes = new Map(), pivots = [], hidden = new Set(), SIZE = { KGTR: 3, KGRT: 4, KGSC: 3, KGAO: 1 }
+  const track = (from, end, tag) => { // from is where the tracks start
+    const at = b.indexOf(tag, from)
+    if (at < 0 || at >= end) return null
+    const count = b.readUInt32LE(at + 4), kind = b.readUInt32LE(at + 8), n = SIZE[tag], step = 4 + n * 4 * (kind > 1 ? 3 : 1)
+    const keys = Array.from({ length: count }, (_, k) => ({ t: b.readInt32LE(at + 16 + k * step), v: Array.from({ length: n }, (_, c) => b.readFloatLE(at + 20 + k * step + c * 4)) })).filter((k) => k.t >= range[0] && k.t <= range[1])
+    const after = keys.findIndex((k) => k.t >= time)
+    if (after < 0) return keys.length ? keys[keys.length - 1].v : null
+    if (!after || keys[after].t === time) return keys[after].v
+    const p = keys[after - 1], q = keys[after], f = kind ? (time - p.t) / (q.t - p.t) : 0
+    const sign = n === 4 && p.v.reduce((sum, v, c) => sum + v * q.v[c], 0) < 0 ? -1 : 1 // the short way round
+    const v = p.v.map((x, c) => x + (q.v[c] * sign - x) * f)
+    return n === 4 ? unit(v) : v
+  }
+  for (let i = 4; i + 8 <= b.length;) {
+    const tag = b.toString('latin1', i, i + 4), from = i + 8, end = from + b.readUInt32LE(i + 4)
+    if (tag === 'PIVT') for (let p = from; p < end; p += 12) pivots.push([0, 4, 8].map((c) => b.readFloatLE(p + c)))
+    if (tag === 'BONE' || tag === 'HELP') {
+      for (let p = from; p < end;) {
+        const stop = p + b.readUInt32LE(p)
+        nodes.set(b.readInt32LE(p + 84), { parent: b.readInt32LE(p + 88), move: track(p + 96, stop, 'KGTR') || [0, 0, 0], turn: track(p + 96, stop, 'KGRT') || [0, 0, 0, 1], size: track(p + 96, stop, 'KGSC') || [1, 1, 1] })
+        p = stop + (tag === 'BONE' ? 8 : 0)
+      }
+    }
+    if (tag === 'GEOA') {
+      for (let p = from; p < end; p += b.readUInt32LE(p)) {
+        const alpha = track(p + 28, p + b.readUInt32LE(p), 'KGAO')
+        if ((alpha ? alpha[0] : b.readFloatLE(p + 4)) < 0.1) hidden.add(b.readInt32LE(p + 24))
+      }
+    }
+    i = end
+  }
+  const place = (id, point, turnOnly) => {
+    let p = point
+    for (let node = nodes.get(id); node; id = node.parent, node = nodes.get(id)) {
+      const pivot = pivots[id] || [0, 0, 0], q = node.turn, v = turnOnly ? p : p.map((x, c) => (x - pivot[c]) * node.size[c])
+      const t = cross(q, v).map((x) => x * 2), u = cross(q, t)
+      p = v.map((x, c) => x + q[3] * t[c] + u[c] + (turnOnly ? 0 : pivot[c] + node.move[c]))
+    }
+    return p
+  }
+  return { hidden, place }
 }
 
 function png(width, height, rgb) {
@@ -92,10 +158,10 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
   }
   const later = []
   let backwards = 0, faces = 0
-  for (const { model, textures = {}, at, yaw = 270, scale = 1 } of things) {
+  for (const { model, time, textures = {}, at, yaw = 270, scale = 1 } of things) {
     const c = Math.cos(yaw * Math.PI / 180) * scale, s = Math.sin(yaw * Math.PI / 180) * scale
     const turn = ([x, y, z]) => [x * c - y * s, x * s + y * c, z * scale]
-    for (const part of read(model)) {
+    for (const part of read(model, time)) {
       const own = part.texture && textures[part.texture.path]
       const picture = own ? { width: own.size, height: own.size, at: (i) => own.rgb[i], alpha: () => 255 } : part.texture.path ? await gameTexture(part.texture.path).then((t) => t && { ...t, at: (i) => [t.data[i * 4], t.data[i * 4 + 1], t.data[i * 4 + 2]], alpha: (i) => t.data[i * 4 + 3] }) : null
       const draw = (glow) => {
