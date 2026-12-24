@@ -31,10 +31,14 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
 ### Builder, towers, walls, gates
 - Builder: trained at every town hall tier, 100 gold, 1 food. Each race has its own, alike except for the towers it builds.
-- Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eight kinds, each with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
+- Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eleven kinds, most with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
   - Every race: single shot, siege, splash, slowing, anti-air and melee, with the race's own models, missiles and strengths.
   - Every race also has one special attack tower and one support tower with auras. Support towers reveal invisible enemies.
   - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts.
+  - Slowing towers also slow everything around them from tier 2.
+  - Ideas from Green TD, for every race: multishot towers (2, 4 or 6 extra targets), gold towers (kills nearby pay 25, 50 or 100% more; only the best one counts) and a Research tower.
+  - Tower research applies to all of a player's towers: damage (about +10% a level, 100 levels, not for ability damage), health (+10%, 100 levels) and attack speed (+5%, 10 levels).
+  - Idea from Wintermaul: each race's special tower has a huge final tier, about 5700 gold and 3200 lumber for Humans, needing a tier 3 hall. No limit on how many.
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
 - Walls 3x1 and 1x3, stubs 1x1, gates 3x1 and 1x3, in build squares. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.

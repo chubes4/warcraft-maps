@@ -334,6 +334,7 @@ const upgrades = {
     ...Object.fromEntries(Object.entries(TIERS).map(([id, needs]) => [id, needs.map((need, i) => str('greq', need, i + 1))])) },
   custom: {
     ...more.upgrades,
+    ...defenses.upgrades,
     [`${GOLD}:Rhlh`]: [
       ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),
       str('gef1', 'rmin'), unreal('gba1', 5), unreal('gmo1', 5),
@@ -417,6 +418,7 @@ const abilities = {
 
 const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
 const lua = [
+  towers.lua,
   `SENDS = { ${SENDS.map((s, i) => `{ id = "${sendId(i)}", income = ${s.income}, lumber = ${s.lumber} }`).join(', ')} }`,
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
   `REPAIR = '${REPAIR}'`,

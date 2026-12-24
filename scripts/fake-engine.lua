@@ -59,6 +59,7 @@ function impl.CreateUnit(p, t, x, y)
   return u
 end
 function impl.GetUnitState(u, s) return s == UNIT_STATE_MAX_LIFE and u.maxLife or u.life end
+function impl.GetWidgetLife(u) return u.life end
 function impl.SetUnitState(u, s, v) if s == UNIT_STATE_LIFE then u.life = v end end
 function impl.BlzGetUnitMaxHP(u) return u.maxLife end
 function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end

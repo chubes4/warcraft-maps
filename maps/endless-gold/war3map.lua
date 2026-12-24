@@ -608,6 +608,8 @@ end
 
 -- Gold for kills
 
+goldTowers = {}
+
 function creepBounty(n)
   return 3 + math.floor(n / 3)
 end
@@ -615,6 +617,24 @@ end
 -- Summoned units pay a bonus on top: a fifth of their lumber price.
 function summonBounty(n, lumber)
   return creepBounty(n) + math.floor(lumber / 5)
+end
+
+-- Your best gold tower near a kill adds a share, at least 1.
+function goldTowerBonus(id, x, y, gold)
+  local best, g = 0, CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, 1000.0, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    local t = goldTowers[GetUnitTypeId(u)]
+    if t and GetPlayerId(GetOwningPlayer(u)) == id and GetWidgetLife(u) > 0.4 then
+      local dx, dy = GetUnitX(u) - x, GetUnitY(u) - y
+      if dx * dx + dy * dy <= t[1] * t[1] then best = math.max(best, t[2]) end
+    end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return best > 0 and math.max(1, math.floor(gold * best / 100)) or 0
 end
 
 function onKill()
@@ -625,6 +645,7 @@ function onKill()
   local id = GetPlayerId(GetOwningPlayer(killer))
   if id == 3 or id == 4 then id = id - 3 end -- kills by summoned units pay their summoner
   if id > 1 or not IsUnitEnemy(u, Player(id)) then return end
+  gold = gold + goldTowerBonus(id, GetUnitX(u), GetUnitY(u), gold)
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
   local tag = CreateTextTag()
@@ -638,6 +659,7 @@ function onKill()
 end
 
 function startBounty()
+  for name, t in pairs(GOLD_TOWERS) do goldTowers[FourCC(name)] = t end
   local died = CreateTrigger()
   for id = 2, 4 do TriggerRegisterPlayerUnitEvent(died, Player(id), EVENT_PLAYER_UNIT_DEATH, nil) end
   TriggerAddAction(died, safe(onKill))

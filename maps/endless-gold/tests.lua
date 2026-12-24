@@ -297,6 +297,11 @@ return {
     before = gold(0); kill(owned(2)[2]); assert(gold(0) == before, "no killer, no gold")
     kill(owned(2)[3], CreateUnit(Player(3), "nS01", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "summoner is paid for its units' kills")
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
+    local function near(name, x, i) local c = owned(2)[i]; c.x, c.y = 5000, 5000; return c, CreateUnit(Player(1), name, 5000 + x, 5000, 0) end
+    local c, mint = near("tOa3", 900, 4)
+    before = gold(1); kill(c, tower); assert(gold(1) == before + 2 * creepBounty(1), "tier 3 gold tower doubles it")
+    RemoveUnit(mint); c = near("tOa1", 900, 5)
+    before = gold(1); kill(c, tower); assert(gold(1) == before + creepBounty(1), "out of a tier 1 gold tower's reach")
   end,
 
   ["co-op summons march on the king and pay income"] = function()
