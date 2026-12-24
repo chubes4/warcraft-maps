@@ -13,8 +13,8 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "fengari": "^0.1.5",
     "mdx-m3-viewer-th": "^5.13.4",
+    "wasmoon": "^1.16.0",
     "wc3maptranslator": "^5.0.0"
   },
   "private": true

@@ -1,9 +1,9 @@
 // Usage: node scripts/check.js <map folder name>
-// Reads the built .w3x back, then plays the map's tests.lua in a fake engine on Lua 5.3.
+// Reads the built .w3x back, then plays the map's tests.lua in a fake engine on real Lua (WebAssembly).
 const fs = require('fs')
 const path = require('path')
 const assert = require('assert')
-const { lua, lauxlib, lualib, to_luastring } = require('fengari')
+const { LuaFactory } = require('wasmoon')
 const { InfoTranslator, TerrainTranslator, UnitsTranslator, DoodadsTranslator, ObjectsTranslator } = require('wc3maptranslator')
 const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').default
 
@@ -54,13 +54,16 @@ const globals = api.globals.map((n) => `G["${n}"] = "${n}"`).join('\n')
 const engine = fs.readFileSync(path.join(__dirname, 'fake-engine.lua'), 'utf8')
 const tests = fs.readFileSync(path.join(dir, 'tests.lua'), 'utf8')
 
-function runLua(chunks) {
-  const L = lauxlib.luaL_newstate()
-  lualib.luaL_openlibs(L)
-  for (const chunk of chunks) {
-    if (lauxlib.luaL_dostring(L, to_luastring(chunk))) throw new Error(lua.lua_tojsstring(L, -1))
+const factory = new LuaFactory()
+async function runLua(chunks) {
+  const lua = await factory.createEngine()
+  try {
+    let result
+    for (const chunk of chunks) result = lua.doStringSync(chunk)
+    return result || ''
+  } finally {
+    lua.global.close()
   }
-  return lua.lua_isstring(L, -1) ? lua.lua_tojsstring(L, -1) : ''
 }
 
 const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27',
@@ -69,9 +72,13 @@ const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27',
   'setmetatable(_G, { __index = function(_, k) if not NIL_GLOBALS[k] then error("unknown global " .. tostring(k), 2) end end })',
   script]
 const load = `TESTS = (function() ${tests}\nend)()`
-const names = runLua([...setup, load,
-  'local n = {}; for k in pairs(TESTS) do n[#n + 1] = k end; table.sort(n); return table.concat(n, "\\n")'])
-for (const name of names.split('\n')) {
-  runLua([...setup, load, `TESTS[ [[${name}]] ]()`])
-  console.log(`ok: ${name}`)
+async function main() {
+  const names = await runLua([...setup, load,
+    'local n = {}; for k in pairs(TESTS) do n[#n + 1] = k end; table.sort(n); return table.concat(n, "\\n")'])
+  for (const name of names.split('\n')) {
+    const start = Date.now()
+    await runLua([...setup, load, `TESTS[ [[${name}]] ]()`])
+    console.log(`ok: ${name} (${Date.now() - start} ms)`)
+  }
 }
+main().catch((e) => { console.error(e); process.exit(1) })
