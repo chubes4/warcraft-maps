@@ -13,7 +13,7 @@ LOOK_TIME = 4.0 -- how long you see a base before the question comes back
 CREEP_XP = 0.5 -- extra hero experience on top of the normal amount
 SUMMON_XP = 1.0
 TREE_LIFE = 1000000.0
-MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 50 each
+MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
 WAVE_INCOME = 10 -- income grows this much each round
@@ -695,7 +695,7 @@ function spawnWave()
   wave = wave + 1
   pushAttackers()
   local slot, marching = 0, {}
-  local most = math.min(50, MAX_WAVE_UNITS // math.max(1, #standing()))
+  local most = math.min(100, MAX_WAVE_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do marching[a.target] = (marching[a.target] or 0) + 1 end
   releaseSummons()
   for _, id in ipairs(standing()) do
@@ -975,8 +975,8 @@ end
 
 function whereIs(base)
   local x, y = middleOf(base)
-  local ns = y > 2600.0 and "north" or y < -2600.0 and "south" or ""
-  local ew = x > 2600.0 and "east" or x < -2600.0 and "west" or ""
+  local ns = y > 3400.0 and "north" or y < -3400.0 and "south" or ""
+  local ew = x > 3400.0 and "east" or x < -3400.0 and "west" or ""
   if ns == "" and ew == "" then return "center" end
   return ns .. (ns ~= "" and ew ~= "" and "-" or "") .. ew
 end
@@ -1066,10 +1066,10 @@ end
 
 function main()
   SetCameraBounds(
-    -11008.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -11520.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
-    11008.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 11008.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    -11008.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 11008.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    11008.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -11520.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+    -15104.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -15616.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
+    15104.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 15104.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
+    -15104.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 15104.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
+    15104.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -15616.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
   SetDayNightModels(
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl",
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")

@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
-- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
+- 1 to 8 players (Matt). Host picks co-op or versus, called 1v1 with two players. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
@@ -23,7 +23,9 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
-- 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right.
+- 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.
+- Every entrance has a raised platform (7 by 6 tiles) beside it for towers and ranged units, with a ramp on the inside. Ledge walls are 6 tiles thick (Matt).
+- The map is 256 by 256 tiles to make room for this.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
 ### Rounds, both modes
 - Creeps and summoned units spawn in the map center. First round at 4:00 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus summon income.
@@ -31,10 +33,12 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
 - Creeps pay 3 gold, +1 every three rounds. Summoned units also pay a fifth of their lumber price.
 ### Co-op
-- Both players share a double base with separate halls, workers, resources and races. One mine per player (Matt). Alone: a single base.
-- Endless until the enemy king dies. Lost when both players' buildings are gone; walls and gates do not count.
+- At most two players per base (Matt): a double base holds two, with separate halls, workers, resources and races. Anyone can take a base alone. One mine per player.
+- With more than two players the fortress has more health: x1.5 with 3, x4 with 8 (proposed). At most 200 creeps at once, shared evenly, never more than 100 per player.
+- Endless until the enemy king dies. Lost when all players' buildings are gone; walls and gates do not count.
 - King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
-### 1v1
+### Versus
+- Every player for themselves, one per base. The last one standing wins. Summons attack the next living player in line.
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Summoning House
 - Summons stay automatic, and there is no mercenary camp for now: the barracks army is enough (Chubes).

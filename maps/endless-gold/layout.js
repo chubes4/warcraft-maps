@@ -1,11 +1,13 @@
 // The ground plan: 12 single bases, 6 double bases, the enemy base top right and the spawn point in the center.
-// Everything is in tiles of 128 units. Bases sit in a 5 by 5 grid of cells, each 36 tiles wide.
+// Everything is in tiles of 128 units. Bases sit in a 5 by 5 grid of cells, each 48 tiles wide.
 // Trees ('T') and ledges ('#') ring each base and leave only its entrances open.
+// Beside each entrance stands a platform ('^') to defend from, with a ramp ('R' and 'r') on the inside.
 const assert = require('assert')
 
-const SIZE = 192
-const CELL = 36
-const RING = 3 // thickness of the tree or ledge ring
+const SIZE = 256
+const CELL = 48
+const RING = 6 // thickness of a ledge ring and of platforms
+const TREE_RING = 3
 const CENTER = [0, -2] // the playable area is 2 tiles off center
 
 // at: grid cell, column then row, counted from the bottom left.
@@ -21,10 +23,10 @@ const BASES = [
   { name: "Raven's Ledge", at: [1, 3], w: 12, h: 10, notch: [1, 1, 5, 4], sides: '###T', gates: [['s', -2, 4]],
     halls: [[0, 1]], mines: [[[-8, 3], [8, -2]]], groves: [[-5, 8, 5, 10]] },
   { name: 'Two Rivers Pass', at: [3, 1], w: 12, h: 11, cut: 4, sides: 'TT#T', gates: [['n', -6, 4], ['s', 3, 4]],
-    halls: [[0, 0]], mines: [[[-8, -1], [8, 1]]], groves: [[1, 9, 8, 11], [-7, -11, 0, -9]] },
-  { name: "Shepherd's Rest", at: [0, 1], w: 10, h: 10, sides: 'TT##', gates: [['e', 2, 4]],
-    halls: [[-1, -1]], mines: [[[-1, 7], [7, -4]]], groves: [[-7, -10, 3, -8]] },
-  { name: 'Broken Crown', at: [0, 3], w: 12, h: 12, cut: 6, sides: '#T##', gates: [['e', -2, 4], ['s', -2, 4]],
+    halls: [[0, 0]], mines: [[[-8, -1], [8, 1]]], groves: [[4, 7, 9, 11], [-9, -11, -3, -8]] },
+  { name: "Shepherd's Rest", at: [0, 1], w: 10, h: 10, sides: 'TT##', gates: [['e', 3, 4]],
+    halls: [[-1, -1]], mines: [[[-1, 7], [7, -5]]], groves: [[-7, -10, 3, -8]] },
+  { name: 'Broken Crown', at: [0, 3], w: 12, h: 12, cut: 6, sides: '#T##', gates: [['e', 1, 4], ['s', 1, 4]],
     halls: [[-1, 1]], mines: [[[-1, 9], [-9, 1]]], groves: [[3, 7, 8, 10], [-9, -8, -5, -5]] },
   { name: "Cutter's Yard", at: [1, 0], w: 12, h: 10, notch: [-1, 1, 6, 4], sides: 'TT#T', gates: [['n', 3, 4]],
     halls: [[1, -2]], mines: [[[-7, -2], [9, -4]]], groves: [[-4, -10, 6, -8]] },
@@ -40,7 +42,7 @@ const BASES = [
     halls: [[2, 0]], mines: [[[2, 8], [5, -8]]], groves: [[8, -4, 11, 5]] },
 
   { name: 'Kingsfork', at: [0, 0], w: 13, h: 12, cut: 3, sides: 'TT##', gates: [['n', -2, 4], ['e', 3, 4]],
-    halls: [[-5, 0], [5, 0]], mines: [[[-11, 5], [-5, -9]], [[11, -5], [5, -9]]], groves: [[-9, 9, -3, 12], [4, 9, 10, 12]] },
+    halls: [[-5, 0], [5, 0]], mines: [[[-11, 5], [-5, -9]], [[11, -5], [5, -9]]], groves: [[-9, 9, -3, 12], [4, 9, 10, 12], [1, -12, 9, -9]] },
   { name: 'Crossroads', at: [1, 1], w: 12, h: 12, sides: 'TTTT', gates: [['n', -2, 4], ['e', -2, 3], ['w', -2, 3]],
     halls: [[-5, -1], [5, -1]], mines: [[[-9, 6], [-10, -7]], [[9, 6], [10, -7]]], groves: [[-7, -12, -1, -9], [1, -12, 7, -9]] },
   { name: "Titan's Shelf", at: [0, 4], w: 12, h: 12, cut: 5, sides: '####', gates: [['e', -2, 4], ['s', -2, 4]],
@@ -49,10 +51,12 @@ const BASES = [
     halls: [[-4, -2], [6, -1]], mines: [[[-11, -5], [-4, -10]], [[11, 5], [8, -9]]], groves: [[5, 9, 11, 12], [0, -12, 5, -10]] },
   { name: 'Broadwater', at: [0, 2], w: 12, h: 13, cut: 2, sides: '#T#T', gates: [['e', -2, 5], ['n', 0, 3], ['s', 0, 3]],
     halls: [[-2, -6], [-2, 6]], mines: [[[6, -7], [-9, -10]], [[6, 7], [-9, 10]]], groves: [[-12, -5, -9, 5]] },
-  { name: 'Old Battlefield', at: [2, 0], w: 13, h: 11, cut: 4, sides: 'T##T', gates: [['n', 1, 4], ['w', 3, 3]],
+  { name: 'Old Battlefield', at: [2, 0], w: 13, h: 11, cut: 4, sides: 'T##T', gates: [['n', 1, 4], ['w', 4, 3]],
     halls: [[-5, 1], [5, 0]], mines: [[[-11, -4], [-4, 9]], [[11, 5], [5, -8]]], groves: [[-7, -11, 1, -9], [6, 8, 10, 11]] },
 ]
 const KING = { name: 'Enemy base', at: [4, 4], w: 9, h: 9, cut: 3, sides: '####', gates: [['s', -3, 6], ['w', -3, 6]], halls: [], mines: [], groves: [] }
+
+for (const b of BASES) b.mines = b.mines.map((spots) => spots.slice(0, 1)) // the second spots are spares
 
 const middle = ({ at }) => [(at[0] - 2) * CELL + CENTER[0], (at[1] - 2) * CELL + CENTER[1]]
 const grid = new Map() // 'x,y' to 'T' or '#'; anything else is open ground
@@ -99,15 +103,75 @@ for (const b of [...BASES, KING]) {
         if (b.groves.some(([x0, y0, x1, y1]) => dx >= x0 && dx < x1 && dy >= y0 && dy < y1)) grid.set(key(cx + dx, cy + dy), 'T')
         continue
       }
+      const kind = b.sides['nesw'.indexOf(sideOf(b, dx, dy))], thick = kind === 'T' ? TREE_RING : RING
       let near = false
-      for (let i = -RING; i <= RING; i++) for (let j = -RING; j <= RING; j++) near = near || inside(b, dx + i, dy + j)
-      if (near && !open.has(key(dx, dy))) grid.set(key(cx + dx, cy + dy), b.sides['nesw'.indexOf(sideOf(b, dx, dy))])
+      for (let i = -thick; i <= thick; i++) for (let j = -thick; j <= thick; j++) near = near || inside(b, dx + i, dy + j)
+      if (near && !open.has(key(dx, dy))) grid.set(key(cx + dx, cy + dy), kind)
     }
   }
 }
 
-// A map point rises when all four tiles around it are ledge. Ledge too thin to rise becomes trees.
-const raised = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].every(([i, j]) => grid.get(key(x + i, y + j)) === '#')
+// Platforms: 7 tiles along the wall and as deep as the ring. The outer tiles are the cliff, the rest is flat top.
+// along counts tiles beside the entrance, out counts tiles away from the base (-1 is the last row inside).
+const PLATFORM = 7
+const tileAt = (b, side, along, out) => ({ n: [along, b.h + out], s: [along, -b.h - 1 - out], e: [b.w + out, along], w: [-b.w - 1 - out, along] })[side]
+const ramps = new Set() // map points that belong to a ramp
+for (const b of [...BASES, KING]) {
+  b.platforms = []
+  if (b === KING) continue
+  const [cx, cy] = middle(b)
+  const gates = new Set(b.gates.flatMap((g) => gateTiles(b, g)).map(([x, y]) => key(x, y)))
+  const used = new Set([...b.halls, ...b.mines.flat()].flatMap(([x, y]) => [-2, -1, 0, 1].flatMap((i) => [-2, -1, 0, 1].map((j) => key(x + i, y + j)))))
+  const fits = (side, from, overGrove) => {
+    for (let a = from; a < from + PLATFORM; a++) {
+      for (let out = 0; out < RING; out++) {
+        const [x, y] = tileAt(b, side, a, out)
+        if (inside(b, x, y) || gates.has(key(x, y)) || used.has(key(x, y))) return false
+      }
+      if (a === from || a === from + PLATFORM - 1) continue
+      for (const out of [-1, -2]) { // the ramp and the ground in front of it
+        const [x, y] = tileAt(b, side, a, out)
+        if (!inside(b, x, y) || used.has(key(x, y)) || (!overGrove && grid.has(key(cx + x, cy + y)))) return false
+      }
+    }
+    return true
+  }
+  for (const [side, start, width] of b.gates) {
+    const options = [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap((k) => [start + width + k, start - PLATFORM - k])
+    const from = options.find((at) => fits(side, at)) ?? options.find((at) => fits(side, at, true))
+    if (from === undefined) continue // the checks below report it
+    b.platforms.push([side, from])
+    for (let i = 1; i < PLATFORM - 1; i++) { // cut a path through a grove in front of the ramp
+      for (let out = -4; out < 0; out++) {
+        const [x, y] = tileAt(b, side, from + i, out)
+        if (inside(b, x, y)) grid.delete(key(cx + x, cy + y))
+      }
+    }
+    for (let i = 0; i < PLATFORM; i++) {
+      for (let out = -1; out < RING; out++) {
+        const [x, y] = tileAt(b, side, from + i, out)
+        const slope = i >= 2 && i <= 4, edge = i === 0 || i === PLATFORM - 1
+        const rim = edge || out === 0 || out === RING - 1
+        used.add(key(x, y))
+        if (out === -1 && edge) continue
+        grid.set(key(cx + x, cy + y), out === -1 ? (slope ? 'r' : 'x') : out === 0 && slope ? 'R' : rim ? '#' : '^')
+      }
+    }
+    // A ramp is four points wide and three long: one high and two low.
+    for (let i = 2; i <= 5; i++) {
+      for (let out = -1; out <= 1; out++) {
+        const at = { n: [from + i, b.h + out], s: [from + i, -b.h - out], e: [b.w + out, from + i], w: [-b.w - out, from + i] }[side]
+        ramps.add(key(cx + at[0], cy + at[1]))
+      }
+    }
+  }
+}
+const isRamp = (x, y) => ramps.has(key(x, y))
+const WALKABLE = '^Rr'
+const blocks = (k) => grid.has(k) && !WALKABLE.includes(grid.get(k))
+
+// A map point rises when all four tiles around it are high. Ledge too thin to rise becomes trees.
+const raised = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].every(([i, j]) => '#^R'.includes(grid.get(key(x + i, y + j)) || '-'))
 for (let changed = true; changed;) {
   const thin = [...grid].filter(([k, v]) => {
     const [x, y] = point(k)
@@ -171,7 +235,7 @@ function flood(from, blocked) {
     const [x, y] = queue.pop()
     for (const [i, j] of STEPS) {
       const nx = x + i, ny = y + j, k = key(nx, ny)
-      if (nx < -90 || nx >= 90 || ny < -92 || ny >= 88 || seen.has(k) || grid.has(k) || blocked.has(k)) continue
+      if (nx < 6 - SIZE / 2 || nx >= SIZE / 2 - 6 || ny < 4 - SIZE / 2 || ny >= SIZE / 2 - 8 || seen.has(k) || blocks(k) || blocked.has(k)) continue
       seen.add(k)
       queue.push([nx, ny])
     }
@@ -205,6 +269,11 @@ for (const b of [...BASES, KING]) {
     check(flood(CENTER, new Set([...blocked, ...others])).has(key(...heart)), 'entrance ' + (i + 1) + ' is blocked')
   })
   const reach = flood(heart, sealed)
+  if (b !== KING) check(b.platforms.length === b.gates.length, b.platforms.length + ' platforms for ' + b.gates.length + ' entrances')
+  for (const [side, from] of b.platforms) {
+    const [x, y] = tileAt(b, side, from + 3, 2)
+    check(grid.get(key(cx + x, cy + y)) === '^' && reach.has(key(cx + x, cy + y)), 'platform out of reach')
+  }
   const count = b.halls.length
   if (count) check(count === 1 ? [1, 2].includes(gates.length) : [2, 3].includes(gates.length), 'entrance count')
   b.halls.forEach((hall, n) => {
@@ -253,12 +322,12 @@ const lua = [
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { isRamp, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
-  for (let y = 88; y >= -92; y -= 2) {
+  for (let y = SIZE / 2; y >= -SIZE / 2; y -= 2) {
     let row = ''
-    for (let x = -90; x < 90; x += 2) row += grid.get(key(x, y)) || '.'
+    for (let x = -SIZE / 2; x < SIZE / 2; x += 2) row += grid.get(key(x, y)) || '.'
     console.log(row)
   }
 }

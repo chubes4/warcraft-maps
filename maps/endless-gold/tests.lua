@@ -287,7 +287,7 @@ return {
     local seen = {}
     assert(#trees > 2500, "trees: " .. #trees)
     for _, t in ipairs(trees) do
-      assert(math.abs(t.x) < 11520 and t.y > -11776 and t.y < 11264, "tree off the map")
+      assert(math.abs(t.x) < 15616 and t.y > -15872 and t.y < 15360, "tree off the map")
       assert(not seen[t.x .. "," .. t.y], "two trees in one spot")
       seen[t.x .. "," .. t.y] = true
     end

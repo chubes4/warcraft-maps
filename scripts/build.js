@@ -37,8 +37,14 @@ function groundTile(p) {
 // Ledges are one cliff level up. p is a map point, counted from the bottom left.
 const isRaised = (p) => Boolean(layout) && layout.raised(p.x - SIZE / 2, p.y - SIZE / 2)
 const nearCliff = (p) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => isRaised({ x: p.x + i, y: p.y + j })))
-const isLedge = (tx, ty) => Boolean(layout) && layout.grid.get((tx - SIZE / 2) + ',' + (ty - SIZE / 2)) === '#'
+// Cliffs and the sides of ramps cannot be walked on. Platform tops and ramps can.
+const isLedge = (tx, ty) => {
+  const tile = layout && layout.grid.get((tx - SIZE / 2) + ',' + (ty - SIZE / 2))
+  return tile === '#' || tile === 'x'
+}
+const onRamp = (p) => Boolean(layout) && layout.isRamp(p.x - SIZE / 2, p.y - SIZE / 2)
 
+const RAMP = 0x40 // the ramp flag in format 12. Format 11 keeps it at 0x10.
 function terrain() {
   const n = SIZE + 1
   const points = Array.from({ length: n * n }, (_, i) => ({ x: i % n, y: SIZE - Math.floor(i / n) })) // top row first
@@ -50,15 +56,15 @@ function terrain() {
     map: { width: SIZE, height: SIZE, offset: { x: -SIZE * 64, y: -SIZE * 64 } },
     groundHeight: fill(0x2000), waterHeight: fill(0x2000),
     boundaryFlag: points.map((p) => !inside(p.x, p.y)),
-    flags: fill(0),
+    flags: points.map((p) => (onRamp(p) ? RAMP : 0)),
     groundTexture: points.map(groundTile),
-    groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) ? layout.cliffAt(p.x - SIZE / 2, p.y - SIZE / 2) << 4 : 0xf0)),
+    groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) || onRamp(p) ? layout.cliffAt(p.x - SIZE / 2, p.y - SIZE / 2) << 4 : 0xf0)),
     layerHeight: points.map((p) => (isRaised(p) ? 3 : 2)),
   }).buffer)
 }
 
 // The library writes terrain format 12, from patch 3.0. Format 11 is what 2.0.3 writes and both read.
-// The only difference is that a point's ground tile takes one byte instead of two (no flags are in use).
+// The only difference is that a point's ground tile takes one byte instead of two.
 function olderTerrain(buffer) {
   const n = (SIZE + 1) ** 2
   const head = Buffer.from(buffer.subarray(0, buffer.length - n * 8))
@@ -66,8 +72,10 @@ function olderTerrain(buffer) {
   const body = Buffer.alloc(n * 7)
   for (let i = 0; i < n; i++) {
     const from = head.length + i * 8
-    if (buffer.readUInt16LE(from + 4) > 15) throw new Error('Terrain format 11 has room for 16 ground tiles and no flags here')
-    buffer.copy(body, i * 7, from, from + 5)
+    const tile = buffer.readUInt16LE(from + 4) & 0x3f
+    if (tile > 15) throw new Error('Terrain format 11 has room for 16 ground tiles')
+    buffer.copy(body, i * 7, from, from + 4)
+    body[i * 7 + 4] = tile | (buffer.readUInt16LE(from + 4) & RAMP ? 0x10 : 0)
     buffer.copy(body, i * 7 + 5, from + 6, from + 8)
   }
   return Buffer.concat([head, body])
@@ -88,7 +96,7 @@ function minimap() {
       const x = Math.floor((px / 256) * SIZE), y = SIZE - 1 - Math.floor((py / 256) * SIZE)
       const thing = layout && layout.grid.get((x - SIZE / 2) + ',' + (y - SIZE / 2))
       const ground = 3 + (layout ? layout.groundAt(x - SIZE / 2, y - SIZE / 2) : 0)
-      pixels[py * 256 + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' ? 2 : ground
+      pixels[py * 256 + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' || thing === 'x' ? 2 : ground
     }
   }
   const head = Buffer.alloc(156 + 1024)

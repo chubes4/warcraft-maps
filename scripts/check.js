@@ -32,7 +32,7 @@ const width = terrain.readInt32LE(sizeAt) - 1, height = terrain.readInt32LE(size
 assert.equal(terrain.readInt32LE(4), 11)
 assert.equal(terrain.length, sizeAt + 16 + (width + 1) * (height + 1) * 7)
 for (let i = sizeAt + 16; i < terrain.length; i += 7) {
-  assert(terrain[i + 4] < tiles, 'ground tile')
+  assert((terrain[i + 4] & 15) < tiles && [0, 16].includes(terrain[i + 4] & 0xf0), 'ground tile')
   assert([2, 3].includes(terrain[i + 6] & 15), 'cliff level')
 }
 // Files the World Editor always writes. A build without them came with a crash in the map list (cause not proven).
