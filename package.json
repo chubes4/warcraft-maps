@@ -1,0 +1,20 @@
+{
+  "name": "warcraft-maps",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "npm run build && npm run check",
+    "build": "node scripts/build.js",
+    "check": "node scripts/check.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "fengari": "^0.1.5",
+    "mdx-m3-viewer-th": "^5.13.4",
+    "wc3maptranslator": "^5.0.0"
+  },
+  "private": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "First Wave (test)",
+  "author": "Chubes, Matt and Peon",
+  "description": "Load test. One hero each, one wave. Kill the wave to win.",
+  "recommendedPlayers": "1-2",
+  "file": "first-wave.w3x",
+  "startLocations": [[-512, -1536], [512, -1536], [0, 1792]]
+}
