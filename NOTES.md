@@ -44,3 +44,6 @@
 - Tower models use `fit(path, width, height)` in `towers.js`, with sizes read from the game's stand animation bounds.
 - `node scripts/draw-map.js > map.svg` draws a labeled overview of Endless Gold; `rsvg-convert` turns it into a PNG.
 - Models without a collision shape (chunk `CLID`) cannot be clicked, the likely cause of unselectable walls, gates and towers in v0.11. `node scripts/click-areas.js endless-gold` saves copies with a box in `maps/endless-gold/models/`. Run it after giving a unit a new model. Not proven in game.
+- The loading screen is a flat model written by `build.js`, 0.8 by 0.6 units. Not proven in game: that it shows, and that wide screens do not stretch it.
+- The picture beside the base list is made of frames (`createPicture`). Not proven in game: whether it overlaps the menu.
+- The loading screen text is drawn into pictures, because the game decides where its own loading text goes. Change `loading.json`, then run `node scripts/loading-text.js endless-gold`.

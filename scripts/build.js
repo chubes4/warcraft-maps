@@ -1,6 +1,7 @@
 // Usage: node scripts/build.js <map folder name>
 const fs = require('fs')
 const path = require('path')
+const blp = require('./blp')
 const { InfoTranslator, TerrainTranslator, UnitsTranslator, DoodadsTranslator, ObjectsTranslator } = require('wc3maptranslator')
 const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').default
 
@@ -81,31 +82,56 @@ function olderTerrain(buffer) {
   return Buffer.concat([head, body])
 }
 
-// The picture shown in the map list and the corner of the screen: a 256x256 BLP with a palette.
+// The picture of the map, a square BLP with a palette. 256 wide for the map list and the corner of the
+// screen, larger for the loading screen and for picking a base.
 const GROUND_COLORS = {
   Lgrs: [52, 84, 34], Lgrd: [80, 84, 44], Ldrt: [98, 78, 52], Agrs: [38, 78, 48], Avin: [48, 66, 40], Cgrs: [58, 74, 32],
   Cpos: [74, 60, 44], Fgrs: [104, 88, 36], Fdrt: [104, 74, 46], Wsnw: [198, 208, 220], Wsng: [140, 156, 140], Zsan: [176, 150, 98],
   Bdsr: [150, 112, 70], Bdrh: [122, 80, 52], Zgrs: [88, 100, 48], Idki: [70, 72, 86],
 }
-function minimap() {
+function minimap(W = 256) {
   const names = layout ? layout.GROUND : ['Lgrs']
   const palette = [[0, 0, 0], [24, 44, 24], [92, 86, 80], ...names.map((name) => GROUND_COLORS[name])]
-  const pixels = Buffer.alloc(256 * 256)
-  for (let py = 0; py < 256; py++) {
-    for (let px = 0; px < 256; px++) {
-      const x = Math.floor((px / 256) * SIZE), y = SIZE - 1 - Math.floor((py / 256) * SIZE)
+  const pixels = Buffer.alloc(W * W)
+  for (let py = 0; py < W; py++) {
+    for (let px = 0; px < W; px++) {
+      const x = Math.floor((px / W) * SIZE), y = SIZE - 1 - Math.floor((py / W) * SIZE)
       const thing = layout && layout.grid.get((x - SIZE / 2) + ',' + (y - SIZE / 2))
       const ground = 3 + (layout ? layout.groundAt(x - SIZE / 2, y - SIZE / 2) : 0)
-      pixels[py * 256 + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' || thing === 'x' ? 2 : ground
+      pixels[py * W + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' || thing === 'x' ? 2 : ground
     }
   }
-  const head = Buffer.alloc(156 + 1024)
-  head.write('BLP1', 0, 'latin1')
-  ;[1, 0, 256, 256, 5, 0].forEach((v, i) => head.writeUInt32LE(v, 4 + i * 4)) // palette, no alpha, size, no alpha list, one size only
-  head.writeUInt32LE(head.length, 28)
-  head.writeUInt32LE(pixels.length, 92)
-  palette.forEach(([r, g, b], i) => head.set([b, g, r, 255], 156 + i * 4))
-  return Buffer.concat([head, pixels])
+  return blp(W, W, palette, pixels)
+}
+
+// The loading screen is a flat model, 0.8 wide and 0.6 high: black, with the picture of the map in the middle
+// and a column of text on both sides, from scripts/loading-text.js.
+const OVERVIEW = 'war3mapImported\\overview.blp', LOADING = 'war3mapImported\\loading.mdx'
+const COLUMNS = ['left', 'right'].map((side) => ({ file: path.join(dir, `loading-${side}.blp`), name: `war3mapImported\\loading-${side}.blp` }))
+function loadingScreen() {
+  const u32 = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeInt32LE(x, i * 4)); return b }
+  const f32 = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeFloatLE(x, i * 4)); return b }
+  const text = (t, n) => { const b = Buffer.alloc(n); b.write(t, 'latin1'); return b }
+  const tag = (t) => Buffer.from(t, 'latin1')
+  const chunk = (t, ...parts) => { const body = Buffer.concat(parts); return Buffer.concat([tag(t), u32(body.length), body]) }
+  const sized = (...parts) => { const body = Buffer.concat(parts); return Buffer.concat([u32(body.length + 4), body]) }
+  const extent = f32(1, 0, 0, 0, 0.8, 0.6, 0)
+  const material = sized(u32(0, 0), tag('LAYS'), u32(1), sized(u32(0, 0xf1, 0, -1, 0), f32(1))) // unshaded, two sided, no fog or depth
+  const textures = ['Textures\\Black32.blp', OVERVIEW, ...COLUMNS.map((c) => c.name)]
+  const materials = textures.map((_, i) => { const m = Buffer.from(material); m.writeInt32LE(i, 20 + 12); return m })
+  const plane = (x, y, w, h, z, id) => sized(
+    tag('VRTX'), u32(4), f32(x, y, z, x + w, y, z, x + w, y + h, z, x, y + h, z), tag('NRMS'), u32(4), f32(...Array(4).fill([0, 0, 1]).flat()),
+    tag('PTYP'), u32(1, 4), tag('PCNT'), u32(1, 6), tag('PVTX'), u32(6), Buffer.from(Uint16Array.from([0, 1, 2, 0, 2, 3]).buffer),
+    tag('GNDX'), u32(4), Buffer.alloc(4), tag('MTGC'), u32(1, 1), tag('MATS'), u32(1, 0), u32(id, 0, 0), extent, u32(1), extent,
+    tag('UVAS'), u32(1), tag('UVBS'), u32(4), f32(0, 1, 1, 1, 1, 0, 0, 0))
+  const wide = 0.36, tall = 0.42, middle = 0.32
+  return Buffer.concat([tag('MDLX'), chunk('VERS', u32(800)), chunk('MODL', text('Loading', 340), extent, u32(150)),
+    chunk('SEQS', text('Stand', 80), u32(0, 1000), f32(0), u32(0), f32(0), u32(0), extent),
+    chunk('MTLS', ...materials),
+    chunk('TEXS', ...textures.flatMap((t) => [u32(0), text(t, 260), u32(0)])),
+    chunk('GEOS', plane(0, 0, 0.8, 0.6, 0, 0), plane(0.4 - wide / 2, middle - wide / 2, wide, wide, 0.001, 1),
+      plane(0.01, middle - tall / 2, 0.2, tall, 0.001, 2), plane(0.59, middle - tall / 2, 0.2, tall, 0.001, 3)),
+    chunk('BONE', sized(text('Root', 80), u32(0, -1, 256)), u32(-1, -1)), chunk('PIVT', f32(0, 0, 0))])
 }
 
 // Start locations on the minimap picture.
@@ -168,7 +194,7 @@ function info() {
       bounds: [left, bottom, right, top, left, top, right, bottom],
       complements: [EDGE.left, EDGE.right, EDGE.bottom, EDGE.top],
     },
-    prologue: none, loadingScreen: { background: -1, ...none },
+    prologue: none, loadingScreen: { background: -1, ...none, path: layout ? LOADING : '' },
     fog: { type: 0, startHeight: 3000, endHeight: 5000, density: 0.5, color: [0, 0, 0] },
     globalWeather: '', customSoundEnvironment: '', customLightEnv: '\0', water: [255, 255, 255],
     forceDefaultCameraZoom: 0, forceMaxCameraZoom: 0, forceMinCameraZoom: 0,
@@ -215,6 +241,12 @@ if (objects) {
   if (objects.misc) files['war3mapMisc.txt'] = Buffer.from(objects.misc)
   if (objects.items) files['war3map.w3t'] = ObjectsTranslator.jsonToWar('items', objects.items).buffer
   if (objects.abilities) files['war3map.w3a'] = ObjectsTranslator.jsonToWar('abilities', objects.abilities).buffer
+}
+
+if (layout) {
+  files[OVERVIEW] = minimap(512)
+  files[LOADING] = loadingScreen()
+  for (const c of COLUMNS) files[c.name] = fs.readFileSync(c.file)
 }
 
 const mpq = new MpqArchive()

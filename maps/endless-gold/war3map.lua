@@ -67,6 +67,7 @@ signs = {}
 markers = {}
 gameOver = false
 roundDialog = nil
+picture, spotlight = nil, nil -- the map picture shown while picking a base
 defenseGold = {} -- price of everything in the Defenses menu, by type
 paid = {} -- defenses under construction that are paid for
 
@@ -1375,6 +1376,7 @@ function middleOf(base)
 end
 
 function showBases()
+  createPicture()
   for _, id in ipairs(playing()) do
     fog[#fog + 1] = CreateFogModifierRect(Player(id), FOG_OF_WAR_VISIBLE, bj_mapInitialPlayableArea, true, false)
     FogModifierStart(fog[#fog])
@@ -1393,12 +1395,54 @@ function showBases()
   end
 end
 
+-- The picture of the map, left of the menu, with the number of every base. Each player sees it while picking.
+PICTURE = { left = 0.005, top = 0.52, size = 0.235 }
+
+function onPicture(base)
+  local x, y = middleOf(base)
+  return PICTURE.left + (x / MAP_SIZE + 0.5) * PICTURE.size, PICTURE.top - (0.5 - y / MAP_SIZE) * PICTURE.size
+end
+
+function createPicture()
+  local root = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
+  picture = BlzCreateFrameByType("BACKDROP", "MapPicture", root, "", 0)
+  BlzFrameSetSize(picture, PICTURE.size, PICTURE.size)
+  BlzFrameSetAbsPoint(picture, FRAMEPOINT_TOPLEFT, PICTURE.left, PICTURE.top)
+  BlzFrameSetTexture(picture, "war3mapImported\\overview.blp", 0, true)
+  spotlight = BlzCreateFrameByType("BACKDROP", "MapSpotlight", picture, "", 0)
+  BlzFrameSetSize(spotlight, 0.022, 0.018)
+  BlzFrameSetTexture(spotlight, "ReplaceableTextures\\TeamColor\\TeamColor00.blp", 0, true)
+  BlzFrameSetVisible(spotlight, false)
+  for i, base in ipairs(BASES) do
+    local x, y = onPicture(base)
+    local number = BlzCreateFrameByType("TEXT", "MapNumber", picture, "", i)
+    BlzFrameSetSize(number, 0.03, 0.016)
+    BlzFrameSetAbsPoint(number, FRAMEPOINT_CENTER, x, y)
+    BlzFrameSetTextAlignment(number, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+    BlzFrameSetText(number, "|cffffee66" .. i .. "|r")
+    BlzFrameSetEnable(number, false) -- clicks go through it
+  end
+  BlzFrameSetVisible(picture, false)
+end
+
+-- Only changes what this player sees. base is the one to point out, if any.
+function showPicture(id, base)
+  if GetLocalPlayer() ~= Player(id) then return end
+  BlzFrameSetVisible(picture, true)
+  BlzFrameSetVisible(spotlight, base ~= nil)
+  if base then
+    local x, y = onPicture(base)
+    BlzFrameSetAbsPoint(spotlight, FRAMEPOINT_CENTER, x, y)
+  end
+end
+
 function clearMarkers(id)
   for _, marker in ipairs(markers[id] or {}) do DestroyEffect(marker) end
   markers[id] = {}
 end
 
 function hideBases()
+  if picture then BlzFrameSetVisible(picture, false) end
   for _, f in ipairs(fog) do DestroyFogModifier(f) end
   for _, sign in ipairs(signs) do DestroyTextTag(sign) end
   for id = 0, SLOTS - 1 do clearMarkers(id) end
@@ -1417,6 +1461,7 @@ end
 function preview(id, base)
   local x, y = middleOf(base)
   clearMarkers(id)
+  showPicture(id, base)
   for _, viewer in ipairs({ id }) do
     local p = Player(viewer)
     SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, base.double and 4200.0 or 3300.0, 0.5)
@@ -1439,13 +1484,14 @@ end
 
 -- Every base is on offer in both modes, six per page, because more buttons may not fit on screen.
 function chooseSite(id, page)
+  showPicture(id)
   local options, pages = {}, math.ceil(#BASES / 6)
   for i = page * 6 - 5, math.min(page * 6, #BASES) do
     local base = BASES[i]
     if seatsLeft(base) > 0 then
       local ally = peopleIn(base)[1]
       local with = ally and ", join " .. GetPlayerName(Player(ally)) or ""
-      options[#options + 1] = { name = base.name .. " (" .. whereIs(base) .. (base.double and ", big" or "") .. with .. ")", base = base }
+      options[#options + 1] = { name = base.name .. " (" .. i .. ", " .. whereIs(base) .. (base.double and ", big" or "") .. with .. ")", base = base }
     end
   end
   options[#options + 1] = { name = "More bases (" .. page .. " of " .. pages .. ")" }

@@ -22,7 +22,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.
 - Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
 - Every hero has an aura (Matt). Heroes that had none learn one as a fifth spell and keep their own four.
-- Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
+- Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it. A picture of the map stands beside the list, with every base's number and a red mark on the one you look at (Chubes). The same picture is in the middle of the loading screen, with how the game works on its left and how to play on its right (Chubes; text in `loading.json`).
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
 - 12 single bases and 6 double bases. Every base has exactly two entrances (Chubes), each base hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.

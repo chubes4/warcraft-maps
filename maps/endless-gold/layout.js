@@ -460,6 +460,7 @@ const lua = [
   'TREES = ' + list(treeRows),
   'SNOW = ' + list(REGION_MAP.flatMap((row, i) => row.flatMap((name, c) => (name === 'winter'
     ? [spot({ at: [c, 4 - i] }, [0, 0])] : [])))) + ' -- middles of the snowy cells',
+  'MAP_SIZE = ' + SIZE * T + '.0',
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
