@@ -1,11 +1,12 @@
 {
   "name": "warcraft-maps",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "description": "",
   "scripts": {
-    "test": "npm run build && npm run check",
+    "test": "node --test scripts/maps.test.js",
     "build": "node scripts/build.js first-wave && node scripts/build.js endless-gold",
-    "check": "node scripts/check.js first-wave && node scripts/check.js endless-gold"
+    "check": "node scripts/check.js first-wave && node scripts/check.js endless-gold",
+    "release:package": "node scripts/release-package.js"
   },
   "keywords": [],
   "author": "",

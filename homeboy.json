@@ -1,0 +1,22 @@
+{
+  "id": "warcraft-maps",
+  "remote_path": "",
+  "auto_cleanup": false,
+  "changelog_target": "CHANGELOG.md",
+  "extensions": {
+    "nodejs": {
+      "settings": {
+        "release_package_script": "release:package"
+      }
+    }
+  },
+  "release": {
+    "publish": false
+  },
+  "version_targets": [
+    {
+      "file": "package.json",
+      "pattern": "\"version\":\\s*\"([0-9.]+)\""
+    }
+  ]
+}

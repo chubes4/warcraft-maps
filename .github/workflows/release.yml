@@ -1,0 +1,35 @@
+# Every push to main can cut a numbered release with the .w3x files attached.
+#
+# Homeboy picks the version from the commit messages since the last tag:
+# feat: -> minor, fix: or no prefix -> patch; docs:, chore:, test:, ci:, build:
+# and style: do not release. It runs the checks, updates CHANGELOG.md and
+# package.json, tags, and creates the GitHub release.
+name: Release
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Preview the release without making changes'
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: Extra-Chill/homeboy-action/.github/workflows/release.yml@v2
+    with:
+      dry-run: ${{ inputs.dry-run || false }}
+      node-version: '24'
+    secrets: inherit
