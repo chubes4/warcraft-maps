@@ -28,6 +28,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### 1v1
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Summoning House
+- Summons stay automatic, and there is no mercenary camp for now: the barracks army is enough (Chubes).
 - Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
 ### Builder, towers, walls, gates
 - Builder: trained at every town hall tier, 100 gold, 1 food. Each race has its own, alike except for the towers it builds.
@@ -68,7 +69,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Imported custom skins, and wall styles per race.
 
 ## Open
-- Chubes asked for "actual units to fight back". Summons stay automatic (Chubes, decided). Is the barracks army enough, or add a mercenary camp that sells controllable units for gold? (proposed)
 - Does the latest map load in Warcraft III?
 - Are four mines right for the shared co-op base? Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
