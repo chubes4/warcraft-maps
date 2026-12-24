@@ -40,6 +40,7 @@ seats = {} -- which hall of a double base each player has
 mines = {}
 wave = 0
 attackers = {}
+nextRoad = {} -- which entrance each player's last attacker was sent to
 sends = {} -- Summoning House units by type
 queued = {} -- unit types each player has summoned for the next round
 bounty = {} -- gold for killing a unit
@@ -346,10 +347,12 @@ function onLock()
   moveGates()
 end
 
-function nearestWall(u)
+function nearestWall(u) return wallNear(GetUnitX(u), GetUnitY(u), 500.0, u) end
+
+-- The enemy wall or gate of u that is closest to a spot.
+function wallNear(x, y, range, u)
   local g, best, bestDistance = CreateGroup(), nil, 0.0
-  local x, y = GetUnitX(u), GetUnitY(u)
-  GroupEnumUnitsInRange(g, x, y, 500.0, nil)
+  GroupEnumUnitsInRange(g, x, y, range, nil)
   local other = FirstOfGroup(g)
   while other do
     if isWall[GetUnitTypeId(other)] and isAlive(other) and IsUnitEnemy(other, GetOwningPlayer(u)) then
@@ -610,6 +613,21 @@ function waveUnitType(n, i)
   return WAVE_UNITS[(i - 1) % waveTypes(n) + 1]
 end
 
+-- The round's units, sorted by type, so every entrance gets a mix.
+function byType(n)
+  local kinds, count = {}, {}
+  for i = 1, waveSize(n) do
+    local kind = waveUnitType(n, i)
+    if not count[kind] then kinds[#kinds + 1] = kind end
+    count[kind] = (count[kind] or 0) + 1
+  end
+  local list = {}
+  for _, kind in ipairs(kinds) do
+    for _ = 1, count[kind] do list[#list + 1] = kind end
+  end
+  return list
+end
+
 function waveSize(n)
   return math.min(5 + n, 30)
 end
@@ -656,8 +674,49 @@ function addAttacker(u, target)
   if target == "king" then
     IssuePointOrder(u, "attack", KING_SPOT[1], KING_SPOT[2])
   else
-    local x, y = home(target)
-    IssuePointOrder(u, "attack", x, y)
+    -- Entrances take turns, so each gets an equal share.
+    local roads = site[target].roads
+    nextRoad[target] = (nextRoad[target] or 0) % #roads + 1
+    local a = attackers[#attackers]
+    a.road, a.step = roads[nextRoad[target]], 1
+    march(a)
+  end
+end
+
+-- Attack along the road to an entrance, and to the player's hall once inside.
+function march(a)
+  local spot = a.road and a.road[a.step]
+  local x, y
+  if spot then x, y = spot[1], spot[2] else x, y = home(a.target) end
+  IssuePointOrder(a.unit, "attack", x, y)
+end
+
+function distanceTo(u, spot)
+  local dx, dy = GetUnitX(u) - spot[1], GetUnitY(u) - spot[2]
+  return math.sqrt(dx * dx + dy * dy)
+end
+
+-- Every second. Moves attackers on to the next part of their road. A closed off entrance would make
+-- the game send them around to another one, so those who turn away break the wall instead.
+function followRoads()
+  if gameOver then return end
+  for _, a in ipairs(attackers) do
+    if a.road and isAlive(a.unit) then
+      local last = #a.road
+      local away = distanceTo(a.unit, a.road[a.step])
+      local close = GetUnitCurrentOrder(a.unit) == 0 and 900.0 or a.step == last and 300.0 or 450.0 -- a crowd can stop short
+      if away < close then
+        a.step = a.step + 1
+        if a.step > last then a.road = nil end
+        march(a)
+      elseif a.step == last and not a.breaking and distanceTo(a.unit, a.road[last - 1]) > 900.0 and away > 1100.0 then
+        local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and wallNear(a.road[last - 1][1], a.road[last - 1][2], 1400.0, a.unit)
+        if wall then
+          a.breaking = true
+          IssueTargetOrder(a.unit, "attack", wall)
+        end
+      end
+    end
   end
 end
 
@@ -676,11 +735,15 @@ function pushAttackers()
       if idle or a.still >= 3 then
         local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and nearestWall(a.unit)
         local id = a.target ~= "king" and targetFor(a.target)
-        local building = idle and id and findBuilding(id)
+        if id ~= a.target then a.road = nil end -- that base has fallen
+        local building = idle and id and not a.road and findBuilding(id)
         if wall then
           IssueTargetOrder(a.unit, "attack", wall)
         elseif building then
           IssuePointOrder(a.unit, "attack", GetUnitX(building), GetUnitY(building))
+        elseif idle and a.road then
+          a.breaking = nil
+          march(a)
         elseif idle and a.target == "king" then
           IssuePointOrder(a.unit, "attack", KING_SPOT[1], KING_SPOT[2])
         end
@@ -699,12 +762,12 @@ function spawnWave()
   for _, a in ipairs(attackers) do marching[a.target] = (marching[a.target] or 0) + 1 end
   releaseSummons()
   for _, id in ipairs(standing()) do
-    for i = 1, waveSize(wave) do
+    for _, kind in ipairs(byType(wave)) do
       if (marching[id] or 0) >= most then break end
       marching[id] = (marching[id] or 0) + 1
       slot = slot + 1
       local x, y = spawnPoint(slot)
-      local u = CreateUnit(Player(FOE), FourCC(waveUnitType(wave, i)), x, y, 270.0)
+      local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
       strengthen(u, waveHealth(wave), waveDamage(wave))
       bounty[u] = creepBounty(wave)
       addAttacker(u, id)
@@ -916,6 +979,7 @@ function beginMatch()
   startRounds()
   every(INCOME_EVERY, payIncome)
   every(5.0, pushAttackers)
+  every(1.0, followRoads)
   every(1.0, checkBases)
 end
 

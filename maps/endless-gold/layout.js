@@ -307,10 +307,59 @@ for (let y = -SIZE / 2; y < SIZE / 2; y++) {
     treeRows.push(list([from * T + 64 + '.0', y * T + 64 + '.0', x - from + 1, JSON.stringify(tree), looks]))
   }
 }
+// Roads from the center to every entrance. They go around all bases, so nobody takes a shortcut through one.
+// Each is a list of tiles with a straight, open line between them. The last two are just outside and just inside the entrance.
+const roadblock = new Set()
+for (const k of grid.keys()) {
+  const [x, y] = point(k)
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) roadblock.add(key(x + i, y + j))
+}
+for (const b of [...BASES, KING]) {
+  const [cx, cy] = middle(b)
+  for (const [x, y] of b.gates.flatMap((g) => gateTiles(b, g))) roadblock.add(key(cx + x, cy + y))
+  for (let x = -b.w; x < b.w; x++) for (let y = -b.h; y < b.h; y++) if (inside(b, x, y)) roadblock.add(key(cx + x, cy + y))
+}
+const onRoad = (x, y) => x >= 7 - SIZE / 2 && x < SIZE / 2 - 7 && y >= 5 - SIZE / 2 && y < SIZE / 2 - 9 && !roadblock.has(key(x, y))
+const cameFrom = new Map([[key(...CENTER), null]])
+for (const queue = [CENTER]; queue.length;) {
+  const [x, y] = queue.shift()
+  for (const [i, j] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+    const k = key(x + i, y + j)
+    if (cameFrom.has(k) || !onRoad(x + i, y + j) || !onRoad(x + i, y) || !onRoad(x, y + j)) continue
+    cameFrom.set(k, [x, y])
+    queue.push([x + i, y + j])
+  }
+}
+function straight([x0, y0], [x1, y1]) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4))
+  for (let i = 0; i <= steps; i++) if (!onRoad(Math.round(x0 + (x1 - x0) * i / steps), Math.round(y0 + (y1 - y0) * i / steps))) return false
+  return true
+}
+for (const b of BASES) {
+  const [cx, cy] = middle(b)
+  b.roads = b.gates.map(([side, start, width]) => {
+    const along = start + Math.floor(width / 2)
+    const at = (out) => { const [x, y] = tileAt(b, side, along, out); return [cx + x, cy + y] }
+    const mouth = at(RING + 2)
+    assert(cameFrom.has(key(...mouth)), b.name + ': no road to the ' + side + ' entrance')
+    const steps = []
+    for (let t = mouth; t; t = cameFrom.get(key(...t))) steps.unshift(t)
+    const road = []
+    for (let i = 0; i < steps.length - 1;) {
+      let next = steps.length - 1
+      while (next > i + 1 && !straight(steps[i], steps[next])) next--
+      road.push(steps[next])
+      i = next
+    }
+    return [...road, at(-3)]
+  })
+}
+
 const lua = [
   'BASES = {',
   ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + (b.halls.length === 2) + ', ways = ' + b.gates.length +
     ', region = ' + JSON.stringify(REGION_MAP[4 - b.at[1]][b.at[0]]) +
+    ', roads = ' + list(b.roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0']))))) +
     ', halls = ' + list(b.halls.map((h) => spot(b, h))) +
     ', mines = ' + list(b.mines.map((m) => list(m.map((s) => spot(b, s))))) + ' },'),
   '}',

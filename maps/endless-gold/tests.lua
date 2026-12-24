@@ -40,7 +40,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-  seats, posts = {}, {}
+  seats, posts, nextRoad = {}, {}, {}
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
 end
 
@@ -273,6 +273,44 @@ return {
     assert(aims[9] == 2 and aims[16] == 0, "summons go to the next player in line")
     for id = 2, 7 do razeBase(id) end
     assert(results[0] == "win" and results[7] == "loss", "last one wins")
+  end,
+
+  ["every entrance gets an equal share of each round"] = function()
+    for i, base in ipairs(BASES) do
+      restart()
+      start(1, "Co-op against waves", { "Human" }, { i })
+      advance(241 + 120)
+      assert(#base.roads == base.ways and wave == 3)
+      local per, kinds = {}, {}
+      for _, a in ipairs(attackers) do
+        per[a.road] = (per[a.road] or 0) + 1
+        kinds[a.road] = kinds[a.road] or {}; kinds[a.road][a.unit.type] = true
+      end
+      local low, high = 999, 0
+      for _, road in ipairs(base.roads) do
+        low, high = math.min(low, per[road] or 0), math.max(high, per[road] or 0)
+        local n = 0; for _ in pairs(kinds[road]) do n = n + 1 end
+        assert(n >= 2, "a mix of units at " .. base.name)
+      end
+      assert(high - low <= 1, "uneven at " .. base.name)
+    end
+  end,
+
+  ["attackers follow their road, and break a wall that closes it"] = function()
+    start(1, "Co-op against waves", { "Human" }, { 2 })
+    advance(241)
+    local a, b = attackers[1], attackers[2]
+    local road = a.road
+    assert(road ~= b.road, "take turns")
+    for step = 1, #road - 1 do
+      a.unit.x, a.unit.y = road[step][1], road[step][2]; advance(1.1)
+      assert(a.step == step + 1, "on to the next part")
+    end
+    local wall = build(0, "hWH1", road[#road - 1][1], road[#road - 1][2])
+    a.unit.x = a.unit.x + 1500; advance(1.1)
+    assert(a.unit.victim == wall and a.road, "breaks the wall instead of walking around")
+    wall.life = 0; a.unit.order = 0; a.unit.x, a.unit.y = road[#road][1], road[#road][2]; advance(1.1)
+    assert(not a.road and a.unit.order == 1, "through the entrance, then to the hall")
   end,
 
   ["12 single bases, with one mine"] = function()

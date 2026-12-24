@@ -28,6 +28,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The map is 256 by 256 tiles to make room for this.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
 ### Rounds, both modes
+- Each round splits evenly over the entrances of every base in play, with a mix of unit types at each (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
 - Creeps and summoned units spawn in the map center. First round at 4:00 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus summon income.
 - Units per player 6 / 15 / 25 / 30 (max) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
