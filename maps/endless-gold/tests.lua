@@ -41,7 +41,8 @@ local function restart()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
   seats, posts, nextRoad, spawnMarks = {}, {}, {}, {}
-  versusRoads, paid, roundDialog = {}, {}, nil
+  versusRoads, roundDialog = {}, nil
+  meals, spelled, castClock = {}, {}, 0.0
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
 end
 
@@ -584,13 +585,66 @@ return {
     kill(hall); near.life = 50; advance(3); assert(near.life == 50, "not without a town hall")
   end,
 
-  ["defenses cost gold, once"] = function()
+  ["workers build every defense of their race"] = function()
+    for _, r in ipairs(RACES) do
+      restart()
+      start(1, "Co-op against waves", { r.name })
+      local worker = CreateUnit(Player(0), r.worker, 5000, 5000, 0)
+      local letter = r.worker == "hpea" and "H" or r.worker == "opeo" and "O" or r.worker == "ewsp" and "E" or r.worker == "uaco" and "U" or r.worker:sub(2, 2)
+      for i, button in ipairs({ "A0T" .. letter, "A0W1", "A0W2", "A0W3", "A0W4", "A0W5" }) do
+        local d, before = DEFENSES[button], state(0, PLAYER_STATE_RESOURCE_GOLD)
+        assert(d, "no button " .. button)
+        SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, 1000)
+        local n = count(0, d[1])
+        castAt(worker, button, 5000 + i * 600, 5010); advance(1); assert(count(0, d[1]) == n, "takes two seconds")
+        advance(1.5); assert(count(0, d[1]) == n + 1, button .. " builds")
+        assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 1000 - d[2], "paid once")
+        local u = owned(0)[#owned(0)]
+        for _, unit in ipairs(owned(0)) do if unit.type == d[1] then u = unit end end
+        assert((u.x - d[3]) % 64 == 0 and (u.y - d[4]) % 64 == 0, "on the building grid")
+      end
+      assert(#gates == 2, "gates work")
+    end
+  end,
+
+  ["defenses need gold and room"] = function()
     start(1, "Co-op against waves", { "Human" })
-    local price = DEFENSE_GOLD.hWH1
-    local u = begin(0, "hWH1", 5000, 5000); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500 - price, "paid at the start")
-    trained = u; run(trainers["0" .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500 - price, "not twice")
-    SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, price - 1)
-    local n = #owned(0); begin(0, "hWH1", 5400, 5000); assert(#owned(0) == n and state(0, PLAYER_STATE_RESOURCE_GOLD) == price - 1, "not without gold")
+    local worker, price = CreateUnit(Player(0), "hpea", 5000, 5000, 0), DEFENSES.A0W1[2]
+    local function gold(v) if v then SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, v) end return state(0, PLAYER_STATE_RESOURCE_GOLD) end
+    gold(price - 1); castAt(worker, "A0W1", 5000, 5000); advance(3)
+    assert(count(0, "hWH1") == 0 and gold() == price - 1, "not without gold")
+    gold(500); castAt(worker, "A0W1", 5000, 5000); advance(2.5); assert(count(0, "hWH1") == 1)
+    castAt(worker, "A0W1", 5100, 5000); advance(2.5); assert(count(0, "hWH1") == 1 and gold() == 500 - price, "not on top of another")
+    castAt(worker, "A0W1", 5256, 5000); advance(2.5); assert(count(0, "hWH1") == 2, "side by side")
+    local t = trees[1]; castAt(worker, "A0W3", t.x, t.y); advance(2.5); assert(count(0, "hWS1") == 0, "not in the woods")
+    blockedGround = true; castAt(worker, "A0W3", 7000, 7000); blockedGround = false; advance(2.5); assert(count(0, "hWS1") == 0, "not on a cliff")
+    gold(500); castAt(worker, "A0W3", 7000, 7000); worker.life = 0; advance(2.5); assert(count(0, "hWS1") == 0 and gold() == 500, "money back")
+  end,
+
+  ["armies cost food until they die"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local function food() return state(0, PLAYER_STATE_RESOURCE_FOOD_USED) or 0 end
+    local before = food()
+    train(0, "hfoo"); assert(food() == before + 2, "while it waits")
+    advance(241); assert(#owned(9) == 2 and food() == before + 2, "a pair counts once")
+    kill(owned(9)[1]); assert(food() == before + 2, "one left")
+    for _, u in ipairs(owned(9)) do if u.life > 0 then kill(u) end end
+    assert(food() == before, "back when both are dead")
+  end,
+
+  ["armies and creeps cast their spells"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    train(0, "hsor"); advance(241)
+    local caster = owned(9)[1]
+    for _, a in ipairs(attackers) do if a.unit == caster then a.spells = { SPELLS[1] } end end
+    local foe = CreateUnit(Player(FOE), "ugho", caster.x + 200, caster.y, 0)
+    foe.x, foe.y = caster.x + 200, caster.y
+    advance(2.1); assert(caster.spell == "polymorph" and caster.victim.owner == Player(FOE), "casts at an enemy")
+    caster.spell, caster.order = nil, 0; for _, u in ipairs(owned(FOE)) do if u ~= foe then u.life = 0 end end
+    advance(2.1); assert(caster.order == 1, "marches on")
+    spelled = { [foe] = { polymorph = castClock + 100 } }; caster.spell = nil; advance(4); assert(caster.spell ~= "polymorph", "not twice on the same one")
+    local shaman = CreateUnit(Player(FOE), "unec", 0, 0, 0); shaman.skills = { Acri = 1 }
+    assert(#spellsOf(shaman) == 1 and spellsOf(shaman)[1].order == "cripple", "creeps too")
   end,
 
   ["co-op armies march on the king"] = function()

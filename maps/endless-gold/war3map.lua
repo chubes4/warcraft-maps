@@ -52,6 +52,8 @@ armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
 queued = {} -- units each player has trained that still wait for round 1 or for room
 bounty = {} -- gold for killing a unit
+meals = {} -- the food an army unit holds
+spelled, castClock = {}, 0.0 -- when a unit may get the same spell again
 king = nil
 kingCasts = 0
 guards = {}
@@ -68,8 +70,10 @@ markers = {}
 gameOver = false
 roundDialog = nil
 picture, spotlight = nil, nil -- the map picture shown while picking a base
-defenseGold = {} -- price of everything in the Defenses menu, by type
-paid = {} -- defenses under construction that are paid for
+defenses = {} -- what each button of the Defenses menu builds
+sizes = {} -- half the width and depth of those buildings and their upgrades
+isTree = {}
+isHall = {}
 
 -- Helpers
 
@@ -249,8 +253,10 @@ function updatePosts(changed)
 end
 
 function onBuilt()
-  local u = GetConstructedStructure()
-  if not payDefense(GetPlayerId(GetOwningPlayer(u)), u, true) then return end
+  finishBuilding(GetConstructedStructure())
+end
+
+function finishBuilding(u)
   addPost(u)
   local shape = isGate[GetUnitTypeId(u)]
   if shape then addGate(u, shape) end
@@ -427,7 +433,12 @@ end
 
 function startBuildings()
   for name, look in pairs(WALL_LOOKS) do wallLooks[FourCC(name)] = look end
-  for name, price in pairs(DEFENSE_GOLD) do defenseGold[FourCC(name)] = price end
+  for ability, d in pairs(DEFENSES) do
+    defenses[FourCC(ability)] = { type = FourCC(d[1]), price = d[2], halfX = d[3] + 0.0, halfY = d[4] + 0.0 }
+    -- Every level of a wall or gate, and every tower that this one can become, has the same size.
+    for _, type in ipairs(DEFENSE_LINES[d[1]]) do sizes[FourCC(type)] = { d[3] + 0.0, d[4] + 0.0 } end
+  end
+  for _, row in ipairs(TREES) do isTree[FourCC(row[4])] = true end
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
@@ -437,13 +448,13 @@ function startBuildings()
     local built, upgraded, cast = CreateTrigger(), CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(upgraded, Player(id), EVENT_PLAYER_UNIT_UPGRADE_FINISH, nil)
     TriggerAddAction(upgraded, safe(onUpgraded))
-    local begun = CreateTrigger()
-    TriggerRegisterPlayerUnitEvent(begun, Player(id), EVENT_PLAYER_UNIT_CONSTRUCT_START, nil)
-    TriggerAddAction(begun, safe(function() payDefense(id, GetConstructingStructure()) end))
     TriggerRegisterPlayerUnitEvent(built, Player(id), EVENT_PLAYER_UNIT_CONSTRUCT_FINISH, nil)
     TriggerAddAction(built, safe(onBuilt))
     TriggerRegisterPlayerUnitEvent(cast, Player(id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
-    TriggerAddAction(cast, safe(onLock))
+    TriggerAddAction(cast, safe(function()
+      onLock()
+      placeDefense(id)
+    end))
   end
   for _, id in ipairs(playing()) do
     local training = CreateTrigger()
@@ -455,23 +466,61 @@ function startBuildings()
   every(2.0, updateRepair)
 end
 
--- Towers, walls and gates come from the Defenses menu, which is free for the game. The gold is taken when
--- the building starts, or when it is done if the game did not report the start.
-function payDefense(id, u, done)
-  local price = defenseGold[GetUnitTypeId(u)]
-  if not price then return true end
-  if not paid[u] then
-    local p = Player(id)
-    local gold = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
-    if gold < price then
-      RemoveUnit(u)
-      tell(id, "|cffffcc00Not enough gold.|r That costs " .. price .. ".")
-      return false
+-- The Defenses menu. A worker uses an ability on a spot, and two seconds later the building stands there.
+
+-- The middle of the nearest spot where a building of this half size lines up with the building grid.
+function snap(v, half)
+  local corner = half % 64.0
+  return math.floor((v - corner) / 64.0 + 0.5) * 64.0 + corner
+end
+
+-- True when a building fits: open ground for all of it, no tree and no other building.
+function isFree(x, y, halfX, halfY)
+  for dx = -halfX + 16.0, halfX - 16.0, 32.0 do
+    for dy = -halfY + 16.0, halfY - 16.0, 32.0 do
+      if IsTerrainPathable(x + dx, y + dy, PATHING_TYPE_BUILDABILITY) then return false end -- true means it is not
     end
-    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold - price)
   end
-  paid[u] = not done or nil
-  return true
+  local free, area = true, Rect(x - halfX - 60.0, y - halfY - 60.0, x + halfX + 60.0, y + halfY + 60.0)
+  EnumDestructablesInRect(area, nil, function()
+    if isTree[GetDestructableTypeId(GetEnumDestructable())] then free = false end
+  end)
+  RemoveRect(area)
+  local g = CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, 700.0, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if isAlive(u) and IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+      local type = GetUnitTypeId(u)
+      local size = sizes[type] or (isHall[type] or type == FourCC("ngol")) and { 256.0, 256.0 } or { 128.0, 128.0 }
+      if math.abs(GetUnitX(u) - x) < size[1] + halfX and math.abs(GetUnitY(u) - y) < size[2] + halfY then free = false end
+    end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return free
+end
+
+function placeDefense(id)
+  local d = defenses[GetSpellAbilityId()]
+  if not d or gameOver then return end
+  local worker, p = GetTriggerUnit(), Player(id)
+  local x, y = snap(GetSpellTargetX(), d.halfX), snap(GetSpellTargetY(), d.halfY)
+  local gold = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
+  if gold < d.price then return tell(id, "|cffffcc00Not enough gold.|r That costs " .. d.price .. ".") end
+  if not isFree(x, y, d.halfX, d.halfY) then return tell(id, "|cffffcc00No room there.|r Pick open ground.") end
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold - d.price)
+  local dust = AddSpecialEffect("Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl", x, y)
+  after(2.0, function()
+    DestroyEffect(dust)
+    if gameOver then return end
+    if out[id] or not isAlive(worker) or not isFree(x, y, d.halfX, d.halfY) then -- the money back
+      SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + d.price)
+      return
+    end
+    finishBuilding(CreateUnit(p, d.type, x, y, 270.0))
+  end)
 end
 
 -- Income
@@ -786,8 +835,9 @@ end
 
 -- target is a player number, or "king" for armies in co-op. from is the player whose army it is, nil for creeps.
 function addAttacker(u, target, road, from)
-  local a = { unit = u, target = target, road = road, step = 1, from = from, x = 0.0, y = 0.0, still = 0 }
+  local a = { unit = u, target = target, road = road, step = 1, from = from, x = 0.0, y = 0.0, still = 0, spells = spellsOf(u) }
   attackers[#attackers + 1] = a
+  autocast(u)
   march(a)
 end
 
@@ -950,6 +1000,7 @@ end
 
 function onKill()
   local u, killer = GetTriggerUnit(), GetKillingUnit()
+  freeFood(u)
   local gold = bounty[u]
   bounty[u] = nil
   if not gold or not killer or gameOver then return end
@@ -1105,10 +1156,12 @@ function onTrained(id)
   if not price or gameOver then return end
   local more = math.ceil(price * ARMY_INCOME)
   floatText(Player(id), GetUnitX(u), GetUnitY(u), "+" .. more .. " income")
+  local food = GetUnitFoodUsed(u)
   RemoveUnit(u)
+  useFood(id, food)
   income[id] = income[id] + more
   showIncome()
-  queued[id][#queued[id] + 1] = type
+  queued[id][#queued[id] + 1] = { type = type, food = food }
   releaseArmy(id)
   if #queued[id] == 1 then
     tell(id, wave == 0 and "Your army marches when round 1 starts." or "Your army is at its limit. New units march as others fall.")
@@ -1194,14 +1247,16 @@ function releaseArmy(id)
   local enemy = invader(id)
   local muster = enemy and musterSpot(id)
   while #queued[id] > 0 and room >= #entrances do
-    local type = table.remove(queued[id], 1)
+    local order = table.remove(queued[id], 1)
+    local type, meal = order.type, { id = id, food = order.food, left = #entrances }
     for _, entrance in ipairs(entrances) do
       local road = armyRoad(id, entrance, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
       local u = CreateUnit(Player(FOE + 1 + id), type, from[1], from[2], 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
-      for _, order in ipairs(AUTOCASTS) do IssueImmediateOrder(u, order) end
+      SetUnitUseFood(u, false) -- not from the army's own slot
+      meals[u] = meal
       bounty[u] = armyBounty(wave, armyUnits[type])
       addAttacker(u, target, road, id)
       room = room - 1
@@ -1213,8 +1268,132 @@ function releaseArmies()
   for _, id in ipairs(standing()) do releaseArmy(id) end
 end
 
--- Nobody controls these units, so their spells are switched to automatic. Units without the spell ignore it.
-AUTOCASTS = { "healon", "slowon", "innerfireon", "bloodluston", "curseon", "raisedeadon", "faeriefireon", "abolishmagicon", "frostarmoron", "webon" }
+-- Nobody controls armies and creeps, so they use their spells by themselves (Matt). Spells the game can
+-- repeat are switched to automatic. Units without the spell ignore the order.
+AUTOCASTS = { "healon", "slowon", "innerfireon", "bloodluston", "curseon", "raisedeadon", "faeriefireon", "autodispelon", "frostarmoron",
+  "webon", "spellstealon", "parasiteon", "unstableconcoctionon", "replenishlifeon", "replenishmanaon", "phaseshifton" }
+
+-- The script casts the rest. at: foe, friend, hurt (a wounded friend), self (no target), spot (the ground at
+-- a foe), ward (the ground at the caster, for wounded friends). wait: seconds before the same unit gets it again.
+SPELLS = {
+  { id = "Aply", order = "polymorph", at = "foe", wait = 30, nonhero = true },
+  { id = "Aps2", order = "possession", at = "foe", wait = 10, nonhero = true },
+  { id = "Acyc", order = "cyclone", at = "foe", wait = 20 }, { id = "Acny", order = "cyclone", at = "foe", wait = 20 },
+  { id = "Acri", order = "cripple", at = "foe", wait = 30 }, { id = "ACcr", order = "cripple", at = "foe", wait = 30 },
+  { id = "Aens", order = "ensnare", at = "foe", wait = 14 }, { id = "ANen", order = "ensnare", at = "foe", wait = 14 },
+  { id = "ACen", order = "ensnare", at = "foe", wait = 14 },
+  { id = "Apg2", order = "purge", at = "foe", wait = 15 }, { id = "Alsh", order = "lightningshield", at = "foe", wait = 20 },
+  { id = "Amls", order = "magicleash", at = "foe", wait = 30 }, { id = "Adev", order = "devour", at = "foe", wait = 20, nonhero = true },
+  { id = "Aam2", order = "antimagicshell", at = "friend", wait = 60 }, { id = "Aspl", order = "spiritlink", at = "friend", wait = 60 },
+  { id = "Auhf", order = "unholyfrenzy", at = "friend", wait = 45 }, { id = "ACuf", order = "unholyfrenzy", at = "friend", wait = 45 },
+  { id = "Arej", order = "rejuvination", at = "hurt", wait = 12 },
+  { id = "Ahwd", order = "healingward", at = "ward", wait = 25 }, { id = "Asta", order = "stasistrap", at = "spot", wait = 15 },
+  { id = "ACcv", order = "carrionswarm", at = "spot", wait = 0 },
+  { id = "Aroa", order = "roar", at = "self", wait = 40 }, { id = "Absk", order = "berserk", at = "self", wait = 12 },
+  { id = "Atau", order = "taunt", at = "self", wait = 15 }, { id = "ANta", order = "taunt", at = "self", wait = 15 },
+  { id = "ANth", order = "Thornyshield", at = "self", wait = 30 }, { id = "ACim", order = "immolation", at = "self", wait = 60 },
+}
+CAST_EVERY = 2.0
+
+function autocast(u)
+  for _, order in ipairs(AUTOCASTS) do IssueImmediateOrder(u, order) end
+end
+
+function spellsOf(u)
+  local known = {}
+  for _, spell in ipairs(SPELLS) do
+    if GetUnitAbilityLevel(u, FourCC(spell.id)) > 0 then known[#known + 1] = spell end
+  end
+  return #known > 0 and known or nil
+end
+
+-- Living foes and friends within reach of a caster. Buildings and units immune to magic are left out.
+function around(u, range)
+  local foes, friends, g = {}, {}, CreateGroup()
+  local p = GetOwningPlayer(u)
+  GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), range, nil)
+  local other = FirstOfGroup(g)
+  while other do
+    if isAlive(other) and not IsUnitType(other, UNIT_TYPE_STRUCTURE) and not IsUnitType(other, UNIT_TYPE_MAGIC_IMMUNE) then
+      if IsUnitEnemy(other, p) then
+        if IsUnitVisible(other, p) then foes[#foes + 1] = other end
+      elseif GetOwningPlayer(other) == p then
+        friends[#friends + 1] = other
+      end
+    end
+    GroupRemoveUnit(g, other)
+    other = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return foes, friends
+end
+
+function isHurt(u) return GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE) * 0.7 end
+
+-- True when the game took the order. It refuses without mana, during a cooldown, before the research is
+-- done, and for targets the spell cannot hit.
+function tryCast(u, spell, foes, friends)
+  local function on(target, give)
+    local key = spell.order
+    local seen = spelled[target] or {}
+    if (seen[key] or 0) > castClock or not give() then return false end
+    seen[key] = castClock + spell.wait
+    spelled[target] = seen
+    return true
+  end
+  if spell.at == "self" then return on(u, function() return IssueImmediateOrder(u, spell.order) end) end
+  if spell.at == "spot" then
+    return on(u, function() return IssuePointOrder(u, spell.order, GetUnitX(foes[1]), GetUnitY(foes[1])) end)
+  end
+  for _, target in ipairs(spell.at == "foe" and foes or friends) do
+    if spell.at == "ward" then
+      if isHurt(target) then return on(u, function() return IssuePointOrder(u, spell.order, GetUnitX(u), GetUnitY(u)) end) end
+    elseif not (spell.nonhero and IsUnitType(target, UNIT_TYPE_HERO)) and (spell.at ~= "hurt" or isHurt(target)) then
+      if on(target, function() return IssueTargetOrder(u, spell.order, target) end) then return true end
+    end
+  end
+  return false
+end
+
+-- One spell per caster at a time, only with enemies near. Afterwards the unit marches on.
+function castSpells()
+  if gameOver then return end
+  castClock = castClock + CAST_EVERY
+  if castClock % 60.0 == 0 then -- forget units that are gone
+    for u in pairs(spelled) do if not isAlive(u) then spelled[u] = nil end end
+  end
+  for _, a in ipairs(attackers) do
+    if a.spells and isAlive(a.unit) then
+      if a.casting and GetUnitCurrentOrder(a.unit) == 0 then march(a) end
+      a.casting = nil
+      local foes, friends = around(a.unit, 700.0)
+      if #foes > 0 then
+        for _, spell in ipairs(a.spells) do
+          if tryCast(a.unit, spell, foes, friends) then a.casting = true break end
+        end
+      end
+    end
+  end
+end
+
+-- Food. An army belongs to another slot, so the script counts its food for the player who trained it (Matt).
+-- Two units from one training share its food, which comes back when both are dead.
+function useFood(id, amount)
+  local p = Player(id)
+  local used = GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED)
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED, used + amount)
+  if amount ~= 0 and GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED) == used then -- the game refused, so take room away instead
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP, GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP) - amount)
+  end
+end
+
+function freeFood(u)
+  local meal = meals[u]
+  if not meal then return end
+  meals[u] = nil
+  meal.left = meal.left - 1
+  if meal.left == 0 then useFood(meal.id, -meal.food) end
+end
 
 -- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
 function shareResearch(id)
@@ -1318,6 +1497,7 @@ function beginMatch()
   every(INCOME_EVERY, payIncome)
   every(5.0, pushAttackers)
   every(1.0, followRoads)
+  every(CAST_EVERY, castSpells)
   every(1.0, checkBases)
   isHall = {}
   for _, r in ipairs(RACES) do isHall[FourCC(r.hall)] = true end

@@ -578,22 +578,30 @@ for (const o of objects) {
 }
 
 // Defenses: a second build menu beside the race's own (Chubes: a separate menu, not a switch). It is a
-// spellbook of abilities that each place one building, with the normal outline under the cursor. Placing
-// one is free for the game, so the script takes the gold when the building starts.
+// spellbook of abilities, one per building. Each is a copy of Channel, which does nothing but report where it
+// was used, and has an order of its own, so the game cannot mix them up. The script takes the gold and
+// places the building. Size is half the width and depth, in game units.
 const placed = [], priceOf = (id) => objects.filter((o) => o.id === id).map((o) => field(o, 'ugol'))[0]
-const place1 = (ability, id, x, y) => {
-  const o = objects.find((other) => other.id === id), key = field(o, 'uhot')
-  placed.push(id)
-  abilities.custom[`${ability}:AIbl`] = [
-    str('anam', field(o, 'unam')), int('aite', 0), str('ahky', key), int('abpx', x), int('abpy', y), str('aart', field(o, 'uico') || 'ReplaceableTextures\\CommandButtons\\BTNHumanWatchTower.blp'),
-    str('atp1', `${field(o, 'utip')} - |cffffcc00${priceOf(id)} gold|r`, 1), str('aub1', field(o, 'utub'), 1),
-    str('Ibl1', Array(4).fill(id).join(','), 1), unreal('adur', 2, 1), unreal('acdn', 0, 1), int('amcs', 0, 1),
+const PLACE_ORDERS = ['flamestrike', 'blizzard', 'earthquake', 'inferno', 'rainoffire', 'silence'] // no worker has these spells
+const place1 = (ability, id, slot, size) => {
+  const o = objects.find((other) => other.id === id)
+  placed.push(`${ability} = { "${id}", ${priceOf(id)}, ${size.join(', ')} }`)
+  abilities.custom[`${ability}:ANcl`] = [
+    str('anam', field(o, 'unam')), int('aher', 0), int('alev', 1), str('ahky', field(o, 'uhot')), int('abpx', slot % 4), int('abpy', Math.floor(slot / 4)),
+    str('aart', field(o, 'uico') || 'ReplaceableTextures\\CommandButtons\\BTNHumanWatchTower.blp'),
+    str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', 'stand,work'),
+    str('atp1', field(o, 'utip') + ' - |cffffcc00' + priceOf(id) + ' gold|r', 1), str('aub1', field(o, 'utub'), 1),
+    unreal('acdn', 0, 1), int('amcs', 0, 1), unreal('aran', 250, 1), unreal('aare', Math.max(...size), 1),
+    data('unreal', 'Ncl1', 2, 1, 1), // works for two seconds, like every other building
+    data('int', 'Ncl2', 2, 1, 2), // aimed at the ground
+    data('int', 'Ncl3', 3, 1, 3), // has a button, and shows its area under the cursor
+    data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', PLACE_ORDERS[slot], 1, 6),
   ]
   return ability
 }
-const PLACES = [WALLS[0], WALLS[3], WALLS[6], GATES[0], GATES[3]].map((entry, i) => place1(`A0W${i + 1}`, idOf(entry), (i + 1) % 4, Math.floor((i + 1) / 4)))
+const PLACES = [WALLS[0], WALLS[3], WALLS[6], GATES[0], GATES[3]].map((entry, i) => place1(`A0W${i + 1}`, idOf(entry), i + 1, [[128, 32], [32, 128], [32, 32], [128, 32], [32, 128]][i]))
 for (const r of towers.TOWERS) {
-  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, 0), ...PLACES], id = `A0D${r.code}`
+  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, [64, 64]), ...PLACES], id = `A0D${r.code}`
   abilities.custom[`${id}:Aspb`] = [
     str('anam', 'Defenses'), int('aite', 0), str('ahky', 'T'), int('abpx', 2), int('abpy', 2), str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'),
     str('atp1', 'Build Defenses [|cffffcc00T|r]', 1), str('aub1', 'Opens a menu of towers, walls and gates.', 1),
@@ -602,6 +610,10 @@ for (const r of towers.TOWERS) {
   ].map((m) => ({ ...m, type: m.type === 'bool' ? 'int' : m.type }))
   objects.find((o) => o.id === r.worker).table[Object.keys(units.custom).find((k) => k.startsWith(r.worker + ':')) || r.worker].find((m) => m.id === 'uabi').value += ',' + id
 }
+
+// Each building in the Defenses menu with everything it can be upgraded into.
+const upgradesOf = (id) => [id, ...(field(objects.find((o) => o.id === id), 'uupt') || '').split(',').filter(Boolean).flatMap(upgradesOf)]
+const lines = placed.map((text) => text.split('"')[1]).map((id) => `${id} = { ${upgradesOf(id).map((x) => `"${x}"`).join(', ')} }`)
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
@@ -634,4 +646,4 @@ units.custom['n0LS:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua: lua + `UNIT_GOLD = { ${prices.join(', ')} }\nDEFENSE_GOLD = { ${placed.map((id) => `${id} = ${priceOf(id)}`).join(', ')} }\n` }
+module.exports = { modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua: lua + `UNIT_GOLD = { ${prices.join(', ')} }\nDEFENSES = { ${placed.join(', ')} }\nDEFENSE_LINES = { ${lines.join(', ')} }\n` }

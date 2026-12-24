@@ -23,7 +23,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
 - Every hero has an aura (Matt). Heroes that had none learn one as a fifth spell and keep their own four.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it. A picture of the map stands beside the list, with every base's number and a red mark on the one you look at (Chubes). The same picture is in the middle of the loading screen, with how the game works on its left and how to play on its right (Chubes; text in `loading.json`).
-- No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
+- No upper limit on food, no upkeep (proposed). Farms make the room. Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
 - 12 single bases and 6 double bases. Every base has exactly two entrances (Chubes), each base hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.
 - Every entrance has a raised platform (8 by 7 tiles) beside it for towers and ranged units, with a ramp on the inside. Ledge walls are 7 tiles thick (Matt asked for 6, before the map grew).
@@ -47,15 +47,16 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Armies
 - Every unit a player trains, apart from workers and heroes, marches on the enemy by itself and cannot be controlled (Chubes). There is no Summoning House.
 - They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). With enemies inside the base, they appear at the town hall instead and fight those first (Chubes).
+- Units nobody controls, armies and creeps, cast their spells by themselves (Matt). Left out: Invisibility, Dispel Magic, shape changes, scouting spells and Defend.
 - Every spawn point has a circle and a name (Chubes): player color for armies, red text for creeps.
 - In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
 - Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 24 tiles apart. In versus the creeps go through the middle of the map too.
-- (proposed) Units trained before round 1 wait for it. Each adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research, and use no food once they march. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
+- (proposed) Units trained before round 1 wait for it. Each adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
 ### Legendary Shop
 - In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates
 - Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one.
-- No separate Builder (Chubes). Every worker has two separate build menus (Chubes: not a switch): Build with the race's own buildings, and Build Defenses (`T`) with the race's tower, walls and gates.
+- No separate Builder (Chubes). Every worker has two separate build menus (Chubes: not a switch): Build with the race's own buildings, and Build Defenses (`T`) with the race's tower, walls and gates. Defenses show a target circle, snap to the building grid and take two seconds.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
   - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.

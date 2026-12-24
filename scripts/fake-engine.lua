@@ -3,8 +3,8 @@
 G = _G
 HUMANS = 2
 impl = {}
-NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, hWH1 = true, hGH1 = true, hGV1 = true }
+NIL_OK = { EnumDestructablesInRect = true, GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
+STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, hWH1 = true, hWV1 = true, hWS1 = true, hGH1 = true, hGV1 = true }
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
 
@@ -76,14 +76,25 @@ function impl.GetTrainedUnit() return trained end
 function train(id, type) trained = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_FINISH]); return trained end
 function impl.GetConstructedStructure() return trained end
 function impl.GetConstructingStructure() return trained end
-function begin(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_START]); return trained end
 function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); return trained end
 function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
 function impl.GetSpellAbilityId() return spell end
+blockedGround, aim, enumerated = false, { 0, 0 }, false
+function impl.GetSpellTargetX() return aim[1] end
+function impl.GetSpellTargetY() return aim[2] end
+function impl.GetUnitFoodUsed(u) return 2 end
+function impl.IsTerrainPathable(x, y, kind) return blockedGround or false end
+function impl.Rect(a, b, c, d) return { a, b, c, d } end
+function impl.EnumDestructablesInRect(r, f, action)
+  for _, t in ipairs(trees) do if t.x > r[1] and t.x < r[3] and t.y > r[2] and t.y < r[4] then enumerated = t; action() end end
+end
+function impl.GetEnumDestructable() return enumerated end
+function impl.GetDestructableTypeId(t) return t.type end
+function castAt(u, id, x, y) aim = { x, y }; cast(u, id) end
 function cast(u, id) spell = id; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
 function impl.GetPlayerId(p) return p.id end
 function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "-" .. p.id] == bj_ALLIANCE_UNALLIED end
-function impl.IssueTargetOrder(u, order, t) u.order, u.victim = 1, t; return true end
+function impl.IssueTargetOrder(u, order, t) u.order, u.victim, u.spell = 1, t, order; return true end
 function impl.SetUnitVertexColor(u, r, g, b, a) u.color = { r, g, b, a } end
 function impl.ModifyGateBJ(op, d) d.open = op == bj_GATEOPERATION_OPEN end
 blockedCells = {}
