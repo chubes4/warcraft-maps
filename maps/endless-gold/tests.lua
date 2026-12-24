@@ -86,10 +86,10 @@ return {
     end
   end,
 
-  ["waves come at 4:00 then every minute, and grow"] = function()
+  ["waves come at 3:30 then every minute, and grow"] = function()
     start(2, "Co-op against waves", { "Orc", "Undead" })
-    advance(239); assert(wave == 0, "no wave before 4:00")
-    advance(2); assert(wave == 1, "wave 1 at 4:00")
+    advance(209); assert(wave == 0, "no wave before 3:30")
+    advance(2); assert(wave == 1, "wave 1 at 3:30")
     assert(#attackers == 2 * waveSize(1), "wave 1 size")
     advance(58); assert(wave == 1, "no early wave 2")
     advance(2); assert(wave == 2, "wave 2 at 5:00")
@@ -147,7 +147,7 @@ return {
     start(2, "1v1", { "Orc", "Human" })
     assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED, "enemies")
     assert(#mines == 1 * 2, 'one mine each')
-    advance(239); assert(#owned(FOE) == 0, "four minutes to set up")
+    advance(209); assert(#owned(FOE) == 0, "three and a half minutes to set up")
     advance(2); assert(wave == 1 and #owned(FOE) == 2 * waveSize(1), "creeps for both")
     assert(not king and attackers[1].target == 0 and attackers[#attackers].target == 1, "no king in 1v1")
     advance(60); assert(wave == 2, "one round a minute")
@@ -198,7 +198,7 @@ return {
     end
     assert(math.abs(waveHealth(10) - 1.69) < 0.01 and math.abs(waveDamage(30) - 3.12) < 0.01)
     start(1, "Co-op against waves", { "Human" })
-    advance(241); assert(attackers[1].unit.maxLife == 100, "round 1 is not boosted")
+    advance(211); assert(attackers[1].unit.maxLife == 100, "round 1 is not boosted")
     advance(540); assert(wave == 10 and attackers[#attackers].unit.maxLife == 168 and attackers[#attackers].unit.damage[0] == 14)
     strengthen(attackers[1].unit, waveHealth(2000), waveDamage(2000)) -- no overflow
   end,
@@ -227,7 +227,7 @@ return {
 
   ["walls do not keep a player alive, and stuck attackers break them"] = function()
     start(1, "Co-op against waves", { "Human" })
-    advance(241)
+    advance(211)
     local a = attackers[1].unit
     local wall = build(0, "hWH1", a.x + 100, a.y)
     advance(25); assert(a.victim == wall, "stuck attacker hits the wall")
@@ -257,7 +257,7 @@ return {
     start(8, "Co-op against waves", { "Human", "Orc", "Naga" })
     assert(#mines == 8 and king.maxLife == 24000, "a mine each and a tougher king, got " .. king.maxLife)
     for i, a in ipairs(mines) do for j = 1, i - 1 do assert(a.x ~= mines[j].x or a.y ~= mines[j].y) end end
-    advance(241); assert(#attackers == 8 * waveSize(1), "creeps for everyone")
+    advance(211); assert(#attackers == 8 * waveSize(1), "creeps for everyone")
     advance(60 * 12); local per = {}
     for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
     for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
@@ -269,7 +269,7 @@ return {
     start(8, "Versus, last one standing", { "Human", "Orc" })
     assert(alliance["0-7"] == bj_ALLIANCE_UNALLIED and alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
     razeBase(1); assert(not next(results), "the others play on")
-    train(0, "hfoo"); train(7, "hfoo"); advance(241)
+    train(0, "hfoo"); train(7, "hfoo"); advance(211)
     local aims = {}
     for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > 8 then aims[o] = a.target end end
     assert(aims[9] == 2 and aims[16] == 0, "armies go to the next player in line")
@@ -332,7 +332,7 @@ return {
     for i, base in ipairs(BASES) do
       restart()
       start(1, "Co-op against waves", { "Human" }, { i })
-      advance(241 + 120)
+      advance(211 + 120)
       assert(#base.roads == base.ways and wave == 3)
       local per, kinds = {}, {}
       for _, a in ipairs(attackers) do
@@ -351,7 +351,7 @@ return {
 
   ["attackers follow their road, and break a wall that closes it"] = function()
     start(1, "Co-op against waves", { "Human" }, { 2 })
-    advance(241)
+    advance(211)
     local a, b = attackers[1], attackers[2]
     local road = a.road
     assert(road ~= b.road, "take turns")
@@ -390,7 +390,7 @@ return {
     for _, base in ipairs(BASES) do
       for _, hall in ipairs(base.halls) do assert(math.sqrt((hall[1] - KING_SPOT[1]) ^ 2 + (hall[2] - KING_SPOT[2]) ^ 2) > 5500, base.name .. " is too close to the king") end
     end
-    advance(241 + 60 * 25)
+    advance(211 + 60 * 25)
     for _, a in ipairs(attackers) do
       assert(a.unit.x > 8000 and a.unit.y > 8000, "creeps come from the enemy base")
     end
@@ -432,7 +432,7 @@ return {
     train(0, "uabo"); train(0, "uaco"); train(0, "Udea")
     assert(income[0] == BASE_INCOME + math.ceil(price * ARMY_INCOME) and income[1] == BASE_INCOME, "only the trainer earns, at once")
     assert(#owned(9) == 0 and count(0, "uabo") == 0 and count(0, "Udea") == 1, "armies wait for round 1, heroes stay")
-    advance(241); assert(#owned(9) == 2, "alone, every unit comes twice")
+    advance(211); assert(#owned(9) == 2, "alone, every unit comes twice")
     train(0, "uabo"); assert(#owned(9) == 4, "at once after round 1")
     for _, a in ipairs(attackers) do
       if a.from then
@@ -453,7 +453,7 @@ return {
         return found
       end
       restart(); start(1, "Co-op against waves", { "Human" }, { i })
-      train(0, "hfoo"); advance(241)
+      train(0, "hfoo"); advance(211)
       local own = spots(0)
       assert(#own == 2 and (own[1][1] ~= own[2][1] or own[1][2] ~= own[2][2]) == (base.ways > 1), "alone in " .. base.name)
       for _, spot in ipairs(own) do
@@ -462,7 +462,7 @@ return {
         assert(near, "right outside an entrance")
       end
       restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { i, i })
-      train(0, "hfoo"); train(1, "ogru"); advance(241)
+      train(0, "hfoo"); train(1, "ogru"); advance(211)
       local a, b = spots(0), spots(1)
       assert(#a == 1 and #b == 1, "one each in " .. base.name)
       assert((a[1][1] ~= b[1][1] or a[1][2] ~= b[1][2]) == (base.ways > 1), "their own entrance in " .. base.name)
@@ -485,7 +485,7 @@ return {
   ["armies have a limit and the rest wait"] = function()
     start(8, "Co-op against waves", { "Human" })
     for _ = 1, 40 do train(0, "hfoo") end
-    advance(241); assert(#owned(9) == 30 and #queued[0] == 25, "30 each with eight players")
+    advance(211); assert(#owned(9) == 30 and #queued[0] == 25, "30 each with eight players")
     for i = 1, 4 do kill(owned(9)[i], owned(FOE)[1]) end
     advance(1.1); local alive = 0
     for _, u in ipairs(owned(9)) do if u.life > 0 then alive = alive + 1 end end
@@ -501,7 +501,7 @@ return {
 
   ["kills pay gold, with a bonus for summoned units"] = function()
     start(2, "1v1", { "Human", "Orc" })
-    train(0, "hgry"); advance(241)
+    train(0, "hgry"); advance(211)
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
     local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(9)[1]
     local before = gold(1)
@@ -523,7 +523,7 @@ return {
 
   ["heroes get 65% more experience for creeps and 120% more for summons"] = function()
     start(2, "1v1", { "Human", "Orc" })
-    train(0, "hgry"); advance(241)
+    train(0, "hgry"); advance(211)
     local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], 0.0, 0.0
     for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
@@ -540,7 +540,7 @@ return {
   ["creeps and armies use the same checkpoints"] = function()
     for _, modeName in ipairs({ "Co-op against waves", "1v1" }) do
       restart(); start(2, modeName, { "Human", "Orc" }, { 9, 2 })
-      train(0, "hfoo"); advance(241)
+      train(0, "hfoo"); advance(211)
       local creeps, shared, armies = {}, 0, 0
       for _, a in ipairs(attackers) do
         if not a.from and a.target == 0 then for i = 1, #a.road - 1 do creeps[a.road[i][1] .. "," .. a.road[i][2]] = true end end
@@ -560,7 +560,7 @@ return {
   end,
 
   ["with enemies inside the base, units appear at the town hall"] = function()
-    start(1, "Co-op against waves", { "Human" }, { 3 }); advance(241)
+    start(1, "Co-op against waves", { "Human" }, { 3 }); advance(211)
     local hall = owned(0)[1]
     local creep = CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0)
     train(0, "hfoo")
@@ -626,7 +626,7 @@ return {
     local function food() return state(0, PLAYER_STATE_RESOURCE_FOOD_USED) or 0 end
     local before = food()
     train(0, "hfoo"); assert(food() == before + 2, "while it waits")
-    advance(241); assert(#owned(9) == 2 and food() == before + 2, "a pair counts once")
+    advance(211); assert(#owned(9) == 2 and food() == before + 2, "a pair counts once")
     kill(owned(9)[1]); assert(food() == before + 2, "one left")
     for _, u in ipairs(owned(9)) do if u.life > 0 then kill(u) end end
     assert(food() == before, "back when both are dead")
@@ -634,7 +634,7 @@ return {
 
   ["armies and creeps cast their spells"] = function()
     start(1, "Co-op against waves", { "Human" })
-    train(0, "hsor"); advance(241)
+    train(0, "hsor"); advance(211)
     local caster = owned(9)[1]
     for _, a in ipairs(attackers) do if a.unit == caster then a.spells = { SPELLS[1] } end end
     local foe = CreateUnit(Player(FOE), "ugho", caster.x + 200, caster.y, 0)
@@ -649,7 +649,7 @@ return {
 
   ["co-op armies march on the king"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
-    train(1, "uabo"); advance(241)
+    train(1, "uabo"); advance(211)
     local u, mine = owned(10)[1], nil
     for _, a in ipairs(attackers) do if a.unit == u then mine = a end end
     assert(u.order == 1 and mine.target == "king", "attacks the king")

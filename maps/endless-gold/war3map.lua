@@ -4,7 +4,7 @@
 
 SLOTS = 8 -- slots for people
 FOE = 8 -- owns the creeps and the enemy king
-FIRST_WAVE = 240.0
+FIRST_WAVE = 210.0
 WAVE_EVERY = 60.0
 START_GOLD = 2500
 START_LUMBER = 500
@@ -946,7 +946,7 @@ function spawnWave()
   end
 end
 
--- Both modes. Round 1 comes after four minutes, then one every minute, together with the income.
+-- Both modes. Round 1 comes after three and a half minutes, then one every minute, together with the income.
 function startRounds()
   local timer = CreateTimer()
   roundDialog = CreateTimerDialog(timer)
