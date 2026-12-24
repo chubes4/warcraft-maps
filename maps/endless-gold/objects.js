@@ -98,7 +98,7 @@ const builder = [
   ...label('Train', 'Builder', 'B', 'Builds towers, walls and gates, and repairs. Cannot gather or fight.'), ...button(2, 0),
   int('ugol', 100), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('uhpm', 300), int('umvs', 270), int('uaen', 0),
   str('uabi', 'Ahrp'), str('upgr', ''), real('usca', 1.15),
-  str('ubui', ['hwtw', idOf(WALLS[0]), idOf(WALLS[3]), idOf(GATES[0]), idOf(GATES[3])].join(',')),
+  str('ubui', ['hwtw', idOf(WALLS[0]), idOf(WALLS[3]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
 ]
 
 // Blood Orcs share the Orc buildings. The script hides one race's units from the other.
@@ -154,7 +154,7 @@ const blood = (...bases) => BLOOD_ORCS.filter((u) => bases.includes(u.base)).map
 // Later co-op waves. A slow, armored abomination that breaks walls and towers.
 const PLATED = 'n00F'
 
-// 1v1 sends. Stronger units give less income per lumber, so cheap sends build an economy
+// Summoning House units. Stronger units give less income per lumber, so cheap sends build an economy
 // and expensive ones win games.
 const SENDS = [
   { base: 'nkob', name: 'Kobold', key: 'Q', lumber: 20, income: 5 },
@@ -169,25 +169,25 @@ const SENDS = [
 ]
 const sendId = (i) => `nS0${i + 1}`
 const send = (s, i) => [
-  ...label('Send', s.name, s.key, `Attacks the enemy base on its own.${s.air ? ' Flies.' : ''} |cffffcc00+${s.income} gold every minute.|r`),
+  ...label('Summon', s.name, s.key, `Appears at the center and attacks the enemy on its own.${s.air ? ' Flies.' : ''} |cffffcc00+${s.income} gold every minute.|r`),
   ...button(i % 3, Math.floor(i / 3)), str('ureq', ''),
   int('ugol', 0), int('ulum', s.lumber), int('ufoo', 0), int('ubld', 3),
 ]
 
 const CAMPS = ['oC01', 'oC02', 'oC03']
 const camp = (tier, name, gold, lumber, requires, tip) => [
-  ...label(tier === 0 ? 'Build' : 'Upgrade to', name, tier === 0 ? 'C' : 'R', tip),
-  ...(tier === 0 ? button(2, 2) : button(3, 0)),
-  int('ugol', gold), int('ulum', lumber), int('ubld', 30), str('ureq', requires), str('ures', ''),
+  ...label(tier === 0 ? 'Build' : 'Upgrade to', name, tier === 0 ? 'S' : 'R', tip),
+  ...(tier === 0 ? button(1, 1) : button(3, 0)),
+  int('ugol', gold), int('ulum', lumber), int('ubld', 30), str('ureq', requires), str('ures', ''), str('urac', 'human'),
   str('utra', SENDS.slice(0, (tier + 1) * 3).map((_, i) => sendId(i)).join(',')), str('uupt', CAMPS[tier + 1] || ''),
 ]
 
 const units = {
   original: {
-    hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra,oC01')],
-    opeo: [...worker('Ahar,Arep,Asal', ['Ropg']), str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto,oC01')],
-    uaco: [...worker('Ahar,Arst,Alam,Auns', []), str('ubui', 'unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap,oC01')],
-    ewsp: [...worker('Ahar,Adtn,Aren,Ault', ['Reuv']), str('ubui', 'etol,emow,edos,eaom,eate,eaow,eaoe,edob,oC01')],
+    hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra')],
+    opeo: [...worker('Ahar,Arep,Asal', ['Ropg']), str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto')],
+    uaco: [...worker('Ahar,Arst,Alam,Auns', []), str('ubui', 'unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap')],
+    ewsp: [...worker('Ahar,Adtn,Aren,Ault', ['Reuv']), str('ubui', 'etol,emow,edos,eaom,eate,eaow,eaoe,edob')],
     ugho: [str('uabi', 'Acan')], // only workers gather
     ...same(['htow', 'hkee', 'hcas'], hall(null, [], 'hpea')),
     ...same(['ogre', 'ostr', 'ofrt'], hall(null, ['Ropg'], `opeo,${BLOOD_PEON}`)),
@@ -211,7 +211,7 @@ const units = {
     [`${BUILDER}:hpea`]: builder,
     [`${BLOOD_PEON}:opeo`]: [
       ...worker('Ahar,Arep,Asal', ['Ropg']), ...label('Train', 'Fel Peon', 'P', 'Gathers and builds.'), ...look('ChaosPeon'),
-      str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto,oC01'),
+      str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto'),
     ],
     ...Object.fromEntries(BLOOD_ORCS.map((u) => [`${u.id}:${u.base}`, bloodOrc(u)])),
     ...Object.fromEntries(BLOOD_HEROES.map((h) => [`${h.id}:${h.base}`, bloodHero(h)])),
@@ -220,9 +220,9 @@ const units = {
       int('uclr', 150), int('uclg', 160), int('uclb', 180),
     ],
     ...Object.fromEntries(SENDS.map((s, i) => [`${sendId(i)}:${s.base}`, send(s, i)])),
-    'oC01:obar': camp(0, 'War Camp', 100, 50, '', 'Sends units at the enemy base. Every send costs lumber and raises your income.'),
-    'oC02:obar': camp(1, 'War Camp II', 300, 150, 'TWN2', 'Unlocks tier 2 sends. Needs a tier 2 town hall.'),
-    'oC03:obar': camp(2, 'War Camp III', 700, 400, 'TWN3', 'Unlocks tier 3 sends. Needs a tier 3 town hall.'),
+    'oC01:obar': camp(0, 'Summoning House', 100, 50, '', 'Summons units that attack the enemy on their own. Every summon costs lumber and raises your income.'),
+    'oC02:obar': camp(1, 'Summoning House II', 300, 150, 'TWN2', 'Unlocks tier 2 summons. Needs a tier 2 town hall.'),
+    'oC03:obar': camp(2, 'Summoning House III', 700, 400, 'TWN3', 'Unlocks tier 3 summons. Needs a tier 3 town hall.'),
     'n00K:nbal': [
       str('unam', 'Enemy King'), int('uhpm', 6000), unreal('udef', 8), int('ua1b', 70),
       real('usca', 1.6), str('uabi', 'ACce'),

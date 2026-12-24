@@ -1,6 +1,6 @@
 -- Endless Gold. Players 0 and 1 are humans. Player 2 owns the co-op enemy.
--- Players 3 and 4 are empty slots that own the units players 0 and 1 send in 1v1.
--- SENDS and the unit lists in capitals come from objects.js.
+-- Players 3 and 4 are empty slots that own the units players 0 and 1 summon.
+-- SENDS and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
 FIRST_WAVE = 180.0
 WAVE_EVERY = 60.0
@@ -12,8 +12,6 @@ MAX_WAVE_UNITS = 100
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
 WAVE_INCOME = 10 -- co-op income grows this much each wave
-SITE_RADIUS = 7000.0
-CENTER_SPAWN = 1400.0
 GATE_ALARM = 700.0 -- gates close when a ground enemy is this near
 
 RACES = {
@@ -58,20 +56,14 @@ function after(delay, fn)
   end))
 end
 
--- The 12 base sites sit around the map like the hours on a clock.
-function siteAt(hour)
-  local angle = math.rad(90 - 30 * hour)
-  local ox, oy = math.cos(angle), math.sin(angle) -- points away from the center
-  return {
-    hour = hour, ox = ox, oy = oy,
-    x = math.floor(ox * SITE_RADIUS / 128.0 + 0.5) * 128.0,
-    y = math.floor(oy * SITE_RADIUS / 128.0 + 0.5) * 128.0,
-  }
+-- Each player's own hall in the base. Two co-op players share a double base.
+function seat(id)
+  return site[id].double and id + 1 or 1
 end
 
--- A point measured from a site: "out" away from the center, "side" along the ring.
-function sitePoint(s, out, side)
-  return s.x + s.ox * out - s.oy * side, s.y + s.oy * out + s.ox * side
+function home(id)
+  local spot = site[id].halls[seat(id)]
+  return spot[1], spot[2]
 end
 
 function tell(id, text)
@@ -156,27 +148,21 @@ function growTree(x, y)
   TriggerRegisterDeathEvent(treeFell, tree)
 end
 
-function plantForest(hour)
-  local s = siteAt(hour)
-  for col = -15, 15 do
-    for row = -15, 15 do
-      local dx, dy = col * 128.0, row * 128.0
-      local out, side = dx * s.ox + dy * s.oy, dy * s.ox - dx * s.oy
-      if out >= 900.0 and out <= 1800.0 and math.abs(side) <= 1088.0 then
-        growTree(s.x + dx, s.y + dy)
-      end
-    end
-  end
-end
-
 function createForests()
   treeFell = CreateTrigger()
   TriggerAddAction(treeFell, safe(function()
     local tree = GetTriggerDestructable()
     DestructableRestoreLife(tree, TREE_LIFE, false) -- something killed it outright, such as Force of Nature
   end))
-  -- One site at a time, so the game does not freeze.
-  for hour = 1, 12 do after(hour * 0.05, function() plantForest(hour) end) end
+  -- A few rows at a time, so the game does not freeze.
+  for first = 1, #TREES, 40 do
+    after(first * 0.002, function()
+      for i = first, math.min(first + 39, #TREES) do
+        local row = TREES[i]
+        for n = 0, row[3] - 1 do growTree(row[1] + n * 128.0, row[2]) end
+      end
+    end)
+  end
 end
 
 function fillMines()
@@ -184,27 +170,17 @@ function fillMines()
 end
 
 function createBase(id)
-  local p, r, s = Player(id), RACES[race[id]], site[id]
-  if r.blight then
-    SetBlight(p, s.x, s.y, 1536.0, true)
+  local p, r = Player(id), RACES[race[id]]
+  local hx, hy = home(id)
+  if r.blight then SetBlight(p, hx, hy, 1536.0, true) end
+  for i, spot in ipairs(site[id].mines[seat(id)]) do
+    if i == 1 or mode == "co-op" then
+      mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
+    end
   end
-  -- Two players on one site sit side by side. seat is -1, 0 or 1.
-  local seat = mode == "co-op" and #playing() == 2 and id * 2 - 1 or 0
-  local home = seat * 448.0
-  local spots = { { 0.0, 960.0 } }
-  if mode == "co-op" then
-    spots = seat == 0 and { { 0.0, 960.0 }, { 0.0, -960.0 } }
-      or { { 128.0, seat * 1440.0 }, { -704.0, seat * 1216.0 } }
-  end
-  for _, spot in ipairs(spots) do
-    local x, y = sitePoint(s, spot[1], spot[2])
-    mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), x, y, 270.0)
-  end
-  local hx, hy = sitePoint(s, 0.0, home)
   tintBlood(CreateUnit(p, FourCC(r.hall), hx, hy, 270.0), id)
   for i = 1, 6 do
-    local x, y = sitePoint(s, 448.0, home + (i - 3.5) * 72.0)
-    CreateUnit(p, FourCC(i <= 5 and r.worker or "h00B"), x, y, 270.0)
+    CreateUnit(p, FourCC(i <= 5 and r.worker or "h00B"), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
   end
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, START_LUMBER)
@@ -350,7 +326,7 @@ end
 -- Co-op
 
 function createKing()
-  local enemy, x, y = Player(2), 0.0, 0.0
+  local enemy, x, y = Player(2), KING_SPOT[1], KING_SPOT[2]
   king = CreateUnit(enemy, FourCC("n00K"), x, y, 270.0)
   guards = { { unit = king, x = x, y = y } }
   for i = -1, 1 do
@@ -449,17 +425,20 @@ function findBuilding(id)
   return found
 end
 
--- Every attacker marches from the center. n spreads a group out in rows of ten.
-function spawnPoint(id, n)
-  local s = site[id]
-  local out = CENTER_SPAWN - math.floor((n - 1) / 10) * 112.0
-  local side = ((n - 1) % 10 - 4.5) * 112.0
-  return s.ox * out - s.oy * side, s.oy * out + s.ox * side
+-- Everything spawns at the center of the map. n spreads a group out in rows of ten.
+function spawnPoint(n)
+  return CENTER[1] + ((n - 1) % 10 - 4.5) * 112.0, CENTER[2] + (2.5 - math.floor((n - 1) / 10)) * 112.0
 end
 
-function addAttacker(u, id)
-  attackers[#attackers + 1] = { unit = u, target = id, x = 0.0, y = 0.0, still = 0 }
-  IssuePointOrder(u, "attack", site[id].x, site[id].y)
+-- target is a player number, or "king" for units summoned in co-op.
+function addAttacker(u, target)
+  attackers[#attackers + 1] = { unit = u, target = target, x = 0.0, y = 0.0, still = 0 }
+  if target == "king" then
+    IssuePointOrder(u, "attack", KING_SPOT[1], KING_SPOT[2])
+  else
+    local x, y = home(target)
+    IssuePointOrder(u, "attack", x, y)
+  end
 end
 
 -- Every 5 seconds. Attackers stuck at a wall break it. Idle ones go for whatever still stands.
@@ -476,12 +455,14 @@ function pushAttackers()
       local idle = GetUnitCurrentOrder(a.unit) == 0
       if idle or a.still >= 3 then
         local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and nearestWall(a.unit)
-        local id = targetFor(a.target)
+        local id = a.target ~= "king" and targetFor(a.target)
         local building = idle and id and findBuilding(id)
         if wall then
           IssueTargetOrder(a.unit, "attack", wall)
         elseif building then
           IssuePointOrder(a.unit, "attack", GetUnitX(building), GetUnitY(building))
+        elseif idle and a.target == "king" then
+          IssuePointOrder(a.unit, "attack", KING_SPOT[1], KING_SPOT[2])
         end
       end
     end
@@ -493,12 +474,14 @@ function spawnWave()
   if gameOver then return end
   wave = wave + 1
   pushAttackers()
-  local slot = 0
+  local slot, marching = 0, 0
+  for _, a in ipairs(attackers) do if a.target ~= "king" then marching = marching + 1 end end
   for _, id in ipairs(standing()) do
     for i = 1, waveSize(wave) do
-      if #attackers >= MAX_WAVE_UNITS then break end
+      if marching >= MAX_WAVE_UNITS then break end
+      marching = marching + 1
       slot = slot + 1
-      local x, y = spawnPoint(id, slot)
+      local x, y = spawnPoint(slot)
       local u = CreateUnit(Player(2), FourCC(waveUnitType(wave, i)), x, y, 270.0)
       strengthen(u, waveHealth(wave), waveDamage(wave))
       addAttacker(u, id)
@@ -528,39 +511,44 @@ function startCoop()
   end
   TimerStart(timer, FIRST_WAVE, false, safe(tick))
   every(3.0, recallGuards)
-  say("Hold out against endless waves. To win, march to the center and kill the enemy king. He grows stronger every wave.")
+  say("Hold out against endless waves. To win, march to the top right corner and kill the enemy king. He grows stronger every wave.")
 end
 
--- 1v1
+-- Summoning House
 
 function onSend(id)
   local u = GetTrainedUnit()
   local gain = sendIncome[GetUnitTypeId(u)]
   if not gain or gameOver then return end
-  local target = 1 - id
-  local x, y = spawnPoint(target, GetRandomInt(1, 10))
+  local target = mode == "co-op" and "king" or 1 - id
+  local x, y = spawnPoint(GetRandomInt(1, 50))
   SetUnitOwner(u, Player(3 + id), false) -- keeps the sender's color
   SetUnitPosition(u, x, y)
   addAttacker(u, target)
   income[id] = income[id] + gain
 end
 
-function startVersus()
+function startSummons()
   sendIncome = {}
   for _, s in ipairs(SENDS) do sendIncome[FourCC(s.id)] = s.income end
-  for id = 0, 1 do
+  for _, id in ipairs(playing()) do
     local trained = CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
     TriggerAddAction(trained, safe(function() onSend(id) end))
   end
-  -- Marks the neutral site where sends appear.
-  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ncp3"), 0.0, 0.0, 270.0)
+  -- Marks the spot where every wave and summoned unit appears.
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ncp3"), CENTER[1], CENTER[2], 270.0)
+end
+
+-- 1v1
+
+function startVersus()
   local timer = CreateTimer()
   local dialog = CreateTimerDialog(timer)
   TimerDialogSetTitle(dialog, "Next income")
   TimerDialogDisplay(dialog, true)
   TimerStart(timer, INCOME_EVERY, true, nil)
-  say("Destroy every enemy building to win. Build a War Camp to send units and raise your income.")
+  say("Destroy every enemy building to win. Build a Summoning House to send units and raise your income.")
 end
 
 -- Choosing mode, race and base
@@ -594,15 +582,16 @@ function beginMatch()
     SetPlayerAllianceStateBJ(Player(b), Player(a), state)
   end
   relate(0, 1, mode == "co-op" and bj_ALLIANCE_ALLIED_VISION or bj_ALLIANCE_UNALLIED)
-  relate(3, 4, bj_ALLIANCE_ALLIED) -- sends pass each other on the road
+  relate(3, 4, bj_ALLIANCE_ALLIED) -- summoned units pass each other on the road
   for id = 0, 1 do
     relate(id, 2, bj_ALLIANCE_UNALLIED)
     relate(id, 3 + id, bj_ALLIANCE_ALLIED_VISION)
-    relate(id, 4 - id, bj_ALLIANCE_UNALLIED)
+    relate(3 + id, 2, bj_ALLIANCE_UNALLIED)
+    relate(id, 4 - id, mode == "co-op" and bj_ALLIANCE_ALLIED or bj_ALLIANCE_UNALLIED)
     income[id] = BASE_INCOME
-    if mode == "co-op" then SetPlayerTechMaxAllowed(Player(id), FourCC("oC01"), 0) end
   end
   startBuildings()
+  startSummons()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do limitUnits(id) end -- after the line above, which sets hero limits
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
@@ -631,25 +620,28 @@ function chooseRaces()
   end
 end
 
--- Six sites per page, because twelve buttons may not fit on screen.
+-- Two co-op players share a double base. Everyone else gets a single one.
+-- Six bases per page, because twelve buttons may not fit on screen.
 function chooseSite(id, page)
-  local options = {}
-  for hour = page * 6 - 5, page * 6 do
-    if not (site[1 - id] and site[1 - id].hour == hour) then
-      options[#options + 1] = { name = hour .. " o'clock", hour = hour }
-    end
+  local double = mode == "co-op" and #playing() == 2
+  local fitting, options = {}, {}
+  for _, base in ipairs(BASES) do
+    if base.double == double then fitting[#fitting + 1] = base end
   end
-  options[#options + 1] = { name = "More bases" }
+  for i = page * 6 - 5, math.min(page * 6, #fitting) do
+    if site[1 - id] ~= fitting[i] then options[#options + 1] = { name = fitting[i].name, base = fitting[i] } end
+  end
+  if #fitting > 6 then options[#options + 1] = { name = "More bases" } end
   ask(id, "Choose your base", options, function(choice)
-    local hour = options[choice].hour
-    if not hour then
+    local base = options[choice].base
+    if not base then
       chooseSite(id, 3 - page)
-    elseif site[1 - id] and site[1 - id].hour == hour then
+    elseif site[1 - id] == base then
       tell(id, "That base was just taken. Pick another.")
       chooseSite(id, page)
     else
-      site[id] = siteAt(hour)
-      if mode == "co-op" then site[1 - id] = site[id] end
+      site[id] = base
+      if mode == "co-op" then site[1 - id] = base end
       beginMatch()
     end
   end)
@@ -679,10 +671,10 @@ end
 
 function main()
   SetCameraBounds(
-    -9472.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -9728.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
-    9472.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 9216.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    -9472.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 9216.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    9472.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -9728.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+    -11008.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -11520.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
+    11008.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 11008.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
+    -11008.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 11008.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
+    11008.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -11520.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
   SetDayNightModels(
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl",
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")
@@ -696,7 +688,7 @@ function main()
   after(1.0, chooseMode)
 end
 
-START_HOURS = { [0] = 8, [1] = 4 }
+START_BASES = { [0] = 1, [1] = 4 }
 
 function config()
   SetMapName("Endless Gold")
@@ -706,8 +698,8 @@ function config()
   SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)
   for id = 0, 2 do
     local p = Player(id)
-    local s = START_HOURS[id] and siteAt(START_HOURS[id]) or { x = 0.0, y = 0.0 }
-    DefineStartLocation(id, s.x, s.y)
+    local spot = START_BASES[id] and BASES[START_BASES[id]].halls[1] or KING_SPOT
+    DefineStartLocation(id, spot[1], spot[2])
     SetPlayerStartLocation(p, id)
     ForcePlayerStartLocation(p, id)
     SetPlayerColor(p, ConvertPlayerColor(id))

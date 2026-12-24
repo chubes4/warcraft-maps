@@ -1,18 +1,45 @@
 -- Each function plays one match in the fake engine (scripts/fake-engine.lua).
 
-local function start(humans, modeName, races, hours)
-  hours = hours or { 1, 5 }
+local function basesFor(double)
+  local fitting = {}
+  for _, base in ipairs(BASES) do if base.double == double then fitting[#fitting + 1] = base end end
+  return fitting
+end
+
+-- picks are numbers in the list of bases that fit the match.
+local function start(humans, modeName, races, picks)
+  picks = picks or { 1, 5 }
   HUMANS = humans
   config(); main(); advance(1)
   click(0, modeName)
+  local fitting = basesFor(humans == 2 and modeName ~= "1v1")
   for id = 0, humans - 1 do
     click(id, races[id + 1])
     if id == 0 or modeName == "1v1" then -- the host picks for both in co-op
-      if hours[id + 1] > 6 then click(id, "More bases") end
-      click(id, hours[id + 1] .. " o'clock")
+      if picks[id + 1] > 6 then click(id, "More bases") end
+      click(id, fitting[picks[id + 1]].name)
     end
   end
   assert(started, "match started")
+end
+
+local function restart()
+  reset()
+  site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
+  mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
+end
+
+-- Halls and mines are 512 wide, so nothing may stand within 256 of their middle, and trees are 128 wide.
+local function checkSpots(spots, name)
+  for i, a in ipairs(spots) do
+    for j = 1, i - 1 do
+      local b = spots[j]
+      assert(math.max(math.abs(a.x - b.x), math.abs(a.y - b.y)) >= 512, "overlap in " .. name)
+    end
+    for _, t in ipairs(trees) do
+      assert(math.max(math.abs(t.x - a.x), math.abs(t.y - a.y)) >= 320, "tree in the way in " .. name)
+    end
+  end
 end
 
 local function count(id, type)
@@ -29,9 +56,7 @@ end
 return {
   ["every race starts with a hall, 5 workers and the right resources"] = function()
     for i, r in ipairs(RACES) do
-      reset()
-      site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
-      mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
+      restart()
       local other = RACES[i % #RACES + 1]
       start(2, "Co-op against waves", { r.name, other.name })
       for id, want in pairs({ [0] = r, [1] = other }) do
@@ -79,7 +104,7 @@ return {
     HUMANS = 1
     config(); main(); advance(1)
     assert(not hasButton("1v1"), "1v1 hidden")
-    click(0, "Co-op against waves"); click(0, "Undead"); click(0, "3 o'clock")
+    click(0, "Co-op against waves"); click(0, "Undead"); click(0, BASES[3].name)
     advance(200); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
   end,
@@ -113,24 +138,13 @@ return {
     mines[1].resource = 5; advance(30); assert(mines[1].resource == 1000000, "mine refilled")
   end,
 
-  ["co-op players share one base with four mines"] = function()
-    for hour = 1, 12 do
-      reset()
-      site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
-      mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-      start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { hour })
-      assert(#mines == 4, "four mines")
-      local spots = { owned(0)[1], owned(1)[1], mines[1], mines[2], mines[3], mines[4] }
-      for i, a in ipairs(spots) do
-        assert(math.abs(a.x) < 9200 and a.y > -9500 and a.y < 9000, "off the map at " .. hour)
-        for j = 1, i - 1 do
-          local b = spots[j]
-          assert(math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) > 725, "too close at " .. hour)
-        end
-        for _, t in ipairs(trees) do
-          assert(math.max(math.abs(t.x - a.x), math.abs(t.y - a.y)) > 256, "tree in the way at " .. hour)
-        end
-      end
+  ["co-op players share a double base with four mines"] = function()
+    for pick, base in ipairs(basesFor(true)) do
+      restart()
+      start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { pick })
+      advance(5)
+      assert(#mines == 4 and site[0] == base and site[1] == base, "shared " .. base.name)
+      checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2], mines[3], mines[4] }, base.name)
     end
   end,
 
@@ -184,22 +198,33 @@ return {
     advance(2); assert(results[0] == "loss", "a wall is not a base")
   end,
 
-  ["all 12 bases fit on the map with two mines and plenty of trees"] = function()
-    start(1, "Co-op against waves", { "Human" }, { 12 })
-    assert(#mines == 2, "two mines in co-op")
-    assert(#trees > 12 * 100, "trees: " .. #trees)
+  ["12 single bases, with one mine in 1v1 and two alone in co-op"] = function()
+    assert(#basesFor(false) == 12 and #basesFor(true) == 6)
+    for pick, base in ipairs(basesFor(false)) do
+      restart()
+      start(1, "Co-op against waves", { "Human" }, { pick })
+      advance(8)
+      assert(#mines == 2 and site[0] == base, "two mines in " .. base.name)
+      checkSpots({ owned(0)[1], mines[1], mines[2] }, base.name)
+    end
     local seen = {}
+    assert(#trees > 2500, "trees: " .. #trees)
     for _, t in ipairs(trees) do
-      assert(math.abs(t.x) < 9400 and t.y > -9700 and t.y < 9200, "tree off the map")
+      assert(math.abs(t.x) < 11520 and t.y > -11776 and t.y < 11264, "tree off the map")
       assert(not seen[t.x .. "," .. t.y], "two trees in one spot")
       seen[t.x .. "," .. t.y] = true
-      for hour = 1, 12 do
-        local s = siteAt(hour)
-        for _, side in ipairs({ -960, 0, 960 }) do
-          local x, y = sitePoint(s, 0, side)
-          assert(math.max(math.abs(t.x - x), math.abs(t.y - y)) > 256, "tree inside a hall or mine at " .. hour)
-        end
-      end
+    end
+  end,
+
+  ["the enemy base is top right and waves spawn in the center"] = function()
+    start(2, "Co-op against waves", { "Human", "Orc" })
+    assert(king.x > 8000 and king.y > 8000, "king top right")
+    for _, base in ipairs(BASES) do
+      for _, hall in ipairs(base.halls) do assert(not (hall[1] > 6000 and hall[2] > 6000), "only the king lives there") end
+    end
+    advance(181 + 60 * 25)
+    for _, a in ipairs(attackers) do
+      assert(math.abs(a.unit.x - CENTER[1]) < 700 and math.abs(a.unit.y - CENTER[2]) < 700, "spawned off center")
     end
   end,
 
@@ -207,9 +232,9 @@ return {
     HUMANS = 2
     config(); main(); advance(1); click(0, "1v1")
     click(0, "Orc"); click(1, "Orc")
-    click(0, "3 o'clock"); click(1, "3 o'clock")
+    click(0, BASES[3].name); click(1, BASES[3].name)
     assert(not started, "second player must pick again")
-    click(1, "4 o'clock"); assert(started and site[1].hour == 4)
+    click(1, BASES[4].name); assert(started and site[1] == BASES[4])
   end,
 
   ["income pays every minute, with the rounds"] = function()
@@ -218,7 +243,6 @@ return {
     advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 1100, "first pay")
     advance(120); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 1300, "paid with wave 1")
     assert(income[0] == 110, "co-op income grows")
-    assert(techMax["0oC01"] == 0, "no war camp in co-op")
   end,
 
   ["sends attack the enemy base and raise income"] = function()
@@ -229,7 +253,7 @@ return {
       total = total + s.income
       assert(u.owner.id == 3 and u.order == 1, "send runs on its own")
       assert(attackers[#attackers].target == 1, "aims at the enemy")
-      assert(math.sqrt(u.x ^ 2 + u.y ^ 2) < 1600, "spawns at the center")
+      assert(math.abs(u.x - CENTER[1]) < 700 and math.abs(u.y - CENTER[2]) < 700, "spawns at the center")
     end
     assert(income[0] == total and income[1] == BASE_INCOME, "only the sender earns")
     for i = 2, #SENDS do
@@ -237,7 +261,17 @@ return {
     end
     assert(alliance["3-1"] == bj_ALLIANCE_UNALLIED and alliance["3-0"] == bj_ALLIANCE_ALLIED_VISION)
     local before = income[0]; train(0, "ogru"); assert(income[0] == before, "normal units are not sends")
-    assert(not techMax["0oC01"], "war camp allowed")
     advance(61); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == START_GOLD + total)
+  end,
+
+  ["co-op summons march on the king and pay income"] = function()
+    start(2, "Co-op against waves", { "Human", "Undead" })
+    local u = train(1, "nS01")
+    assert(u.owner.id == 4 and u.order == 1 and attackers[1].target == "king", "attacks the king")
+    assert(income[1] == BASE_INCOME + SENDS[1].income and income[0] == BASE_INCOME, "only the summoner earns")
+    assert(alliance["4-2"] == bj_ALLIANCE_UNALLIED and alliance["4-0"] == bj_ALLIANCE_ALLIED, "friend of both players")
+    u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
+    for _ = 1, 150 do train(0, "nS01") end
+    advance(180); assert(wave >= 1 and #attackers == 151 + 2 * waveSize(1), "summons do not crowd out waves")
   end,
 }

@@ -10,8 +10,10 @@ const dir = path.join(root, 'maps', mapName)
 const def = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
 const objectsFile = path.join(dir, 'objects.js')
 const objects = fs.existsSync(objectsFile) ? require(objectsFile) : null
+const layoutFile = path.join(dir, 'layout.js') // trees, ledges and base positions
+const layout = fs.existsSync(layoutFile) ? require(layoutFile) : null
 // objects.lua holds tables the script shares with the object data, such as send income.
-const script = Buffer.from(((objects && objects.lua) || '') + fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8'))
+const script = Buffer.from(((objects && objects.lua) || '') + ((layout && layout.lua) || '') + fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8'))
 
 const SIZE = def.size || 64 // tiles
 const EDGE = { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles
@@ -30,6 +32,11 @@ function groundTile(p) {
   return (p.x * 7 + p.y * 13) % 11 === 0 ? 2 : 4 // grassy dirt patches on grass
 }
 
+// Ledges are one cliff level up. p is a map point, counted from the bottom left.
+const isRaised = (p) => Boolean(layout) && layout.raised(p.x - SIZE / 2, p.y - SIZE / 2)
+const nearCliff = (p) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => isRaised({ x: p.x + i, y: p.y + j })))
+const isLedge = (tx, ty) => Boolean(layout) && layout.grid.get((tx - SIZE / 2) + ',' + (ty - SIZE / 2)) === '#'
+
 function terrain() {
   const n = SIZE + 1
   const points = Array.from({ length: n * n }, (_, i) => ({ x: i % n, y: SIZE - Math.floor(i / n) })) // top row first
@@ -43,7 +50,8 @@ function terrain() {
     boundaryFlag: points.map((p) => !inside(p.x, p.y)),
     flags: fill(0),
     groundTexture: points.map(groundTile),
-    groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: fill(0xf0), layerHeight: fill(2),
+    groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) ? 0x10 : 0xf0)),
+    layerHeight: points.map((p) => (isRaised(p) ? 3 : 2)),
   }).buffer
 }
 
@@ -58,7 +66,8 @@ function pathing() {
     for (let x = 0; x < n; x++) {
       const tx = x / 4, ty = y / 4
       const open = tx >= EDGE.left && tx < SIZE - EDGE.right && ty >= EDGE.bottom && ty < SIZE - EDGE.top
-      out[16 + y * n + x] = open ? 0x40 : 0x4e // 0x40 no water; 0x0e no walk, fly or build
+      out[16 + y * n + x] = !open ? 0x4e : isLedge(Math.floor(tx), Math.floor(ty)) ? 0x4a : 0x40
+      // 0x40 no water, 0x02 no walk, 0x04 no fly, 0x08 no build
     }
   }
   return out
