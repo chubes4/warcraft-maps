@@ -3,7 +3,7 @@
 Status: **built** = in the latest map, **planned** = agreed or requested by Matt, not coded, **open** = needs an answer.
 "(proposed)" marks details Peon suggested that nobody has confirmed.
 
-## Built in v02 (not yet confirmed to load in Warcraft III)
+## Built (not yet confirmed to load in Warcraft III)
 ### Basics
 - Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead or Blood Orc.
 - Start with 2500 gold, 500 lumber, five workers, one Builder and a free first hero.

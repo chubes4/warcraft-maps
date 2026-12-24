@@ -33,7 +33,7 @@ for (let i = sizeAt + 16; i < terrain.length; i += 7) {
   assert(terrain[i + 4] < tiles, 'ground tile')
   assert([2, 3].includes(terrain[i + 6] & 15), 'cliff level')
 }
-// Files the World Editor always writes. Maps without them crashed the game's map list or were not shown.
+// Files the World Editor always writes. A build without them came with a crash in the map list (cause not proven).
 for (const name of ['conversation.json', 'war3map.wts', 'war3map.mmp', 'war3map.w3c', 'war3map.w3r']) file(name)
 const minimap = file('war3mapMap.blp')
 assert.equal(minimap.toString('latin1', 0, 4), 'BLP1')
