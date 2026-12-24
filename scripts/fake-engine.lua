@@ -4,7 +4,7 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
+STRUCTURES = { oBh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, oC01 = true, hWH1 = true, hGH1 = true, hGV1 = true }
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
 

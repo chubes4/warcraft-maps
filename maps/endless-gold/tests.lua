@@ -27,7 +27,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-  king, queued, bounty = nil, {}, {}
+  king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
 end
 
 -- Halls and mines are 512 wide, so nothing may stand within 256 of their middle, and trees are 128 wide.
@@ -62,12 +62,11 @@ return {
       start(2, "Co-op against waves", { r.name, other.name })
       for id, want in pairs({ [0] = r, [1] = other }) do
         assert(count(id, want.hall) == 1 and count(id, want.worker) == 5, want.name .. " start")
+        assert(state(id, PLAYER_STATE_FOOD_CAP_CEILING) == 100000, "no food cap")
         assert(count(id, "h00B") == 1, "one free Builder")
         assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 1000, "gold")
         assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
-        assert((techMax[id .. "ogru"] == 0) == (want.blood == true), "Orc units hidden from Blood Orcs only")
-        assert((techMax[id .. "oB01"] == 0) == (not want.blood), "Blood Orc units hidden from the rest")
-        assert(techMax[id .. "O0FW"] == (want.blood and 1 or 0), "one of each Blood Orc hero")
+        assert(techMax[id .. "O0FW"] == 1, "one of each Blood Orc hero")
       end
     end
   end,
@@ -81,7 +80,13 @@ return {
     advance(2); assert(wave == 2, "wave 2 at 4:00")
     advance(60 * 40); assert(wave == 42, "still going at wave 42, got " .. wave)
     assert(#attackers <= MAX_WAVE_UNITS, "unit cap")
-    assert(king.maxLife == 6000 + 150 * 42, "king grows")
+    assert(king.maxLife == math.floor(6000 * 1.05 ^ 42), "king grows")
+    local towers, keep = 0, 0
+    for _, u in ipairs(owned(2)) do
+      if u.type == "uzg1" then towers = towers + 1; assert(u.maxLife == king.maxLife // 60, "towers grow too") end
+      if u.type == "unp2" then keep = keep + 1 end
+    end
+    assert(towers == 8 and keep == 1 and #guards == 13, "full fortress")
     assert(not next(results), "endless")
   end,
 
@@ -174,7 +179,7 @@ return {
     start(2, "Co-op against waves", { "Blood Orc", "Human" })
     local u = build(0, "hGV1", 5000, 5000)
     local gate = gates[1]
-    assert(gate.door.type == "LTg3" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
+    assert(gate.door.type == "B0GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
     local friend = CreateUnit(Player(1), "hfoo", 5000, 5100, 0.0)
     local flyer = CreateUnit(Player(2), "ugar", 5000, 5100, 0.0)
     advance(1); assert(gate.door.open, "ignores friends and flyers")
@@ -185,8 +190,6 @@ return {
     cast(u, "A0LK"); assert(gate.door.open, "unlocks")
     upgrade(u); assert(u.color[4] == 0, "still hidden after an upgrade")
     kill(u); advance(1); assert(gate.door.removed and #gates == 0, "gone with the building")
-    local hall = build(0, "ogre", 0, 0); assert(hall.color[2] == 130, "Blood Orc buildings are red")
-    upgrade(hall); assert(hall.color[2] == 130, "and stay red")
   end,
 
   ["walls do not keep a player alive, and stuck attackers break them"] = function()

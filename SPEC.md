@@ -3,37 +3,53 @@
 Status: **built** = in the latest map, **planned** = agreed or requested by Matt, not coded, **open** = needs an answer.
 "(proposed)" marks details Peon suggested that nobody has confirmed.
 
-## Built (not yet confirmed to load in Warcraft III)
+## Built in v01 (not yet confirmed to load in Warcraft III)
 ### Basics
-- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead or Blood Orc. 12 base sites.
-- Start with 1000 gold, 500 lumber, five workers, one Builder and a free first hero. Income is 100 gold a minute, +10 per wave in co-op.
+- Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead or Blood Orc.
+- Start with 1000 gold, 500 lumber, five workers, one Builder and a free first hero.
 - Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
-### Co-op
-- Both players share one site with separate halls, workers, resources and races. The host picks it. Four mines (proposed), two if alone.
-- First wave at 3:00, then every minute, endless until the enemy king in the center dies. Lost when both players' buildings are gone; walls and gates do not count.
+- No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
+### Map
+- 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right.
+- Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
+### Rounds, both modes
+- Creeps and summoned units spawn in the map center. First round at 3:00, then every minute. Income pays with the rounds: 100 gold, +10 per round, plus summon income.
 - Units per player 6 / 15 / 25 / 30 (max) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
+- Creeps pay 3 gold, +1 every three rounds. Summoned units also pay a fifth of their lumber price.
+### Co-op
+- Both players share a double base with separate halls, workers, resources and races. Four mines (proposed). Alone: a single base with two.
+- Endless until the enemy king dies. Lost when both players' buildings are gone; walls and gates do not count.
+- King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
 ### 1v1
-- Separate bases, one mine each. War Camp with nine sends in three tiers. Sends cost lumber, raise income and attack on their own.
+- Single bases, one mine each. Won when the opponent's base falls.
+### Summoning House
+- Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. In 1v1 they attack the opponent, in co-op the king.
 ### Builder, towers, walls, gates
-- Builder: same for every race, trained at every town hall tier, 100 gold, 1 food. Builds towers, walls and gates, and repairs.
+- Builder: same for every race, trained at every town hall tier, 100 gold, 1 food.
 - One tower for all races, upgrading into Support, Arrow, Chaos, Anti-Air or Siege.
-- Horizontal and vertical walls and gates, fortified armor, three levels tied to the hall tier. Wall health 800 / 1800 / 3500, gate health 1000 / 2200 / 4200.
+- Walls 3x1 and 1x3, stubs 1x1, gates 3x1 and 1x3, in build squares. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. One look for all races.
-### Blood Orc test race
-- Orc buildings tinted red. Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
-- Chaos models for peon, grunt, raider, kodo, warlock and all three heroes. Other units are tinted red.
+### No caps
+- Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
+- Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Numbers grow by the normal step.
+- (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
+### Blood Orcs
+- Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc. They still use Orc building models, tinted red.
+- Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Fel Warlord (Cleave, Howl of Terror, War Stomp, Avatar), Blood Warlock (Life Drain, Soul Burn, Rain of Fire, Inferno), Wolf Rider (Net, Rending Throw, Critical Strike, Blood Pack).
+- They research the same Orc upgrades.
 
 ## Planned
-- No hero level or skill caps, no unit upgrade caps.
-- Tier 2 upgrade for Arcane Vaults and other races' shops, tied to the main base tier.
+- Matt will say more about walls.
+- Blood Orc building models and researches of their own.
+- Tier 2 upgrade for shops, tied to the main base tier. Blood Orcs have no shop yet.
 - Naga race, then Murloc race, each with three unique heroes and custom skins.
-- Imported custom skins for Blood Orcs, and wall styles per race.
+- Imported custom skins, and wall styles per race.
 
 ## Open
 - Does the latest map load in Warcraft III?
 - Are four mines right for the shared co-op base? Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
-- 1v1 send prices were set before gathering went up to 50 per trip, and may be too cheap.
+- Summon prices were set before gathering went up to 50 per trip, and may be too cheap.

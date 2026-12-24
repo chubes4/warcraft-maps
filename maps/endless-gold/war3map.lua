@@ -19,7 +19,7 @@ RACES = {
   { name = "Orc", key = "O", hall = "ogre", worker = "opeo" },
   { name = "Night Elf", key = "N", hall = "etol", worker = "ewsp" },
   { name = "Undead", key = "U", hall = "unpl", worker = "uaco", blight = true },
-  { name = "Blood Orc", key = "B", hall = "ogre", worker = "oB00", blood = true },
+  { name = "Blood Orc", key = "B", hall = "oBh1", worker = "oB00" },
 }
 
 mode = nil
@@ -35,6 +35,7 @@ queued = {} -- unit types each player has summoned for the next round
 bounty = {} -- gold for killing a unit
 king = nil
 guards = {}
+fort = {} -- the king, his towers and his guards
 gates = {}
 isWall = {} -- unit types that are walls or gates
 isGate = {}
@@ -189,7 +190,7 @@ function createBase(id)
       mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
     end
   end
-  tintBlood(CreateUnit(p, FourCC(r.hall), hx, hy, 270.0), id)
+  CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)
   for i = 1, 6 do
     CreateUnit(p, FourCC(i <= 5 and r.worker or "h00B"), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
   end
@@ -199,46 +200,23 @@ function createBase(id)
   SetCameraPositionForPlayer(p, hx, hy)
 end
 
--- Blood Orcs use the Orc buildings, so tint theirs and hide the other race's units.
-function tintBlood(building, id)
-  if RACES[race[id]].blood then SetUnitVertexColor(building, 255, 130, 130, 255) end
-end
-
-function limitUnits(id)
-  local p, blood = Player(id), RACES[race[id]].blood
-  for _, unit in ipairs(blood and ORC_ONLY or BLOOD_ONLY) do
-    SetPlayerTechMaxAllowed(p, FourCC(unit), 0)
-  end
-  if blood then
-    for _, hero in ipairs(BLOOD_HEROES) do SetPlayerTechMaxAllowed(p, FourCC(hero), 1) end
-  end
-end
-
 -- Walls and gates
 
-function onBuilt(id)
+function onBuilt()
   local u = GetConstructedStructure()
-  local kind = GetUnitTypeId(u)
-  if isGate[kind] then
-    addGate(u, isGate[kind])
-  elseif not isWall[kind] then
-    tintBlood(u, id)
-  end
+  local shape = isGate[GetUnitTypeId(u)]
+  if shape then addGate(u, shape) end
 end
 
--- An upgrade resets a building's color.
-function onUpgraded(id)
+-- An upgrade resets a building's color, which would show the wall inside a gate.
+function onUpgraded()
   local u = GetTriggerUnit()
-  if isGate[GetUnitTypeId(u)] then
-    SetUnitVertexColor(u, 255, 255, 255, 0)
-  elseif not isWall[GetUnitTypeId(u)] then
-    tintBlood(u, id)
-  end
+  if isGate[GetUnitTypeId(u)] then SetUnitVertexColor(u, 255, 255, 255, 0) end
 end
 
 -- The building takes the hits. The gate on top of it does the blocking.
 function addGate(u, shape)
-  local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.9, 0)
+  local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.3, 0)
   SetDestructableInvulnerable(door, true)
   SetUnitVertexColor(u, 255, 255, 255, 0)
   ModifyGateBJ(bj_GATEOPERATION_OPEN, door)
@@ -309,14 +287,14 @@ function startBuildings()
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
-    isGate[FourCC(id)] = i <= 3 and { door = "LTg1", angle = 270.0 } or { door = "LTg3", angle = 0.0 }
+    isGate[FourCC(id)] = i <= 3 and { door = "B0GH", angle = 270.0 } or { door = "B0GV", angle = 0.0 }
   end
   for _, id in ipairs(playing()) do
     local built, upgraded, cast = CreateTrigger(), CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(upgraded, Player(id), EVENT_PLAYER_UNIT_UPGRADE_FINISH, nil)
-    TriggerAddAction(upgraded, safe(function() onUpgraded(id) end))
+    TriggerAddAction(upgraded, safe(onUpgraded))
     TriggerRegisterPlayerUnitEvent(built, Player(id), EVENT_PLAYER_UNIT_CONSTRUCT_FINISH, nil)
-    TriggerAddAction(built, safe(function() onBuilt(id) end))
+    TriggerAddAction(built, safe(onBuilt))
     TriggerRegisterPlayerUnitEvent(cast, Player(id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
     TriggerAddAction(cast, safe(onLock))
   end
@@ -336,17 +314,41 @@ end
 
 -- Co-op
 
+-- The fortress. Two towers flank each entrance from the start. The rest rise every five rounds.
+FORT_TOWERS = {
+  { -576.0, -896.0 }, { 576.0, -896.0 }, { -896.0, 576.0 }, { -896.0, -576.0 },
+  { -128.0, 832.0 }, { 832.0, -128.0 }, { 448.0, -448.0 }, { -448.0, 448.0 },
+}
+FORT_GUARDS = { "uabo", "uabo", "uabo", "unec", "unec", "uabo", "ucry", "ucry", "uabo", "ninf", "ninf", "ninf" }
+
+-- Remembers a unit's own health and damage, so it can grow from them every round.
+function addToFort(type, x, y, gold)
+  local u = CreateUnit(Player(2), FourCC(type), x, y, 270.0)
+  local part = { unit = u, health = BlzGetUnitMaxHP(u), damage = BlzGetUnitBaseDamage(u, 0) }
+  fort[#fort + 1] = part
+  bounty[u] = gold
+  growPart(part)
+  return u
+end
+
+function addGuard(n)
+  local x = KING_SPOT[1] + ((n - 1) % 4 - 1.5) * 192.0
+  local y = KING_SPOT[2] - 256.0 - math.floor((n - 1) / 4) * 160.0
+  guards[#guards + 1] = { unit = addToFort(FORT_GUARDS[n], x, y, 20), x = x, y = y }
+end
+
+function addTower(n)
+  addToFort("uzg1", KING_SPOT[1] + FORT_TOWERS[n][1], KING_SPOT[2] + FORT_TOWERS[n][2], 60)
+end
+
 function createKing()
-  local enemy, x, y = Player(2), KING_SPOT[1], KING_SPOT[2]
-  king = CreateUnit(enemy, FourCC("n00K"), x, y, 270.0)
+  local x, y = KING_SPOT[1], KING_SPOT[2]
+  king = addToFort("n00K", x, y, nil)
   guards = { { unit = king, x = x, y = y } }
-  for i = -1, 1 do
-    local gx, gy = x + i * 256.0, y - 320.0
-    guards[#guards + 1] = { unit = CreateUnit(enemy, FourCC("uabo"), gx, gy, 270.0), x = gx, y = gy }
-  end
-  for _, spot in ipairs({ { -576.0, -576.0 }, { 576.0, -576.0 }, { -576.0, 576.0 }, { 576.0, 576.0 } }) do
-    CreateUnit(enemy, FourCC("uzg1"), x + spot[1], y + spot[2], 270.0)
-  end
+  addToFort("unp2", x + 512.0, y + 512.0, 150)
+  SetBlight(Player(2), x, y, 1280.0, true)
+  for n = 1, 4 do addTower(n) end
+  for n = 1, 3 do addGuard(n) end
   local died = CreateTrigger()
   TriggerRegisterDeathEvent(died, king)
   TriggerAddAction(died, safe(function()
@@ -379,11 +381,32 @@ function strengthen(u, hpFactor, damageFactor)
   end
 end
 
-function growKing()
-  if not isAlive(king) then return end
-  BlzSetUnitMaxHP(king, BlzGetUnitMaxHP(king) + 150)
-  SetUnitState(king, UNIT_STATE_LIFE, GetUnitState(king, UNIT_STATE_LIFE) + 150.0)
-  BlzSetUnitBaseDamage(king, BlzGetUnitBaseDamage(king, 0) + 2, 0)
+-- Health +5% and damage +3% a round, compounding, for the king, his towers and his guards.
+function growPart(part)
+  local u = part.unit
+  local gained = BlzGetUnitMaxHP(u)
+  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * 1.05 ^ wave, 1000000000.0)))
+  gained = BlzGetUnitMaxHP(u) - gained
+  SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_LIFE) + gained)
+  if part.damage > 0 then
+    BlzSetUnitBaseDamage(u, math.floor(math.min(part.damage * 1.03 ^ wave, 1000000000.0)), 0)
+  end
+end
+
+function growFort()
+  local living = {}
+  for _, part in ipairs(fort) do
+    if isAlive(part.unit) then
+      living[#living + 1] = part
+      growPart(part)
+    end
+  end
+  fort = living
+  if wave % 5 == 0 and wave <= 20 then
+    addTower(4 + wave // 5)
+    say("The enemy king builds another tower.")
+  end
+  if wave % 3 == 0 and 3 + wave // 3 <= #FORT_GUARDS then addGuard(3 + wave // 3) end
 end
 
 -- Tougher types join as rounds go on: two at first, eight by round 30.
@@ -501,7 +524,7 @@ function spawnWave()
     end
     income[id] = income[id] + WAVE_INCOME
   end
-  if king then growKing() end
+  if king then growFort() end
   say("Round " .. wave .. " is attacking!")
   local coming = waveKind(wave + 1)
   if coming == "air" then
@@ -654,12 +677,15 @@ function beginMatch()
     relate(id, 4 - id, mode == "co-op" and bj_ALLIANCE_ALLIED or bj_ALLIANCE_UNALLIED)
     income[id] = BASE_INCOME
     queued[id] = {}
+    SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)
   end
   startBuildings()
   startSummons()
   startBounty()
   MeleeStartingHeroLimit()
-  for _, id in ipairs(playing()) do limitUnits(id) end -- after the line above, which sets hero limits
+  for _, id in ipairs(playing()) do
+    for _, hero in ipairs(BLOOD_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
+  end
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
   for _, id in ipairs(playing()) do createBase(id) end
   fillMines()
