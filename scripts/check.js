@@ -30,7 +30,7 @@ assert.equal(file('war3map.shd').length, width * height * 16)
 assert.equal(UnitsTranslator.warToJson(file('war3mapUnits.doo')).json.length, 3)
 DoodadsTranslator.warToJson(file('war3map.doo'))
 const script = file('war3map.lua').toString()
-assert.equal(script, fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8'))
+assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))
 const objectsFile = path.join(dir, 'objects.js')
 if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)
@@ -64,7 +64,7 @@ function runLua(chunks) {
 
 const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27',
   // Catch typos, but let a script declare a global as nil at the top level.
-  `NIL_GLOBALS = { dying = true, ${[...script.matchAll(/^(\w+) = nil$/gm)].map((m) => `${m[1]} = true`).join(', ')} }`,
+  `NIL_GLOBALS = { dying = true, trained = true, ${[...script.matchAll(/^(\w+) = nil$/gm)].map((m) => `${m[1]} = true`).join(', ')} }`,
   'setmetatable(_G, { __index = function(_, k) if not NIL_GLOBALS[k] then error("unknown global " .. tostring(k), 2) end end })',
   script]
 const load = `TESTS = (function() ${tests}\nend)()`

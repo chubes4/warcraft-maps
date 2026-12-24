@@ -1,0 +1,33 @@
+"""Check a map's object data against the game's own 2.0 tables.
+Usage: python3 scripts/validate.py endless-gold <ref folder>
+The ref folder holds a clone of MatthewMarinets/war3-ap-maps as "ap", plus
+a clone of sumneko/w3x2lni, and unitmetadata.slk and upgrademetadata.slk copied from its script/meta/units."""
+import glob, json, re, subprocess, sys
+from slk import load
+name, ref = sys.argv[1:3]
+D = ref + '/ap/gamedata/2_0/units/'
+o = json.loads(subprocess.check_output(['node', '-p', f'JSON.stringify(require("./maps/{name}/objects.js"))']))
+U, A, Q = (load(D + f) for f in ('unitbalance.slk', 'abilitydata.slk', 'upgradedata.slk'))
+um, qm = load(ref + '/unitmetadata.slk'), load(ref + '/upgrademetadata.slk')
+own = {k.split(':')[0] for t in ('units', 'upgrades') for k in o[t]['custom']}
+art = glob.glob(D + '*func.txt') + glob.glob(ref + '/w3x2lni/template/Melee/*.ini')
+text = '\n'.join(open(f, errors='replace').read() for f in art).lower().replace('\\\\', '\\')
+bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
+num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal'}
+lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U}
+for typ, meta, base in (('units', um, U), ('upgrades', qm, Q)):
+    for tab in o[typ].values():
+        for k, mods in tab.items():
+            if k.split(':')[-1] not in base: bad.append(('object', k))
+            for m in mods:
+                r = meta.get(m['id'])
+                if not r: bad.append(('field', m['id'])); continue
+                if num.get(r['type'], 'string') != m['type']: bad.append(('type', k, m['id'], r['type'], m['type']))
+                for i in m['value'].split(',') if m['id'] in lists and m['value'] else []:
+                    if i not in lists[m['id']] and i not in own: bad.append((m['id'], k, i))
+                if str(m['value']).lower().endswith(('.blp', '.mdl')) and m['value'].lower() not in text: bad.append(('art', k, m['value']))
+lua = open(f'maps/{name}/war3map.lua').read()
+for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |return )"(\w{4})"', lua)):
+    if i not in U and i not in own and i != 'LTlt': bad.append(('lua', i))
+print('bad:', sorted(set(map(str, bad))) or 'none')
+sys.exit(bool(bad))

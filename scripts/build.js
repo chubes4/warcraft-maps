@@ -8,7 +8,10 @@ const root = path.join(__dirname, '..')
 const mapName = process.argv[2] || 'first-wave'
 const dir = path.join(root, 'maps', mapName)
 const def = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
-const script = fs.readFileSync(path.join(dir, 'war3map.lua'))
+const objectsFile = path.join(dir, 'objects.js')
+const objects = fs.existsSync(objectsFile) ? require(objectsFile) : null
+// objects.lua holds tables the script shares with the object data, such as send income.
+const script = Buffer.from(((objects && objects.lua) || '') + fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8'))
 
 const SIZE = def.size || 64 // tiles
 const EDGE = { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles
@@ -114,9 +117,7 @@ const files = {
   'war3map.lua': script,
 }
 
-const objectsFile = path.join(dir, 'objects.js')
-if (fs.existsSync(objectsFile)) {
-  const objects = require(objectsFile)
+if (objects) {
   files['war3map.w3u'] = ObjectsTranslator.jsonToWar('units', objects.units).buffer
   files['war3map.w3q'] = ObjectsTranslator.jsonToWar('upgrades', objects.upgrades).buffer
 }

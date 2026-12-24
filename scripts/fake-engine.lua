@@ -3,12 +3,13 @@
 G = _G
 HUMANS = 2
 impl = {}
-NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true }
-STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true }
+NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
+STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true, oC01 = true }
 
 function reset()
   now, timers, units, trees, results, printed = 0, {}, {}, {}, {}, {}
   states, alliance, dialogs, leavers, gone, calls = {}, {}, {}, {}, {}, {}
+  techMax, trainers = {}, {}
   deathTriggers, anyDeath, dying, blockers = {}, {}, nil, 0
 end
 reset()
@@ -39,6 +40,8 @@ function impl.GetPlayerSlotState(p)
 end
 function impl.GetPlayerController(p) return p.id == 2 and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER end
 function impl.SetPlayerState(p, s, v) states[p.id .. s] = v end
+function impl.GetPlayerState(p, s) return states[p.id .. s] or 0 end
+function impl.SetPlayerTechMaxAllowed(p, t, n) techMax[p.id .. t] = n end
 function state(id, s) return states[id .. s] end
 function impl.SetPlayerAllianceStateBJ(a, b, s) alliance[a.id .. "-" .. b.id] = s end
 function impl.GetPlayerStructureCount(p)
@@ -59,6 +62,12 @@ function impl.BlzGetUnitMaxHP(u) return u.maxLife end
 function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end
 function impl.BlzGetUnitBaseDamage(u) return u.damage end
 function impl.BlzSetUnitBaseDamage(u, v) assert(math.type(v) == "integer", "damage must be an integer"); u.damage = v end
+function impl.GetUnitTypeId(u) return u.type end
+function impl.SetUnitOwner(u, p) u.owner = p end
+function impl.SetUnitPosition(u, x, y) u.x, u.y = x, y end
+function impl.TriggerRegisterPlayerUnitEvent(t, p) trainers[p.id] = t end
+function impl.GetTrainedUnit() return trained end
+function train(id, type) trained = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id]); return trained end
 function impl.GetUnitX(u) return u.x end
 function impl.GetUnitY(u) return u.y end
 function impl.GetOwningPlayer(u) return u.owner end
@@ -69,6 +78,7 @@ function impl.IsUnitType(u, t) return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.
 function impl.SetResourceAmount(u, v) u.resource = v end
 
 function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }; trees[#trees + 1] = d; return d end
+function impl.GetTriggerDestructable() return dying end
 function impl.GetDestructableMaxLife() return 50 end
 function impl.DestructableRestoreLife(d, v) d.life = v end
 
@@ -95,7 +105,7 @@ function advance(seconds)
     now = nextTimer.due
     local fn = nextTimer.fn
     if nextTimer.every then nextTimer.due = now + nextTimer.every else nextTimer.fn = nil end
-    fn()
+    if fn then fn() end
     assert(#printed == 0, printed[1])
   end
   now = stop

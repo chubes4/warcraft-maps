@@ -1,4 +1,6 @@
 -- Endless Gold. Players 0 and 1 are humans. Player 2 owns the co-op enemy.
+-- Players 3 and 4 are empty slots that own the units players 0 and 1 send in 1v1.
+-- SENDS comes from objects.js.
 
 FIRST_WAVE = 180.0
 WAVE_EVERY = 60.0
@@ -7,7 +9,11 @@ START_LUMBER = 500
 PICK_TIME = 30.0
 TREE_REGROW = 180.0
 MAX_WAVE_UNITS = 100
-STARTS = { [0] = { -2688.0, -3200.0 }, [1] = { 2688.0, -3200.0 }, [2] = { 0.0, 3584.0 } }
+BASE_INCOME = 100
+INCOME_EVERY = 60.0
+WAVE_INCOME = 10 -- co-op income grows this much each wave
+SITE_RADIUS = 7000.0
+CENTER_SPAWN = 1000.0
 
 RACES = {
   { name = "Human", key = "H", hall = "htow", worker = "hpea" },
@@ -18,10 +24,12 @@ RACES = {
 
 mode = nil
 race = {}
+site = {}
+income = {}
 out = {}
 mines = {}
 wave = 0
-waveUnits = {}
+attackers = {}
 king = nil
 guards = {}
 started = false
@@ -43,6 +51,26 @@ function after(delay, fn)
     DestroyTimer(t)
     fn()
   end))
+end
+
+-- The 12 base sites sit around the map like the hours on a clock.
+function siteAt(hour)
+  local angle = math.rad(90 - 30 * hour)
+  local ox, oy = math.cos(angle), math.sin(angle) -- points away from the center
+  return {
+    hour = hour, ox = ox, oy = oy,
+    x = math.floor(ox * SITE_RADIUS / 128.0 + 0.5) * 128.0,
+    y = math.floor(oy * SITE_RADIUS / 128.0 + 0.5) * 128.0,
+  }
+end
+
+-- A point measured from a site: "out" away from the center, "side" along the ring.
+function sitePoint(s, out, side)
+  return s.x + s.ox * out - s.oy * side, s.y + s.oy * out + s.ox * side
+end
+
+function tell(id, text)
+  DisplayTimedTextToPlayer(Player(id), 0.0, 0.0, 10.0, text)
 end
 
 function every(delay, fn)
@@ -114,73 +142,96 @@ end
 
 -- Map setup
 
+treeSpots = {}
+
 function growTree(x, y)
   local tree = CreateDestructable(FourCC("LTlt"), x, y, GetRandomReal(0.0, 360.0), GetRandomReal(0.9, 1.1), GetRandomInt(0, 9))
-  local regrow
-  regrow = function()
-    -- Wait if something is standing or built here.
-    local g = CreateGroup()
-    GroupEnumUnitsInRange(g, x, y, 192.0, nil)
-    local blocked = FirstOfGroup(g) ~= nil
-    DestroyGroup(g)
-    if blocked then
-      after(20.0, regrow)
-    else
-      DestructableRestoreLife(tree, GetDestructableMaxLife(tree), true)
-    end
-  end
-  local fell = CreateTrigger()
-  TriggerRegisterDeathEvent(fell, tree)
-  TriggerAddAction(fell, safe(function() after(TREE_REGROW, regrow) end))
+  treeSpots[tree] = { x = x, y = y }
+  TriggerRegisterDeathEvent(treeFell, tree)
 end
 
-function createResources()
-  for id = 0, 1 do
-    local x, y = STARTS[id][1], STARTS[id][2]
-    local side = id == 0 and -1 or 1
-    mines[id] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), x + side * 896.0, y, 270.0)
-    for row = 0, 9 do
-      for col = -9, 9 do
-        growTree(x + col * 128.0, y - 960.0 - row * 128.0)
+function regrow(tree)
+  -- Wait if something is standing or built here.
+  local spot, g = treeSpots[tree], CreateGroup()
+  GroupEnumUnitsInRange(g, spot.x, spot.y, 192.0, nil)
+  local blocked = FirstOfGroup(g) ~= nil
+  DestroyGroup(g)
+  if blocked then
+    after(20.0, function() regrow(tree) end)
+  else
+    DestructableRestoreLife(tree, GetDestructableMaxLife(tree), true)
+  end
+end
+
+function plantForest(hour)
+  local s = siteAt(hour)
+  for col = -15, 15 do
+    for row = -15, 15 do
+      local dx, dy = col * 128.0, row * 128.0
+      local out, side = dx * s.ox + dy * s.oy, dy * s.ox - dx * s.oy
+      if out >= 900.0 and out <= 1800.0 and math.abs(side) <= 1088.0 then
+        growTree(s.x + dx, s.y + dy)
       end
     end
   end
-  fillMines()
-  every(30.0, fillMines)
+end
+
+function createForests()
+  treeFell = CreateTrigger()
+  TriggerAddAction(treeFell, safe(function()
+    local tree = GetTriggerDestructable()
+    after(TREE_REGROW, function() regrow(tree) end)
+  end))
+  -- One site at a time, so the game does not freeze.
+  for hour = 1, 12 do after(hour * 0.05, function() plantForest(hour) end) end
 end
 
 function fillMines()
-  for id = 0, 1 do SetResourceAmount(mines[id], 1000000) end
+  for _, mine in ipairs(mines) do SetResourceAmount(mine, 1000000) end
 end
 
 function createBase(id)
-  local p, r = Player(id), RACES[race[id]]
-  local x, y = STARTS[id][1], STARTS[id][2]
-  local side = id == 0 and -1 or 1
+  local p, r, s = Player(id), RACES[race[id]], site[id]
   if r.blight then
-    SetBlight(p, x, y, 1024.0, true)
+    SetBlight(p, s.x, s.y, 1024.0, true)
   end
-  CreateUnit(p, FourCC(r.hall), x, y, 270.0)
+  for i = 1, mode == "co-op" and 2 or 1 do
+    local x, y = sitePoint(s, 0.0, i == 1 and 960.0 or -960.0)
+    mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), x, y, 270.0)
+  end
+  CreateUnit(p, FourCC(r.hall), s.x, s.y, 270.0)
   for i = 1, 5 do
-    CreateUnit(p, FourCC(r.worker), x + side * 448.0, y + (i - 3) * 72.0, 270.0)
+    local x, y = sitePoint(s, (i - 3) * 72.0, 448.0)
+    CreateUnit(p, FourCC(r.worker), x, y, 270.0)
   end
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, START_LUMBER)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, 1) -- first hero is free
-  SetCameraPositionForPlayer(p, x, y)
+  SetCameraPositionForPlayer(p, s.x, s.y)
+end
+
+-- Income
+
+function payIncome()
+  if gameOver then return end
+  for _, id in ipairs(standing()) do
+    local p = Player(id)
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + income[id])
+    tell(id, "|cffffcc00+" .. income[id] .. " gold|r income")
+  end
 end
 
 -- Co-op
 
 function createKing()
-  local enemy, x, y = Player(2), STARTS[2][1], STARTS[2][2]
+  local enemy, x, y = Player(2), 0.0, 0.0
   king = CreateUnit(enemy, FourCC("n00K"), x, y, 270.0)
   guards = { { unit = king, x = x, y = y } }
   for i = -1, 1 do
     local gx, gy = x + i * 256.0, y - 320.0
     guards[#guards + 1] = { unit = CreateUnit(enemy, FourCC("uabo"), gx, gy, 270.0), x = gx, y = gy }
   end
-  for _, spot in ipairs({ { -704.0, -384.0 }, { 704.0, -384.0 }, { -704.0, 384.0 }, { 704.0, 384.0 } }) do
+  for _, spot in ipairs({ { -576.0, -576.0 }, { 576.0, -576.0 }, { -576.0, 576.0 }, { 576.0, 576.0 } }) do
     CreateUnit(enemy, FourCC("uzg1"), x + spot[1], y + spot[2], 270.0)
   end
   local died = CreateTrigger()
@@ -250,39 +301,51 @@ function findBuilding(id)
   return found
 end
 
-function pushWave()
+-- Every attacker marches from the center. n spreads a group out in rows of five.
+function spawnPoint(id, n)
+  local s = site[id]
+  local out = CENTER_SPAWN - math.floor((n - 1) / 5) * 112.0
+  local side = ((n - 1) % 5 - 2) * 112.0
+  return s.ox * out - s.oy * side, s.oy * out + s.ox * side
+end
+
+function addAttacker(u, id)
+  attackers[#attackers + 1] = { unit = u, target = id }
+  IssuePointOrder(u, "attack", site[id].x, site[id].y)
+end
+
+-- Sends idle attackers at whatever is still standing.
+function pushAttackers()
   if gameOver then return end
   local living = {}
-  for _, w in ipairs(waveUnits) do
-    if isAlive(w.unit) then
-      living[#living + 1] = w
-      if GetUnitCurrentOrder(w.unit) == 0 then
-        local id = targetFor(w.target)
+  for _, a in ipairs(attackers) do
+    if isAlive(a.unit) then
+      living[#living + 1] = a
+      if GetUnitCurrentOrder(a.unit) == 0 then
+        local id = targetFor(a.target)
         local building = id and findBuilding(id)
         if building then
-          IssuePointOrder(w.unit, "attack", GetUnitX(building), GetUnitY(building))
+          IssuePointOrder(a.unit, "attack", GetUnitX(building), GetUnitY(building))
         end
       end
     end
   end
-  waveUnits = living
+  attackers = living
 end
 
 function spawnWave()
   if gameOver then return end
   wave = wave + 1
-  pushWave()
+  pushAttackers()
   for _, id in ipairs(standing()) do
-    local side = id == 0 and -1 or 1
     for i = 1, waveSize(wave) do
-      if #waveUnits >= MAX_WAVE_UNITS then break end
-      local x = side * (256.0 + ((i - 1) % 5) * 112.0)
-      local y = STARTS[2][2] - 768.0 - math.floor((i - 1) / 5) * 112.0
+      if #attackers >= MAX_WAVE_UNITS then break end
+      local x, y = spawnPoint(id, i)
       local u = CreateUnit(Player(2), FourCC(waveUnitType(wave, i)), x, y, 270.0)
       if wavePower(wave) > 1.0 then strengthen(u, wavePower(wave), wavePower(wave)) end
-      waveUnits[#waveUnits + 1] = { unit = u, target = id }
-      IssuePointOrder(u, "attack", STARTS[id][1], STARTS[id][2])
+      addAttacker(u, id)
     end
+    income[id] = income[id] + WAVE_INCOME
   end
   growKing()
   say("Wave " .. wave .. " is attacking!")
@@ -300,12 +363,43 @@ function startCoop()
     if wave == 1 then TimerStart(timer, WAVE_EVERY, true, safe(tick)) end
   end
   TimerStart(timer, FIRST_WAVE, false, safe(tick))
-  every(5.0, pushWave)
   every(3.0, recallGuards)
-  say("Hold out against endless waves. To win, march north and kill the enemy king. He grows stronger every wave.")
+  say("Hold out against endless waves. To win, march to the center and kill the enemy king. He grows stronger every wave.")
 end
 
--- Choosing mode and race
+-- 1v1
+
+function onSend(id)
+  local u = GetTrainedUnit()
+  local gain = sendIncome[GetUnitTypeId(u)]
+  if not gain or gameOver then return end
+  local target = 1 - id
+  local x, y = spawnPoint(target, GetRandomInt(1, 10))
+  SetUnitOwner(u, Player(3 + id), false) -- keeps the sender's color
+  SetUnitPosition(u, x, y)
+  addAttacker(u, target)
+  income[id] = income[id] + gain
+end
+
+function startVersus()
+  sendIncome = {}
+  for _, s in ipairs(SENDS) do sendIncome[FourCC(s.id)] = s.income end
+  for id = 0, 1 do
+    local trained = CreateTrigger()
+    TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
+    TriggerAddAction(trained, safe(function() onSend(id) end))
+  end
+  -- Marks the neutral site where sends appear.
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ncp3"), 0.0, 0.0, 270.0)
+  local timer = CreateTimer()
+  local dialog = CreateTimerDialog(timer)
+  TimerDialogSetTitle(dialog, "Next income")
+  TimerDialogDisplay(dialog, true)
+  TimerStart(timer, INCOME_EVERY, true, nil)
+  say("Destroy every enemy building to win. Build a War Camp to send units and raise your income.")
+end
+
+-- Choosing mode, race and base
 
 function ask(id, title, options, onPick)
   local dialog, done = DialogCreate(), false
@@ -318,7 +412,7 @@ function ask(id, title, options, onPick)
   DialogSetMessage(dialog, title)
   for i, option in ipairs(options) do
     local clicked = CreateTrigger()
-    TriggerRegisterDialogButtonEvent(clicked, DialogAddButton(dialog, option.name, string.byte(option.key)))
+    TriggerRegisterDialogButtonEvent(clicked, DialogAddButton(dialog, option.name, option.key and string.byte(option.key) or 0))
     TriggerAddAction(clicked, safe(function() pick(i) end))
   end
   DialogDisplay(Player(id), dialog, true)
@@ -328,23 +422,30 @@ end
 function beginMatch()
   if started then return end
   for _, id in ipairs(playing()) do
-    if not race[id] then return end
+    if not race[id] or not site[id] then return end
   end
   started = true
-  local ally = mode == "co-op" and bj_ALLIANCE_ALLIED_VISION or bj_ALLIANCE_UNALLIED
+  local function relate(a, b, state)
+    SetPlayerAllianceStateBJ(Player(a), Player(b), state)
+    SetPlayerAllianceStateBJ(Player(b), Player(a), state)
+  end
+  relate(0, 1, mode == "co-op" and bj_ALLIANCE_ALLIED_VISION or bj_ALLIANCE_UNALLIED)
+  relate(3, 4, bj_ALLIANCE_ALLIED) -- sends pass each other on the road
   for id = 0, 1 do
-    SetPlayerAllianceStateBJ(Player(id), Player(1 - id), ally)
-    SetPlayerAllianceStateBJ(Player(id), Player(2), bj_ALLIANCE_UNALLIED)
-    SetPlayerAllianceStateBJ(Player(2), Player(id), bj_ALLIANCE_UNALLIED)
+    relate(id, 2, bj_ALLIANCE_UNALLIED)
+    relate(id, 3 + id, bj_ALLIANCE_ALLIED_VISION)
+    relate(id, 4 - id, bj_ALLIANCE_UNALLIED)
+    income[id] = BASE_INCOME
+    if mode == "co-op" then SetPlayerTechMaxAllowed(Player(id), FourCC("oC01"), 0) end
   end
   MeleeStartingHeroLimit()
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
   for _, id in ipairs(playing()) do createBase(id) end
-  if mode == "co-op" then
-    startCoop()
-  else
-    say("Destroy every enemy building to win.")
-  end
+  fillMines()
+  every(30.0, fillMines)
+  if mode == "co-op" then startCoop() else startVersus() end
+  every(INCOME_EVERY, payIncome)
+  every(5.0, pushAttackers)
   every(1.0, checkBases)
 end
 
@@ -352,9 +453,32 @@ function chooseRaces()
   for _, id in ipairs(playing()) do
     ask(id, "Choose your race", RACES, function(choice)
       race[id] = choice
-      beginMatch()
+      chooseSite(id, 1)
     end)
   end
+end
+
+-- Six sites per page, because twelve buttons may not fit on screen.
+function chooseSite(id, page)
+  local options = {}
+  for hour = page * 6 - 5, page * 6 do
+    if not (site[1 - id] and site[1 - id].hour == hour) then
+      options[#options + 1] = { name = hour .. " o'clock", hour = hour }
+    end
+  end
+  options[#options + 1] = { name = "More bases" }
+  ask(id, "Choose your base", options, function(choice)
+    local hour = options[choice].hour
+    if not hour then
+      chooseSite(id, 3 - page)
+    elseif site[1 - id] and site[1 - id].hour == hour then
+      tell(id, "That base was just taken. Pick another.")
+      chooseSite(id, page)
+    else
+      site[id] = siteAt(hour)
+      beginMatch()
+    end
+  end)
 end
 
 function chooseMode()
@@ -381,10 +505,10 @@ end
 
 function main()
   SetCameraBounds(
-    -5376.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -5632.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
-    5376.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 5120.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    -5376.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 5120.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    5376.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -5632.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+    -9472.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -9728.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
+    9472.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 9216.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
+    -9472.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 9216.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
+    9472.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -9728.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
   SetDayNightModels(
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl",
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")
@@ -393,20 +517,23 @@ function main()
   SetAmbientNightSound("LordaeronSummerNight")
   SetMapMusic("Music", true, 0)
   InitBlizzard()
-  safe(createResources)()
+  safe(createForests)()
   safe(watchLeavers)()
-  after(0.5, chooseMode)
+  after(1.0, chooseMode)
 end
+
+START_HOURS = { [0] = 8, [1] = 4 }
 
 function config()
   SetMapName("Endless Gold")
-  SetMapDescription("Unlimited gold mines. Fight each other, or hold out together against endless waves and kill the enemy king.")
+  SetMapDescription("Unlimited gold mines. Send armies at each other, or hold out together against endless waves and kill the enemy king.")
   SetPlayers(3)
   SetTeams(2)
   SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)
   for id = 0, 2 do
     local p = Player(id)
-    DefineStartLocation(id, STARTS[id][1], STARTS[id][2])
+    local s = START_HOURS[id] and siteAt(START_HOURS[id]) or { x = 0.0, y = 0.0 }
+    DefineStartLocation(id, s.x, s.y)
     SetPlayerStartLocation(p, id)
     ForcePlayerStartLocation(p, id)
     SetPlayerColor(p, ConvertPlayerColor(id))
