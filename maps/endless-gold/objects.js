@@ -13,6 +13,9 @@ const races = require('./races'), towers = require('./towers')
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
   str('uabi', abilities), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
+  // One look for every race: the High Elf worker.
+  ...label('Train', 'High Elf Worker', 'P', 'Gathers and builds.'), str('umdl', 'units\\critters\\HighElfPeasant\\HighElfPeasant'),
+  str('uico', 'ReplaceableTextures\\CommandButtons\\BTNElfVillager.blp'), str('usnd', 'BloodElfWorker'), real('usca', 1),
 ]
 const hall = (abilities, researches, workers) => [
   str('utra', `${workers},${towers.BUILDER_OF[workers]}`),
@@ -27,22 +30,22 @@ const label = (verb, name, key, tip) => [
 ]
 
 // Walls, stubs and gates, in three levels tied to the town hall tier. Prices are totals, like towers.
-// Sizes are in build squares of 64: walls and gates are 3x1 or 1x3, stubs are 1x1.
+// Sizes are in build squares of 64: walls and gates are 4x1 or 1x4, stubs are 1x1.
 // A gate is a hittable, walkable building. The script stands a real gate on top of it.
-const WALL_TINT = [[255, 255, 255], [190, 210, 255], [255, 215, 130]]
-const wallKind = ({ code, name, key, at, model, scale, pathing, health, gold, lumber, abilities, tip }) =>
+// Each level has its own look: weathered ruins, castle stone, then Icecrown. Scales make a piece 256 long.
+const wallKind = ({ code, name, key, at, looks, pathing, health, gold, lumber, abilities, tip }) =>
   [0, 1, 2].map((n) => [`h${code}${n + 1}:hwtw`, [
     ...label(n ? 'Upgrade to' : 'Build', `${name}${n ? ' ' + (n + 1) : ''}`, n ? 'U' : key, `${tip} ${health[n]} health, fortified armor.`),
     ...(n ? button(0, 0) : button(...at)), str('uico', `ReplaceableTextures\\CommandButtons\\${['BTNStoneArchitecture', 'BTNSteelArmor', 'BTNArcaniteArmor'][n]}.blp`),
     int('ugol', gold * [1, 3, 7][n]), int('ulum', lumber * [1, 3, 7][n]), int('ubld', n ? 10 : 5), int('uhpm', health[n]),
     str('udty', 'fort'), str('uabi', ['Abds', abilities].filter(Boolean).join(',')),
     str('ureq', ['', 'TWN2', 'TWN3'][n]), str('uupt', n < 2 ? `h${code}${n + 2}` : ''),
-    str('umdl', model), real('usca', scale), real('ussc', 1.5), str('upat', pathing), str('ushb', ''), str('uubs', ''), int('usid', 500), int('usin', 500),
-    int('uclr', WALL_TINT[n][0]), int('uclg', WALL_TINT[n][1]), int('uclb', WALL_TINT[n][2]),
+    str('umdl', looks[n][0]), real('usca', looks[n][1]), real('ussc', 1.5), str('upat', pathing), str('ushb', ''), str('uubs', ''), int('usid', 500), int('usin', 500),
   ]])
-const STONE = 'Doodads\\LordaeronSummer\\Terrain\\'
-const HORIZONTAL = STONE + 'StoneWall0\\StoneWall00.mdl', VERTICAL = STONE + 'StoneWall90\\StoneWall900.mdl'
-const PILLAR = 'Doodads\\Ruins\\Props\\RuinsPillar\\RuinsPillar0.mdl'
+const ruins = 'Doodads\\Ruins\\Terrain\\', stone = 'Doodads\\LordaeronSummer\\Terrain\\', ice = 'Doodads\\Icecrown\\Terrain\\'
+const HORIZONTAL = [[ruins + 'RuinsWall0\\RuinsWall00.mdl', 0.9], [stone + 'StoneWall0\\StoneWall00.mdl', 0.92], [ice + 'IceCrownWall0\\IceCrownWall00.mdl', 0.72]]
+const VERTICAL = [[ruins + 'RuinsWall90\\RuinsWall900.mdl', 0.9], [stone + 'StoneWall90\\StoneWall900.mdl', 0.92], [ice + 'IceCrownWall90\\IceCrownWall900.mdl', 0.72]]
+const PILLAR = [['Doodads\\Ruins\\Props\\RuinsPillar\\RuinsPillar0.mdl', 0.75], ['Doodads\\Ashenvale\\Props\\Obelisk\\Obelisk0.mdl', 0.65], ['Doodads\\Icecrown\\Props\\IceCrownPillar\\IceCrownPillar0.mdl', 0.65]]
 
 // Footprints are tiny images: 4 pixels per 128 units. Red blocks walking, blue blocks building.
 function footprint(width, height, red) {
@@ -54,29 +57,31 @@ function footprint(width, height, red) {
   return Buffer.concat([head, ...Array(width * height).fill(Buffer.from([255, 0, red ? 255 : 0]))])
 }
 const PATHS = 'war3mapImported\\'
-const SHAPES = { '3x1': [6, 2], '1x3': [2, 6], '1x1': [2, 2] }
+const SHAPES = { '4x1': [8, 2], '1x4': [2, 8], '1x1': [2, 2] }
 const imports = Object.fromEntries(Object.entries(SHAPES).flatMap(([name, [w, h]]) => [
   [`${PATHS}solid${name}.tga`, footprint(w, h, true)], [`${PATHS}open${name}.tga`, footprint(w, h, false)],
 ]))
 
-const wall = { scale: 0.6, health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
-const gate = { scale: 0.6, health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
+const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
+const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 const WALLS = [
-  ...wallKind({ ...wall, code: 'WH', name: 'Wall 3x1', key: 'E', at: [1, 0], model: HORIZONTAL, pathing: PATHS + 'solid3x1.tga' }),
-  ...wallKind({ ...wall, code: 'WV', name: 'Wall 1x3', key: 'V', at: [2, 0], model: VERTICAL, pathing: PATHS + 'solid1x3.tga' }),
-  ...wallKind({ ...wall, code: 'WS', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], model: PILLAR, scale: 0.7, pathing: PATHS + 'solid1x1.tga',
+  ...wallKind({ ...wall, code: 'WH', name: 'Wall 4x1', key: 'E', at: [1, 0], looks: HORIZONTAL, pathing: PATHS + 'solid4x1.tga' }),
+  ...wallKind({ ...wall, code: 'WV', name: 'Wall 1x4', key: 'V', at: [2, 0], looks: VERTICAL, pathing: PATHS + 'solid1x4.tga' }),
+  ...wallKind({ ...wall, code: 'WS', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], looks: PILLAR, pathing: PATHS + 'solid1x1.tga',
     health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
 ]
 const GATES = [
-  ...wallKind({ ...gate, code: 'GH', name: 'Gate 3x1', key: 'G', at: [0, 1], model: HORIZONTAL, pathing: PATHS + 'open3x1.tga' }),
-  ...wallKind({ ...gate, code: 'GV', name: 'Gate 1x3', key: 'T', at: [1, 1], model: VERTICAL, pathing: PATHS + 'open1x3.tga' }),
+  ...wallKind({ ...gate, code: 'GH', name: 'Gate 4x1', key: 'G', at: [0, 1], looks: HORIZONTAL, pathing: PATHS + 'open4x1.tga' }),
+  ...wallKind({ ...gate, code: 'GV', name: 'Gate 1x4', key: 'T', at: [1, 1], looks: VERTICAL, pathing: PATHS + 'open1x4.tga' }),
 ]
-// The game's own gate is 10 squares wide. These are the same gate at 3.
+// The game's own gate is 10 squares wide. These are made 4 wide, one look per level.
 const doorOf = (shape) => [
-  str('bptx', `${PATHS}solid${shape}.tga`), str('bptd', `${PATHS}open${shape}.tga`), unreal('bmis', 0.3), unreal('bmas', 0.3),
+  str('bptx', `${PATHS}solid${shape}.tga`), str('bptd', `${PATHS}open${shape}.tga`), unreal('bmis', 0.4), unreal('bmas', 0.4),
 ]
-const destructables = { original: {}, custom: { 'B0GH:LTg1': doorOf('3x1'), 'B0GV:LTg3': doorOf('1x3') } }
+const destructables = { original: {}, custom: Object.fromEntries(['ZTg', 'LTg', 'ITg'].flatMap((base, n) => [
+  [`B${n + 1}GH:${base}1`, doorOf('4x1')], [`B${n + 1}GV:${base}3`, doorOf('1x4')],
+])) }
 
 // Farms. Every race's farm starts at 10 food and gains 10 per upgrade, up to 50.
 const FARMS = [
@@ -171,6 +176,7 @@ const bloodBase = () => ({
   'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2'),
   'oBsl:osld': bloodBuilding('Ritual Lodge', 'S', 'Trains casters.', bloodUnits('oshm', 'odoc', 'ospw'), 'Rowd,Rost,Rowt', 'TWN2'),
   'oBto:otto': bloodBuilding('Blood Totem', 'T', 'Trains Blood Tauren.', bloodUnits('otau'), 'Rows', 'TWN3,oBfo'),
+  'oBsh:ovln': [...bloodBuilding('Fel Market', 'V', 'Sells items to heroes.', '', ''), str('uabi', 'Abds,Aall,Apit'), str('umki', 'rnec,shas,dust,phea,pman,stwp,oli2')],
   'oBtb:otrb': [...farm(BLOOD_FARM, 1), ...label('Build', 'Blood Burrow', 'O', 'Provides 10 food. Can be upgraded to 50.'), str('ureq', '')],
 })
 // "Needs a tier 2 hall" accepts a Stronghold, and a building's udep lists what counts as that building.
@@ -206,7 +212,7 @@ const sendId = (i) => `nS0${i + 1}`
 const send = (s, i) => [
   ...label('Summon', s.name, s.key, `Joins the next round and attacks the enemy on its own.${s.air ? ' Flies.' : ''} |cffffcc00+${s.income} gold every minute.|r`),
   ...button(i % 3, Math.floor(i / 3)), str('ureq', ''),
-  int('ugol', 0), int('ulum', s.lumber), int('ufoo', 0), int('ubld', 3),
+  int('ugol', 0), int('ulum', s.lumber), int('ufoo', 0), int('ubld', 2),
 ]
 
 const CAMPS = ['oC01', 'oC02', 'oC03']
@@ -221,10 +227,10 @@ const more = races.build({ str, int, real, unreal, label, button, hall, worker, 
 const defenses = towers.build({ str, int, real, unreal, label, button })
 const units = {
   original: {
-    hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra')],
-    opeo: [...worker('Ahar,Arep,Asal', ['Ropg']), str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto')],
-    uaco: [...worker('Ahar,Arst,Alam,Auns', []), str('ubui', 'unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap')],
-    ewsp: [...worker('Ahar,Adtn,Aren,Ault', ['Reuv']), str('ubui', 'etol,emow,edos,eaom,eate,eaow,eaoe,edob')],
+    hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra,hvlt')],
+    opeo: [...worker('Ahar,Arep,Asal', ['Ropg']), str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto,ovln')],
+    uaco: [...worker('Ahar,Arst,Alam,Auns', []), str('ubui', 'unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap,utom')],
+    ewsp: [...worker('Ahar,Adtn,Aren,Ault', ['Reuv']), str('ubui', 'etol,emow,edos,eaom,eate,eaow,eaoe,edob,eden')],
     ugho: [str('uabi', 'Acan')], // only workers gather
     ...same(['htow', 'hkee', 'hcas'], hall(null, [], 'hpea')),
     ...Object.fromEntries(Object.entries(ORC_HALLS).map(([id, udep]) => [id, [...hall(null, ['Ropg'], 'opeo'), str('udep', udep)]])),
@@ -243,8 +249,8 @@ const units = {
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
     ...Object.fromEntries(towers.TOWERS.map((r) => [`${r.builder}:hpea`, builder(r)])),
     [`${BLOOD_PEON}:opeo`]: [
-      ...worker('Ahar,Arep,Asal', ['Ropg']), ...label('Train', 'Fel Peon', 'P', 'Gathers and builds.'), ...look('ChaosPeon'),
-      str('ubui', 'oBh1,oBtb,oBba,oBfo,oBal,oBbe,oBsl,oBto'),
+      ...worker('Ahar,Arep,Asal', ['Ropg']), 
+      str('ubui', 'oBh1,oBtb,oBba,oBfo,oBal,oBbe,oBsl,oBto,oBsh'),
     ],
     ...bloodBase(),
     ...more.units,
@@ -438,4 +444,29 @@ const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]
 for (const id of BUILDINGS) units.original[id] = quick(units.original[id] || [])
 for (const id of Object.keys(units.custom)) if (BUILDINGS.includes(id.split(':')[1])) units.custom[id] = quick(units.custom[id])
 
-module.exports = { units, upgrades, misc, abilities, destructables, imports, lua }
+// Matt's price rule: placing a building or training a unit costs gold only. Half of the lumber price moves
+// into the gold price. Upgrading a building still costs its usual gold and lumber, and so does research.
+// Summons are the exception: lumber is what they cost by design. Units train in 2 seconds.
+const STOCK = require('./stock-costs.json') // the game's own [gold, lumber], from scripts/stock-costs.py
+const TIER_CHAINS = [['htow', 'hkee', 'hcas'], ['ogre', 'ostr', 'ofrt'], ['etol', 'etoa', 'etoe'], ['unpl', 'unp1', 'unp2']]
+const isBuilding = (id) => BUILDINGS.includes(id)
+for (const id of Object.keys(STOCK)) units.original[id] ||= []
+const objects = [units.original, units.custom].flatMap((table) => Object.keys(table).map((key) => {
+  const [id, base = id] = key.split(':')
+  return { table, key, id, base, building: isBuilding(base) }
+}))
+const field = (o, name) => o.table[o.key].filter((m) => m.id === name).pop()?.value
+const listed = (name) => objects.flatMap((o) => (field(o, name) || '').split(',').filter(Boolean).map((to) => [to, o.id]))
+const upgradedFrom = Object.fromEntries([...listed('uupt'), ...TIER_CHAINS.flatMap(([a, b, c]) => [[b, a], [c, b]])])
+const trainable = new Set([...listed('utra').map(([to]) => to), ...Object.keys(STOCK).filter((id) => !isBuilding(id))])
+const rootOf = (id) => (upgradedFrom[id] ? rootOf(upgradedFrom[id]) : id)
+const oldPrice = Object.fromEntries(objects.map((o) => [o.id, ['ugol', 'ulum'].map((name, i) => field(o, name) ?? STOCK[o.base]?.[i])]))
+for (const o of objects) {
+  if (SENDS.some((_, i) => sendId(i) === o.id) || !(o.building || trainable.has(o.id))) continue
+  const [gold, lumber] = oldPrice[o.id], paid = oldPrice[rootOf(o.id)][1] // lumber the first building used to cost
+  if (![gold, lumber, paid].every(Number.isFinite)) throw new Error('no price for ' + o.id)
+  o.table[o.key] = [...o.table[o.key].filter((m) => !['ugol', 'ulum', ...(o.building ? [] : ['ubld'])].includes(m.id)),
+    int('ugol', gold + Math.ceil(paid / 10) * 5), int('ulum', o.building ? Math.max(0, lumber - paid) : 0), ...(o.building ? [] : [int('ubld', 2)])]
+}
+
+module.exports = { BUILDINGS, units, upgrades, misc, abilities, destructables, imports, lua }

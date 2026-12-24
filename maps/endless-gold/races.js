@@ -9,7 +9,7 @@ const CREEP = 'Units\\Creeps\\'
 const RACES = [
   {
     name: 'Naga', code: 'N', sound: 'murloc',
-    worker: { name: "Mur'gul Slave", model: UNITS + 'creeps\\MurgulSlave\\MurgulSlave', icon: 'MurgalSlave', scale: 1 },
+    shop: ['Sunken Bazaar', OTHER + 'FountainOfMana\\FountainOfMana', 'Merchant', 0.65, [150, 190, 255]], sells: 'sreg,plcl,dust',
     farm: { name: 'Coral Bed', gold: 150, lumber: 40, health: 550 },
     weapons: ['Coral Blades', 'NagaWeaponUp'], armor: ['Coral Scales', 'NagaArmorUp'],
     buildings: {
@@ -44,7 +44,7 @@ const RACES = [
   },
   {
     name: 'Murloc', code: 'M', sound: 'Murloc',
-    worker: { name: 'Murloc Gatherer', model: UNITS + 'creeps\\Murloc\\Murloc', icon: 'Murloc', scale: 0.8 },
+    shop: ['Shiny Things', OTHER + 'ElvenFishVillageBuilding2\\ElvenFishVillageBuilding2', 'Merchant', 1], sells: 'hslv,shas,mcri',
     farm: { name: 'Fishing Hut', gold: 80, lumber: 20, health: 350 },
     weapons: ['Sharpened Fins', 'MurlocWeaponUp'], armor: ['Thick Slime', 'MurlocArmorUp'],
     buildings: {
@@ -78,7 +78,7 @@ const RACES = [
   },
   {
     name: 'Draenei', code: 'D', sound: 'Draenei',
-    worker: { name: 'Draenei Laborer', model: UNITS + 'other\\Dranai\\Dranai', icon: 'Dranai', scale: 0.8 },
+    shop: ['Crystal Vault', OTHER + 'MagicVault\\MagicVault', 'MagicVault', 0.85], sells: 'hslv,plcl,dust',
     farm: { name: 'Draenei Hut', gold: 100, lumber: 30, health: 700 },
     weapons: ['Crystal Weapons', 'DraeneiWeaponUp'], armor: ['Crystal Plating', 'DraeneiArmorUp'],
     buildings: {
@@ -112,7 +112,7 @@ const RACES = [
   },
   {
     name: 'Pandaren', code: 'P', sound: 'Furbolg',
-    worker: { name: 'Red Panda Farmhand', model: UNITS + 'creeps\\FurbolgPanda\\FurbolgPanda', icon: 'FurbolgPanda', scale: 0.7 },
+    shop: ['Wandering Market', OTHER + 'Marketplace\\Marketplace', 'Marketplace', 0.85], sells: 'sreg,shas,dust',
     farm: { name: 'Rice Granary', gold: 110, lumber: 25, health: 600 },
     weapons: ['Tempered Staves', 'PandarenWeaponUp'], armor: ['Padded Robes', 'PandarenArmorUp'],
     buildings: {
@@ -210,11 +210,13 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
       ...farm(farmBase, 1), ...label('Build', r.farm.name, 'O', 'Provides 10 food. Can be upgraded to 50.'), ...button(0, 1), str('ureq', ''),
       int('ugol', r.farm.gold), int('ulum', r.farm.lumber), int('uhpm', r.farm.health),
     ]
-    const w = r.worker
     units[`${workerId(r)}:opeo`] = [
-      ...worker('Ahar,Arep', []), ...label('Train', w.name, 'P', 'Gathers and builds.'), str('umdl', w.model), str('uico', icon(w.icon)),
-      real('usca', w.scale), str('usnd', r.sound),
-      str('ubui', [halls[0], ...['ba', 'fo', 'al', 'tb', 'sl', 'to'].map((c) => buildingId(r, c))].join(',')),
+      ...worker('Ahar,Arep', []),
+      str('ubui', [halls[0], ...['ba', 'fo', 'al', 'tb', 'sl', 'to', 'sh'].map((c) => buildingId(r, c))].join(',')),
+    ]
+    units[`${buildingId(r, 'sh')}:ovln`] = [
+      ...label('Build', r.shop[0], 'V', 'Sells items to heroes.'), ...button(3, 1), ...skin(r.shop), str('uabi', 'Abds,Aall,Apit'), str('upgr', ''),
+      str('ureq', ''), str('umki', r.sells + ',phea,pman,stwp,oli2'),
     ]
     r.heroes.forEach((h, x) => {
       units[`${h.id}:${h.base}`] = [

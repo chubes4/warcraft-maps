@@ -92,7 +92,10 @@ function impl.GetOwningPlayer(u) return u.owner end
 function impl.GetTriggerUnit() return dying end
 function impl.GetUnitCurrentOrder(u) return u.order end
 function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"); u.order = 1; return true end
-function impl.IsUnitType(u, t) if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
+function impl.GetUnitLevel(u) return u.level or 1 end
+function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
+HEROES = { Obla = true, Ofar = true }
+function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 
 function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }

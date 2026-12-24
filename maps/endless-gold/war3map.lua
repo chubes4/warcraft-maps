@@ -7,6 +7,9 @@ WAVE_EVERY = 60.0
 START_GOLD = 2500
 START_LUMBER = 500
 PICK_TIME = 30.0
+LOOK_TIME = 4.0 -- how long you see a base before the question comes back
+CREEP_XP = 0.5 -- extra hero experience on top of the normal amount
+SUMMON_XP = 1.0
 TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 100
 BASE_INCOME = 100
@@ -44,6 +47,9 @@ gates = {}
 isWall = {} -- unit types that are walls or gates
 isGate = {}
 started = false
+fog = {} -- shows the map while bases are being picked
+signs = {}
+markers = {}
 gameOver = false
 
 -- Helpers
@@ -189,11 +195,8 @@ function createBase(id)
   local p, r = Player(id), RACES[race[id]]
   local hx, hy = home(id)
   if r.blight then SetBlight(p, hx, hy, 1536.0, true) end
-  for i, spot in ipairs(site[id].mines[seat(id)]) do
-    if i == 1 or mode == "co-op" then
-      mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
-    end
-  end
+  local spot = site[id].mines[seat(id)][1]
+  mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
   CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)
   for i = 1, 6 do
     CreateUnit(p, FourCC(i <= 5 and r.worker or r.builder), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
@@ -201,6 +204,7 @@ function createBase(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, START_LUMBER)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, 1) -- first hero is free
+  ResetToGameCameraForPlayer(p, 0.0)
   SetCameraPositionForPlayer(p, hx, hy)
 end
 
@@ -215,13 +219,21 @@ end
 -- An upgrade resets a building's color, which would show the wall inside a gate.
 function onUpgraded()
   local u = GetTriggerUnit()
-  if isGate[GetUnitTypeId(u)] then SetUnitVertexColor(u, 255, 255, 255, 0) end
+  local shape = isGate[GetUnitTypeId(u)]
+  if not shape then return end
+  SetUnitVertexColor(u, 255, 255, 255, 0)
+  for _, gate in ipairs(gates) do
+    if gate.unit == u then
+      RemoveDestructable(gate.door)
+      gate.door = hangDoor(u, shape, gate.open)
+    end
+  end
 end
 
 -- Blocks or frees the ground under a gate, in cells of 32. The door's own footprint did not stop
 -- anyone in the first playtest. Whoever stands in the doorway is moved to the nearest free spot.
 function blockDoorway(gate, blocked)
-  local halfX, halfY = gate.wide and 80 or 16, gate.wide and 16 or 80
+  local halfX, halfY = gate.wide and 112 or 16, gate.wide and 16 or 112
   for dx = -halfX, halfX, 32 do
     for dy = -halfY, halfY, 32 do
       SetTerrainPathable(gate.x + dx, gate.y + dy, PATHING_TYPE_WALKABILITY, not blocked)
@@ -229,7 +241,7 @@ function blockDoorway(gate, blocked)
   end
   if not blocked then return end
   local g = CreateGroup()
-  GroupEnumUnitsInRange(g, gate.x, gate.y, 128.0, nil)
+  GroupEnumUnitsInRange(g, gate.x, gate.y, 160.0, nil)
   local u = FirstOfGroup(g)
   while u do
     local x, y = GetUnitX(u), GetUnitY(u)
@@ -244,12 +256,16 @@ function blockDoorway(gate, blocked)
 end
 
 -- The building takes the hits. The gate on top of it is what players see open and close.
-function addGate(u, shape)
-  local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.3, 0)
+function hangDoor(u, shape, open)
+  local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.4, 0)
   SetDestructableInvulnerable(door, true)
+  if open then ModifyGateBJ(bj_GATEOPERATION_OPEN, door) end
+  return door
+end
+
+function addGate(u, shape)
   SetUnitVertexColor(u, 255, 255, 255, 0)
-  ModifyGateBJ(bj_GATEOPERATION_OPEN, door)
-  gates[#gates + 1] = { unit = u, door = door, open = true, locked = false, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
+  gates[#gates + 1] = { unit = u, door = hangDoor(u, shape, true), open = true, locked = false, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
 end
 
 function enemyNear(u, range)
@@ -339,7 +355,7 @@ function startBuildings()
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
-    isGate[FourCC(id)] = i <= 3 and { door = "B0GH", angle = 270.0, wide = true } or { door = "B0GV", angle = 0.0 }
+    isGate[FourCC(id)] = i <= 3 and { door = "B" .. i .. "GH", angle = 270.0, wide = true } or { door = "B" .. i - 3 .. "GV", angle = 0.0 }
   end
   for _, id in ipairs(playing()) do
     local built, upgraded, cast = CreateTrigger(), CreateTrigger(), CreateTrigger()
@@ -638,6 +654,26 @@ function goldTowerBonus(id, x, y, gold)
   return best > 0 and math.max(1, math.floor(gold * best / 100)) or 0
 end
 
+-- Heroes near a kill get extra experience on top of what the game gives them. As in the normal game,
+-- it is split between them, and kills by towers give none.
+function addExperience(u, killer, id)
+  if GetPlayerId(GetOwningPlayer(killer)) ~= id or IsUnitType(killer, UNIT_TYPE_STRUCTURE) then return end
+  local xp, heroes, g = 25, {}, CreateGroup() -- the game's own amount per level
+  for level = 2, GetUnitLevel(u) do xp = xp + 5 * level + 5 end
+  GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), 1200.0, nil)
+  local hero = FirstOfGroup(g)
+  while hero do
+    if IsUnitType(hero, UNIT_TYPE_HERO) and GetOwningPlayer(hero) == Player(id) and isAlive(hero) then heroes[#heroes + 1] = hero end
+    GroupRemoveUnit(g, hero)
+    hero = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  local summoned = GetPlayerId(GetOwningPlayer(u)) > 2
+  for _, h in ipairs(heroes) do
+    AddHeroXP(h, math.floor(xp * (summoned and SUMMON_XP or CREEP_XP) / #heroes + 0.5), true)
+  end
+end
+
 function onKill()
   local u, killer = GetTriggerUnit(), GetKillingUnit()
   local gold = bounty[u]
@@ -646,6 +682,7 @@ function onKill()
   local id = GetPlayerId(GetOwningPlayer(killer))
   if id == 3 or id == 4 then id = id - 3 end -- kills by summoned units pay their summoner
   if id > 1 or not IsUnitEnemy(u, Player(id)) then return end
+  addExperience(u, killer, id)
   gold = gold + goldTowerBonus(id, GetUnitX(u), GetUnitY(u), gold)
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
@@ -746,6 +783,7 @@ function beginMatch()
     if not race[id] or not site[id] then return end
   end
   started = true
+  hideBases()
   local function relate(a, b, state)
     SetPlayerAllianceStateBJ(Player(a), Player(b), state)
     SetPlayerAllianceStateBJ(Player(b), Player(a), state)
@@ -782,6 +820,7 @@ end
 -- In co-op both players share the base the host picks.
 function chooseRaces()
   local host = playing()[1]
+  showBases()
   for _, id in ipairs(playing()) do
     ask(id, "Choose your race", RACES, function(choice)
       race[id] = choice
@@ -795,22 +834,104 @@ function chooseRaces()
   end
 end
 
+-- While bases are being picked, the whole map is visible and every base has its name above it.
+function fits(base)
+  return base.double == (mode == "co-op" and #playing() == 2)
+end
+
+function middleOf(base)
+  local a, b = base.halls[1], base.halls[#base.halls]
+  return (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+end
+
+function showBases()
+  for _, id in ipairs(playing()) do
+    fog[#fog + 1] = CreateFogModifierRect(Player(id), FOG_OF_WAR_VISIBLE, bj_mapInitialPlayableArea, true, false)
+    FogModifierStart(fog[#fog])
+  end
+  for _, base in ipairs(BASES) do
+    if fits(base) then
+      local x, y = middleOf(base)
+      local sign = CreateTextTag()
+      SetTextTagText(sign, base.name, 0.04)
+      SetTextTagPos(sign, x - 300.0, y + 500.0, 150.0)
+      SetTextTagColor(sign, 255, 220, 0, 255)
+      SetTextTagPermanent(sign, true)
+      SetTextTagVisibility(sign, true)
+      signs[#signs + 1] = sign
+    end
+  end
+end
+
+function clearMarkers(id)
+  for _, marker in ipairs(markers[id] or {}) do DestroyEffect(marker) end
+  markers[id] = {}
+end
+
+function hideBases()
+  for _, f in ipairs(fog) do DestroyFogModifier(f) end
+  for _, sign in ipairs(signs) do DestroyTextTag(sign) end
+  for id = 0, 1 do clearMarkers(id) end
+  fog, signs = {}, {}
+end
+
+function whereIs(base)
+  local x, y = middleOf(base)
+  local ns = y > 2600.0 and "north" or y < -2600.0 and "south" or ""
+  local ew = x > 2600.0 and "east" or x < -2600.0 and "west" or ""
+  if ns == "" and ew == "" then return "center" end
+  return ns .. (ns ~= "" and ew ~= "" and "-" or "") .. ew
+end
+
+-- Flies the camera to a base and marks where halls (circles) and gold mines will stand.
+-- In co-op both players watch.
+function preview(id, base)
+  local x, y = middleOf(base)
+  clearMarkers(id)
+  for _, viewer in ipairs(mode == "co-op" and playing() or { id }) do
+    local p = Player(viewer)
+    SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, base.double and 4200.0 or 3300.0, 0.5)
+    PanCameraToTimedForPlayer(p, x, y, 0.5)
+    PingMinimapForPlayer(p, x, y, LOOK_TIME + 2.0)
+    tell(viewer, "|cffffcc00" .. base.name .. "|r: " .. whereIs(base) .. " of the map, " .. base.region .. ", "
+      .. base.ways .. (base.ways == 1 and " entrance." or " entrances."))
+    local function mark(spot, model)
+      -- Only the viewer's game loads the model, so an opponent cannot see it.
+      local path = GetLocalPlayer() == p and model or ""
+      markers[id][#markers[id] + 1] = AddSpecialEffect(path, spot[1], spot[2])
+    end
+    for i, hall in ipairs(base.halls) do
+      mark(hall, "buildings\\other\\CircleOfPower\\CircleOfPower.mdl")
+      mark(base.mines[i][1], "buildings\\other\\GoldMine\\GoldMine.mdl")
+    end
+  end
+end
+
 -- Two co-op players share a double base. Everyone else gets a single one.
 -- Six bases per page, because twelve buttons may not fit on screen.
 function chooseSite(id, page)
-  local double = mode == "co-op" and #playing() == 2
   local fitting, options = {}, {}
   for _, base in ipairs(BASES) do
-    if base.double == double then fitting[#fitting + 1] = base end
+    if fits(base) then fitting[#fitting + 1] = base end
   end
   for i = page * 6 - 5, math.min(page * 6, #fitting) do
-    if site[1 - id] ~= fitting[i] then options[#options + 1] = { name = fitting[i].name, base = fitting[i] } end
+    if site[1 - id] ~= fitting[i] then
+      options[#options + 1] = { name = fitting[i].name .. " (" .. whereIs(fitting[i]) .. ")", base = fitting[i] }
+    end
   end
   if #fitting > 6 then options[#options + 1] = { name = "More bases" } end
-  ask(id, "Choose your base", options, function(choice)
+  ask(id, "Choose a base to look at", options, function(choice)
     local base = options[choice].base
-    if not base then
-      chooseSite(id, 3 - page)
+    if not base then return chooseSite(id, 3 - page) end
+    preview(id, base)
+    after(LOOK_TIME, function() confirmSite(id, page, base) end)
+  end)
+end
+
+function confirmSite(id, page, base)
+  ask(id, "Start at " .. base.name .. "?", { { name = "Take this base", key = "T" }, { name = "Look at another", key = "L" } }, function(choice)
+    if choice == 2 then
+      chooseSite(id, page)
     elseif site[1 - id] == base then
       tell(id, "That base was just taken. Pick another.")
       chooseSite(id, page)

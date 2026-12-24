@@ -6,6 +6,9 @@ local function basesFor(double)
   return fitting
 end
 
+local function look(id, base) click(id, base.name .. " (" .. whereIs(base) .. ")"); advance(LOOK_TIME) end
+local function take(id, base) look(id, base); click(id, "Take this base") end
+
 -- picks are numbers in the list of bases that fit the match.
 local function start(humans, modeName, races, picks)
   picks = picks or { 1, 5 }
@@ -17,7 +20,7 @@ local function start(humans, modeName, races, picks)
     click(id, races[id + 1])
     if id == 0 or modeName == "1v1" then -- the host picks for both in co-op
       if picks[id + 1] > 6 then click(id, "More bases") end
-      click(id, fitting[picks[id + 1]].name)
+      take(id, fitting[picks[id + 1]])
     end
   end
   assert(started, "match started")
@@ -110,7 +113,7 @@ return {
     HUMANS = 1
     config(); main(); advance(1)
     assert(not hasButton("1v1"), "1v1 hidden")
-    click(0, "Co-op against waves"); click(0, "Undead"); click(0, BASES[3].name)
+    click(0, "Co-op against waves"); click(0, "Undead"); take(0, BASES[3])
     advance(200); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
   end,
@@ -147,13 +150,13 @@ return {
     mines[1].resource = 5; advance(30); assert(mines[1].resource == 1000000, "mine refilled")
   end,
 
-  ["co-op players share a double base with four mines"] = function()
+  ["co-op players share a double base with a mine each"] = function()
     for pick, base in ipairs(basesFor(true)) do
       restart()
       start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { pick })
       advance(5)
-      assert(#mines == 4 and site[0] == base and site[1] == base, "shared " .. base.name)
-      checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2], mines[3], mines[4] }, base.name)
+      assert(#mines == 2 and site[0] == base and site[1] == base, "shared " .. base.name)
+      checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2] }, base.name)
     end
   end,
 
@@ -179,18 +182,21 @@ return {
     start(2, "Co-op against waves", { "Blood Orc", "Human" })
     local u = build(0, "hGV1", 5000, 5000)
     local gate = gates[1]
-    assert(gate.door.type == "B0GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
+    assert(gate.door.type == "B1GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
     local friend = CreateUnit(Player(1), "hfoo", 5000, 5100, 0.0)
     local flyer = CreateUnit(Player(2), "ugar", 5000, 5100, 0.0)
     advance(1); assert(gate.door.open, "ignores friends and flyers")
     local enemy = CreateUnit(Player(2), "ugho", 5000, 5100, 0.0)
     advance(1); assert(not gate.door.open, "closes on enemies")
-    assert(blockedCount() == 12 and blockedCells["5016,5080"], "blocks 2x6 cells")
+    assert(blockedCount() == 16 and blockedCells["5016,5080"], "blocks 2x8 cells")
     kill(enemy); advance(1); assert(gate.door.open and blockedCount() == 0, "opens again")
     cast(u, "A0LK"); assert(not gate.door.open and gate.locked, "locks")
     cast(u, "A0LK"); assert(gate.door.open, "unlocks")
-    cast(u, "A0LK"); assert(blockedCount() == 12, "a locked gate blocks")
-    upgrade(u); assert(u.color[4] == 0, "still hidden after an upgrade")
+    cast(u, "A0LK"); assert(blockedCount() == 16, "a locked gate blocks")
+    local old = gate.door
+    u.type = "hGV2"; upgrade(u)
+    assert(old.removed and gate.door.type == "B2GV" and not gate.door.open, "new look, still locked")
+    assert(u.color[4] == 0, "still hidden after an upgrade")
     kill(u); advance(1); assert(gate.door.removed and #gates == 0 and blockedCount() == 0, "gone with the building")
   end,
 
@@ -207,14 +213,14 @@ return {
     advance(2); assert(results[0] == "loss", "a wall is not a base")
   end,
 
-  ["12 single bases, with one mine in 1v1 and two alone in co-op"] = function()
+  ["12 single bases, with one mine"] = function()
     assert(#basesFor(false) == 12 and #basesFor(true) == 6)
     for pick, base in ipairs(basesFor(false)) do
       restart()
       start(1, "Co-op against waves", { "Human" }, { pick })
       advance(8)
-      assert(#mines == 2 and site[0] == base, "two mines in " .. base.name)
-      checkSpots({ owned(0)[1], mines[1], mines[2] }, base.name)
+      assert(#mines == 1 and site[0] == base, "one mine in " .. base.name)
+      checkSpots({ owned(0)[1], mines[1] }, base.name)
     end
     local seen = {}
     assert(#trees > 2500, "trees: " .. #trees)
@@ -241,9 +247,12 @@ return {
     HUMANS = 2
     config(); main(); advance(1); click(0, "1v1")
     click(0, "Orc"); click(1, "Orc")
-    click(0, BASES[3].name); click(1, BASES[3].name)
+    look(0, BASES[3]); look(1, BASES[3])
+    click(0, "Take this base"); click(1, "Take this base")
     assert(not started, "second player must pick again")
-    click(1, BASES[4].name); assert(started and site[1] == BASES[4])
+    look(1, BASES[4]); click(1, "Look at another"); assert(not started, "looking is not taking")
+    take(1, BASES[4]); assert(#signs == 0 and #fog == 0, "signs are gone")
+    assert(started and site[1] == BASES[4])
   end,
 
   ["income pays every minute, with the rounds"] = function()
@@ -302,6 +311,17 @@ return {
     before = gold(1); kill(c, tower); assert(gold(1) == before + 2 * creepBounty(1), "tier 3 gold tower doubles it")
     RemoveUnit(mint); c = near("tOa1", 900, 5)
     before = gold(1); kill(c, tower); assert(gold(1) == before + creepBounty(1), "out of a tier 1 gold tower's reach")
+  end,
+
+  ["heroes get 50% more experience for creeps and 100% more for summons"] = function()
+    start(2, "1v1", { "Human", "Orc" })
+    train(0, "nS09"); advance(181)
+    local creep, dragon, x, y = owned(2)[1], owned(3)[1], CENTER[1], CENTER[2]
+    local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
+    creep.level, dragon.level = 1, 3
+    kill(creep, hero); assert(hero.xp == 6 and second.xp == 6, "half of 25, split")
+    kill(dragon, hero); assert(hero.xp == 36, "all of 60, split")
+    kill(owned(2)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 36, "none for towers")
   end,
 
   ["co-op summons march on the king and pay income"] = function()

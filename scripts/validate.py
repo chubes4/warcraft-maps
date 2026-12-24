@@ -18,6 +18,7 @@ def ini(kind):
     return re.findall(r'^\[(\w{4})\]', open(f'{ref}/w3x2lni/template/Melee/{kind}.ini', errors='replace').read(), re.M)
 for table, kind in ((U, 'unit'), (A, 'ability'), (Q, 'upgrade')):
     for i in ini(kind): table.setdefault(i, {})
+text += open(ref + '/w3x2lni/template/Custom/doodad.ini', errors='replace').read().lower().replace('\\\\', '\\')
 text += open(ref + '/w3x2lni/template/Custom/destructable.ini', errors='replace').read().lower().replace('\\\\', '\\')
 def known(path):
     path = path.lower()

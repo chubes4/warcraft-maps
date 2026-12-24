@@ -12,7 +12,7 @@ const CENTER = [0, -2] // the playable area is 2 tiles off center
 // w, h: half the inside width and height. cut: clipped corners. notch: a corner block taken out.
 // sides: what rings the north, east, south and west. gates: [side, start, width].
 // Halls, mines and groves are offsets from the middle. Halls and mines are 4 by 4 tiles.
-// A single base's second mine is only used in co-op.
+// Only each hall's first mine is used: one mine per player (Matt).
 const BASES = [
   { name: "Miller's Hollow", at: [2, 1], w: 11, h: 10, cut: 3, sides: '#TT#', gates: [['n', -2, 4]],
     halls: [[0, -1]], mines: [[[-8, 0], [8, 1]]], groves: [[-5, -10, 5, -8]] },
@@ -240,7 +240,8 @@ for (let y = -SIZE / 2; y < SIZE / 2; y++) {
 }
 const lua = [
   'BASES = {',
-  ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + (b.halls.length === 2) +
+  ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + (b.halls.length === 2) + ', ways = ' + b.gates.length +
+    ', region = ' + JSON.stringify(REGION_MAP[4 - b.at[1]][b.at[0]]) +
     ', halls = ' + list(b.halls.map((h) => spot(b, h))) +
     ', mines = ' + list(b.mines.map((m) => list(m.map((s) => spot(b, s))))) + ' },'),
   '}',

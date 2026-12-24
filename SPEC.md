@@ -3,7 +3,7 @@
 Status: **built** = in the latest map, **planned** = agreed or requested by Matt, not coded, **open** = needs an answer.
 "(proposed)" marks details Peon suggested that nobody has confirmed.
 
-## Built (not yet confirmed to load in Warcraft III)
+## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
 - Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
 - Start with 2500 gold, 500 lumber, five workers, one Builder and a free first hero.
@@ -11,7 +11,12 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
 - Repair research: 8 levels (proposed), each +50% repair speed and +25% repair cost, both of the normal value. Same hall tiers.
 - Gold, lumber and repair research are all at every race's town hall, at any tier.
-- Every building and building upgrade takes 2 seconds (Matt).
+- Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt).
+- Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price. Summons still cost lumber.
+- Every race's workers wear the High Elf worker model (Matt). Builders keep the Peasant look so they stand out.
+- Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
+- Heroes get 50% more experience for creeps and 100% more for summoned units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
+- Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
 - 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right.
@@ -22,7 +27,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
 - Creeps pay 3 gold, +1 every three rounds. Summoned units also pay a fifth of their lumber price.
 ### Co-op
-- Both players share a double base with separate halls, workers, resources and races. Four mines (proposed). Alone: a single base with two.
+- Both players share a double base with separate halls, workers, resources and races. One mine per player (Matt). Alone: a single base.
 - Endless until the enemy king dies. Lost when both players' buildings are gone; walls and gates do not count.
 - King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
 ### 1v1
@@ -33,6 +38,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Builder, towers, walls, gates
 - Builder: trained at every town hall tier, 100 gold, 1 food. Each race has its own, alike except for the towers it builds.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eleven kinds, most with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
+  - The eleven kinds of a race each have a different model (Matt), all from the game. No imported skins yet.
   - Every race: single shot, siege, splash, slowing, anti-air and melee, with the race's own models, missiles and strengths.
   - Every race also has one special attack tower and one support tower with auras. Support towers reveal invisible enemies.
   - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
@@ -41,7 +47,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - Tower research applies to all of a player's towers: damage (about +10% a level, 100 levels, not for ability damage), health (+10%, 100 levels) and attack speed (+5%, 10 levels).
   - Idea from Wintermaul: each race's special tower has a huge final tier, about 5700 gold and 3200 lumber for Humans, needing a tier 3 hall. No limit on how many.
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
-- Walls 3x1 and 1x3, stubs 1x1, gates 3x1 and 1x3, in build squares. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
+- Walls 4x1 and 1x4, stubs 1x1, gates 4x1 and 1x4, in build squares (Matt). Each level has its own look: ruins, castle stone, Icecrown. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
 - Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. One look for all races.
 ### No caps
@@ -65,8 +71,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ## Planned
 - Matt will say more about walls.
 - Blood Orc building models and researches of their own.
-- Tier 2 upgrade for shops, tied to the main base tier. Blood Orcs have no shop yet.
-- Shops for Naga, Murlocs, Draenei and Pandaren. Imported building models, with the creator's permission.
+- Tier 2 upgrade for shops, tied to the main base tier.
+- Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.
 
 ## Open
