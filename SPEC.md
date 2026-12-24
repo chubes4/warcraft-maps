@@ -34,7 +34,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
 - Creeps pay 3 gold, +1 every three rounds. Summoned units also pay a fifth of their lumber price.
 ### Co-op
-- At most two players per base (Matt): a double base holds two, with separate halls, workers, resources and races. Anyone can take a base alone. One mine per player.
+- Everyone picks their own base. Picking one that an ally has puts you in it with them (Chubes), at most two players per base (Matt), in all 18 bases. Each has their own hall, mine, workers, resources and race. The list shows who is where. Idle players get an empty base.
 - With more than two players the fortress has more health: x1.5 with 3, x4 with 8 (proposed). At most 200 creeps at once, shared evenly, never more than 100 per player.
 - Endless until the enemy king dies. Lost when all players' buildings are gone; walls and gates do not count.
 - King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)

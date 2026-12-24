@@ -14,32 +14,33 @@ const CENTER = [0, -2] // the playable area is 2 tiles off center
 // w, h: half the inside width and height. cut: clipped corners. notch: a corner block taken out.
 // sides: what rings the north, east, south and west. gates: [side, start, width].
 // Halls, mines and groves are offsets from the middle. Halls and mines are 4 by 4 tiles.
+// ally: where a second player's hall and mine go in a single base.
 // Only each hall's first mine is used: one mine per player (Matt).
 const BASES = [
   { name: "Miller's Hollow", at: [2, 1], w: 11, h: 10, cut: 3, sides: '#TT#', gates: [['n', -2, 4]],
-    halls: [[0, -1]], mines: [[[-8, 0], [8, 1]]], groves: [[-5, -10, 5, -8]] },
+    halls: [[0, -1]], mines: [[[-8, 0], [8, 1]]], ally: [[9, -6], [9, 1]], groves: [[-5, -10, 5, -8]] },
   { name: "Wolf's Den", at: [1, 2], w: 10, h: 12, cut: 2, sides: 'T#T#', gates: [['e', -2, 4], ['n', 4, 3]],
-    halls: [[-1, 0]], mines: [[[-1, 8], [-1, -8]]], groves: [[-10, -6, -8, 6]] },
+    halls: [[-1, 0]], mines: [[[-1, 8], [-1, -8]]], ally: [[-7, -10], [0, -10]], groves: [[-10, -6, -8, 6]] },
   { name: "Raven's Ledge", at: [1, 3], w: 12, h: 10, notch: [1, 1, 5, 4], sides: '###T', gates: [['s', -2, 4]],
-    halls: [[0, 1]], mines: [[[-8, 3], [8, -2]]], groves: [[-5, 8, 5, 10]] },
+    halls: [[0, 1]], mines: [[[-8, 3], [8, -2]]], ally: [[8, 4], [8, -3]], groves: [[-5, 8, 5, 10], [10, 0, 12, 6]] },
   { name: 'Two Rivers Pass', at: [3, 1], w: 12, h: 11, cut: 4, sides: 'TT#T', gates: [['n', -6, 4], ['s', 3, 4]],
-    halls: [[0, 0]], mines: [[[-8, -1], [8, 1]]], groves: [[4, 7, 9, 11], [-9, -11, -3, -8]] },
+    halls: [[0, 0]], mines: [[[-8, -1], [8, 1]]], ally: [[10, 5], [10, -2]], groves: [[4, 7, 9, 11], [-9, -11, -3, -8]] },
   { name: "Shepherd's Rest", at: [0, 1], w: 10, h: 10, sides: 'TT##', gates: [['e', 3, 4]],
-    halls: [[-1, -1]], mines: [[[-1, 7], [7, -5]]], groves: [[-7, -10, 3, -8]] },
+    halls: [[-1, -1]], mines: [[[-1, 7], [7, -5]]], ally: [[-7, 8], [-8, 1]], groves: [[-7, -10, 3, -8]] },
   { name: 'Broken Crown', at: [0, 3], w: 12, h: 12, cut: 6, sides: '#T##', gates: [['e', 1, 4], ['s', 1, 4]],
-    halls: [[-1, 1]], mines: [[[-1, 9], [-9, 1]]], groves: [[3, 7, 8, 10], [-9, -8, -5, -5]] },
+    halls: [[-1, 1]], mines: [[[-1, 9], [-9, 1]]], ally: [[6, -2], [-2, -6]], groves: [[3, 7, 8, 10], [-9, -8, -5, -5]] },
   { name: "Cutter's Yard", at: [1, 0], w: 12, h: 10, notch: [-1, 1, 6, 4], sides: 'TT#T', gates: [['n', 3, 4]],
-    halls: [[1, -2]], mines: [[[-7, -2], [9, -4]]], groves: [[-4, -10, 6, -8]] },
+    halls: [[1, -2]], mines: [[[-7, -2], [9, -4]]], ally: [[10, 7], [10, 0]], groves: [[-4, -10, 6, -8]] },
   { name: 'Twin Oaks', at: [3, 0], w: 10, h: 11, cut: 2, sides: '#TT#', gates: [['n', -7, 3], ['e', 4, 4]],
-    halls: [[0, -1]], mines: [[[8, -1], [-8, -1]]], groves: [[-5, -11, 5, -9]] },
+    halls: [[0, -1]], mines: [[[8, -1], [-8, -1]]], ally: [[-7, -9], [-7, -2]], groves: [[-5, -11, 5, -9]] },
   { name: 'Highwatch', at: [1, 4], w: 11, h: 11, cut: 5, sides: '####', gates: [['s', 1, 3]],
-    halls: [[0, 2]], mines: [[[-8, 0], [8, 3]]], groves: [[-5, 8, 5, 11]] },
+    halls: [[0, 2]], mines: [[[-8, 0], [8, 3]]], ally: [[7, 5], [7, -2]], groves: [[-5, 8, 5, 11]] },
   { name: 'The Long Meadow', at: [2, 4], w: 12, h: 9, sides: 'TT##', gates: [['e', -2, 4], ['s', -2, 3]],
-    halls: [[-3, 0]], mines: [[[-10, -4], [5, -1]]], groves: [[-8, 7, 4, 9]] },
+    halls: [[-3, 0]], mines: [[[-10, -4], [5, -1]]], ally: [[-10, 2], [-5, -7]], groves: [[-8, 7, 4, 9]] },
   { name: 'The Quarry', at: [4, 1], w: 10, h: 12, notch: [-1, -1, 4, 6], sides: '##TT', gates: [['w', 3, 4]],
-    halls: [[1, 1]], mines: [[[1, 9], [1, -7]]], groves: [[8, -6, 10, 6]] },
+    halls: [[1, 1]], mines: [[[1, 9], [1, -7]]], ally: [[-4, -10], [3, -10]], groves: [[8, -6, 10, 6]] },
   { name: 'Cliffside', at: [4, 2], w: 11, h: 12, cut: 3, sides: 'T##T', gates: [['w', -8, 4], ['n', -5, 4]],
-    halls: [[2, 0]], mines: [[[2, 8], [5, -8]]], groves: [[8, -4, 11, 5]] },
+    halls: [[2, 0]], mines: [[[2, 8], [5, -8]]], ally: [[-8, 9], [-5, 2]], groves: [[8, -4, 11, 5]] },
 
   { name: 'Kingsfork', at: [0, 0], w: 13, h: 12, cut: 3, sides: 'TT##', gates: [['n', -2, 4], ['e', 3, 4]],
     halls: [[-5, 0], [5, 0]], mines: [[[-11, 5], [-5, -9]], [[11, -5], [5, -9]]], groves: [[-9, 9, -3, 12], [4, 9, 10, 12], [1, -12, 9, -9]] },
@@ -56,7 +57,14 @@ const BASES = [
 ]
 const KING = { name: 'Enemy base', at: [4, 4], w: 9, h: 9, cut: 3, sides: '####', gates: [['s', -3, 6], ['w', -3, 6]], halls: [], mines: [], groves: [] }
 
-for (const b of BASES) b.mines = b.mines.map((spots) => spots.slice(0, 1)) // the second spots are spares
+for (const b of BASES) {
+  b.mines = b.mines.map((spots) => spots.slice(0, 1)) // the second spots are spares
+  b.double = b.halls.length === 2
+  if (b.ally) { // an ally may join a single base too
+    b.halls.push(b.ally[0])
+    b.mines.push([b.ally[1]])
+  }
+}
 
 const middle = ({ at }) => [(at[0] - 2) * CELL + CENTER[0], (at[1] - 2) * CELL + CENTER[1]]
 const grid = new Map() // 'x,y' to 'T' or '#'; anything else is open ground
@@ -275,7 +283,7 @@ for (const b of [...BASES, KING]) {
     check(grid.get(key(cx + x, cy + y)) === '^' && reach.has(key(cx + x, cy + y)), 'platform out of reach')
   }
   const count = b.halls.length
-  if (count) check(count === 1 ? [1, 2].includes(gates.length) : [2, 3].includes(gates.length), 'entrance count')
+  if (count) check(!b.double ? [1, 2].includes(gates.length) : [2, 3].includes(gates.length), 'entrance count')
   b.halls.forEach((hall, n) => {
     for (const mine of b.mines[n]) {
       const d = Math.hypot(hall[0] - mine[0], hall[1] - mine[1])
@@ -357,7 +365,7 @@ for (const b of BASES) {
 
 const lua = [
   'BASES = {',
-  ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + (b.halls.length === 2) + ', ways = ' + b.gates.length +
+  ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', ways = ' + b.gates.length +
     ', region = ' + JSON.stringify(REGION_MAP[4 - b.at[1]][b.at[0]]) +
     ', roads = ' + list(b.roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0']))))) +
     ', halls = ' + list(b.halls.map((h) => spot(b, h))) +

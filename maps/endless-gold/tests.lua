@@ -245,7 +245,7 @@ return {
     for id = 0, 2 do click(id, "Human") end
     take(0, BASES[13]); assert(shown(1, "Miller"), "others keep choosing")
     look(1, BASES[14]); click(1, "Look at another")
-    assert(shown(1, "Kingsfork (") and shown(1, "Kingsfork ("):find("join your ally"), "room for an ally")
+    assert(shown(1, "Kingsfork (") and shown(1, "Kingsfork ("):find("join Player 1"), "room for an ally")
     take(1, BASES[13])
     look(2, BASES[14]); click(2, "Look at another"); assert(not shown(2, "Kingsfork"), "full")
     take(2, BASES[1]); assert(started and #mines == 3)
@@ -273,6 +273,57 @@ return {
     assert(aims[9] == 2 and aims[16] == 0, "summons go to the next player in line")
     for id = 2, 7 do razeBase(id) end
     assert(results[0] == "win" and results[7] == "loss", "last one wins")
+  end,
+
+  ["allies can share every base, big or not"] = function()
+    for i, base in ipairs(BASES) do
+      restart()
+      start(2, "Co-op against waves", { "Orc", "Human" }, { i, i })
+      advance(5)
+      assert(#mines == 2 and seats[0] == 1 and seats[1] == 2, "shared " .. base.name)
+      checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2] }, base.name)
+    end
+  end,
+
+  ["two players who take the last place at once do not both get it"] = function()
+    HUMANS = 3
+    config(); main(); advance(1); click(0, "Co-op against waves")
+    for id = 0, 2 do click(id, "Human") end
+    for id = 0, 2 do click(id, shown(id, BASES[1].name)) end
+    advance(LOOK_TIME)
+    for id = 0, 2 do click(id, "Take this base") end
+    assert(site[0] == BASES[1] and site[1] == BASES[1] and not site[2] and not started, "two in, one out")
+    assert(seats[0] == 1 and seats[1] == 2 and not shown(2, BASES[1].name), "and the full base is off the list")
+    take(2, BASES[2]); assert(started and #mines == 3)
+  end,
+
+  ["a player who leaves while picking gives the place back"] = function()
+    HUMANS = 4
+    config(); main(); advance(1); click(0, "Co-op against waves")
+    for id = 0, 3 do click(id, "Human") end
+    take(0, BASES[1]); take(1, BASES[1])
+    look(3, BASES[2])
+    leave(0); leave(3)
+    assert(not site[0] and not started)
+    take(2, BASES[1])
+    assert(started and seats[1] == 2 and seats[2] == 1, "the free hall, not the taken one")
+    advance(120); assert(not site[3] and #mines == 2, "old timers of leavers do nothing")
+  end,
+
+  ["the next player picks the mode when the host leaves"] = function()
+    HUMANS = 3
+    config(); main(); advance(1); leave(0)
+    click(1, "Co-op against waves")
+    click(1, "Orc"); click(2, "Orc"); take(1, BASES[1]); take(2, BASES[1])
+    assert(started and #mines == 2)
+    advance(60); assert(mode == "co-op")
+  end,
+
+  ["eight idle players each get their own base"] = function()
+    HUMANS = 8
+    config(); main(); advance(100)
+    assert(started and #mines == 8)
+    for a = 0, 7 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
   end,
 
   ["every entrance gets an equal share of each round"] = function()

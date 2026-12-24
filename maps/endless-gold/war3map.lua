@@ -40,6 +40,7 @@ seats = {} -- which hall of a double base each player has
 mines = {}
 wave = 0
 attackers = {}
+chooser = nil -- who picks the mode
 nextRoad = {} -- which entrance each player's last attacker was sent to
 sends = {} -- Summoning House units by type
 queued = {} -- unit types each player has summoned for the next round
@@ -77,7 +78,7 @@ function after(delay, fn)
   end))
 end
 
--- Each player's own hall in the base. Two co-op players share a double base.
+-- Each player's own hall in the base. Two co-op players can share a base.
 function seat(id) return seats[id] or 1 end
 
 function home(id)
@@ -920,11 +921,12 @@ end
 
 function ask(id, title, options, onPick)
   local dialog, done = DialogCreate(), false
-  local function pick(choice)
+  local function pick(choice, idle)
     if done then return end
     done = true
+    if not isPlaying(id) then return end -- left with this dialog open
     DialogDisplay(Player(id), dialog, false)
-    onPick(choice)
+    onPick(choice, idle)
   end
   DialogSetMessage(dialog, title)
   for i, option in ipairs(options) do
@@ -933,11 +935,11 @@ function ask(id, title, options, onPick)
     TriggerAddAction(clicked, safe(function() pick(i) end))
   end
   DialogDisplay(Player(id), dialog, true)
-  after(PICK_TIME, function() pick(1) end)
+  after(PICK_TIME, function() pick(1, true) end)
 end
 
 function beginMatch()
-  if started then return end
+  if started or #playing() == 0 then return end
   for _, id in ipairs(playing()) do
     if not race[id] or not site[id] then return end
   end
@@ -994,11 +996,39 @@ function chooseRaces()
 end
 
 -- While bases are being picked, the whole map is visible and every base has its name above it.
--- A double base has room for two allies. In versus every base holds one player.
+-- Who has already taken a base.
+function peopleIn(base)
+  local ids = {}
+  for id = 0, SLOTS - 1 do if site[id] == base then ids[#ids + 1] = id end end
+  return ids
+end
+
+-- In co-op a base has room for two. In versus every base holds one player.
 function seatsLeft(base)
-  local taken = 0
-  for id = 0, SLOTS - 1 do if site[id] == base then taken = taken + 1 end end
-  return (mode == "co-op" and #base.halls or 1) - taken
+  return (mode == "co-op" and #base.halls or 1) - #peopleIn(base)
+end
+
+-- The only place that gives out bases. The game runs clicks and timers one by one, in the same order on
+-- every computer, so checking and taking in one go means two players can never get the same hall.
+function takeSite(id, base)
+  if started or site[id] or not isPlaying(id) or seatsLeft(base) < 1 then return false end
+  local others = peopleIn(base)
+  seats[id] = others[1] and seats[others[1]] == 1 and 2 or 1
+  site[id] = base
+  local text = GetPlayerName(Player(id)) .. " starts at " .. base.name
+  if others[1] then text = text .. " with " .. GetPlayerName(Player(others[1])) end
+  for _, other in ipairs(playing()) do
+    if mode == "co-op" then tell(other, text .. ".") end
+  end
+  beginMatch()
+  return true
+end
+
+-- Players who do not choose get a base of their own.
+function takeEmptySite(id)
+  for _, base in ipairs(BASES) do
+    if #peopleIn(base) == 0 then return takeSite(id, base) end
+  end
 end
 
 function middleOf(base)
@@ -1061,7 +1091,8 @@ function preview(id, base)
       local path = GetLocalPlayer() == p and model or ""
       markers[id][#markers[id] + 1] = AddSpecialEffect(path, spot[1], spot[2])
     end
-    for i, hall in ipairs(base.halls) do
+    for i = 1, mode == "co-op" and #base.halls or 1 do
+      local hall = base.halls[i]
       mark(hall, "buildings\\other\\CircleOfPower\\CircleOfPower.mdl")
       mark(base.mines[i][1], "buildings\\other\\GoldMine\\GoldMine.mdl")
     end
@@ -1074,40 +1105,44 @@ function chooseSite(id, page)
   for i = page * 6 - 5, math.min(page * 6, #BASES) do
     local base = BASES[i]
     if seatsLeft(base) > 0 then
-      local room = mode == "co-op" and base.double and (seatsLeft(base) == 2 and ", room for 2" or ", join your ally") or ""
-      options[#options + 1] = { name = base.name .. " (" .. whereIs(base) .. room .. ")", base = base }
+      local ally = peopleIn(base)[1]
+      local with = ally and ", join " .. GetPlayerName(Player(ally)) or ""
+      options[#options + 1] = { name = base.name .. " (" .. whereIs(base) .. (base.double and ", big" or "") .. with .. ")", base = base }
     end
   end
   options[#options + 1] = { name = "More bases (" .. page .. " of " .. pages .. ")" }
-  ask(id, "Choose a base to look at", options, function(choice)
+  ask(id, "Choose a base to look at", options, function(choice, idle)
+    if idle then return takeEmptySite(id) end
     local base = options[choice].base
     if not base then return chooseSite(id, page % pages + 1) end
+    if seatsLeft(base) < 1 then return siteFull(id, page, base) end
     preview(id, base)
     after(LOOK_TIME, function() confirmSite(id, page, base) end)
   end)
 end
 
+-- Someone else can fill a base while a player looks at it.
+function siteFull(id, page, base)
+  tell(id, base.name .. " was just taken. Pick another.")
+  chooseSite(id, page)
+end
+
 function confirmSite(id, page, base)
-  ask(id, "Start at " .. base.name .. "?", { { name = "Take this base", key = "T" }, { name = "Look at another", key = "L" } }, function(choice)
+  if not isPlaying(id) then return end
+  if seatsLeft(base) < 1 then return siteFull(id, page, base) end
+  ask(id, "Start at " .. base.name .. "?", { { name = "Take this base", key = "T" }, { name = "Look at another", key = "L" } }, function(choice, idle)
     if choice == 2 then
       chooseSite(id, page)
-    elseif seatsLeft(base) < 1 then
-      tell(id, "That base was just taken. Pick another.")
-      chooseSite(id, page)
-    else
-      seats[id] = 1
-      for other = 0, SLOTS - 1 do if site[other] == base and seats[other] == 1 then seats[id] = 2 end end
-      site[id] = base
-      for _, other in ipairs(playing()) do
-        if mode == "co-op" and other ~= id then tell(other, GetPlayerName(Player(id)) .. " starts at " .. base.name .. ".") end
-      end
-      beginMatch()
+    elseif not takeSite(id, base) then
+      if idle then takeEmptySite(id) else siteFull(id, page, base) end
     end
   end)
 end
 
 function chooseMode()
   local ids = playing()
+  if #ids == 0 then return end
+  chooser = ids[1]
   local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" } }
   if #ids >= 2 then modes[2] = { name = #ids == 2 and "1v1" or "Versus, last one standing", key = "V", mode = "versus" } end
   if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
@@ -1123,7 +1158,10 @@ function watchLeavers()
     TriggerRegisterPlayerEvent(left, Player(id), EVENT_PLAYER_LEAVE)
     TriggerAddAction(left, safe(function()
       say(GetPlayerName(Player(id)) .. " left the game.")
-      if started then knockOut(id) elseif mode then beginMatch() end
+      if started then return knockOut(id) end
+      site[id], seats[id] = nil, nil -- free the place in the base
+      clearMarkers(id)
+      if mode then beginMatch() elseif id == chooser then chooseMode() end
     end))
   end
 end
