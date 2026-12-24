@@ -13,7 +13,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Gold, lumber and repair research are all at every race's town hall, at any tier.
 - Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt).
 - Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price. Summons still cost lumber.
-- Every race's workers wear the High Elf worker model (Matt). Workers walk through other units (Chubes).
+- Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).
 - One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
 - Heroes never share a model with a normal unit (Chubes).
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).

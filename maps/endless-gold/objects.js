@@ -13,9 +13,6 @@ const races = require('./races'), towers = require('./towers')
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
   str('uabi', abilities + ',Aeth'), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
-  // One look for every race: the High Elf worker.
-  ...label('Train', 'High Elf Worker', 'P', 'Gathers and builds.'), str('umdl', 'units\\critters\\HighElfPeasant\\HighElfPeasant'),
-  str('uico', 'ReplaceableTextures\\CommandButtons\\BTNElfVillager.blp'), str('usnd', 'BloodElfWorker'), real('usca', 1),
 ]
 const hall = (abilities, researches, workers) => [
   str('utra', workers),
@@ -105,8 +102,24 @@ const idOf = ([key]) => key.split(':')[0]
 // A worker has two build pages. A button swaps it, in no time, with a twin that has the same stats but
 // builds towers, walls, gates and the Summoning House. The twins differ only in which tower they build.
 const pagesId = (r) => `A0D${r.code}`
+// The looks of the game's own workers, for their twins. Custom races keep theirs in races.js.
+const WORKER_LOOKS = {
+  H: { name: 'Peasant', model: 'units\\human\\Peasant\\Peasant', icon: 'Peasant', sound: 'Peasant', scale: 1 },
+  O: { name: 'Peon', model: 'units\\orc\\Peon\\Peon', icon: 'Peon', sound: 'Peon', scale: 1 },
+  E: { name: 'Wisp', model: 'units\\nightelf\\Wisp\\Wisp', icon: 'Wisp', sound: 'Wisp', scale: 1, move: 'hover' },
+  U: { name: 'Acolyte', model: 'units\\undead\\Acolyte\\Acolyte', icon: 'Acolyte', sound: 'Acolyte', scale: 1 },
+  B: { name: 'Fel Peon', model: 'units\\demon\\ChaosPeon\\ChaosPeon', icon: 'ChaosPeon', sound: 'Peon', scale: 1 },
+  ...Object.fromEntries(races.RACES.map((r) => [r.code, { ...r.worker, sound: r.sound }])),
+}
+const workerLook = (code) => {
+  const w = WORKER_LOOKS[code]
+  return [
+    ...label('Train', w.name, 'P', 'Gathers and builds.'), str('umdl', w.model), str('uico', `ReplaceableTextures\\CommandButtons\\BTN${w.icon}.blp`),
+    str('usnd', w.sound), real('usca', w.scale), ...(w.move ? [str('umvt', w.move)] : []),
+  ]
+}
 const builder = (r) => [
-  ...worker('Ahar,Ahrp', []),
+  ...worker('Ahar,Ahrp', []), ...workerLook(r.code),
   str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
 ]
 
@@ -244,7 +257,7 @@ const camp = (tier, name, gold, lumber, requires, tip) => [
   str('utra', SENDS.slice(0, (tier + 1) * 3).map((_, i) => sendId(i)).join(',')), str('uupt', CAMPS[tier + 1] || ''),
 ]
 
-const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS })
+const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook })
 const defenses = towers.build({ str, int, real, unreal, label, button })
 const KING_SPELLS = ['AUcs', 'AUav', 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
 const units = {
@@ -271,7 +284,7 @@ const units = {
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
     ...Object.fromEntries(towers.TOWERS.map((r) => [`${r.builder}:hpea`, builder(r)])),
     [`${BLOOD_PEON}:opeo`]: [
-      ...worker('Ahar,Arep,Asal', ['Ropg']), 
+      ...worker('Ahar,Arep,Asal', ['Ropg']), ...workerLook('B'),
       str('ubui', 'oBh1,oBtb,oBba,oBfo,oBal,oBbe,oBsl,oBto,oBsh'),
     ],
     ...bloodBase(),

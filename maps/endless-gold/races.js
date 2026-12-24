@@ -9,6 +9,7 @@ const CREEP = 'Units\\Creeps\\'
 const RACES = [
   {
     name: 'Naga', code: 'N', sound: 'murloc',
+    worker: { name: "Mur'gul Slave", model: CREEP + 'MurgulSlave\\MurgulSlave', icon: 'MurgalSlave', scale: 1 },
     shop: ['Sunken Bazaar', OTHER + 'FountainOfMana\\FountainOfMana', 'Merchant', 0.65, [150, 190, 255]],
     farm: { name: 'Coral Bed', gold: 150, lumber: 40, health: 550 },
     weapons: ['Coral Blades', 'NagaWeaponUp'], armor: ['Coral Scales', 'NagaArmorUp'],
@@ -44,6 +45,7 @@ const RACES = [
   },
   {
     name: 'Murloc', code: 'M', sound: 'Murloc',
+    worker: { name: 'Murloc Gatherer', model: CREEP + 'Murloc\\Murloc', icon: 'Murloc', scale: 0.8 },
     shop: ['Shiny Things', OTHER + 'ElvenFishVillageBuilding2\\ElvenFishVillageBuilding2', 'Merchant', 1],
     farm: { name: 'Fishing Hut', gold: 80, lumber: 20, health: 350 },
     weapons: ['Sharpened Fins', 'MurlocWeaponUp'], armor: ['Thick Slime', 'MurlocArmorUp'],
@@ -78,6 +80,7 @@ const RACES = [
   },
   {
     name: 'Draenei', code: 'D', sound: 'Draenei',
+    worker: { name: 'Draenei Laborer', model: UNITS + 'other\\Dranai\\Dranai', icon: 'Dranai', scale: 0.8 },
     shop: ['Crystal Vault', OTHER + 'MagicVault\\MagicVault', 'MagicVault', 0.85],
     farm: { name: 'Crystal Shrine', gold: 100, lumber: 30, health: 700 },
     weapons: ['Crystal Weapons', 'DraeneiWeaponUp'], armor: ['Crystal Plating', 'DraeneiArmorUp'],
@@ -112,6 +115,7 @@ const RACES = [
   },
   {
     name: 'Pandaren', code: 'P', sound: 'Furbolg',
+    worker: { name: 'Red Panda Farmhand', model: CREEP + 'FurbolgPanda\\FurbolgPanda', icon: 'FurbolgPanda', scale: 0.7 },
     shop: ['Wandering Market', OTHER + 'Marketplace\\Marketplace', 'Marketplace', 0.85],
     farm: { name: 'Rice Granary', gold: 110, lumber: 25, health: 600 },
     weapons: ['Tempered Staves', 'PandarenWeaponUp'], armor: ['Padded Robes', 'PandarenArmorUp'],
@@ -158,7 +162,7 @@ const PARTS = {
   lodge: ['osld', 'sl', 'S', 1, 1, 'TWN2'], elite: ['otto', 'to', 'T', 2, 1, 'TWN3,FORGE'],
 }
 
-function build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS }) {
+function build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook }) {
   const units = {}, upgrades = {}, farms = []
   const skin = ([, model, art, scale, tint = [255, 255, 255]]) => [
     str('umdl', model), str('uico', icon(art)), real('usca', scale), str('uani', ''), str('ushb', ''),
@@ -211,7 +215,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
       int('ugol', r.farm.gold), int('ulum', r.farm.lumber), int('uhpm', r.farm.health),
     ]
     units[`${workerId(r)}:opeo`] = [
-      ...worker('Ahar,Arep', []),
+      ...worker('Ahar,Arep', []), ...workerLook(r.code),
       str('ubui', [halls[0], ...['ba', 'fo', 'al', 'tb', 'sl', 'to', 'sh'].map((c) => buildingId(r, c))].join(',')),
     ]
     units[`${buildingId(r, 'sh')}:ovln`] = [
