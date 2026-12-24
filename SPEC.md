@@ -28,7 +28,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### 1v1
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Summoning House
-- Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. In 1v1 they attack the opponent, in co-op the king.
+- Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
 ### Builder, towers, walls, gates
 - Builder: trained at every town hall tier, 100 gold, 1 food. Each race has its own, alike except for the towers it builds.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eight kinds, each with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
@@ -37,6 +37,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts.
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
 - Walls 3x1 and 1x3, stubs 1x1, gates 3x1 and 1x3, in build squares. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
+- The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
 - Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. One look for all races.
 ### No caps
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
@@ -63,6 +64,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Imported custom skins, and wall styles per race.
 
 ## Open
+- Chubes asks for "actual units to fight back": is the barracks army enough, or should summons be controllable?
 - Does the latest map load in Warcraft III?
 - Are four mines right for the shared co-op base? Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)

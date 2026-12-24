@@ -217,13 +217,38 @@ function onUpgraded()
   if isGate[GetUnitTypeId(u)] then SetUnitVertexColor(u, 255, 255, 255, 0) end
 end
 
--- The building takes the hits. The gate on top of it does the blocking.
+-- Blocks or frees the ground under a gate, in cells of 32. The door's own footprint did not stop
+-- anyone in the first playtest. Whoever stands in the doorway is moved to the nearest free spot.
+function blockDoorway(gate, blocked)
+  local halfX, halfY = gate.wide and 80 or 16, gate.wide and 16 or 80
+  for dx = -halfX, halfX, 32 do
+    for dy = -halfY, halfY, 32 do
+      SetTerrainPathable(gate.x + dx, gate.y + dy, PATHING_TYPE_WALKABILITY, not blocked)
+    end
+  end
+  if not blocked then return end
+  local g = CreateGroup()
+  GroupEnumUnitsInRange(g, gate.x, gate.y, 128.0, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    local x, y = GetUnitX(u), GetUnitY(u)
+    if isAlive(u) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+      and math.abs(x - gate.x) <= halfX + 16 and math.abs(y - gate.y) <= halfY + 16 then
+      SetUnitPosition(u, x, y)
+    end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+end
+
+-- The building takes the hits. The gate on top of it is what players see open and close.
 function addGate(u, shape)
   local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.3, 0)
   SetDestructableInvulnerable(door, true)
   SetUnitVertexColor(u, 255, 255, 255, 0)
   ModifyGateBJ(bj_GATEOPERATION_OPEN, door)
-  gates[#gates + 1] = { unit = u, door = door, open = true, locked = false }
+  gates[#gates + 1] = { unit = u, door = door, open = true, locked = false, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
 end
 
 function enemyNear(u, range)
@@ -249,9 +274,11 @@ function moveGates()
       if open ~= gate.open then
         gate.open = open
         ModifyGateBJ(open and bj_GATEOPERATION_OPEN or bj_GATEOPERATION_CLOSE, gate.door)
+        blockDoorway(gate, not open)
       end
     else
       RemoveDestructable(gate.door)
+      if not gate.open then blockDoorway(gate, false) end
     end
   end
   gates = living
@@ -311,7 +338,7 @@ function startBuildings()
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
-    isGate[FourCC(id)] = i <= 3 and { door = "B0GH", angle = 270.0 } or { door = "B0GV", angle = 0.0 }
+    isGate[FourCC(id)] = i <= 3 and { door = "B0GH", angle = 270.0, wide = true } or { door = "B0GV", angle = 0.0 }
   end
   for _, id in ipairs(playing()) do
     local built, upgraded, cast = CreateTrigger(), CreateTrigger(), CreateTrigger()
@@ -626,6 +653,7 @@ function onSend(id)
   RemoveUnit(u)
   queued[id][#queued[id] + 1] = send
   income[id] = income[id] + send.income
+  tell(id, GetObjectName(FourCC(send.id)) .. " joins round " .. (wave + 1) .. " at the map center (" .. #queued[id] .. " waiting).")
 end
 
 -- In 1v1 they join the creeps and grow with them. In co-op they start a little closer to
@@ -640,6 +668,12 @@ function releaseSummons()
       if mode == "1v1" then strengthen(u, waveHealth(wave), waveDamage(wave)) end
       bounty[u] = summonBounty(wave, send.lumber)
       addAttacker(u, mode == "co-op" and "king" or 1 - id)
+    end
+    if #queued[id] > 0 then
+      local x, y = spawnPoint(1)
+      if mode == "co-op" then x, y = x + 1280.0, y + 1280.0 end
+      PingMinimapForPlayer(Player(id), x, y, 5.0)
+      tell(id, "Your " .. #queued[id] .. " summoned units are marching. See the minimap ping.")
     end
     queued[id] = {}
   end
@@ -699,7 +733,7 @@ function beginMatch()
     relate(id, 2, bj_ALLIANCE_UNALLIED)
     relate(id, 3 + id, bj_ALLIANCE_ALLIED_VISION)
     relate(3 + id, 2, mode == "co-op" and bj_ALLIANCE_UNALLIED or bj_ALLIANCE_ALLIED)
-    relate(id, 4 - id, mode == "co-op" and bj_ALLIANCE_ALLIED or bj_ALLIANCE_UNALLIED)
+    relate(id, 4 - id, mode == "co-op" and bj_ALLIANCE_ALLIED_VISION or bj_ALLIANCE_UNALLIED)
     income[id] = BASE_INCOME
     queued[id] = {}
     SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)

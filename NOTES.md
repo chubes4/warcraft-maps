@@ -22,6 +22,7 @@
 - Wall footprints are generated .tga files: 4 pixels per 128 units, red blocks walking, blue blocks building.
 - The map library writes most destructable fields to a separate skin buffer; build.js uses that one.
 - `growPart` sets the king's fortress health and damage from each unit's own starting values.
+- First playtest: closed gates did not block units. The door's footprint data was in the build, cause unknown. `blockDoorway` now blocks the ground with SetTerrainPathable. Not yet proven in game.
 - Repair levels: R00R has no effect of its own. `updateRepair` copies its level to each worker's repair ability every 2 seconds.
 - Build times: the BUILDINGS list at the end of objects.js sets 2 seconds. Add new base buildings there.
 - Naga, Murloc and Draenei units copy the game's creeps (own model, sound, missile), with all stats set in `races.js`. Their buildings copy Orc ones with another model. Submerge is left out, because it would turn a unit back into the original creep.

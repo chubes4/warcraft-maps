@@ -80,6 +80,10 @@ function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "
 function impl.IssueTargetOrder(u, order, t) u.order, u.victim = 1, t; return true end
 function impl.SetUnitVertexColor(u, r, g, b, a) u.color = { r, g, b, a } end
 function impl.ModifyGateBJ(op, d) d.open = op == bj_GATEOPERATION_OPEN end
+blockedCells = {}
+function impl.SetTerrainPathable(x, y, t, open) blockedCells[math.floor(x) .. "," .. math.floor(y)] = not open or nil end
+function blockedCount() local n = 0; for _ in pairs(blockedCells) do n = n + 1 end return n end
+function impl.GetObjectName(id) return id end
 function impl.RemoveDestructable(d) d.removed = true end
 function impl.GetUnitX(u) return u.x end
 function impl.GetUnitY(u) return u.y end

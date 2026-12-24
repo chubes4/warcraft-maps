@@ -59,14 +59,14 @@ const imports = Object.fromEntries(Object.entries(SHAPES).flatMap(([name, [w, h]
   [`${PATHS}solid${name}.tga`, footprint(w, h, true)], [`${PATHS}open${name}.tga`, footprint(w, h, false)],
 ]))
 
-const wall = { scale: 0.6, health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units.' }
+const wall = { scale: 0.6, health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
 const gate = { scale: 0.6, health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 const WALLS = [
   ...wallKind({ ...wall, code: 'WH', name: 'Wall 3x1', key: 'E', at: [1, 0], model: HORIZONTAL, pathing: PATHS + 'solid3x1.tga' }),
   ...wallKind({ ...wall, code: 'WV', name: 'Wall 1x3', key: 'V', at: [2, 0], model: VERTICAL, pathing: PATHS + 'solid1x3.tga' }),
   ...wallKind({ ...wall, code: 'WS', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], model: PILLAR, scale: 0.7, pathing: PATHS + 'solid1x1.tga',
-    health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps.' }),
+    health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
 ]
 const GATES = [
   ...wallKind({ ...gate, code: 'GH', name: 'Gate 3x1', key: 'G', at: [0, 1], model: HORIZONTAL, pathing: PATHS + 'open3x1.tga' }),

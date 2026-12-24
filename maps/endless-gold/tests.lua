@@ -185,11 +185,13 @@ return {
     advance(1); assert(gate.door.open, "ignores friends and flyers")
     local enemy = CreateUnit(Player(2), "ugho", 5000, 5100, 0.0)
     advance(1); assert(not gate.door.open, "closes on enemies")
-    kill(enemy); advance(1); assert(gate.door.open, "opens again")
+    assert(blockedCount() == 12 and blockedCells["5016,5080"], "blocks 2x6 cells")
+    kill(enemy); advance(1); assert(gate.door.open and blockedCount() == 0, "opens again")
     cast(u, "A0LK"); assert(not gate.door.open and gate.locked, "locks")
     cast(u, "A0LK"); assert(gate.door.open, "unlocks")
+    cast(u, "A0LK"); assert(blockedCount() == 12, "a locked gate blocks")
     upgrade(u); assert(u.color[4] == 0, "still hidden after an upgrade")
-    kill(u); advance(1); assert(gate.door.removed and #gates == 0, "gone with the building")
+    kill(u); advance(1); assert(gate.door.removed and #gates == 0 and blockedCount() == 0, "gone with the building")
   end,
 
   ["walls do not keep a player alive, and stuck attackers break them"] = function()
@@ -303,7 +305,7 @@ return {
     local u = owned(4)[1]
     assert(u.order == 1 and attackers[1].unit == u and attackers[1].target == "king", "attacks the king")
     assert(income[1] == BASE_INCOME + SENDS[1].income + WAVE_INCOME and income[0] == BASE_INCOME + WAVE_INCOME, "only the summoner earns")
-    assert(alliance["4-2"] == bj_ALLIANCE_UNALLIED and alliance["4-0"] == bj_ALLIANCE_ALLIED, "friend of both players")
+    assert(alliance["4-2"] == bj_ALLIANCE_UNALLIED and alliance["4-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["3-1"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
     u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
     for _ = 1, 150 do train(0, "nS01") end
     advance(60); assert(#attackers == 151 + 2 * (waveSize(1) + waveSize(2)), "summons do not crowd out creeps")
