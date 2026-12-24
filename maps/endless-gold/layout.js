@@ -397,6 +397,8 @@ function height(x, y) {
 
 // Regions give each part of the map its own ground and trees. ground is the main tile, a tile
 // mixed into it, and the tile at entrances. A map can use 16 ground tiles and 2 cliff looks.
+for (const b of BASES) b.big = BASES.filter((o) => o.room.size > b.room.size).length < 6 // the six largest
+
 const REGIONS = {
   grassland: { ground: ['Lgrs', 'Lgrd', 'Ldrt'], cliff: 'CLdi', tree: 'LTlt', looks: 10 },
   forest: { ground: ['Agrs', 'Avin', 'Ldrt'], cliff: 'CLdi', tree: 'ATtr', looks: 5 },
@@ -430,7 +432,22 @@ for (const b of [...BASES, KING]) {
   }
 }
 // Patches come from a few overlapping waves, so they look natural and never change between builds.
+// The outline of a giant pot leaf around the shop (Chubes). Only paint on the ground: nothing stands or moves
+// differently because of it. The game's minimap shows it too, because build.js draws that from the ground.
+const LEAF = [CENTER[0], CENTER[1] - 6] // where the seven leaflets meet
+const LEAFLETS = [[90, 31], [57, 27], [123, 27], [24, 21], [156, 21], [-12, 13], [192, 13]] // direction, length
+const inLeaf = (x, y) => {
+  const dx = x - LEAF[0], dy = y - LEAF[1]
+  if (Math.abs(dx) <= 0.5 && dy <= 0 && dy >= -11) return true // the stem
+  return LEAFLETS.some(([angle, length]) => {
+    const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), t = (dx * c + dy * s) / length
+    return t >= 0 && t <= 1 && Math.abs(dy * c - dx * s) <= length * 0.17 * Math.sin(Math.PI * t ** 0.8) + 0.3
+  })
+}
+const onLeafEdge = (x, y) => STEPS.some(([i, j]) => inLeaf(x + i, y + j) !== inLeaf(x, y))
+
 function groundAt(x, y) {
+  if (onLeafEdge(x, y)) return GROUND.indexOf('Wsnw') // snow stands out on every ground there
   const { ground } = regionAt(x, y)
   const patch = Math.sin(x / 2.3 + Math.sin(y / 3.1) * 2) + Math.sin(y / 2.7 + Math.sin(x / 3.7) * 2)
   if (worn.has(key(x, y)) || Math.hypot(x - CENTER[0], y - CENTER[1]) < 7) return GROUND.indexOf(ground[2])
@@ -609,7 +626,7 @@ function rectangles(tiles) {
 
 const lua = [
   'BASES = {',
-  ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', ways = ' + b.gates.length +
+  ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', big = ' + b.big + ', ways = ' + b.gates.length +
     ', region = ' + JSON.stringify(b.region) +
     ', roads = ' + roadList(b.roads) +
     ', lanes = ' + roadList(b.lanes) +

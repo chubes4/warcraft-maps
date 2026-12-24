@@ -1569,11 +1569,11 @@ function showBases()
     fog[#fog + 1] = CreateFogModifierRect(Player(id), FOG_OF_WAR_VISIBLE, bj_mapInitialPlayableArea, true, false)
     FogModifierStart(fog[#fog])
   end
-  for _, base in ipairs(BASES) do
+  for i, base in ipairs(BASES) do
     do
       local x, y = middleOf(base)
       local sign = CreateTextTag()
-      SetTextTagText(sign, base.name, 0.04)
+      SetTextTagText(sign, i .. ". " .. base.name, 0.04)
       SetTextTagPos(sign, x - 300.0, y + 500.0, 150.0)
       SetTextTagColor(sign, 255, 220, 0, 255)
       SetTextTagPermanent(sign, true)
@@ -1681,7 +1681,7 @@ function chooseSite(id, page)
     if seatsLeft(base) > 0 then
       local ally = peopleIn(base)[1]
       local with = ally and ", join " .. GetPlayerName(Player(ally)) or ""
-      options[#options + 1] = { name = base.name .. " (" .. i .. ", " .. whereIs(base) .. (base.double and ", big" or "") .. with .. ")", base = base }
+      options[#options + 1] = { name = base.name .. " (" .. i .. ", " .. whereIs(base) .. (base.big and ", big" or "") .. with .. ")", base = base }
     end
   end
   options[#options + 1] = { name = "More bases (" .. page .. " of " .. pages .. ")" }
