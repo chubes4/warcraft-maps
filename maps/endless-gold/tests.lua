@@ -388,7 +388,7 @@ return {
     start(2, "Co-op against waves", { "Human", "Orc" })
     assert(king.x > 8000 and king.y > 8000, "king top right")
     for _, base in ipairs(BASES) do
-      for _, hall in ipairs(base.halls) do assert(not (hall[1] > 6000 and hall[2] > 6000), "only the king lives there") end
+      for _, hall in ipairs(base.halls) do assert(math.sqrt((hall[1] - KING_SPOT[1]) ^ 2 + (hall[2] - KING_SPOT[2]) ^ 2) > 5500, base.name .. " is too close to the king") end
     end
     advance(241 + 60 * 25)
     for _, a in ipairs(attackers) do

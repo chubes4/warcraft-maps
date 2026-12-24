@@ -25,10 +25,10 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it. A picture of the map stands beside the list, with every base's number and a red mark on the one you look at (Chubes). The same picture is in the middle of the loading screen, with how the game works on its left and how to play on its right (Chubes; text in `loading.json`).
 - No upper limit on food, no upkeep (proposed). Farms make the room. Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
-- 12 single bases and 6 double bases. Every base has exactly two entrances (Chubes), each base hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.
-- Every entrance has a raised platform (8 by 7 tiles) beside it for towers and ranged units, with a ramp on the inside. Ledge walls are 7 tiles thick (Matt asked for 6, before the map grew).
+- 12 single bases and 6 double bases, each a different flowing shape, that fit together like a puzzle with the roads as the seams (Matt). Every base has exactly two entrances (Chubes): 4 tiles wide in easy bases, 6 in medium, 8 in hard ones (Matt; numbers proposed). Sizes differ. Enemy base top right, and no entrance right beside it. All 18 are on the menu in both modes, with their difficulty. The shapes come from the board in `puzzle.json`.
+- An elevated wall runs all the way around every base (Matt), 6 tiles thick, with ramps on the inside beside the entrances and further along, for towers and repairs. Rows of forest stand between road and wall in places.
 - The playable map is 294 by 294 tiles, 20% larger than before (Chubes): bases, entrances, walls, roads and the fortress all grew. Mines stay as close to their halls as before, so gold comes in as fast. The file is 320 by 320, because the game wants a multiple of 32.
-- Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
+- Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base). The regions run into each other at their edges (Matt).
 ### Rounds, both modes
 - Each round splits evenly over the entrances of every base in play, with a mix of unit types at each (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
 - Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 4:00 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus army income.
@@ -84,7 +84,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The game has only two Murloc building models, so some buildings share one, told apart by size and tint. Its Draenei huts look like troll huts, so Draenei use seven different arcane stone and crystal buildings instead (Chubes).
 
 ## Planned
-- Matt: 18 unique bases that fit together like a puzzle, two entrances each with larger ones for harder bases, and an elevated wall around every base with ramps up to it for towers and repairs. Some larger, some smaller, by region.
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.

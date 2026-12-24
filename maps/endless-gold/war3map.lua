@@ -201,9 +201,8 @@ function createForests()
 end
 
 function startSnow()
-  for _, spot in ipairs(SNOW) do
-    local half = CELL / 2.0
-    local area = Rect(spot[1] - half, spot[2] - half, spot[1] + half, spot[2] + half)
+  for _, r in ipairs(SNOW) do
+    local area = Rect(r[1], r[2], r[3], r[4])
     EnableWeatherEffect(AddWeatherEffect(area, FourCC("SNls")), true)
   end
 end
@@ -1200,6 +1199,14 @@ function restUnits()
   end
 end
 
+-- True inside the wall of a base. Bases have all kinds of shapes, so each is a list of rectangles.
+function inBase(base, x, y)
+  for _, r in ipairs(base.rooms) do
+    if x >= r[1] and y >= r[2] and x < r[3] and y < r[4] then return true end
+  end
+  return false
+end
+
 -- An enemy inside the player's base, buildings not counted.
 function invader(id)
   local base, found = site[id], nil
@@ -1209,7 +1216,7 @@ function invader(id)
   local u = FirstOfGroup(g)
   while u do
     if not found and isAlive(u) and IsUnitEnemy(u, Player(id)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
-      and math.abs(GetUnitX(u) - x) < w and math.abs(GetUnitY(u) - y) < h then found = u end
+      and inBase(base, GetUnitX(u), GetUnitY(u)) then found = u end
     GroupRemoveUnit(g, u)
     u = FirstOfGroup(g)
   end
@@ -1638,6 +1645,8 @@ function whereIs(base)
   return ns .. (ns ~= "" and ew ~= "" and "-" or "") .. ew
 end
 
+LEVELS = { "easy, narrow entrances", "medium, wider entrances", "hard, wide entrances" }
+
 -- Flies the camera to a base and marks where halls (circles) and gold mines will stand.
 function preview(id, base)
   local x, y = middleOf(base)
@@ -1645,11 +1654,11 @@ function preview(id, base)
   showPicture(id, base)
   for _, viewer in ipairs({ id }) do
     local p = Player(viewer)
-    SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, base.double and 5000.0 or 4000.0, 0.5)
+    SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, math.min(6000.0, math.max(4000.0, math.max(base.half[1], base.half[2]) * 1.4)), 0.5)
     PanCameraToTimedForPlayer(p, x, y, 0.5)
     PingMinimapForPlayer(p, x, y, LOOK_TIME + 2.0)
     tell(viewer, "|cffffcc00" .. base.name .. "|r: " .. whereIs(base) .. " of the map, " .. base.region .. ", "
-      .. base.ways .. (base.ways == 1 and " entrance." or " entrances."))
+      .. LEVELS[base.level] .. ", " .. base.ways .. " entrances.")
     local function mark(spot, model)
       -- Only the viewer's game loads the model, so an opponent cannot see it.
       local path = GetLocalPlayer() == p and model or ""
