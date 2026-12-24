@@ -65,7 +65,7 @@ function runLua(chunks) {
 
 const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27',
   // Catch typos, but let a script declare a global as nil at the top level.
-  `NIL_GLOBALS = { dying = true, trained = true, spell = true, ${[...script.matchAll(/^(\w+) = nil$/gm)].map((m) => `${m[1]} = true`).join(', ')} }`,
+  `NIL_GLOBALS = { dying = true, trained = true, spell = true, killer = true, ${[...script.matchAll(/^(\w+) = nil$/gm)].map((m) => `${m[1]} = true`).join(', ')} }`,
   'setmetatable(_G, { __index = function(_, k) if not NIL_GLOBALS[k] then error("unknown global " .. tostring(k), 2) end end })',
   script]
 const load = `TESTS = (function() ${tests}\nend)()`

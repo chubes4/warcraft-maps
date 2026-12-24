@@ -169,7 +169,7 @@ const SENDS = [
 ]
 const sendId = (i) => `nS0${i + 1}`
 const send = (s, i) => [
-  ...label('Summon', s.name, s.key, `Appears at the center and attacks the enemy on its own.${s.air ? ' Flies.' : ''} |cffffcc00+${s.income} gold every minute.|r`),
+  ...label('Summon', s.name, s.key, `Joins the next round and attacks the enemy on its own.${s.air ? ' Flies.' : ''} |cffffcc00+${s.income} gold every minute.|r`),
   ...button(i % 3, Math.floor(i / 3)), str('ureq', ''),
   int('ugol', 0), int('ulum', s.lumber), int('ufoo', 0), int('ubld', 3),
 ]

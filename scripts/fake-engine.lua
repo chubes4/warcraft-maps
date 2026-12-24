@@ -139,7 +139,16 @@ function fireDeath(w)
   if deathTriggers[w] then run(deathTriggers[w]) end
   for _, t in ipairs(anyDeath) do run(t) end
 end
-function kill(u) u.life = 0; fireDeath(u) end
+function impl.GetKillingUnit() return killer end
+function kill(u, by)
+  u.life = 0
+  fireDeath(u)
+  killer = by
+  local t = trainers[u.owner.id .. EVENT_PLAYER_UNIT_DEATH]
+  if t then run(t) end
+  killer = nil
+end
+function impl.RemoveUnit(u) for i, v in ipairs(units) do if v == u then table.remove(units, i); return end end end
 function leave(id) gone[id] = true; run(leavers[id]) end
 function owned(id)
   local r = {}

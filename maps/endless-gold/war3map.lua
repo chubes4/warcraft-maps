@@ -1,4 +1,4 @@
--- Endless Gold. Players 0 and 1 are humans. Player 2 owns the co-op enemy.
+-- Endless Gold. Players 0 and 1 are humans. Player 2 owns the creeps and the enemy king.
 -- Players 3 and 4 are empty slots that own the units players 0 and 1 summon.
 -- SENDS and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
@@ -11,7 +11,7 @@ TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 100
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
-WAVE_INCOME = 10 -- co-op income grows this much each wave
+WAVE_INCOME = 10 -- income grows this much each round
 GATE_ALARM = 700.0 -- gates close when a ground enemy is this near
 
 RACES = {
@@ -30,6 +30,9 @@ out = {}
 mines = {}
 wave = 0
 attackers = {}
+sends = {} -- Summoning House units by type
+queued = {} -- unit types each player has summoned for the next round
+bounty = {} -- gold for killing a unit
 king = nil
 guards = {}
 gates = {}
@@ -476,6 +479,7 @@ function spawnWave()
   pushAttackers()
   local slot, marching = 0, 0
   for _, a in ipairs(attackers) do if a.target ~= "king" then marching = marching + 1 end end
+  releaseSummons()
   for _, id in ipairs(standing()) do
     for i = 1, waveSize(wave) do
       if marching >= MAX_WAVE_UNITS then break end
@@ -484,53 +488,110 @@ function spawnWave()
       local x, y = spawnPoint(slot)
       local u = CreateUnit(Player(2), FourCC(waveUnitType(wave, i)), x, y, 270.0)
       strengthen(u, waveHealth(wave), waveDamage(wave))
+      bounty[u] = creepBounty(wave)
       addAttacker(u, id)
     end
     income[id] = income[id] + WAVE_INCOME
   end
-  growKing()
-  say("Wave " .. wave .. " is attacking!")
+  if king then growKing() end
+  say("Round " .. wave .. " is attacking!")
   local coming = waveKind(wave + 1)
   if coming == "air" then
-    say("|cffffcc00Next wave: flyers.|r Walls will not stop them. Build Arrow or Anti-Air Towers.")
+    say("|cffffcc00Next round: flyers.|r Walls will not stop them. Build Arrow or Anti-Air Towers.")
   elseif coming == "fortified" then
-    say("|cffffcc00Next wave: fortified armor.|r Bring siege or chaos damage.")
+    say("|cffffcc00Next round: fortified armor.|r Bring siege or chaos damage.")
   end
+end
+
+-- Both modes. Round 1 comes after three minutes, then one every minute, together with the income.
+function startRounds()
+  local timer = CreateTimer()
+  local dialog = CreateTimerDialog(timer)
+  TimerDialogSetTitle(dialog, "Round 1")
+  TimerDialogDisplay(dialog, true)
+  local function tick()
+    spawnWave()
+    TimerDialogSetTitle(dialog, "Round " .. (wave + 1))
+    if wave == 1 then TimerStart(timer, WAVE_EVERY, true, safe(tick)) end
+  end
+  TimerStart(timer, FIRST_WAVE, false, safe(tick))
 end
 
 function startCoop()
   createKing()
-  local timer = CreateTimer()
-  local dialog = CreateTimerDialog(timer)
-  TimerDialogSetTitle(dialog, "Wave 1")
-  TimerDialogDisplay(dialog, true)
-  local function tick()
-    spawnWave()
-    TimerDialogSetTitle(dialog, "Wave " .. (wave + 1))
-    if wave == 1 then TimerStart(timer, WAVE_EVERY, true, safe(tick)) end
-  end
-  TimerStart(timer, FIRST_WAVE, false, safe(tick))
   every(3.0, recallGuards)
-  say("Hold out against endless waves. To win, march to the top right corner and kill the enemy king. He grows stronger every wave.")
+  say("Hold out against endless rounds. To win, march to the top right corner and kill the enemy king. He grows stronger every round.")
+end
+
+-- Gold for kills
+
+function creepBounty(n)
+  return 3 + math.floor(n / 3)
+end
+
+-- Summoned units pay a bonus on top: a fifth of their lumber price.
+function summonBounty(n, lumber)
+  return creepBounty(n) + math.floor(lumber / 5)
+end
+
+function onKill()
+  local u, killer = GetTriggerUnit(), GetKillingUnit()
+  local gold = bounty[u]
+  bounty[u] = nil
+  if not gold or not killer or gameOver then return end
+  local id = GetPlayerId(GetOwningPlayer(killer))
+  if id == 3 or id == 4 then id = id - 3 end -- kills by summoned units pay their summoner
+  if id > 1 or not IsUnitEnemy(u, Player(id)) then return end
+  local p = Player(id)
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
+  local tag = CreateTextTag()
+  SetTextTagText(tag, "+" .. gold, 0.024)
+  SetTextTagPos(tag, GetUnitX(u), GetUnitY(u), 0.0)
+  SetTextTagColor(tag, 255, 220, 0, 255)
+  SetTextTagVelocity(tag, 0.0, 0.03)
+  SetTextTagVisibility(tag, GetLocalPlayer() == p)
+  SetTextTagPermanent(tag, false)
+  SetTextTagLifespan(tag, 2.0)
+end
+
+function startBounty()
+  local died = CreateTrigger()
+  for id = 2, 4 do TriggerRegisterPlayerUnitEvent(died, Player(id), EVENT_PLAYER_UNIT_DEATH, nil) end
+  TriggerAddAction(died, safe(onKill))
 end
 
 -- Summoning House
 
+-- A summoned unit pays its income at once, then waits and joins the next round.
 function onSend(id)
   local u = GetTrainedUnit()
-  local gain = sendIncome[GetUnitTypeId(u)]
-  if not gain or gameOver then return end
-  local target = mode == "co-op" and "king" or 1 - id
-  local x, y = spawnPoint(GetRandomInt(1, 50))
-  SetUnitOwner(u, Player(3 + id), false) -- keeps the sender's color
-  SetUnitPosition(u, x, y)
-  addAttacker(u, target)
-  income[id] = income[id] + gain
+  local send = sends[GetUnitTypeId(u)]
+  if not send or gameOver then return end
+  RemoveUnit(u)
+  queued[id][#queued[id] + 1] = send
+  income[id] = income[id] + send.income
+end
+
+-- In 1v1 they join the creeps and grow with them. In co-op they start a little closer to
+-- the king, so they do not run into the round that spawns at the same moment.
+function releaseSummons()
+  for _, id in ipairs(standing()) do
+    for i, send in ipairs(queued[id]) do
+      local x, y = spawnPoint((i - 1) % 50 + 1)
+      if mode == "co-op" then x, y = x + 1280.0, y + 1280.0 end
+      local u = CreateUnit(Player(3 + id), FourCC(send.id), x, y, 270.0)
+      SetUnitColor(u, GetPlayerColor(Player(id)))
+      if mode == "1v1" then strengthen(u, waveHealth(wave), waveDamage(wave)) end
+      bounty[u] = summonBounty(wave, send.lumber)
+      addAttacker(u, mode == "co-op" and "king" or 1 - id)
+    end
+    queued[id] = {}
+  end
 end
 
 function startSummons()
-  sendIncome = {}
-  for _, s in ipairs(SENDS) do sendIncome[FourCC(s.id)] = s.income end
+  sends = {}
+  for _, s in ipairs(SENDS) do sends[FourCC(s.id)] = s end
   for _, id in ipairs(playing()) do
     local trained = CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
@@ -543,12 +604,7 @@ end
 -- 1v1
 
 function startVersus()
-  local timer = CreateTimer()
-  local dialog = CreateTimerDialog(timer)
-  TimerDialogSetTitle(dialog, "Next income")
-  TimerDialogDisplay(dialog, true)
-  TimerStart(timer, INCOME_EVERY, true, nil)
-  say("Destroy every enemy building to win. Build a Summoning House to send units and raise your income.")
+  say("Destroy every enemy building to win. Creeps attack both of you every minute. Build a Summoning House to add units to the enemy's round and raise your income.")
 end
 
 -- Choosing mode, race and base
@@ -586,12 +642,14 @@ function beginMatch()
   for id = 0, 1 do
     relate(id, 2, bj_ALLIANCE_UNALLIED)
     relate(id, 3 + id, bj_ALLIANCE_ALLIED_VISION)
-    relate(3 + id, 2, bj_ALLIANCE_UNALLIED)
+    relate(3 + id, 2, mode == "co-op" and bj_ALLIANCE_UNALLIED or bj_ALLIANCE_ALLIED)
     relate(id, 4 - id, mode == "co-op" and bj_ALLIANCE_ALLIED or bj_ALLIANCE_UNALLIED)
     income[id] = BASE_INCOME
+    queued[id] = {}
   end
   startBuildings()
   startSummons()
+  startBounty()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do limitUnits(id) end -- after the line above, which sets hero limits
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
@@ -599,6 +657,7 @@ function beginMatch()
   fillMines()
   every(30.0, fillMines)
   if mode == "co-op" then startCoop() else startVersus() end
+  startRounds()
   every(INCOME_EVERY, payIncome)
   every(5.0, pushAttackers)
   every(1.0, checkBases)
