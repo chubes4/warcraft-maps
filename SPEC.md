@@ -94,4 +94,5 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Open
 - Are the three Blood Orc heroes right?
+- Hero balance and customization, race by race (Matt), in its own Discord thread. The roster is in `maps/endless-gold/HEROES.md`; keep it current when heroes change.
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
