@@ -1,7 +1,7 @@
 # Notes
 
 ## Sandbox
-- The command runner replaces dollar-brace expressions in commands with environment variables. Never write JS template strings straight into a heredoc; check the file afterwards.
+- Until 21:19 UTC on 2026-12-24 the command runner removed `${name}` from commands and turned `$$` into `$`. That is fixed, so JS template strings are safe in heredocs. Everything written before then was checked for missing text and is clean.
 - Only this repo and `/srv/peon/home` persist between commands. Game reference data is in `/srv/peon/home/ref`.
 - Check object data with `PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate.py endless-gold /srv/peon/home/ref`.
 
