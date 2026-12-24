@@ -1,0 +1,143 @@
+-- A tiny stand-in for Warcraft III: timers with a clock, units, dialogs and results.
+-- Every real function name is stubbed with its real argument count (scripts/wc3-api.json).
+G = _G
+HUMANS = 2
+impl = {}
+NIL_OK = { GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true }
+STRUCTURES = { htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, ngol = true }
+
+function reset()
+  now, timers, units, trees, results, printed = 0, {}, {}, {}, {}, {}
+  states, alliance, dialogs, leavers, gone, calls = {}, {}, {}, {}, {}, {}
+  deathTriggers, anyDeath, dying, blockers = {}, {}, nil, 0
+end
+reset()
+
+print = function(s) printed[#printed + 1] = s end
+function FourCC(s) assert(#s == 4, "bad id " .. s); return s end
+
+function api(name, count)
+  G[name] = function(...)
+    local n = select("#", ...)
+    if n ~= count then error(name .. " takes " .. count .. " arguments, got " .. n, 2) end
+    if not NIL_OK[name] then
+      for i = 1, n do if (select(i, ...)) == nil then error(name .. " argument " .. i .. " is nil", 2) end end
+    end
+    calls[name] = (calls[name] or 0) + 1
+    if impl[name] then return impl[name](...) end
+    return 0
+  end
+end
+
+players = {}
+for i = 0, 27 do players[i] = { id = i } end
+function impl.Player(i) return players[i] end
+function impl.GetPlayerName(p) return "Player " .. p.id + 1 end
+function impl.GetPlayerSlotState(p)
+  if gone[p.id] then return PLAYER_SLOT_STATE_LEFT end
+  return (p.id < HUMANS or p.id == 2) and PLAYER_SLOT_STATE_PLAYING or PLAYER_SLOT_STATE_EMPTY
+end
+function impl.GetPlayerController(p) return p.id == 2 and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER end
+function impl.SetPlayerState(p, s, v) states[p.id .. s] = v end
+function state(id, s) return states[id .. s] end
+function impl.SetPlayerAllianceStateBJ(a, b, s) alliance[a.id .. "-" .. b.id] = s end
+function impl.GetPlayerStructureCount(p)
+  local n = 0
+  for _, u in ipairs(units) do if u.owner == p and u.life > 0 and STRUCTURES[u.type] then n = n + 1 end end
+  return n
+end
+
+function impl.CreateUnit(p, t, x, y)
+  local hp = t == "n00K" and 6000 or 100
+  local u = { owner = p, type = t, x = x, y = y, life = hp, maxLife = hp, damage = 10, order = 0 }
+  units[#units + 1] = u
+  return u
+end
+function impl.GetUnitState(u, s) return s == UNIT_STATE_MAX_LIFE and u.maxLife or u.life end
+function impl.SetUnitState(u, s, v) if s == UNIT_STATE_LIFE then u.life = v end end
+function impl.BlzGetUnitMaxHP(u) return u.maxLife end
+function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end
+function impl.BlzGetUnitBaseDamage(u) return u.damage end
+function impl.BlzSetUnitBaseDamage(u, v) assert(math.type(v) == "integer", "damage must be an integer"); u.damage = v end
+function impl.GetUnitX(u) return u.x end
+function impl.GetUnitY(u) return u.y end
+function impl.GetOwningPlayer(u) return u.owner end
+function impl.GetTriggerUnit() return dying end
+function impl.GetUnitCurrentOrder(u) return u.order end
+function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"); u.order = 1; return true end
+function impl.IsUnitType(u, t) return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
+function impl.SetResourceAmount(u, v) u.resource = v end
+
+function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }; trees[#trees + 1] = d; return d end
+function impl.GetDestructableMaxLife() return 50 end
+function impl.DestructableRestoreLife(d, v) d.life = v end
+
+function impl.CreateGroup() return {} end
+function impl.GroupEnumUnitsInRange(g) for i = 1, blockers do g[i] = {} end end
+function impl.GroupEnumUnitsOfPlayer(g, p)
+  for _, u in ipairs(units) do if u.owner == p then g[#g + 1] = u end end
+end
+function impl.FirstOfGroup(g) return g[1] end
+function impl.GroupRemoveUnit(g, u) for i, v in ipairs(g) do if v == u then table.remove(g, i); return end end end
+
+function impl.CreateTimer() local t = {}; timers[#timers + 1] = t; return t end
+function impl.TimerStart(t, delay, periodic, fn) t.due, t.every, t.fn = now + delay, periodic and delay, fn end
+function impl.DestroyTimer(t) t.fn = nil end
+function impl.CreateTimerDialog() return {} end
+function advance(seconds)
+  local stop = now + seconds
+  while true do
+    local nextTimer
+    for _, t in ipairs(timers) do
+      if t.fn and t.due <= stop and (not nextTimer or t.due < nextTimer.due) then nextTimer = t end
+    end
+    if not nextTimer then break end
+    now = nextTimer.due
+    local fn = nextTimer.fn
+    if nextTimer.every then nextTimer.due = now + nextTimer.every else nextTimer.fn = nil end
+    fn()
+    assert(#printed == 0, printed[1])
+  end
+  now = stop
+end
+
+function impl.CreateTrigger() return {} end
+function impl.TriggerAddAction(t, fn) t.action = fn end
+function impl.TriggerRegisterAnyUnitEventBJ(t) anyDeath[#anyDeath + 1] = t end
+function impl.TriggerRegisterDeathEvent(t, w) deathTriggers[w] = t end
+function impl.TriggerRegisterPlayerEvent(t, p) leavers[p.id] = t end
+function run(t) t.action(); assert(#printed == 0, printed[1]) end
+function fireDeath(w)
+  dying = w
+  if deathTriggers[w] then run(deathTriggers[w]) end
+  for _, t in ipairs(anyDeath) do run(t) end
+end
+function kill(u) u.life = 0; fireDeath(u) end
+function leave(id) gone[id] = true; run(leavers[id]) end
+function owned(id)
+  local r = {}
+  for _, u in ipairs(units) do if u.owner.id == id then r[#r + 1] = u end end
+  return r
+end
+
+function impl.DialogCreate() local d = { buttons = {} }; dialogs[#dialogs + 1] = d; return d end
+function impl.DialogAddButton(d, text) local b = { text = text }; d.buttons[#d.buttons + 1] = b; return b end
+function impl.TriggerRegisterDialogButtonEvent(t, b) b.trigger = t end
+function impl.DialogDisplay(p, d, show) d.shownTo = show and p.id or nil end
+function hasButton(text)
+  for _, d in ipairs(dialogs) do for _, b in ipairs(d.buttons) do if b.text == text then return true end end end
+  return false
+end
+function click(id, text)
+  for _, d in ipairs(dialogs) do
+    if d.shownTo == id then
+      for _, b in ipairs(d.buttons) do if b.text == text then run(b.trigger); return end end
+    end
+  end
+  error("player " .. id .. " has no button " .. text)
+end
+
+function impl.GetRandomInt(a) return a end
+function impl.GetRandomReal(a) return a end
+function impl.CustomVictoryBJ(p) results[p.id] = "win" end
+function impl.CustomDefeatBJ(p) results[p.id] = "loss" end

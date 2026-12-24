@@ -1,0 +1,10 @@
+{
+  "name": "Endless Gold",
+  "author": "Chubes, Matt and Peon",
+  "description": "Unlimited gold mines. Fight each other, or hold out together against endless waves and kill the enemy king.",
+  "recommendedPlayers": "1-2",
+  "file": "endless-gold.w3x",
+  "size": 96,
+  "startLocations": [[-2688, -3200], [2688, -3200], [0, 3584]],
+  "dirtPaths": [[[-2688, -3200], [0, 3584]], [[2688, -3200], [0, 3584]], [[-2688, -3200], [2688, -3200]]]
+}

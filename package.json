@@ -4,8 +4,8 @@
   "description": "",
   "scripts": {
     "test": "npm run build && npm run check",
-    "build": "node scripts/build.js",
-    "check": "node scripts/check.js"
+    "build": "node scripts/build.js first-wave && node scripts/build.js endless-gold",
+    "check": "node scripts/check.js first-wave && node scripts/check.js endless-gold"
   },
   "keywords": [],
   "author": "",

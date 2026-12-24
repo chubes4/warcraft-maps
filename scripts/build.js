@@ -1,7 +1,7 @@
 // Usage: node scripts/build.js <map folder name>
 const fs = require('fs')
 const path = require('path')
-const { InfoTranslator, TerrainTranslator, UnitsTranslator, DoodadsTranslator } = require('wc3maptranslator')
+const { InfoTranslator, TerrainTranslator, UnitsTranslator, DoodadsTranslator, ObjectsTranslator } = require('wc3maptranslator')
 const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').default
 
 const root = path.join(__dirname, '..')
@@ -10,9 +10,22 @@ const dir = path.join(root, 'maps', mapName)
 const def = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
 const script = fs.readFileSync(path.join(dir, 'war3map.lua'))
 
-const SIZE = 64 // tiles
+const SIZE = def.size || 64 // tiles
 const EDGE = { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles
 const inside = (x, y) => x >= EDGE.left && x <= SIZE - EDGE.right && y >= EDGE.bottom && y <= SIZE - EDGE.top
+
+// World-space distance from a point to a line segment.
+function distance(px, py, [[ax, ay], [bx, by]]) {
+  const dx = bx - ax, dy = by - ay
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy)
+}
+
+function groundTile(p) {
+  const x = (p.x - SIZE / 2) * 128, y = (p.y - SIZE / 2) * 128
+  if ((def.dirtPaths || []).some((path) => distance(x, y, path) < 260)) return 0 // dirt
+  return (p.x * 7 + p.y * 13) % 11 === 0 ? 2 : 4 // grassy dirt patches on grass
+}
 
 function terrain() {
   const n = SIZE + 1
@@ -26,7 +39,7 @@ function terrain() {
     groundHeight: fill(0x2000), waterHeight: fill(0x2000),
     boundaryFlag: points.map((p) => !inside(p.x, p.y)),
     flags: fill(0),
-    groundTexture: points.map((p) => ((p.x * 7 + p.y * 13) % 11 === 0 ? 2 : 4)), // grass with dirt patches
+    groundTexture: points.map(groundTile),
     groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: fill(0xf0), layerHeight: fill(2),
   }).buffer
 }
@@ -49,6 +62,9 @@ function pathing() {
 }
 
 function info() {
+  const half = SIZE * 64
+  const left = -half + EDGE.left * 128 + 512, right = half - EDGE.right * 128 - 512
+  const bottom = -half + EDGE.bottom * 128 + 256, top = half - EDGE.top * 128 - 256
   const none = { path: '', text: '', title: '', subtitle: '' }
   const start = (i) => ({ x: def.startLocations[i][0], y: def.startLocations[i][1], fixed: true })
   const force = (name, players) => ({
@@ -65,7 +81,7 @@ function info() {
       flags: { maskedPartiallyVisible: true, fixedPlayerSetting: true, useCustomForces: true },
     },
     camera: {
-      bounds: [-2816, -3328, 2816, 2816, -2816, 2816, 2816, -3328],
+      bounds: [left, bottom, right, top, left, top, right, bottom],
       complements: [EDGE.left, EDGE.right, EDGE.bottom, EDGE.top],
     },
     prologue: none, loadingScreen: { background: -1, ...none },
@@ -96,6 +112,13 @@ const files = {
   'war3map.doo': DoodadsTranslator.jsonToWar({ regular: [], special: [] }).buffer,
   'war3mapUnits.doo': units(),
   'war3map.lua': script,
+}
+
+const objectsFile = path.join(dir, 'objects.js')
+if (fs.existsSync(objectsFile)) {
+  const objects = require(objectsFile)
+  files['war3map.w3u'] = ObjectsTranslator.jsonToWar('units', objects.units).buffer
+  files['war3map.w3q'] = ObjectsTranslator.jsonToWar('upgrades', objects.upgrades).buffer
 }
 
 const mpq = new MpqArchive()
