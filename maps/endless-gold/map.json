@@ -4,43 +4,43 @@
  "description": "Unlimited gold mines. Send armies at each other, or hold out together against endless waves and kill the enemy king.",
  "recommendedPlayers": "1-8",
  "file": "endless-gold.w3x",
- "size": 256,
+ "size": 320,
  "startLocations": [
   [
    0,
-   -6528
+   -7808
   ],
   [
-   6144,
-   -6400
+   7424,
+   -7680
   ],
   [
-   -6272,
+   -7552,
    -256
   ],
   [
-   -384,
-   12032
+   -512,
+   14592
   ],
   [
-   12416,
-   -6272
+   14976,
+   -7552
   ],
   [
-   -12416,
-   6016
+   -14976,
+   7296
   ],
   [
-   -6016,
-   -12800
+   -7296,
+   -15360
   ],
   [
-   12544,
+   15104,
    -256
   ],
   [
-   12288,
-   12032
+   14848,
+   14592
   ]
  ]
 }

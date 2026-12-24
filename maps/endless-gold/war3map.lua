@@ -508,6 +508,7 @@ end
 
 -- Co-op
 
+FORT_SCALE = 25.0 / 21.0 -- the spots below were measured in a fortress of 21 tiles, and layout.js makes it 25
 -- The fortress. Spots are counted from the king, in the middle of the keep. Eight towers stand from the
 -- start: two at each gatehouse, three on the keep, and one on the terrace between the gates. Then one more every five rounds.
 FORT_TOWERS = {
@@ -527,7 +528,7 @@ FORT_GUARDS = {
 -- Obelisks along the rampart, torches at the ramps and what is left of earlier visitors.
 function decorateFort()
   local function put(model, x, y, scale)
-    BlzSetSpecialEffectScale(AddSpecialEffect(model, KING_SPOT[1] + x, KING_SPOT[2] + y), scale)
+    BlzSetSpecialEffectScale(AddSpecialEffect(model, KING_SPOT[1] + x * FORT_SCALE, KING_SPOT[2] + y * FORT_SCALE), scale)
   end
   local props = "Doodads\\Icecrown\\Props\\"
   for i = -2, 2 do
@@ -564,12 +565,12 @@ function addToFort(type, x, y, gold)
 end
 
 function addGuard(n)
-  local type, x, y = FORT_GUARDS[n][1], KING_SPOT[1] + FORT_GUARDS[n][2], KING_SPOT[2] + FORT_GUARDS[n][3]
+  local type, x, y = FORT_GUARDS[n][1], KING_SPOT[1] + FORT_GUARDS[n][2] * FORT_SCALE, KING_SPOT[2] + FORT_GUARDS[n][3] * FORT_SCALE
   guards[#guards + 1] = { unit = addToFort(type, x, y, 20), x = x, y = y }
 end
 
 function addTower(n)
-  addToFort("n0CT", KING_SPOT[1] + FORT_TOWERS[n][1], KING_SPOT[2] + FORT_TOWERS[n][2], 60)
+  addToFort("n0CT", KING_SPOT[1] + FORT_TOWERS[n][1] * FORT_SCALE, KING_SPOT[2] + FORT_TOWERS[n][2] * FORT_SCALE, 60)
 end
 
 function createKing()
@@ -1241,7 +1242,7 @@ function startArmies()
   every(1.0, updateSpawnMarks)
   markCreepSpawns()
   markCheckpoints()
-  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3000.0, true)
+  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3600.0, true)
   decorateFort()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
 end
@@ -1451,8 +1452,8 @@ end
 
 function whereIs(base)
   local x, y = middleOf(base)
-  local ns = y > 3400.0 and "north" or y < -3400.0 and "south" or ""
-  local ew = x > 3400.0 and "east" or x < -3400.0 and "west" or ""
+  local ns = y > CELL * 0.55 and "north" or y < -CELL * 0.55 and "south" or ""
+  local ew = x > CELL * 0.55 and "east" or x < -CELL * 0.55 and "west" or ""
   if ns == "" and ew == "" then return "center" end
   return ns .. (ns ~= "" and ew ~= "" and "-" or "") .. ew
 end
@@ -1464,7 +1465,7 @@ function preview(id, base)
   showPicture(id, base)
   for _, viewer in ipairs({ id }) do
     local p = Player(viewer)
-    SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, base.double and 4200.0 or 3300.0, 0.5)
+    SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, base.double and 5000.0 or 4000.0, 0.5)
     PanCameraToTimedForPlayer(p, x, y, 0.5)
     PingMinimapForPlayer(p, x, y, LOOK_TIME + 2.0)
     tell(viewer, "|cffffcc00" .. base.name .. "|r: " .. whereIs(base) .. " of the map, " .. base.region .. ", "
@@ -1552,10 +1553,10 @@ end
 
 function main()
   SetCameraBounds(
-    -15104.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), -15616.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
-    15104.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), 15104.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    -15104.0 + GetCameraMargin(CAMERA_MARGIN_LEFT), 15104.0 - GetCameraMargin(CAMERA_MARGIN_TOP),
-    15104.0 - GetCameraMargin(CAMERA_MARGIN_RIGHT), -15616.0 + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+    VIEW.left + GetCameraMargin(CAMERA_MARGIN_LEFT), VIEW.bottom + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
+    VIEW.right - GetCameraMargin(CAMERA_MARGIN_RIGHT), VIEW.top - GetCameraMargin(CAMERA_MARGIN_TOP),
+    VIEW.left + GetCameraMargin(CAMERA_MARGIN_LEFT), VIEW.top - GetCameraMargin(CAMERA_MARGIN_TOP),
+    VIEW.right - GetCameraMargin(CAMERA_MARGIN_RIGHT), VIEW.bottom + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
   SetDayNightModels(
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl",
     "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")

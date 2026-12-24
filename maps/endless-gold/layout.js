@@ -1,13 +1,15 @@
 // The ground plan: 12 single bases, 6 double bases, the enemy base top right and the spawn point in the center.
-// Everything is in tiles of 128 units. Bases sit in a 5 by 5 grid of cells, each 48 tiles wide.
+// Everything is in tiles of 128 units. Bases sit in a 5 by 5 grid of cells, each 58 tiles wide.
 // Trees ('T') and ledges ('#') ring each base and leave only its entrances open.
 // Beside each entrance stands a platform ('^') to defend from, with a ramp ('R' and 'r') on the inside.
 const assert = require('assert')
 
-const SIZE = 256
-const CELL = 48
-const RING = 6 // thickness of a ledge ring and of platforms
-const TREE_RING = 3
+const SCALE = 1.2 // bases and the fortress are drawn at the old size below and grow by this (Chubes)
+const SIZE = 320 // the game wants a multiple of 32, so the edge takes what is left over
+const EDGE = { left: 13, right: 13, bottom: 11, top: 15 } // unplayable tiles
+const CELL = 58
+const RING = 7 // thickness of a ledge ring and of platforms
+const TREE_RING = 4
 const CENTER = [0, -2] // the playable area is 2 tiles off center
 
 // at: grid cell, column then row, counted from the bottom left.
@@ -32,7 +34,7 @@ const BASES = [
   { name: "Cutter's Yard", at: [1, 0], w: 12, h: 10, notch: [-1, 1, 6, 4], sides: 'TT#T', gates: [['n', 3, 4], ['w', -4, 4]],
     halls: [[1, -2]], mines: [[[-7, -2], [9, -4]]], ally: [[10, 7], [10, 0]], groves: [[-4, -10, 6, -8]] },
   { name: 'Twin Oaks', at: [3, 0], w: 10, h: 11, cut: 2, sides: '#TT#', gates: [['n', -7, 3], ['e', 4, 4]],
-    halls: [[0, -1]], mines: [[[8, -1], [-8, -1]]], ally: [[-7, -9], [-7, -2]], groves: [[-5, -11, 5, -9]] },
+    halls: [[0, -1]], mines: [[[8, -1], [-8, -1]]], ally: [[-7, -9], [-7, -2]], groves: [[-5, -11, 5, -8]] },
   { name: 'Highwatch', at: [1, 4], w: 11, h: 11, cut: 5, sides: '####', gates: [['s', 1, 3], ['e', -4, 4]],
     halls: [[0, 2]], mines: [[[-8, 0], [8, 3]]], ally: [[7, 5], [7, -2]], groves: [[-5, 8, 5, 11]] },
   { name: 'The Long Meadow', at: [2, 4], w: 12, h: 9, sides: 'TT##', gates: [['e', -2, 4], ['s', -2, 3]],
@@ -49,20 +51,42 @@ const BASES = [
   { name: "Titan's Shelf", at: [0, 4], w: 12, h: 12, cut: 5, sides: '####', gates: [['e', -2, 4], ['s', -2, 4]],
     halls: [[0, -5], [0, 5]], mines: [[[-8, -5], [8, -6]], [[-8, 6], [8, 5]]], groves: [[-12, -2, -9, 2], [-4, 10, 4, 12], [3, -12, 7, -10], [-7, -12, -3, -10]] },
   { name: 'Harbor Gate', at: [4, 0], w: 13, h: 12, notch: [-1, 1, 6, 5], sides: 'TTT#', gates: [['n', 0, 4], ['w', -2, 4]],
-    halls: [[-4, -2], [6, -1]], mines: [[[-11, -5], [-4, -10]], [[11, 5], [8, -9]]], groves: [[5, 9, 11, 12], [0, -12, 5, -10]] },
+    halls: [[-4, -2], [6, -1]], mines: [[[-11, -5], [-4, -10]], [[11, 5], [8, -9]]], groves: [[5, 9, 11, 12], [-2, -12, 5, -8]] },
   { name: 'Broadwater', at: [0, 2], w: 12, h: 13, cut: 2, sides: '#T#T', gates: [['n', 0, 3], ['s', 0, 3]],
     halls: [[-2, -6], [-2, 6]], mines: [[[6, -7], [-9, -10]], [[6, 7], [-9, 10]]], groves: [[-12, -5, -9, 5]] },
   { name: 'Old Battlefield', at: [2, 0], w: 13, h: 11, cut: 4, sides: 'T##T', gates: [['n', 1, 4], ['w', 4, 3]],
-    halls: [[-5, 1], [5, 0]], mines: [[[-11, -4], [-4, 9]], [[11, 5], [5, -8]]], groves: [[-7, -11, 1, -9], [6, 8, 10, 11]] },
+    halls: [[-5, 1], [5, 0]], mines: [[[-11, -4], [-4, 9]], [[11, 5], [5, -8]]], groves: [[-7, -11, 1, -8], [6, 8, 10, 11]] },
 ]
 // The enemy fortress is not a ring but a hill: a terrace one level up, a rampart around it two levels up,
 // and a keep in the middle that is also two levels up. w and h are the half size of the hill.
 // The ramps of the keep are not in line with the ramps outside, so attackers cross the terrace under fire.
-const KING = { name: 'Enemy fortress', at: [4, 4], w: 21, h: 21, gates: [['s', 3, 6], ['w', 3, 6]], halls: [], mines: [], groves: [] }
-const RAMPART = 4 // points across
-const KEEP = 8 // half size
-const KEEP_RAMP = [-4, 2] // first and last point
+const KING = { name: 'Enemy fortress', at: [4, 4], w: 25, h: 25, gates: [['s', 4, 7], ['w', 4, 7]], halls: [], mines: [], groves: [] }
+const RAMPART = 5 // points across
+const KEEP = 10 // half size
+const KEEP_RAMP = [-5, 2] // first and last point
 
+const grow = (v) => Math.round(v * SCALE)
+for (const b of BASES) {
+  for (const name of ['w', 'h']) b[name] = grow(b[name])
+  if (b.cut) b.cut = Math.floor(b.cut * SCALE)
+  if (b.notch) b.notch = [b.notch[0], b.notch[1], grow(b.notch[2]), grow(b.notch[3])]
+  b.gates = b.gates.map(([side, start, width]) => [side, grow(start), width + 1])
+  // Groves grow away from the nearest hall only, so the walk to the trees stays as short as it was.
+  b.groves = b.groves.map((g) => {
+    const far = (h) => Math.hypot((g[0] + g[2]) / 2 - h[0], (g[1] + g[3]) / 2 - h[1])
+    const hall = [...b.halls, ...(b.ally ? [b.ally[0]] : [])].sort((p, q) => far(p) - far(q))[0]
+    return g.map((v, i) => {
+      const h = hall[i % 2], facing = i < 2 ? v > h : v < h
+      return facing ? grow(h) + v - h : grow(v)
+    })
+  })
+  // Mines keep their distance to the hall, so a bigger map does not mean slower gold.
+  const pair = (hall, mines) => { const to = hall.map(grow); return [to, mines.map((m) => m.map((v, i) => to[i] + v - hall[i]))] }
+  const pairs = b.halls.map((hall, i) => pair(hall, b.mines[i]))
+  b.halls = pairs.map((p) => p[0])
+  b.mines = pairs.map((p) => p[1])
+  if (b.ally) { const [hall, [mine]] = pair(b.ally[0], [b.ally[1]]); b.ally = [hall, mine] }
+}
 for (const b of BASES) {
   b.mines = b.mines.map((spots) => spots.slice(0, 1)) // the second spots are spares
   b.double = b.halls.length === 2
@@ -125,9 +149,9 @@ for (const b of BASES) {
   }
 }
 
-// Platforms: 7 tiles along the wall and as deep as the ring. The outer tiles are the cliff, the rest is flat top.
+// Platforms: 8 tiles along the wall and as deep as the ring. The outer tiles are the cliff, the rest is flat top.
 // along counts tiles beside the entrance, out counts tiles away from the base (-1 is the last row inside).
-const PLATFORM = 7
+const PLATFORM = 8
 const tileAt = (b, side, along, out) => ({ n: [along, b.h + out], s: [along, -b.h - 1 - out], e: [b.w + out, along], w: [-b.w - 1 - out, along] })[side]
 const ramps = new Set() // map points that belong to a ramp
 KING.platforms = []
@@ -299,7 +323,7 @@ function flood(from, blocked) {
     const [x, y] = queue.pop()
     for (const [i, j] of STEPS) {
       const nx = x + i, ny = y + j, k = key(nx, ny)
-      if (nx < 6 - SIZE / 2 || nx >= SIZE / 2 - 6 || ny < 4 - SIZE / 2 || ny >= SIZE / 2 - 8 || seen.has(k) || blocks(k) || blocked.has(k)) continue
+      if (nx < EDGE.left - SIZE / 2 || nx >= SIZE / 2 - EDGE.right || ny < EDGE.bottom - SIZE / 2 || ny >= SIZE / 2 - EDGE.top || seen.has(k) || blocks(k) || blocked.has(k)) continue
       seen.add(k)
       queue.push([nx, ny])
     }
@@ -384,9 +408,9 @@ for (const b of [...BASES, KING]) {
   for (const [x, y] of b.gates.flatMap((g) => gateTiles(b, g))) roadblock.add(key(cx + x, cy + y))
   for (let x = -b.w; x < b.w; x++) for (let y = -b.h; y < b.h; y++) if (inside(b, x, y)) roadblock.add(key(cx + x, cy + y))
 }
-const onRoad = (x, y) => x >= 7 - SIZE / 2 && x < SIZE / 2 - 7 && y >= 5 - SIZE / 2 && y < SIZE / 2 - 9 && !roadblock.has(key(x, y))
+const onRoad = (x, y) => x > EDGE.left - SIZE / 2 && x < SIZE / 2 - EDGE.right - 1 && y > EDGE.bottom - SIZE / 2 && y < SIZE / 2 - EDGE.top - 1 && !roadblock.has(key(x, y))
 // Checkpoints: long stretches are cut up, so creeps and armies on the same road keep meeting on it.
-const CHECKPOINT = 20 // tiles apart at most
+const CHECKPOINT = 24 // tiles apart at most
 const withCheckpoints = (road) => road.flatMap((to, i) => {
   if (!i) return [to]
   const from = road[i - 1], n = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / CHECKPOINT)
@@ -461,10 +485,11 @@ const lua = [
   'SNOW = ' + list(REGION_MAP.flatMap((row, i) => row.flatMap((name, c) => (name === 'winter'
     ? [spot({ at: [c, 4 - i] }, [0, 0])] : [])))) + ' -- middles of the snowy cells',
   'MAP_SIZE = ' + SIZE * T + '.0',
+  'VIEW = { left = ' + ((EDGE.left - SIZE / 2) * T + 512) + '.0, right = ' + ((SIZE / 2 - EDGE.right) * T - 512) + '.0, bottom = ' + ((EDGE.bottom - SIZE / 2) * T + 256) + '.0, top = ' + ((SIZE / 2 - EDGE.top) * T - 256) + '.0 } -- camera bounds',
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = SIZE / 2; y >= -SIZE / 2; y -= 2) {

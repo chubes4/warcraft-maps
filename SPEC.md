@@ -7,7 +7,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Basics
 - 1 to 8 players (Matt). Host picks co-op or versus, called 1v1 with two players. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
-- Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
+- Unlimited gold mines, kept for now (Matt); Chubes raised an income-only model. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
 - Repair research: 8 levels (proposed), each +50% repair speed and +25% repair cost, both of the normal value. Same hall tiers.
 - Gold, lumber and repair research are all at every race's town hall, at any tier.
@@ -26,8 +26,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
 - 12 single bases and 6 double bases. Every base has exactly two entrances (Chubes), each base hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.
-- Every entrance has a raised platform (7 by 6 tiles) beside it for towers and ranged units, with a ramp on the inside. Ledge walls are 6 tiles thick (Matt).
-- The map is 256 by 256 tiles to make room for this.
+- Every entrance has a raised platform (8 by 7 tiles) beside it for towers and ranged units, with a ramp on the inside. Ledge walls are 7 tiles thick (Matt asked for 6, before the map grew).
+- The playable map is 294 by 294 tiles, 20% larger than before (Chubes): bases, entrances, walls, roads and the fortress all grew. Mines stay as close to their halls as before, so gold comes in as fast. The file is 320 by 320, because the game wants a multiple of 32.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
 ### Rounds, both modes
 - Each round splits evenly over the entrances of every base in play, with a mix of unit types at each (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
@@ -49,7 +49,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). With enemies inside the base, they appear at the town hall instead and fight those first (Chubes).
 - Every spawn point has a circle and a name (Chubes): player color for armies, red text for creeps.
 - In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
-- Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 20 tiles apart. In versus the creeps go through the middle of the map too.
+- Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 24 tiles apart. In versus the creeps go through the middle of the map too.
 - (proposed) Units trained before round 1 wait for it. Each adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research, and use no food once they march. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
 ### Legendary Shop
 - In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)

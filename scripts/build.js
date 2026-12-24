@@ -18,7 +18,7 @@ const layout = fs.existsSync(layoutFile) ? require(layoutFile) : null
 const script = Buffer.from(((objects && objects.lua) || '') + ((layout && layout.lua) || '') + fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8'))
 
 const SIZE = def.size || 64 // tiles
-const EDGE = { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles
+const EDGE = (layout && layout.EDGE) || { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles
 const inside = (x, y) => x >= EDGE.left && x <= SIZE - EDGE.right && y >= EDGE.bottom && y <= SIZE - EDGE.top
 
 // World-space distance from a point to a line segment.
