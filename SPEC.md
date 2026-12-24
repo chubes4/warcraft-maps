@@ -30,8 +30,12 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Summoning House
 - Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. In 1v1 they attack the opponent, in co-op the king.
 ### Builder, towers, walls, gates
-- Builder: same for every race, trained at every town hall tier, 100 gold, 1 food.
-- One tower for all races, upgrading into Support, Arrow, Chaos, Anti-Air or Siege.
+- Builder: trained at every town hall tier, 100 gold, 1 food. Each race has its own, alike except for the towers it builds.
+- Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eight kinds, each with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
+  - Every race: single shot, siege, splash, slowing, anti-air and melee, with the race's own models, missiles and strengths.
+  - Every race also has one special attack tower and one support tower with auras. Support towers reveal invisible enemies.
+  - From tier 2, single shot, siege, splash and melee towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts.
+  - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
 - Walls 3x1 and 1x3, stubs 1x1, gates 3x1 and 1x3, in build squares. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. One look for all races.
 ### No caps
@@ -46,7 +50,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Naga, Murloc, Draenei
 - All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)
 - One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
-- Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards, and their own tower, the Tidal Guardian. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.
+- Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.
 - Murloc: cheap, weak and fast to train, most cost 1 food. No flyers; Spitters hit air. Heroes: Murloc Chieftain, Night Stalker, Tide Shaman.
 - Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.
 - The game has only two Murloc and three Draenei building models, so some buildings share one, told apart by size and tint.

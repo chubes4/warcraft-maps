@@ -174,7 +174,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
     units[`${workerId(r)}:opeo`] = [
       ...worker('Ahar,Arep', []), ...label('Train', w.name, 'P', 'Gathers and builds.'), str('umdl', w.model), str('uico', icon(w.icon)),
       real('usca', w.scale), str('usnd', r.sound),
-      str('ubui', [halls[0], ...['ba', 'fo', 'al', 'tb', 'sl', 'to'].map((c) => buildingId(r, c)), ...(r.code === 'N' ? ['oNtg'] : [])].join(',')),
+      str('ubui', [halls[0], ...['ba', 'fo', 'al', 'tb', 'sl', 'to'].map((c) => buildingId(r, c))].join(',')),
     ]
     r.heroes.forEach((h, x) => {
       units[`${h.id}:${h.base}`] = [
@@ -188,10 +188,6 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
       int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)]
     upgrades[`${armorId(r)}:Roar`] = [...endless([r.armor[0], 'A'], icon('HumanArmorUpOne'), 1), int('gbpx', 1), int('gbpy', 0)]
   }
-  units['oNtg:nntg'] = [
-    ...label('Build', 'Tidal Guardian', 'D', 'Naga tower. Hits ground and air.'), ...button(3, 1), str('ureq', ''),
-    int('ugol', 200), int('ulum', 80), str('upgr', ''),
-  ]
   return { units, upgrades, farms }
 }
 

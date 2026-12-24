@@ -9,62 +9,22 @@ const GOLD = 'R00G'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
-const races = require('./races')
+const races = require('./races'), towers = require('./towers')
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
   str('uabi', abilities), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
 ]
 const hall = (abilities, researches, workers) => [
-  str('utra', `${workers},h00B`), // h00B is the Builder
+  str('utra', `${workers},${towers.BUILDER_OF[workers]}`),
   ...(abilities ? [str('uabi', abilities)] : []),
   str('ures', [...researches, GOLD, LUMBER, REPAIR].join(',')),
 ]
 const same = (ids, mods) => Object.fromEntries(ids.map((id) => [id, mods]))
 
-// Towers. The Builder's tower upgrades into one of these five, the same for every race.
-// Prices are what the upgrade costs. The game charges the difference between two buildings,
-// so the base tower's price is added on.
-const MISSILES = 'Abilities\\Weapons\\'
-const TOWERS = [
-  { name: 'Support Tower', key: 'U', gold: 200, lumber: 100, attack: 'magic', weapon: 'missile', damage: 20, sides: 5, cooldown: 1.2, range: 800,
-    targets: 'ground,structure,debris,air,item,ward', auras: 'ACav,ACba,SCae', tint: [150, 190, 255], icon: 'BTNBrilliance',
-    missile: 'ZigguratMissile\\ZigguratMissile.mdl', speed: 900, tip: 'Magic damage. Auras give nearby allies armor, mana regeneration and speed.' },
-  { name: 'Arrow Tower', key: 'W', gold: 150, lumber: 60, attack: 'pierce', weapon: 'missile', damage: 26, sides: 5, cooldown: 0.7, range: 900,
-    targets: 'ground,structure,debris,air,item,ward', tint: [255, 255, 255], icon: 'BTNGuardTower',
-    missile: 'GuardTowerMissile\\GuardTowerMissile.mdl', speed: 1800, tip: 'Fast piercing arrows at one target. Hits ground and air.' },
-  { name: 'Chaos Tower', key: 'C', gold: 350, lumber: 200, attack: 'chaos', weapon: 'msplash', damage: 45, sides: 10, cooldown: 1.8, range: 700,
-    targets: 'ground,structure,debris,air,item,ward', splash: [75, 150, 225], splashTargets: 'ground,air,structure,enemy,neutral', tint: [190, 110, 255], icon: 'BTNOrbOfDarkness',
-    missile: 'FireBallMissile\\FireBallMissile.mdl', speed: 900, tip: 'Chaos splash damage, full strength against every armor type. Hits ground and air.' },
-  { name: 'Anti-Air Tower', key: 'T', gold: 150, lumber: 60, attack: 'pierce', weapon: 'msplash', damage: 50, sides: 10, cooldown: 0.9, range: 1000,
-    targets: 'air', splash: [50, 100, 175], splashTargets: 'air,enemy,neutral', tint: [130, 255, 160], icon: 'BTNFlakCannons',
-    missile: 'GyroCopter\\GyroCopterMissile.mdl', speed: 1500, tip: 'Splash damage against air units. Cannot hit ground.' },
-  { name: 'Siege Tower', key: 'G', gold: 300, lumber: 150, attack: 'siege', weapon: 'artillery', damage: 90, sides: 20, cooldown: 2.5, range: 1150, minRange: 250,
-    targets: 'ground,structure,debris,ward', splash: [75, 150, 250], splashTargets: 'ground,structure,enemy,neutral', tint: [255, 150, 110], icon: 'BTNCannonTower',
-    missile: 'CannonTowerMissile\\CannonTowerMissile.mdl', speed: 700, tip: 'Long range splash damage against ground. Cannot hit nearby units or air.' },
-]
-const BASE_TOWER = { gold: 80, lumber: 20 } // hwtw
-const towerId = (i) => `hT0${i + 1}`
 const button = (x, y) => [int('ubpx', x), int('ubpy', y)]
 const label = (verb, name, key, tip) => [
   str('unam', name), str('utip', `${verb} ${name} [|cffffcc00${key}|r]`), str('uhot', key), str('utub', tip),
 ]
-
-function tower(t, i) {
-  return [
-    ...label('Upgrade to', t.name, t.key, t.tip), ...button(i % 4, 1 + Math.floor(i / 4)),
-    str('uico', `ReplaceableTextures\\CommandButtons\\${t.icon}.blp`), str('ureq', ''), str('uupt', ''),
-    int('ugol', BASE_TOWER.gold + t.gold), int('ulum', BASE_TOWER.lumber + t.lumber), int('ubld', 25), int('uhpm', 900),
-    str('uabi', ['Abds,Adts', t.auras].filter(Boolean).join(',')), int('uaen', 1),
-    unreal('uacq', t.range), int('uamn', t.minRange || 0),
-    str('ua1t', t.attack), str('ua1w', t.weapon), str('ua1g', t.targets),
-    int('ua1b', t.damage), int('ua1d', 1), int('ua1s', t.sides),
-    unreal('ua1c', t.cooldown), int('ua1r', t.range),
-    str('ua1m', MISSILES + t.missile), int('ua1z', t.speed),
-    ...(t.splash ? [int('ua1f', t.splash[0]), int('ua1h', t.splash[1]), int('ua1q', t.splash[2]),
-      unreal('uhd1', 0.5), unreal('uqd1', 0.25), str('ua1p', t.splashTargets)] : []),
-    int('uclr', t.tint[0]), int('uclg', t.tint[1]), int('uclb', t.tint[2]),
-  ]
-}
 
 // Walls, stubs and gates, in three levels tied to the town hall tier. Prices are totals, like towers.
 // Sizes are in build squares of 64: walls and gates are 3x1 or 1x3, stubs are 1x1.
@@ -136,12 +96,12 @@ const farm = (f, n) => [
 ]
 const idOf = ([key]) => key.split(':')[0]
 
-const BUILDER = 'h00B'
-const builder = [
+// The same worker for every race, except for which tower it builds.
+const builder = (r) => [
   ...label('Train', 'Builder', 'B', 'Builds towers, walls and gates, and repairs. Cannot gather or fight.'), ...button(1, 0),
   int('ugol', 100), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('uhpm', 300), int('umvs', 270), int('uaen', 0),
   str('uabi', 'Ahrp'), str('upgr', ''), real('usca', 1.15),
-  str('ubui', ['hwtw', idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
+  str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
 ]
 
 // Blood Orcs have their own buildings, units and heroes. The buildings are red copies of Orc ones.
@@ -258,6 +218,7 @@ const camp = (tier, name, gold, lumber, requires, tip) => [
 ]
 
 const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless })
+const defenses = towers.build({ str, int, real, unreal, label, button })
 const units = {
   original: {
     hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra')],
@@ -271,17 +232,16 @@ const units = {
     ...same(['unpl', 'unp1', 'unp2'], hall('Abgl,Argl', [], 'uaco')),
     ...same(['etol', 'etoa', 'etoe'], hall('Aeat,Aro1,Abdl,Atol,Argl', ['Renb'], 'ewsp')),
     ofor: [str('ures', 'Rome,Roar,Rora,Rosp')],
-    hwtw: [str('ureq', ''), str('uupt', TOWERS.map((_, i) => towerId(i)).join(',')), ...button(0, 0)],
     ...Object.fromEntries(FARMS.map((f) => [f.base, farm(f, 1)])),
     ugrv: [str('ures', 'Rume,Ruar,Rura,Rucr')],
     hlum: [str('ures', 'Rhac')], // gathering is researched at the town hall
     edob: [str('ures', 'Resm,Rema,Resw,Rerh,Reuv'), str('uabi', 'Abds,Arlm')],
   },
   custom: {
-    ...Object.fromEntries(TOWERS.map((t, i) => [`${towerId(i)}:hgtw`, tower(t, i)])),
+    ...defenses.units,
     ...Object.fromEntries([...WALLS, ...GATES]),
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
-    [`${BUILDER}:hpea`]: builder,
+    ...Object.fromEntries(towers.TOWERS.map((r) => [`${r.builder}:hpea`, builder(r)])),
     [`${BLOOD_PEON}:opeo`]: [
       ...worker('Ahar,Arep,Asal', ['Ropg']), ...label('Train', 'Fel Peon', 'P', 'Gathers and builds.'), ...look('ChaosPeon'),
       str('ubui', 'oBh1,oBtb,oBba,oBfo,oBal,oBbe,oBsl,oBto'),
@@ -419,6 +379,7 @@ const repair = ([buildCost, buildRate, navalRange, targets]) => [
 const abilities = {
   original: { ...spells, ...Object.fromEntries(Object.entries(REPAIRS).map(([id, r]) => [id, repair(r)])) },
   custom: {
+    ...defenses.abilities,
     'A0LK:ANcl': [
       str('anam', 'Lock or Unlock'), str('ahky', 'L'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 0), int('abpy', 2),
       str('aart', 'ReplaceableTextures\\CommandButtons\\BTNDefend.blp'),
@@ -469,7 +430,7 @@ const BUILDINGS = [
   'htow', 'hkee', 'hcas', 'hhou', 'hbar', 'hbla', 'halt', 'harm', 'hars', 'hlum', 'hgra', 'hvlt', 'hwtw', 'hgtw', 'hctw', 'hatw',
   'ogre', 'ostr', 'ofrt', 'otrb', 'obar', 'ofor', 'oalt', 'obea', 'osld', 'otto', 'owtw', 'ovln',
   'etol', 'etoa', 'etoe', 'emow', 'edos', 'eaom', 'eate', 'eaow', 'eaoe', 'edob', 'etrp', 'eden', 'egol',
-  'unpl', 'unp1', 'unp2', 'uzig', 'uzg1', 'uzg2', 'usep', 'ugrv', 'uaod', 'utod', 'uslh', 'ubon', 'usap', 'ugol', 'utom', 'nntg',
+  'unpl', 'unp1', 'unp2', 'uzig', 'uzg1', 'uzg2', 'usep', 'ugrv', 'uaod', 'utod', 'uslh', 'ubon', 'usap', 'ugol', 'utom',
 ]
 const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]
 for (const id of BUILDINGS) units.original[id] = quick(units.original[id] || [])

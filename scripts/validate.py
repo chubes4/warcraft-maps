@@ -39,7 +39,7 @@ for typ, meta, base in (('units', um, U), ('upgrades', qm, Q), ('abilities', am,
                 if m['id'] == 'umdl' and not known(m['value']): bad.append(('model', k, m['value']))
                 if str(m['value']).lower().endswith(('.blp', '.mdl')) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
-for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |return )"(\w{4})"', lua)):
+for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |builder = |return )"(\w{4})"', lua)):
     if i not in U and i not in own and i not in ('LTlt', 'SNls'): bad.append(('lua', i))
 print('bad:', sorted(set(map(str, bad))) or 'none')
 sys.exit(bool(bad))

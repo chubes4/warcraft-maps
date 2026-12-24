@@ -100,7 +100,7 @@ function impl.DestructableRestoreLife(d, v) d.life = v end
 
 techCount = {}
 function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 end
-REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
+REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", h0OB = "Ahrp", h0EB = "Ahrp", h0UB = "Ahrp", h0BB = "Ahrp", h0NB = "Ahrp", h0MB = "Ahrp", h0DB = "Ahrp", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
 function impl.GetUnitAbilityLevel(u, a) return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
 function impl.SetUnitAbilityLevel(u, a, n) u.levels = u.levels or {}; u.levels[a] = n; return n end
 function impl.CreateGroup() return {} end

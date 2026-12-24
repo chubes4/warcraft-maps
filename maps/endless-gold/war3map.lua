@@ -15,14 +15,14 @@ WAVE_INCOME = 10 -- income grows this much each round
 GATE_ALARM = 700.0 -- gates close when a ground enemy is this near
 
 RACES = {
-  { name = "Human", key = "H", hall = "htow", worker = "hpea" },
-  { name = "Orc", key = "O", hall = "ogre", worker = "opeo" },
-  { name = "Night Elf", key = "N", hall = "etol", worker = "ewsp" },
-  { name = "Undead", key = "U", hall = "unpl", worker = "uaco", blight = true },
-  { name = "Blood Orc", key = "B", hall = "oBh1", worker = "oB00" },
-  { name = "Naga", key = "A", hall = "oNh1", worker = "oN00" },
-  { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00" },
-  { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00" },
+  { name = "Human", key = "H", hall = "htow", worker = "hpea", builder = "h00B" },
+  { name = "Orc", key = "O", hall = "ogre", worker = "opeo", builder = "h0OB" },
+  { name = "Night Elf", key = "N", hall = "etol", worker = "ewsp", builder = "h0EB" },
+  { name = "Undead", key = "U", hall = "unpl", worker = "uaco", builder = "h0UB", blight = true },
+  { name = "Blood Orc", key = "B", hall = "oBh1", worker = "oB00", builder = "h0BB" },
+  { name = "Naga", key = "A", hall = "oNh1", worker = "oN00", builder = "h0NB" },
+  { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00", builder = "h0MB" },
+  { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00", builder = "h0DB" },
 }
 
 mode = nil
@@ -195,7 +195,7 @@ function createBase(id)
   end
   CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)
   for i = 1, 6 do
-    CreateUnit(p, FourCC(i <= 5 and r.worker or "h00B"), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
+    CreateUnit(p, FourCC(i <= 5 and r.worker or r.builder), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
   end
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, START_LUMBER)

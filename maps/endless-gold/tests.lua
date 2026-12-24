@@ -63,7 +63,7 @@ return {
       for id, want in pairs({ [0] = r, [1] = other }) do
         assert(count(id, want.hall) == 1 and count(id, want.worker) == 5, want.name .. " start")
         assert(state(id, PLAYER_STATE_FOOD_CAP_CEILING) == 100000, "no food cap")
-        assert(count(id, "h00B") == 1, "one free Builder")
+        assert(count(id, want.builder) == 1, "one free Builder")
         assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 2500, "gold")
         assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
         for _, hero in ipairs(CUSTOM_HEROES) do assert(techMax[id .. hero] == 1, "one of each custom hero") end
@@ -288,7 +288,7 @@ return {
     start(2, "1v1", { "Human", "Orc" })
     train(0, "nS09"); advance(181)
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
-    local tower, creep, dragon = CreateUnit(Player(1), "hT01", 0, 0, 0), owned(2)[1], owned(3)[1]
+    local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(2)[1], owned(3)[1]
     local before = gold(1)
     kill(creep, tower); assert(gold(1) == before + creepBounty(1), "creep")
     kill(dragon, tower); assert(gold(1) == before + 2 * creepBounty(1) + 140, "summoned unit")
