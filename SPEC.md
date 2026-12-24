@@ -6,14 +6,16 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
 - Host picks 1v1 or co-op. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
-- Start with 2500 gold, 500 lumber, five workers, one Builder and a free first hero.
+- Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
 - Repair research: 8 levels (proposed), each +50% repair speed and +25% repair cost, both of the normal value. Same hall tiers.
 - Gold, lumber and repair research are all at every race's town hall, at any tier.
 - Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt).
 - Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price. Summons still cost lumber.
-- Every race's workers wear the High Elf worker model (Matt). Builders keep the Peasant look so they stand out.
+- Every race's workers wear the High Elf worker model (Matt). Workers walk through other units (Chubes).
+- One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
+- Heroes never share a model with a normal unit (Chubes).
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Heroes get 50% more experience for creeps and 100% more for summoned units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
@@ -30,14 +32,14 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Co-op
 - Both players share a double base with separate halls, workers, resources and races. One mine per player (Matt). Alone: a single base.
 - Endless until the enemy king dies. Lost when both players' buildings are gone; walls and gates do not count.
-- King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
+- King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
 ### 1v1
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Summoning House
 - Summons stay automatic, and there is no mercenary camp for now: the barracks army is enough (Chubes).
-- Built by the Builder, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
-### Builder, towers, walls, gates
-- Builder: trained at every town hall tier, 100 gold, 1 food. Each race has its own, alike except for the towers it builds.
+- Built from a worker's Defenses page, three tiers, nine units. They cost lumber, raise income at once, join the next round and cannot be controlled. A message confirms each one, and a minimap ping shows where they start. In co-op both players see them. In 1v1 they attack the opponent, in co-op the king.
+### Towers, walls, gates
+- No separate Builder (Chubes). Every worker has two build pages, swapped with a button (`T`): the race's own buildings, and Defenses with the race's towers, walls, gates and the Summoning House.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into eleven kinds, most with three tiers. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage.
   - The eleven kinds of a race each have a different model (Matt), all from the game. No imported skins yet.
   - Every race: single shot, siege, splash, slowing, anti-air and melee, with the race's own models, missiles and strengths.
@@ -67,9 +69,10 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Murloc: cheap, weak and fast to train, most cost 1 food. No flyers; Spitters hit air. Heroes: Murloc Chieftain, Night Stalker, Tide Shaman.
 - Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.
 - Pandaren: balanced and sturdy, strong with buffs. Bamboo Guard, Keg Tosser, Firework Cart, Mistweaver, Brewmaster Adept, Ember Dancer, Stone Guardian and the Jade Dragon flyer. Heroes: Brewmaster (the game's own spells), Ember Monk, Mist Sage. The game has no Pandaren buildings, so they use neutral ones, such as the Tavern as town hall.
-- The game has only two Murloc and three Draenei building models, so some buildings share one, told apart by size and tint.
+- The game has only two Murloc building models, so some buildings share one, told apart by size and tint. Its Draenei huts look like troll huts, so Draenei use seven different arcane stone and crystal buildings instead (Chubes).
 
 ## Planned
+- (open) Armies that fight on their own, like War of the Races or Survival Chaos (Chubes). Peon proposes: every army building sends a free squad each round, bigger with more buildings and higher tiers, and this replaces the Summoning House. Trained units stay under control.
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.

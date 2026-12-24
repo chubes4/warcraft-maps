@@ -1,4 +1,4 @@
-// Towers. Each race has its own Builder and base tower, which upgrades into eleven kinds, most with three tiers.
+// Towers. Each race has its own base tower, which upgrades into eleven kinds, most with three tiers.
 // A kind has the same job for every race. Races differ in models, missiles, multipliers, a trait that
 // four of the kinds gain from tier 2, and two kinds of their own: one special attack, which has a huge
 // fourth tier, and one support tower. Multishot, gold and research towers are ideas from Green TD, and

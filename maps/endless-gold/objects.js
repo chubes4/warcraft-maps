@@ -8,17 +8,17 @@ const LUMBER = 'Rhlh' // the Human lumber upgrade, opened to every race
 const GOLD = 'R00G'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
-// Same cost, build time, speed and health. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
+// Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
 const races = require('./races'), towers = require('./towers')
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
-  str('uabi', abilities), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
+  str('uabi', abilities + ',Aeth'), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
   // One look for every race: the High Elf worker.
   ...label('Train', 'High Elf Worker', 'P', 'Gathers and builds.'), str('umdl', 'units\\critters\\HighElfPeasant\\HighElfPeasant'),
   str('uico', 'ReplaceableTextures\\CommandButtons\\BTNElfVillager.blp'), str('usnd', 'BloodElfWorker'), real('usca', 1),
 ]
 const hall = (abilities, researches, workers) => [
-  str('utra', `${workers},${towers.BUILDER_OF[workers]}`),
+  str('utra', workers),
   ...(abilities ? [str('uabi', abilities)] : []),
   str('ures', [...researches, GOLD, LUMBER, REPAIR].join(',')),
 ]
@@ -78,6 +78,7 @@ const GATES = [
 // The game's own gate is 10 squares wide. These are made 4 wide, one look per level.
 const doorOf = (shape) => [
   str('bptx', `${PATHS}solid${shape}.tga`), str('bptd', `${PATHS}open${shape}.tga`), unreal('bmis', 0.4), unreal('bmas', 0.4),
+  int('bgse', 0), // clicks go to the building behind it, so workers can repair it
 ]
 const destructables = { original: {}, custom: Object.fromEntries(['ZTg', 'LTg', 'ITg'].flatMap((base, n) => [
   [`B${n + 1}GH:${base}1`, doorOf('4x1')], [`B${n + 1}GV:${base}3`, doorOf('1x4')],
@@ -101,11 +102,11 @@ const farm = (f, n) => [
 ]
 const idOf = ([key]) => key.split(':')[0]
 
-// The same worker for every race, except for which tower it builds.
+// A worker has two build pages. A button swaps it, in no time, with a twin that has the same stats but
+// builds towers, walls, gates and the Summoning House. The twins differ only in which tower they build.
+const pagesId = (r) => `A0D${r.code}`
 const builder = (r) => [
-  ...label('Train', 'Builder', 'B', 'Builds towers, walls and gates, and repairs. Cannot gather or fight.'), ...button(1, 0),
-  int('ugol', 100), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('uhpm', 300), int('umvs', 270), int('uaen', 0),
-  str('uabi', 'Ahrp'), str('upgr', ''), real('usca', 1.15),
+  ...worker('Ahar,Ahrp', []),
   str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
 ]
 
@@ -147,16 +148,19 @@ const bloodOrc = (u) => [
 ]
 const BLOOD_PEON = 'oB00'
 
+// The second hero needs a tier 2 hall and the third a tier 3 hall, of any race.
+const HERO_TIERS = [int('urqc', 3), str('urq1', 'TWN2'), str('urq2', 'TWN3')]
 const BLOOD_HEROES = [
   { id: 'O0FW', base: 'Otch', name: 'Fel Warlord', proper: 'Gorrak Bloodfist', key: 'F', x: 0, model: 'ChaosHellscream', icon: 'ChaosGrom', scale: 1.2,
     speed: 270, sides: 3, abilities: 'ANca,ANht,AOws,AHav', tip: 'Melee tank. Cleave, Howl of Terror, War Stomp and Avatar.' },
-  { id: 'O0BW', base: 'Ofar', name: 'Blood Warlock', proper: 'Mazguul the Drinker', key: 'W', x: 1, model: 'ChaosWarlock', scale: 1.3,
+  { id: 'O0BW', base: 'Ofar', name: 'Blood Warlock', proper: 'Mazguul the Drinker', key: 'W', x: 1, model: 'ChaosWarlock', path: 'units\\orc\\OrcWarlockGuldan\\OrcWarlockGuldan', icon: 'Guldan', scale: 1.3,
     speed: 320, sides: 1, abilities: 'ANdr,ANso,ANrf,AUin', tip: 'Caster. Life Drain, Soul Burn, Rain of Fire and Inferno.' },
-  { id: 'O0WR', base: 'Obla', name: 'Wolf Rider', proper: 'Ruk Redfang', key: 'R', x: 2, model: 'ChaosWolfRider', scale: 1.4,
+  { id: 'O0WR', base: 'Obla', name: 'Wolf Rider', proper: 'Ruk Redfang', key: 'R', x: 2, model: 'ChaosWolfRider', path: 'units\\orc\\Thrall\\Thrall', icon: 'Thrall', scale: 1.15,
     speed: 320, sides: 7, abilities: 'A0NE,A0RS,AOcr,A0WP', tip: 'Fast hunter. Net, Rending Throw, Critical Strike and Blood Pack.' },
 ]
 const bloodHero = (h) => [
   ...label('Summon', h.name, h.key, `${h.tip} Chaos damage.`), ...button(h.x, 0), ...look(h.model, h.icon), real('usca', h.scale),
+  ...(h.path ? [str('umdl', h.path)] : []), ...HERO_TIERS,
   str('upro', h.proper), int('upru', 1), str('uhab', h.abilities), int('umvs', Math.round(h.speed * 0.9)),
   str('ua1t', 'chaos'), int('ua1s', h.sides),
 ]
@@ -176,7 +180,7 @@ const bloodBuilding = (name, key, tip, trains, researches, needs, look) => [
 ]
 const bloodUnits = (...bases) => BLOOD_ORCS.filter((u) => bases.includes(u.base)).map((u) => u.id).join(',')
 const bloodBase = () => ({
-  'oBh1:ogre': bloodHall(0, 'Blood Hall', 'Main building. Trains workers and Builders, and takes gold and lumber.'),
+  'oBh1:ogre': bloodHall(0, 'Blood Hall', 'Main building. Trains workers, and takes gold and lumber.'),
   'oBh2:ostr': bloodHall(1, 'Blood Stronghold', 'Unlocks tier 2.'),
   'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3. Needs a Blood Altar.'),
   'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'R0BF,R0BH,Robf', '', ['undead\\SacrificialPit\\SacrificialPit', 'SacrificialPit', 1]),
@@ -194,11 +198,19 @@ const bloodBase = () => ({
 const OTHER_HALLS = [BLOOD_HALLS, ...races.RACES.map(races.hallIds)]
 const ORC_HALLS = Object.fromEntries(['ogre', 'ostr', 'ofrt'].map((id, n, all) =>
   [id, [...all.slice(n + 1), ...OTHER_HALLS.flatMap((halls) => halls.slice(n))].join(',')]))
+// The game counts heroes and hall tiers from fixed lists of its own units, so ours are added to them.
+// Without this it never counts a custom hero, and all three could be trained at tier 1.
+const CUSTOM_HEROES = [...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes)].map((h) => h.id)
+const HEROES = 'Hamg,Hblm,Hmkg,Hpal,Obla,Ofar,Oshd,Otch,Edem,Ekee,Emoo,Ewar,Ucrl,Udea,Udre,Ulic,Npbm,Nbrn,Nngs,Nplh,Nbst,Nalc,Ntin,Nfir'.split(',')
+const TIER_HALLS = [1, 2].map((n) => [['hkee', 'hcas'], ['ostr', 'ofrt'], ['etoa', 'etoe'], ['unp1', 'unp2'], ...OTHER_HALLS.map((h) => h.slice(1))]
+  .flatMap((halls) => halls.slice(n - 1)))
 const misc = [
   // Heroes reach level 100. Level 2 takes 200 experience and every level after it 300 more.
   '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=0', 'NeedHeroXPFormulaC=300',
   // No food cap (the script raises it further) and no upkeep.
   'FoodCeiling=999', 'UpkeepUsage=100000', 'UpkeepGoldTax=0', 'UpkeepLumberTax=0',
+  '[HERO]', `DependencyOr=${[...HEROES, ...CUSTOM_HEROES].join(',')}`,
+  '[TWN2]', `DependencyOr=${TIER_HALLS[0].join(',')}`, '[TWN3]', `DependencyOr=${TIER_HALLS[1].join(',')}`,
 ].join('\r\n') + '\r\n'
 
 // Later co-op waves. A slow, armored abomination that breaks walls and towers.
@@ -232,8 +244,9 @@ const camp = (tier, name, gold, lumber, requires, tip) => [
   str('utra', SENDS.slice(0, (tier + 1) * 3).map((_, i) => sendId(i)).join(',')), str('uupt', CAMPS[tier + 1] || ''),
 ]
 
-const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless })
+const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS })
 const defenses = towers.build({ str, int, real, unreal, label, button })
+const KING_SPELLS = ['AUcs', 'AUav', 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
 const units = {
   original: {
     hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra,hvlt')],
@@ -273,9 +286,10 @@ const units = {
     'oC01:obar': camp(0, 'Summoning House', 100, 50, '', 'Summons units that attack the enemy on their own. Every summon costs lumber and raises your income.'),
     'oC02:obar': camp(1, 'Summoning House II', 300, 150, 'TWN2', 'Unlocks tier 2 summons. Needs a tier 2 town hall.'),
     'oC03:obar': camp(2, 'Summoning House III', 700, 400, 'TWN3', 'Unlocks tier 3 summons. Needs a tier 3 town hall.'),
-    'n00K:nbal': [
-      str('unam', 'Enemy King'), int('uhpm', 6000), unreal('udef', 8), int('ua1b', 70),
-      real('usca', 1.6), str('uabi', 'ACce'),
+    // A real hero. 20 strength is worth 500 health and 20 damage, so he starts at 6000 and about 70.
+    'U00K:Ubal': [
+      str('unam', 'Enemy King'), str('upro', 'Enemy King'), int('upru', 1), int('uhpm', 5500), unreal('udef', 5), int('ua1b', 50),
+      int('ustr', 20), unreal('ustp', 3), int('uint', 40), str('uhab', KING_SPELLS.join(',')), str('uabi', 'ACce'),
     ],
   },
 }
@@ -412,6 +426,14 @@ const abilities = {
   original: { ...spells, ...Object.fromEntries(Object.entries(REPAIRS).map(([id, r]) => [id, repair(r)])) },
   custom: {
     ...defenses.abilities,
+    ...Object.fromEntries(towers.TOWERS.map((r) => [`${pagesId(r)}:Abrf`, [
+      str('anam', 'Build Pages'), str('ahky', 'T'), str('auhk', 'T'), str('areq', ''), int('abpx', 2), int('abpy', 2), int('aubx', 2), int('auby', 2),
+      str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'), str('auar', 'ReplaceableTextures\\CommandButtons\\BTNBasicStruct.blp'),
+      str('atp1', 'Defenses [|cffffcc00T|r]', 1), str('aub1', 'Changes the build menu to towers, walls, gates and the Summoning House.', 1),
+      str('aut1', 'Town Buildings [|cffffcc00T|r]', 1), str('auu1', "Changes the build menu back to your race's own buildings.", 1),
+      int('amcs', 0, 1), unreal('adur', 0, 1), unreal('ahdu', 0, 1), unreal('acdn', 0, 1),
+      data('string', 'Eme1', r.worker, 1, 1), str('Emeu', r.builder, 1),
+    ]])),
     'A0LK:ANcl': [
       str('anam', 'Lock or Unlock'), str('ahky', 'L'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 0), int('abpy', 2),
       str('aart', 'ReplaceableTextures\\CommandButtons\\BTNDefend.blp'),
@@ -453,9 +475,12 @@ const lua = [
   `SENDS = { ${SENDS.map((s, i) => `{ id = "${sendId(i)}", income = ${s.income}, lumber = ${s.lumber} }`).join(', ')} }`,
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
   `REPAIR = '${REPAIR}'`,
+  `KING_SPELLS = ${names(KING_SPELLS)}`,
   `REPAIRS = ${names(Object.keys(REPAIRS))}`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
-  `CUSTOM_HEROES = ${names([...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes)].map((h) => h.id))}`,
+  `CUSTOM_HEROES = ${names(CUSTOM_HEROES)}`,
+  `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES])}`,
+  `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
 ].join('\n') + '\n'
 
 // Item shops (Matt): every race's shop upgrades at a tier 2 and a tier 3 town hall, and each level adds items.
@@ -504,6 +529,13 @@ const BUILDINGS = [
   'etol', 'etoa', 'etoe', 'emow', 'edos', 'eaom', 'eate', 'eaow', 'eaoe', 'edob', 'etrp', 'eden', 'egol',
   'unpl', 'unp1', 'unp2', 'uzig', 'uzg1', 'uzg2', 'usep', 'ugrv', 'uaod', 'utod', 'uslh', 'ubon', 'usap', 'ugol', 'utom',
 ]
+// Both twins of every worker get the button that swaps them.
+for (const r of towers.TOWERS) {
+  const worker = Object.keys(units.custom).find((key) => key.startsWith(r.worker + ':'))
+  for (const mods of [worker ? units.custom[worker] : units.original[r.worker], units.custom[`${r.builder}:hpea`]])
+    mods.find((m) => m.id === 'uabi').value += ',' + pagesId(r)
+}
+
 const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]
 for (const id of BUILDINGS) units.original[id] = quick(units.original[id] || [])
 for (const id of Object.keys(units.custom)) if (BUILDINGS.includes(id.split(':')[1])) units.custom[id] = quick(units.custom[id])

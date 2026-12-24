@@ -36,7 +36,7 @@ const RACES = [
     heroes: [
       { id: 'O0NS', base: 'Ofar', name: 'Sea Witch', proper: 'Lady Serathis', key: 'S', model: UNITS + 'naga\\HeroNagaSeawitch\\HeroNagaSeawitch', icon: 'NagaSeaWitch', scale: 1, sound: 'SeaWitch',
         missile: 'NagaArrowMissile\\NagaArrowMissile', speed: 300, abilities: 'ANfl,ANfa,ANms,ANto', tip: 'Ranged caster. Forked Lightning, Frost Arrows, Mana Shield and Tornado.' },
-      { id: 'O0NC', base: 'Otch', name: 'Abyssal Champion', proper: 'Warlord Kazj', key: 'C', model: UNITS + 'naga\\NagaRoyalGuard\\NagaRoyalGuard', icon: 'NagaMyrmidonRoyalGuard', scale: 1.4, sound: 'NagaRoyalGuard',
+      { id: 'O0NC', base: 'Otch', name: 'Abyssal Champion', proper: 'Warlord Kazj', key: 'C', model: CREEP + 'SeaGiant\\SeaGiant', icon: 'SeaGiant', scale: 1.1, sound: 'SeaGiant',
         speed: 280, abilities: 'AOsh,AUts,AHad,AHav', tip: 'Melee tank. Shockwave, Spiked Carapace, Devotion Aura and Avatar.' },
       { id: 'O0NO', base: 'Ofar', name: 'Tide Oracle', proper: 'Oracle Nerissa', key: 'O', model: UNITS + 'Naga\\NagaSummoner\\NagaSummoner', icon: 'NagaSummoner', scale: 1.3, sound: 'NagaSiren',
         missile: 'NecromancerMissile\\NecromancerMissile', speed: 300, abilities: 'AOhw,AHwe,AHab,AEtq', tip: 'Support caster. Healing Wave, Water Elemental, Brilliance Aura and Tranquility.' },
@@ -64,13 +64,13 @@ const RACES = [
       { at: 'barracks', base: 'ntrh', name: 'Snapjaw Turtle', key: 'J', gold: 150, lumber: 50, food: 2, time: 22, hp: 320, armor: 2, plus: 34, sides: 8, attack: 'siege', range: 650, cooldown: 3.5, scale: 0.6, abilities: '', needs: 'TWN2', tip: 'Cheap siege. Strong against buildings.' },
       { at: 'lodge', base: 'nmrm', name: 'Murloc Nightcrawler', key: 'N', gold: 140, lumber: 20, food: 1, time: 14, hp: 350, armor: 1, plus: 12, sides: 4, speed: 290, abilities: 'ACvs,Ashm', tip: 'Poisoned melee attacks. Hides at night.' },
       { at: 'lodge', base: 'nmpg', name: 'Plaguebearer', key: 'P', gold: 130, lumber: 25, food: 1, time: 14, hp: 400, armor: 1, plus: 10, sides: 3, abilities: 'Aap3', tip: 'Melee fighter. Spreads disease once researched.' },
-      { at: 'lodge', base: 'nmsn', name: "Mur'gul Snarecaster", key: 'C', gold: 130, lumber: 25, food: 1, time: 16, hp: 280, armor: 0, plus: 10, sides: 4, attack: 'magic', abilities: 'ACsw,ACuf', tip: 'Caster. Slow and Unholy Frenzy.' },
+      { at: 'lodge', base: 'nmsn', name: "Mur'gul Snarecaster", model: CREEP + 'MurgulSlave\\MurgulSlave', icon: 'MurgalSlave', key: 'C', gold: 130, lumber: 25, food: 1, time: 16, hp: 280, armor: 0, plus: 10, sides: 4, attack: 'magic', abilities: 'ACsw,ACuf', tip: 'Caster. Slow and Unholy Frenzy.' },
       { at: 'elite', base: 'nmmu', name: 'Murloc Mutant', key: 'M', gold: 280, lumber: 70, food: 4, time: 32, hp: 1000, armor: 3, plus: 28, sides: 7, abilities: 'ACcr', tip: 'The one big murloc. Cripples enemies.' },
     ],
     heroes: [
-      { id: 'O0MC', base: 'Otch', name: 'Murloc Chieftain', proper: 'King Mrgl', key: 'C', model: UNITS + 'creeps\\MurlocMutant\\MurlocMutant', icon: 'MurlocMutant', scale: 2.1,
+      { id: 'O0MC', base: 'Otch', name: 'Murloc Chieftain', proper: 'King Mrgl', key: 'C', model: CREEP + 'MurgulTideWarrior\\MurgulTideWarrior', icon: 'MurgulTideWarrior', scale: 1.8,
         speed: 290, abilities: 'AHtb,AHtc,AOae,AOre', tip: 'Melee tank. Storm Bolt, Thunder Clap, Endurance Aura and Reincarnation.' },
-      { id: 'O0MN', base: 'Obla', name: 'Night Stalker', proper: 'Glrrk the Unseen', key: 'N', model: UNITS + 'creeps\\MurlocNightcrawler\\MurlocNightcrawler', icon: 'MurlocNightCrawler', scale: 1.9,
+      { id: 'O0MN', base: 'Obla', name: 'Night Stalker', proper: 'Glrrk the Unseen', key: 'N', model: CREEP + 'MurlocFlesheater\\MurlocFlesheater', icon: 'MurlocFlesheater', scale: 2.1,
         speed: 320, abilities: 'AOwk,AOmi,AEev,AUls', tip: 'Assassin. Wind Walk, Mirror Image, Evasion and Locust Swarm.' },
       { id: 'O0MS', base: 'Ofar', name: 'Tide Shaman', proper: 'Old Blrgl', key: 'S', model: CREEP + 'MurgulShadowCaster\\MurgulShadowCaster', icon: 'MurgulShadowCaster', scale: 1.5,
         missile: 'MurgulMagicMissile\\MurgulMagicMissile', speed: 300, abilities: 'AUfn,AOhx,AOsw,AOeq', tip: 'Caster. Frost Nova, Hex, Serpent Ward and Earthquake.' },
@@ -79,34 +79,34 @@ const RACES = [
   {
     name: 'Draenei', code: 'D', sound: 'Draenei',
     shop: ['Crystal Vault', OTHER + 'MagicVault\\MagicVault', 'MagicVault', 0.85],
-    farm: { name: 'Draenei Hut', gold: 100, lumber: 30, health: 700 },
+    farm: { name: 'Crystal Shrine', gold: 100, lumber: 30, health: 700 },
     weapons: ['Crystal Weapons', 'DraeneiWeaponUp'], armor: ['Crystal Plating', 'DraeneiArmorUp'],
     buildings: {
-      hall: [['Draenei Haven', 'Draenei Refuge', 'Draenei Citadel'], OTHER + 'ChieftainHut\\ChieftainHut', 'DranaiChiefHut', 1.5],
-      barracks: ['Draenei Barracks', OTHER + 'DraneiHut0\\DraneiHut0', 'DranaiHut', 1.2],
-      forge: ['Crystal Forge', OTHER + 'DraneiHut1\\DraneiHut1', 'DranaiHut', 0.8, [255, 170, 130]],
-      altar: ['Altar of Light', OTHER + 'ChieftainHut\\ChieftainHut', 'DranaiChiefHut', 0.95, [255, 240, 150]],
-      farm: ['Draenei Hut', OTHER + 'DraneiHut1\\DraneiHut1', 'DranaiHut', 0.75],
-      lodge: ["Seer's Den", OTHER + 'DraneiHut1\\DraneiHut1', 'DranaiHut', 1.2, [150, 190, 255]],
-      elite: ['Hall of Vindicators', OTHER + 'ChieftainHut\\ChieftainHut', 'DranaiChiefHut', 1.15, [210, 160, 255]],
+      hall: [['Draenei Haven', 'Draenei Refuge', 'Draenei Citadel'], OTHER + 'ArcaneObservatory\\ArcaneObservatory', 'ArcaneObservatory', 0.8],
+      barracks: ['Draenei Barracks', OTHER + 'MageTower\\MageTower', 'MageTower', 0.9],
+      forge: ['Crystal Forge', OTHER + 'PowerGenerator\\PowerGenerator', 'PowerGenerator', 1.2],
+      altar: ['Altar of Light', OTHER + 'Waygate\\Waygate', 'Waygate', 0.75],
+      farm: ['Crystal Shrine', 'buildings\\human\\ArcaneVault\\ArcaneVault', 'ArcaneVault', 0.6],
+      lodge: ["Seer's Den", 'buildings\\human\\ArcaneSanctum\\ArcaneSanctum', 'ArcaneSanctum', 1, [170, 200, 255]],
+      elite: ['Hall of Vindicators', 'buildings\\nightelf\\AltarOfElders\\AltarOfElders', 'AltarOfElders', 0.95, [210, 170, 255]],
     },
     research: { barracks: ['Robf'], lodge: [], elite: [] },
     units: [
       { at: 'barracks', base: 'ndrf', name: 'Draenei Guardian', key: 'G', gold: 165, lumber: 0, food: 2, time: 22, hp: 560, armor: 3, plus: 12, sides: 3, speed: 260, tip: 'Tough melee fighter.' },
       { at: 'barracks', base: 'ndrh', name: 'Draenei Harbinger', key: 'H', gold: 185, lumber: 20, food: 2, time: 24, hp: 380, armor: 1, plus: 16, sides: 5, speed: 260, abilities: '', tip: 'Ranged. Hits ground and air.' },
       { at: 'barracks', base: 'ncat', name: 'Draenei Demolisher', key: 'D', gold: 220, lumber: 50, food: 4, time: 40, hp: 450, armor: 2, plus: 71, sides: 18, attack: 'siege', speed: 220, abilities: 'Abof', extraUpgrades: 'Robf', needs: 'FORGE,TWN2', tip: 'Long range siege weapon.' },
-      { at: 'lodge', base: 'ndrm', name: 'Draenei Disciple', key: 'C', gold: 145, lumber: 20, food: 2, time: 26, hp: 340, armor: 0, plus: 9, sides: 3, attack: 'magic', speed: 260, abilities: 'Anh1', tip: 'Healer.' },
-      { at: 'lodge', base: 'ndrs', name: 'Draenei Seer', key: 'S', gold: 190, lumber: 40, food: 3, time: 30, hp: 450, armor: 1, plus: 14, sides: 5, attack: 'magic', speed: 260, abilities: 'Aslo,ACba', tip: 'Caster. Slow and Brilliance Aura.' },
-      { at: 'lodge', base: 'ndrt', name: 'Draenei Stalker', key: 'T', gold: 230, lumber: 40, food: 3, time: 28, hp: 520, armor: 1, plus: 23, sides: 6, speed: 300, abilities: 'ACev,Ashm', tip: 'Quick melee fighter. Dodges attacks and hides at night.' },
-      { at: 'elite', base: 'ndrn', name: 'Draenei Vindicator', key: 'V', gold: 330, lumber: 90, food: 4, time: 42, hp: 1200, armor: 6, plus: 27, sides: 6, speed: 260, tip: 'Very heavily armored melee fighter.' },
-      { at: 'elite', base: 'ndrd', name: 'Draenei Darkslayer', key: 'K', gold: 360, lumber: 100, food: 5, time: 42, hp: 950, armor: 3, plus: 36, sides: 6, speed: 300, abilities: 'ACim', tip: 'Elite melee fighter. Burns enemies around it.' },
+      { at: 'lodge', base: 'ndrm', name: 'Draenei Disciple', tint: [255, 235, 150], key: 'C', gold: 145, lumber: 20, food: 2, time: 26, hp: 340, armor: 0, plus: 9, sides: 3, attack: 'magic', speed: 260, abilities: 'Anh1', tip: 'Healer.' },
+      { at: 'lodge', base: 'ndrs', name: 'Draenei Seer', tint: [130, 170, 255], key: 'S', gold: 190, lumber: 40, food: 3, time: 30, hp: 450, armor: 1, plus: 14, sides: 5, attack: 'magic', speed: 260, abilities: 'Aslo,ACba', tip: 'Caster. Slow and Brilliance Aura.' },
+      { at: 'lodge', base: 'ndrt', name: 'Draenei Stalker', tint: [150, 200, 160], key: 'T', gold: 230, lumber: 40, food: 3, time: 28, hp: 520, armor: 1, plus: 23, sides: 6, speed: 300, abilities: 'ACev,Ashm', tip: 'Quick melee fighter. Dodges attacks and hides at night.' },
+      { at: 'elite', base: 'ndrn', name: 'Draenei Vindicator', model: UNITS + 'other\\Dranai\\Dranai', tint: [255, 215, 130], key: 'V', gold: 330, lumber: 90, food: 4, time: 42, hp: 1200, armor: 6, plus: 27, sides: 6, speed: 260, tip: 'Very heavily armored melee fighter.' },
+      { at: 'elite', base: 'ndrd', name: 'Draenei Darkslayer', model: UNITS + 'other\\Dranai\\Dranai', tint: [150, 110, 190], key: 'K', gold: 360, lumber: 100, food: 5, time: 42, hp: 950, armor: 3, plus: 36, sides: 6, speed: 300, abilities: 'ACim', tip: 'Elite melee fighter. Burns enemies around it.' },
     ],
     heroes: [
       { id: 'O0DE', base: 'Obla', name: 'Elder Sage', proper: 'Sage Oronaar', key: 'E', model: UNITS + 'other\\DranaiAkama\\DranaiAkama', icon: 'DranaiAkama', scale: 1.5, sound: 'Akama',
         speed: 320, abilities: 'AOcl,AEbl,AEsh,AOvd', tip: 'Fast fighter. Chain Lightning, Blink, Shadow Strike and Big Bad Voodoo.' },
       { id: 'O0DX', base: 'Otch', name: 'Exarch', proper: 'Exarch Maladaar', key: 'X', model: UNITS + 'other\\DranaiWhite\\DranaiWhite', icon: 'Dranai', scale: 1.5,
         speed: 270, abilities: 'AHhb,AHds,AHbh,AHre', tip: 'Holy melee tank. Holy Light, Divine Shield, Bash and Resurrection.' },
-      { id: 'O0DF', base: 'Ofar', name: 'Far Seer of Argus', proper: 'Seer Nobundis', key: 'F', model: UNITS + 'other\\DranaiMage\\DranaiMage', icon: 'DranaiMage', scale: 1.4,
+      { id: 'O0DF', base: 'Ofar', name: 'Far Seer of Argus', proper: 'Seer Nobundis', key: 'F', model: UNITS + 'demon\\EredarWarlockPurple\\EredarWarlockPurple', icon: 'EredarWarlockPurple', scale: 1.35,
         missile: 'FarseerMissile\\FarseerMissile', speed: 300, abilities: 'AEer,AHbn,AEah,AEsf', tip: 'Caster. Entangling Roots, Banish, Thorns Aura and Starfall.' },
     ],
   },
@@ -128,12 +128,12 @@ const RACES = [
     units: [
       { at: 'barracks', base: 'nfrp', name: 'Bamboo Guard', key: 'G', gold: 165, lumber: 0, food: 2, time: 21, hp: 540, armor: 2, plus: 13, sides: 3, scale: 0.95, tip: 'Sturdy melee fighter.' },
       { at: 'barracks', base: 'npn2', name: 'Keg Tosser', key: 'K', gold: 195, lumber: 25, food: 2, time: 24, hp: 400, armor: 0, plus: 16, sides: 5, attack: 'pierce', range: 500, cooldown: 1.6, speed: 270,
-        model: CREEP + 'PandarenBrewmaster\\PandarenBrewmaster', icon: 'PandarenBrewmaster', missile: 'BrewmasterMissile\\BrewmasterMissile', sound: 'PandarenBrewmaster', scale: 0.65, defense: 'medium', abilities: '', tip: 'Throws kegs. Hits ground and air.' },
+        model: CREEP + 'FurbolgPanda\\FurbolgPanda', icon: 'FurbolgPanda', missile: 'BrewmasterMissile\\BrewmasterMissile', sound: 'Furbolg', scale: 0.8, tint: [255, 195, 130], defense: 'medium', abilities: '', tip: 'Throws kegs. Hits ground and air.' },
       { at: 'barracks', base: 'ebal', name: 'Firework Cart', key: 'F', gold: 225, lumber: 60, food: 3, time: 40, hp: 340, armor: 1, plus: 46, sides: 12, missile: 'RocketMissile\\RocketMissile', abilities: '', needs: 'FORGE,TWN2', tip: 'Very long range siege weapon. Strong against buildings.' },
-      { at: 'lodge', base: 'npn2', name: 'Mistweaver', key: 'M', gold: 150, lumber: 25, food: 2, time: 26, hp: 360, armor: 0, plus: 9, sides: 3, attack: 'magic', speed: 270, scale: 0.65, defense: 'none', abilities: 'Anh1', tip: 'Healer. Hits ground and air.' },
+      { at: 'lodge', base: 'npn2', name: 'Mistweaver', key: 'M', gold: 150, lumber: 25, food: 2, time: 26, hp: 360, armor: 0, plus: 9, sides: 3, attack: 'magic', speed: 270, model: CREEP + 'FurbolgShaman\\FurbolgShaman', icon: 'FurbolgShaman', sound: 'Furbolg', scale: 0.8, defense: 'none', abilities: 'Anh1', tip: 'Healer. Hits ground and air.' },
       { at: 'lodge', base: 'npn2', name: 'Brewmaster Adept', key: 'B', gold: 190, lumber: 40, food: 3, time: 30, hp: 450, armor: 1, plus: 13, sides: 4, attack: 'magic', speed: 270,
-        model: CREEP + 'PandarenBrewmaster\\PandarenBrewmaster', icon: 'StrongDrink', missile: 'BrewmasterMissile\\BrewmasterMissile', sound: 'PandarenBrewmaster', scale: 0.75, tint: [150, 255, 180], defense: 'none', abilities: 'ACbl,ACif', tip: 'Caster. Strong brews: Bloodlust and Inner Fire.' },
-      { at: 'lodge', base: 'npn1', name: 'Ember Dancer', key: 'E', gold: 240, lumber: 45, food: 3, time: 30, hp: 620, armor: 1, plus: 21, sides: 6, scale: 0.7, abilities: 'Apig', tip: 'Melee fighter. Burns enemies around it.' },
+        model: CREEP + 'FurbolgPanda\\FurbolgPanda', icon: 'StrongDrink', missile: 'BrewmasterMissile\\BrewmasterMissile', sound: 'Furbolg', scale: 0.85, tint: [150, 255, 180], defense: 'none', abilities: 'ACbl,ACif', tip: 'Caster. Strong brews: Bloodlust and Inner Fire.' },
+      { at: 'lodge', base: 'npn1', name: 'Ember Dancer', key: 'E', gold: 240, lumber: 45, food: 3, time: 30, hp: 620, armor: 1, plus: 21, sides: 6, model: CREEP + 'FurbolgElder\\FurbolgElder', icon: 'FurbolgElder', sound: 'Furbolg', scale: 0.9, abilities: 'Apig', tip: 'Melee fighter. Burns enemies around it.' },
       { at: 'elite', base: 'npn3', name: 'Stone Guardian', key: 'S', gold: 370, lumber: 100, food: 5, time: 45, hp: 1350, armor: 5, plus: 29, sides: 7, scale: 0.9, abilities: 'ANta,ACpv', tip: 'Heavy tank. Taunts enemies and pounds the ground.' },
       { at: 'elite', base: 'ngdk', name: 'Jade Dragon', key: 'J', gold: 430, lumber: 130, food: 5, time: 48, hp: 900, armor: 2, plus: 36, sides: 8, speed: 320, scale: 0.9, targets: 'ground,structure,debris,air,item,ward', tip: 'Heavy flyer. Hits ground and air.' },
     ],
@@ -158,7 +158,7 @@ const PARTS = {
   lodge: ['osld', 'sl', 'S', 1, 1, 'TWN2'], elite: ['otto', 'to', 'T', 2, 1, 'TWN3,FORGE'],
 }
 
-function build({ str, int, real, unreal, label, button, hall, worker, farm, endless }) {
+function build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS }) {
   const units = {}, upgrades = {}, farms = []
   const skin = ([, model, art, scale, tint = [255, 255, 255]]) => [
     str('umdl', model), str('uico', icon(art)), real('usca', scale), str('uani', ''), str('ushb', ''),
@@ -171,7 +171,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
       const [names, model, art, scale] = b.hall
       units[`${halls[n]}:${base}`] = [
         ...hall('Abdl,Argl', [], workerId(r)), ...label(n ? 'Upgrade to' : 'Build', names[n], n ? 'U' : 'G',
-          ['Main building. Trains workers and Builders, and takes gold and lumber.', 'Unlocks tier 2.', `Unlocks tier 3. Needs the ${b.altar[0]}.`][n]),
+          ['Main building. Trains workers, and takes gold and lumber.', 'Unlocks tier 2.', `Unlocks tier 3. Needs the ${b.altar[0]}.`][n]),
         ...(n ? [] : button(0, 0)), ...skin([, model, art, scale * (1 + n * 0.06)]), str('upgr', ''),
         str('uupt', halls[n + 1] || ''), str('udep', halls.slice(n + 1).join(',')), str('ureq', n === 2 ? altar : ''),
       ]
@@ -221,7 +221,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
     r.heroes.forEach((h, x) => {
       units[`${h.id}:${h.base}`] = [
         ...label('Summon', h.name, h.key, h.tip), ...button(x, 0), str('umdl', h.model), str('uico', icon(h.icon)), real('usca', h.scale),
-        str('upro', h.proper), int('upru', 1), str('uhab', h.abilities), int('umvs', h.speed), str('usnd', h.sound || r.sound),
+        str('upro', h.proper), int('upru', 1), ...HERO_TIERS, str('uhab', h.abilities), int('umvs', h.speed), str('usnd', h.sound || r.sound),
         ...(h.missile ? [str('ua1m', `Abilities\\Weapons\\${h.missile}.mdl`)] : []),
       ]
     })

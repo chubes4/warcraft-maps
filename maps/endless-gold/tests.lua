@@ -58,15 +58,14 @@ local function razeBase(id)
 end
 
 return {
-  ["every race starts with a hall, 5 workers and the right resources"] = function()
+  ["every race starts with a hall, 6 workers and the right resources"] = function()
     for i, r in ipairs(RACES) do
       restart()
       local other = RACES[i % #RACES + 1]
       start(2, "Co-op against waves", { r.name, other.name })
       for id, want in pairs({ [0] = r, [1] = other }) do
-        assert(count(id, want.hall) == 1 and count(id, want.worker) == 5, want.name .. " start")
+        assert(count(id, want.hall) == 1 and count(id, want.worker) == 6, want.name .. " start")
         assert(state(id, PLAYER_STATE_FOOD_CAP_CEILING) == 100000, "no food cap")
-        assert(count(id, want.builder) == 1, "one free Builder")
         assert(state(id, PLAYER_STATE_RESOURCE_GOLD) == 2500, "gold")
         assert(state(id, PLAYER_STATE_RESOURCE_LUMBER) == 500, "lumber")
         for _, hero in ipairs(CUSTOM_HEROES) do assert(techMax[id .. hero] == 1, "one of each custom hero") end
@@ -83,14 +82,27 @@ return {
     advance(2); assert(wave == 2, "wave 2 at 4:00")
     advance(60 * 40); assert(wave == 42, "still going at wave 42, got " .. wave)
     assert(#attackers <= MAX_WAVE_UNITS, "unit cap")
-    assert(king.maxLife == math.floor(6000 * 1.05 ^ 42), "king grows")
+    local grown = 6000 * 1.05 ^ 42
+    assert(king.level == 43 and king.maxLife == math.floor(grown + 42 * 3 * 25), "king grows and levels")
+    for _, spell in ipairs(KING_SPELLS) do assert(king.skills[spell] >= 10, "king learns " .. spell) end
     local towers, keep = 0, 0
     for _, u in ipairs(owned(2)) do
-      if u.type == "uzg1" then towers = towers + 1; assert(u.maxLife == king.maxLife // 60, "towers grow too") end
+      if u.type == "uzg1" then towers = towers + 1; assert(u.maxLife == math.floor(100 * 1.05 ^ 42), "towers grow too") end
       if u.type == "unp2" then keep = keep + 1 end
     end
     assert(towers == 8 and keep == 1 and #guards == 13, "full fortress")
     assert(not next(results), "endless")
+  end,
+
+  ["one hero per town hall tier"] = function()
+    start(2, "Co-op against waves", { "Draenei", "Human" })
+    local altar = startTraining(0, "O0DE"); advance(1); assert(not altar.lastOrder, "first hero")
+    altar = startTraining(0, "O0DX"); advance(1); assert(altar.lastOrder == 851976, "second is cancelled at tier 1")
+    techCount["0oDh2"] = 1
+    altar = startTraining(0, "O0DX"); advance(1); assert(altar.lastOrder == 851976, "three counted at tier 2")
+    techCount["0oDh3"] = 1
+    altar = startTraining(0, "hfoo"); advance(1); assert(not altar.lastOrder, "other units are left alone")
+    techCount = {}
   end,
 
   ["co-op is won by killing the king"] = function()
@@ -182,7 +194,7 @@ return {
     start(2, "Co-op against waves", { "Blood Orc", "Human" })
     local u = build(0, "hGV1", 5000, 5000)
     local gate = gates[1]
-    assert(gate.door.type == "B1GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
+    advance(1); assert(gate.door.type == "B1GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
     local friend = CreateUnit(Player(1), "hfoo", 5000, 5100, 0.0)
     local flyer = CreateUnit(Player(2), "ugar", 5000, 5100, 0.0)
     advance(1); assert(gate.door.open, "ignores friends and flyers")

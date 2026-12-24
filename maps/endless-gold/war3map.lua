@@ -18,15 +18,15 @@ WAVE_INCOME = 10 -- income grows this much each round
 GATE_ALARM = 700.0 -- gates close when a ground enemy is this near
 
 RACES = {
-  { name = "Human", key = "H", hall = "htow", worker = "hpea", builder = "h00B" },
-  { name = "Orc", key = "O", hall = "ogre", worker = "opeo", builder = "h0OB" },
-  { name = "Night Elf", key = "N", hall = "etol", worker = "ewsp", builder = "h0EB" },
-  { name = "Undead", key = "U", hall = "unpl", worker = "uaco", builder = "h0UB", blight = true },
-  { name = "Blood Orc", key = "B", hall = "oBh1", worker = "oB00", builder = "h0BB" },
-  { name = "Naga", key = "A", hall = "oNh1", worker = "oN00", builder = "h0NB" },
-  { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00", builder = "h0MB" },
-  { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00", builder = "h0DB" },
-  { name = "Pandaren", key = "P", hall = "oPh1", worker = "oP00", builder = "h0PB" },
+  { name = "Human", key = "H", hall = "htow", worker = "hpea" },
+  { name = "Orc", key = "O", hall = "ogre", worker = "opeo" },
+  { name = "Night Elf", key = "N", hall = "etol", worker = "ewsp" },
+  { name = "Undead", key = "U", hall = "unpl", worker = "uaco", blight = true },
+  { name = "Blood Orc", key = "B", hall = "oBh1", worker = "oB00" },
+  { name = "Naga", key = "A", hall = "oNh1", worker = "oN00" },
+  { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00" },
+  { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00" },
+  { name = "Pandaren", key = "P", hall = "oPh1", worker = "oP00" },
 }
 
 mode = nil
@@ -41,6 +41,7 @@ sends = {} -- Summoning House units by type
 queued = {} -- unit types each player has summoned for the next round
 bounty = {} -- gold for killing a unit
 king = nil
+kingCasts = 0
 guards = {}
 fort = {} -- the king, his towers and his guards
 gates = {}
@@ -199,7 +200,7 @@ function createBase(id)
   mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
   CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)
   for i = 1, 6 do
-    CreateUnit(p, FourCC(i <= 5 and r.worker or r.builder), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
+    CreateUnit(p, FourCC(r.worker), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
   end
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, START_LUMBER)
@@ -225,7 +226,8 @@ function onUpgraded()
   for _, gate in ipairs(gates) do
     if gate.unit == u then
       RemoveDestructable(gate.door)
-      gate.door = hangDoor(u, shape, gate.open)
+      gate.door = hangDoor(u, shape)
+      gate.open = false
     end
   end
 end
@@ -256,25 +258,29 @@ function blockDoorway(gate, blocked)
 end
 
 -- The building takes the hits. The gate on top of it is what players see open and close.
-function hangDoor(u, shape, open)
+-- A door told to open in the moment it is made can play the wrong animation, so it starts
+-- shut and the next moveGates opens it.
+function hangDoor(u, shape)
   local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.4, 0)
   SetDestructableInvulnerable(door, true)
-  if open then ModifyGateBJ(bj_GATEOPERATION_OPEN, door) end
   return door
 end
 
 function addGate(u, shape)
   SetUnitVertexColor(u, 255, 255, 255, 0)
-  gates[#gates + 1] = { unit = u, door = hangDoor(u, shape, true), open = true, locked = false, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
+  gates[#gates + 1] = { unit = u, door = hangDoor(u, shape), open = false, locked = false, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
 end
 
-function enemyNear(u, range)
-  local g, found = CreateGroup(), false
+function enemyNear(u, range) return nearestAttacker(u, range) ~= nil end
+
+-- Any living ground enemy in range that is not a building.
+function nearestAttacker(u, range)
+  local g, found = CreateGroup(), nil
   GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), range, nil)
   local other = FirstOfGroup(g)
   while other and not found do
-    found = isAlive(other) and IsUnitEnemy(other, GetOwningPlayer(u))
-      and not IsUnitType(other, UNIT_TYPE_FLYING) and not IsUnitType(other, UNIT_TYPE_STRUCTURE)
+    if isAlive(other) and IsUnitEnemy(other, GetOwningPlayer(u))
+      and not IsUnitType(other, UNIT_TYPE_FLYING) and not IsUnitType(other, UNIT_TYPE_STRUCTURE) then found = other end
     GroupRemoveUnit(g, other)
     other = FirstOfGroup(g)
   end
@@ -287,6 +293,7 @@ function moveGates()
   for _, gate in ipairs(gates) do
     if isAlive(gate.unit) then
       living[#living + 1] = gate
+      SetUnitVertexColor(gate.unit, 255, 255, 255, 0) -- the game can reset this after building or upgrading
       local open = not gate.locked and not enemyNear(gate.unit, GATE_ALARM)
       if open ~= gate.open then
         gate.open = open
@@ -351,6 +358,31 @@ function updateRepair()
   end
 end
 
+-- One hero per town hall tier. The object data asks for this too. This is the safety net.
+function heroLimit(id)
+  local tier = 1
+  for n, halls in ipairs(TIER_HALLS) do
+    for _, hall in ipairs(halls) do
+      if GetPlayerTechCount(Player(id), FourCC(hall), true) > 0 then tier = n + 1 end
+    end
+  end
+  return tier
+end
+
+function limitHeroes(id)
+  local isHero, heroes = false, 0
+  for _, hero in ipairs(ALL_HEROES) do
+    if GetTrainedUnitType() == FourCC(hero) then isHero = true end
+    heroes = heroes + GetPlayerTechCount(Player(id), FourCC(hero), false)
+  end
+  if not isHero or heroes <= heroLimit(id) then return end
+  local altar = GetTriggerUnit()
+  after(0.0, function()
+    IssueImmediateOrderById(altar, 851976) -- cancel, with a refund
+    tell(id, "Your next hero needs a tier " .. heroes .. " town hall.")
+  end)
+end
+
 function startBuildings()
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
@@ -365,6 +397,11 @@ function startBuildings()
     TriggerAddAction(built, safe(onBuilt))
     TriggerRegisterPlayerUnitEvent(cast, Player(id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
     TriggerAddAction(cast, safe(onLock))
+  end
+  for _, id in ipairs(playing()) do
+    local training = CreateTrigger()
+    TriggerRegisterPlayerUnitEvent(training, Player(id), EVENT_PLAYER_UNIT_TRAIN_START, nil)
+    TriggerAddAction(training, safe(function() limitHeroes(id) end))
   end
   every(0.5, moveGates)
   every(2.0, updateRepair)
@@ -393,7 +430,7 @@ FORT_GUARDS = { "uabo", "uabo", "uabo", "unec", "unec", "uabo", "ucry", "ucry", 
 -- Remembers a unit's own health and damage, so it can grow from them every round.
 function addToFort(type, x, y, gold)
   local u = CreateUnit(Player(2), FourCC(type), x, y, 270.0)
-  local part = { unit = u, health = BlzGetUnitMaxHP(u), damage = BlzGetUnitBaseDamage(u, 0) }
+  local part = { unit = u, strength = IsUnitType(u, UNIT_TYPE_HERO) and GetHeroStr(u, false) or nil, health = BlzGetUnitMaxHP(u), damage = BlzGetUnitBaseDamage(u, 0) }
   fort[#fort + 1] = part
   bounty[u] = gold
   growPart(part)
@@ -412,8 +449,10 @@ end
 
 function createKing()
   local x, y = KING_SPOT[1], KING_SPOT[2]
-  king = addToFort("n00K", x, y, nil)
+  king = addToFort("U00K", x, y, nil)
   guards = { { unit = king, x = x, y = y } }
+  levelKing()
+  every(5.0, kingCast)
   addToFort("unp2", x + 512.0, y + 512.0, 150)
   SetBlight(Player(2), x, y, 1280.0, true)
   for n = 1, 4 do addTower(n) end
@@ -454,7 +493,9 @@ end
 function growPart(part)
   local u = part.unit
   local gained = BlzGetUnitMaxHP(u)
-  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * 1.05 ^ wave, 1000000000.0)))
+  -- A hero gets 25 health per strength from the game, which setting the total would undo.
+  local levels = part.strength and (GetHeroStr(u, false) - part.strength) * 25 or 0
+  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * 1.05 ^ wave + levels, 1000000000.0)))
   gained = BlzGetUnitMaxHP(u) - gained
   SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_LIFE) + gained)
   if part.damage > 0 then
@@ -462,7 +503,44 @@ function growPart(part)
   end
 end
 
+-- The king is a hero: at least level 1 plus the round, more if he earns it by killing.
+function levelKing()
+  if not isAlive(king) then return end
+  local level = math.min(1 + wave, 100)
+  if GetHeroLevel(king) < level then SetHeroLevel(king, level, wave > 0) end
+  -- One point at a time into his weakest spell that can be learned at this level.
+  local learned = true
+  while learned and GetHeroSkillPoints(king) > 0 do
+    local points, order = GetHeroSkillPoints(king), {}
+    for i, spell in ipairs(KING_SPELLS) do
+      order[i] = { id = FourCC(spell), rank = GetUnitAbilityLevel(king, FourCC(spell)) * 10 + i }
+    end
+    table.sort(order, function(a, b) return a.rank < b.rank end)
+    learned = false
+    for _, spell in ipairs(order) do
+      if not learned then
+        SelectHeroSkill(king, spell.id)
+        learned = GetHeroSkillPoints(king) < points
+      end
+    end
+  end
+end
+
+-- He throws Carrion Swarm at attackers near him, and an Inferno every fourth time.
+function kingCast()
+  if gameOver or not isAlive(king) then return end
+  levelKing()
+  local target = nearestAttacker(king, 700.0)
+  if not target then return end
+  kingCasts = kingCasts + 1
+  local spell = kingCasts % 4 == 0 and "inferno" or "carrionswarm"
+  if not IssuePointOrder(king, spell, GetUnitX(target), GetUnitY(target)) and spell == "inferno" then
+    IssuePointOrder(king, "carrionswarm", GetUnitX(target), GetUnitY(target))
+  end
+end
+
 function growFort()
+  levelKing()
   local living = {}
   for _, part in ipairs(fort) do
     if isAlive(part.unit) then

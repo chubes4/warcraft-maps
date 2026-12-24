@@ -53,7 +53,7 @@ function impl.GetPlayerStructureCount(p)
 end
 
 function impl.CreateUnit(p, t, x, y)
-  local hp = t == "n00K" and 6000 or 100
+  local hp = t == "U00K" and 6000 or 100
   local u = { owner = p, type = t, x = x, y = y, life = hp, maxLife = hp, damage = { [0] = 10, [1] = 0 }, order = 0 }
   units[#units + 1] = u
   return u
@@ -94,7 +94,16 @@ function impl.GetUnitCurrentOrder(u) return u.order end
 function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"); u.order = 1; return true end
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true }
+HEROES = { Obla = true, Ofar = true, U00K = true }
+function impl.GetHeroLevel(u) return u.level or 1 end
+function impl.SetHeroLevel(u, n) u.points = (u.points or 1) + n - (u.level or 1); u.level = n end
+function impl.GetHeroStr(u) return 20 + 3 * ((u.level or 1) - 1) end
+function impl.GetHeroSkillPoints(u) return u.points or 1 end
+function impl.SelectHeroSkill(u, s) u.skills = u.skills or {}; u.skills[s] = (u.skills[s] or 0) + 1; u.points = (u.points or 1) - 1 end
+function impl.GetTrainedUnitType() return trainedType end
+function impl.IssueImmediateOrderById(u, id) u.lastOrder = id; return true end
+function startTraining(id, type) trainedType = type; techCount[id .. type] = (techCount[id .. type] or 0) + 1
+  dying = CreateUnit(Player(id), "halt", 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_START]); return dying end
 function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 
@@ -109,7 +118,7 @@ function impl.DestructableRestoreLife(d, v) d.life = v end
 techCount = {}
 function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 end
 REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", h0OB = "Ahrp", h0EB = "Ahrp", h0UB = "Ahrp", h0BB = "Ahrp", h0NB = "Ahrp", h0MB = "Ahrp", h0DB = "Ahrp", h0PB = "Ahrp", oP00 = "Arep", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
-function impl.GetUnitAbilityLevel(u, a) return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
+function impl.GetUnitAbilityLevel(u, a) if u.skills then return u.skills[a] or 0 end return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
 function impl.SetUnitAbilityLevel(u, a, n) u.levels = u.levels or {}; u.levels[a] = n; return n end
 function impl.CreateGroup() return {} end
 function impl.GroupEnumUnitsInRange(g, x, y, r)

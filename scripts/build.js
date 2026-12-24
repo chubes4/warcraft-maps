@@ -199,9 +199,8 @@ if (objects) {
   files['war3map.w3u'] = ObjectsTranslator.jsonToWar('units', objects.units).buffer
   files['war3map.w3q'] = ObjectsTranslator.jsonToWar('upgrades', objects.upgrades).buffer
   if (objects.destructables) {
-    // The library sorts most fields into a second "skin" file. The format is the same and one file is enough.
-    const built = ObjectsTranslator.jsonToWar('destructables', objects.destructables)
-    files['war3map.w3b'] = built.bufferSkin || built.buffer
+    // The library would sort these fields into two files. The unit format is the same and keeps them in one.
+    files['war3map.w3b'] = ObjectsTranslator.jsonToWar('units', objects.destructables).buffer
   }
   Object.assign(files, objects.imports)
   if (objects.misc) files['war3mapMisc.txt'] = Buffer.from(objects.misc)
