@@ -40,7 +40,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-  seats, posts, nextRoad = {}, {}, {}
+  seats, posts, nextRoad, spawnMarks = {}, {}, {}, {}
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
 end
 
@@ -98,10 +98,10 @@ return {
     for _, spell in ipairs(KING_SPELLS) do assert(king.skills[spell] >= 10, "king learns " .. spell) end
     local towers, keep = 0, 0
     for _, u in ipairs(owned(FOE)) do
-      if u.type == "uzg1" then towers = towers + 1; assert(u.maxLife == math.floor(100 * 1.05 ^ 42), "towers grow too") end
-      if u.type == "unp2" then keep = keep + 1 end
+      if u.type == "n0CT" then towers = towers + 1; assert(u.maxLife == math.floor(100 * 1.05 ^ 42), "towers grow too") end
+      if u.type == "n0CK" then keep = keep + 1 end
     end
-    assert(towers == 8 and keep == 1 and #guards == 13, "full fortress")
+    assert(towers == 16 and keep == 1 and #guards == 17, "full fortress")
     assert(not next(results), "endless")
   end,
 
@@ -466,6 +466,18 @@ return {
       assert((a[1][1] ~= b[1][1] or a[1][2] ~= b[1][2]) == (base.ways > 1), "their own entrance in " .. base.name)
       razeBase(1); train(0, "hfoo"); assert(#spots(0) == 3, "both entrances once the ally is out")
     end
+  end,
+
+  ["spawn points are marked, and change when an ally is out"] = function()
+    local function marks() local n = 0; for _ in pairs(spawnMarks) do n = n + 1 end; return n end
+    start(1, "Co-op against waves", { "Human" }, { 2 }); assert(marks() == 2, "alone, both entrances")
+    restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 2, 2 })
+    assert(marks() == 2); local text = {}
+    for _, m in pairs(spawnMarks) do text[#text + 1] = m.text end
+    assert(text[1] ~= text[2], "one each")
+    razeBase(1); advance(2.1); assert(marks() == 2)
+    for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)), "both are yours now") end
+    restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 1, 1 }); assert(marks() == 1, "one entrance, one mark for both")
   end,
 
   ["armies have a limit and the rest wait"] = function()

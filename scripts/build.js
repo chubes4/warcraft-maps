@@ -34,9 +34,9 @@ function groundTile(p) {
   return (p.x * 7 + p.y * 13) % 11 === 0 ? 2 : 4 // grassy dirt patches on grass
 }
 
-// Ledges are one cliff level up. p is a map point, counted from the bottom left.
-const isRaised = (p) => Boolean(layout) && layout.raised(p.x - SIZE / 2, p.y - SIZE / 2)
-const nearCliff = (p) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => isRaised({ x: p.x + i, y: p.y + j })))
+// Ledges are one cliff level up, the enemy fortress up to two. p is a map point, counted from the bottom left.
+const heightOf = (p) => (layout ? layout.height(p.x - SIZE / 2, p.y - SIZE / 2) : 0)
+const nearCliff = (p) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => heightOf({ x: p.x + i, y: p.y + j }) > 0))
 // Cliffs and the sides of ramps cannot be walked on. Platform tops and ramps can.
 const isLedge = (tx, ty) => {
   const tile = layout && layout.grid.get((tx - SIZE / 2) + ',' + (ty - SIZE / 2))
@@ -59,7 +59,7 @@ function terrain() {
     flags: points.map((p) => (onRamp(p) ? RAMP : 0)),
     groundTexture: points.map(groundTile),
     groundVariation: fill(0), cliffVariation: fill(0), cliffTexture: points.map((p) => (nearCliff(p) || onRamp(p) ? layout.cliffAt(p.x - SIZE / 2, p.y - SIZE / 2) << 4 : 0xf0)),
-    layerHeight: points.map((p) => (isRaised(p) ? 3 : 2)),
+    layerHeight: points.map((p) => 2 + heightOf(p)),
   }).buffer)
 }
 

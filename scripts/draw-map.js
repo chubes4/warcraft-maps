@@ -10,7 +10,7 @@ const text = (x, y, size, c, t) => out.push('<text x="' + X(x) + '" y="' + Y(y) 
 const dot = (x, y, r, c) => out.push('<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="' + r + '" fill="' + c + '" stroke="#000" stroke-width="2"/>')
 const colorAt = (x, y) => {
   const cell = l.grid.get(x + ',' + y)
-  return cell === 'T' ? '#182c18' : cell === '#' || cell === 'x' ? '#5c5650' : cell === '^' ? '#d9b777' : cell === 'R' || cell === 'r' ? '#fff1c9' : 'rgb(' + COLORS[l.GROUND[l.groundAt(x, y)]].join() + ')'
+  return cell === 'T' ? '#182c18' : cell === '#' || cell === 'x' ? (l.height(x, y) > 1 ? '#2a2624' : '#5c5650') : cell === '^' ? (l.height(x, y) > 1 ? '#a33' : l.regionAt(x, y).tree === 'ITtw' && l.height(x, y) && x > 70 && y > 70 ? '#754' : '#d9b777') : cell === 'R' || cell === 'r' ? '#fff1c9' : 'rgb(' + COLORS[l.GROUND[l.groundAt(x, y)]].join() + ')'
 }
 for (let y = -H; y < H; y++) for (let x = -H; x < H;) {
   const c = colorAt(x, y), from = x
@@ -27,8 +27,8 @@ for (const b of l.BASES) {
 }
 const [kx, ky] = l.middle(l.KING)
 dot(kx, ky, 18, '#ff2b2b'); text(kx, ky + 4, 28, '#ff7a7a', 'Enemy King')
-dot(l.CENTER_TILE[0], l.CENTER_TILE[1], 16, '#c44dff'); text(l.CENTER_TILE[0], l.CENTER_TILE[1] + 3, 26, '#e3b3ff', 'Enemy spawn')
-const legend = [['#3d8bff', 'Town hall'], ['#ffd21f', 'Gold mine'], ['#ff2b2b', 'King'], ['#c44dff', 'Center spawn'], ['#182c18', 'Trees'], ['#5c5650', 'Ledges'], ['#d9b777', 'Platforms']]
+dot(l.CENTER_TILE[0], l.CENTER_TILE[1], 16, '#c44dff'); text(l.CENTER_TILE[0], l.CENTER_TILE[1] + 3, 26, '#e3b3ff', 'Legendary Shop')
+const legend = [['#3d8bff', 'Town hall'], ['#ffd21f', 'Gold mine'], ['#ff2b2b', 'King'], ['#c44dff', 'Legendary Shop'], ['#182c18', 'Trees'], ['#5c5650', 'Ledges'], ['#d9b777', 'Platforms']]
 out.push('<rect y="' + W + '" width="' + W + '" height="60" fill="#111"/>')
 legend.forEach(([c, t], i) => out.push('<circle cx="' + (40 + i * 180) + '" cy="' + (W + 30) + '" r="11" fill="' + c + '" stroke="#888"/><text x="' + (58 + i * 180) + '" y="' + (W + 38) + '" font-size="22" fill="#fff">' + t + '</text>'))
 out.push('<text x="' + (W - 20) + '" y="' + (W + 38) + '" font-size="22" fill="#fff" text-anchor="end">Blue name: bigger base. Any base fits 2 in co-op.</text>')

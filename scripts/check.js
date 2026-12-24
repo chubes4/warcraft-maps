@@ -33,7 +33,7 @@ assert.equal(terrain.readInt32LE(4), 11)
 assert.equal(terrain.length, sizeAt + 16 + (width + 1) * (height + 1) * 7)
 for (let i = sizeAt + 16; i < terrain.length; i += 7) {
   assert((terrain[i + 4] & 15) < tiles && [0, 16].includes(terrain[i + 4] & 0xf0), 'ground tile')
-  assert([2, 3].includes(terrain[i + 6] & 15), 'cliff level')
+  assert([2, 3, 4].includes(terrain[i + 6] & 15), 'cliff level')
 }
 // Files the World Editor always writes. A build without them came with a crash in the map list (cause not proven).
 for (const name of ['conversation.json', 'war3map.wts', 'war3map.mmp', 'war3map.w3c', 'war3map.w3r']) file(name)

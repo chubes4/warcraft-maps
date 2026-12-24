@@ -37,13 +37,15 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Everyone picks their own base. Picking one that an ally has puts you in it with them (Chubes), at most two players per base (Matt), in all 18 bases. Each has their own hall, mine, workers, resources and race. The list shows who is where. Idle players get an empty base.
 - With more than two players the fortress has more health: x1.5 with 3, x4 with 8 (proposed). At most 200 creeps at once, shared evenly, never more than 100 per player.
 - Endless until the enemy king dies. Lost when all players' buildings are gone; walls and gates do not count.
-- King's fortress: a Necropolis that shoots, four towers and three guards. One more tower at rounds 5, 10, 15 and 20 (eight in all), one more guard every third round up to twelve. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. King, towers and guards gain 5% health and 3% damage per round, compounding, without end. (numbers proposed)
+- King's fortress (Chubes: raised, beefy and threatening): a rampart two tiers high around a terrace one tier up, with the king's keep two tiers up in the middle. Two gatehouses with ramps, south and west. The ramps of the keep are out of line with them, so attackers cross the terrace under fire. Obelisks, torches and dead bodies.
+- (numbers proposed) A Black Citadel with 8,000 health that shoots, eight Citadel Towers and six guards from the start. One more tower every fifth round up to sixteen, one more guard every third round up to sixteen, among them Infernals and Frost Wyrms. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. All gain 5% health and 3% damage per round, compounding, without end.
 ### Versus
 - Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line.
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Armies
 - Every unit a player trains, apart from workers and heroes, marches on the enemy by itself and cannot be controlled (Chubes). There is no Summoning House.
 - They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). In a base with one entrance everything uses that one.
+- Every spawn point has a circle and a name (Chubes): player color for armies, red text for creeps.
 - In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
 - (proposed) Units trained before round 1 wait for it. Each adds 5% of its price to the income per minute, and pays its killer a tenth of its price on top of the creep gold. They get their player's research, and use no food once they march. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
 ### Legendary Shop

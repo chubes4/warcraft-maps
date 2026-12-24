@@ -44,6 +44,7 @@ wave = 0
 attackers = {}
 chooser = nil -- who picks the mode
 nextRoad = {} -- which entrance each player's last attacker was sent to
+spawnMarks = {} -- circles and names where armies appear
 armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
 queued = {} -- units each player has trained that still wait for round 1 or for room
@@ -455,12 +456,50 @@ end
 
 -- Co-op
 
--- The fortress. Two towers flank each entrance from the start. The rest rise every five rounds.
+-- The fortress. Spots are counted from the king, in the middle of the keep. Eight towers stand from the
+-- start: two at each gatehouse, three on the keep, and one on the terrace between the gates. Then one more every five rounds.
 FORT_TOWERS = {
-  { -576.0, -896.0 }, { 576.0, -896.0 }, { -896.0, 576.0 }, { -896.0, -576.0 },
-  { -128.0, 832.0 }, { 832.0, -128.0 }, { 448.0, -448.0 }, { -448.0, 448.0 },
+  { 256.0, -2496.0 }, { 1280.0, -2496.0 }, { -2496.0, 256.0 }, { -2496.0, 1280.0 },
+  { -704.0, -704.0 }, { 704.0, -704.0 }, { -704.0, 704.0 }, { -1664.0, -1664.0 },
+  { -448.0, -1856.0 }, { -1856.0, -448.0 }, { 1664.0, -1664.0 }, { -1664.0, 1664.0 },
+  { 1856.0, 0.0 }, { 0.0, 1856.0 }, { 1664.0, 1664.0 }, { 1856.0, 896.0 },
 }
-FORT_GUARDS = { "uabo", "uabo", "uabo", "unec", "unec", "uabo", "ucry", "ucry", "uabo", "ninf", "ninf", "ninf" }
+-- Six guards from the start, one more every third round: type and post.
+FORT_GUARDS = {
+  { "uabo", 640.0, -2176.0 }, { "uabo", 896.0, -2176.0 }, { "uabo", -2176.0, 640.0 }, { "uabo", -2176.0, 896.0 },
+  { "nbal", -128.0, -832.0 }, { "nbal", -832.0, -128.0 },
+  { "unec", 768.0, -1920.0 }, { "unec", -1920.0, 768.0 }, { "ninf", 0.0, -1536.0 }, { "ninf", -1536.0, 0.0 },
+  { "ucry", 512.0, -2048.0 }, { "ucry", -2048.0, 512.0 }, { "ufro", -256.0, -384.0 }, { "ninf", 256.0, -320.0 }, { "ninf", -320.0, 256.0 }, { "ufro", -384.0, 384.0 },
+}
+
+-- Obelisks along the rampart, torches at the ramps and what is left of earlier visitors.
+function decorateFort()
+  local function put(model, x, y, scale)
+    BlzSetSpecialEffectScale(AddSpecialEffect(model, KING_SPOT[1] + x, KING_SPOT[2] + y), scale)
+  end
+  local props = "Doodads\\Icecrown\\Props\\"
+  for i = -2, 2 do
+    local along = i * 960.0
+    put(props .. "IceCrownObelisk\\IceCrownObelisk" .. i % 3 .. ".mdl", along, 2496.0, 1.6)
+    put(props .. "IceCrownObelisk\\IceCrownObelisk" .. (i + 1) % 3 .. ".mdl", 2496.0, along, 1.6)
+  end
+  for _, along in ipairs({ -1920.0, -960.0, -320.0, 1856.0 }) do
+    put(props .. "IceCrownObelisk\\IceCrownObelisk0.mdl", along, -2496.0, 1.8)
+    put(props .. "IceCrownObelisk\\IceCrownObelisk0.mdl", -2496.0, along, 1.8)
+  end
+  for _, along in ipairs({ 320.0, 1216.0 }) do -- beside the ramps outside
+    put(props .. "IceTorch\\IceTorch.mdl", along, -3008.0, 1.6)
+    put(props .. "IceTorch\\IceTorch.mdl", -3008.0, along, 1.6)
+    put("Doodads\\LordaeronSummer\\Props\\ImpaledBody\\ImpaledBody0.mdl", along, -3328.0, 1.3)
+    put("Doodads\\LordaeronSummer\\Props\\ImpaledBody\\ImpaledBody1.mdl", -3328.0, along, 1.3)
+  end
+  for _, along in ipairs({ -576.0, 320.0 }) do -- beside the ramps of the keep
+    put(props .. "IceTorch\\IceTorch.mdl", along, -1216.0, 1.4)
+    put(props .. "IceTorch\\IceTorch.mdl", -1216.0, along, 1.4)
+  end
+  put("Doodads\\LordaeronSummer\\Props\\SkullPile\\SkullPile0.mdl", 1280.0, -1280.0, 1.5)
+  put("Doodads\\LordaeronSummer\\Props\\SkullPile\\SkullPile1.mdl", -1280.0, 1280.0, 1.5)
+end
 
 -- Remembers a unit's own health and damage, so it can grow from them every round.
 function addToFort(type, x, y, gold)
@@ -473,13 +512,12 @@ function addToFort(type, x, y, gold)
 end
 
 function addGuard(n)
-  local x = KING_SPOT[1] + ((n - 1) % 4 - 1.5) * 192.0
-  local y = KING_SPOT[2] - 256.0 - math.floor((n - 1) / 4) * 160.0
-  guards[#guards + 1] = { unit = addToFort(FORT_GUARDS[n], x, y, 20), x = x, y = y }
+  local type, x, y = FORT_GUARDS[n][1], KING_SPOT[1] + FORT_GUARDS[n][2], KING_SPOT[2] + FORT_GUARDS[n][3]
+  guards[#guards + 1] = { unit = addToFort(type, x, y, 20), x = x, y = y }
 end
 
 function addTower(n)
-  addToFort("uzg1", KING_SPOT[1] + FORT_TOWERS[n][1], KING_SPOT[2] + FORT_TOWERS[n][2], 60)
+  addToFort("n0CT", KING_SPOT[1] + FORT_TOWERS[n][1], KING_SPOT[2] + FORT_TOWERS[n][2], 60)
 end
 
 function createKing()
@@ -488,10 +526,9 @@ function createKing()
   guards = { { unit = king, x = x, y = y } }
   levelKing()
   every(5.0, kingCast)
-  addToFort("unp2", x + 512.0, y + 512.0, 150)
-  SetBlight(Player(FOE), x, y, 1280.0, true)
-  for n = 1, 4 do addTower(n) end
-  for n = 1, 3 do addGuard(n) end
+  addToFort("n0CK", x + 512.0, y + 512.0, 150)
+  for n = 1, 8 do addTower(n) end
+  for n = 1, 6 do addGuard(n) end
   local died = CreateTrigger()
   TriggerRegisterDeathEvent(died, king)
   TriggerAddAction(died, safe(function()
@@ -587,11 +624,11 @@ function growFort()
     end
   end
   fort = living
-  if wave % 5 == 0 and wave <= 20 then
-    addTower(4 + wave // 5)
+  if wave % 5 == 0 and 8 + wave // 5 <= #FORT_TOWERS then
+    addTower(8 + wave // 5)
     say("The enemy king builds another tower.")
   end
-  if wave % 3 == 0 and 3 + wave // 3 <= #FORT_GUARDS then addGuard(3 + wave // 3) end
+  if wave % 3 == 0 and 6 + wave // 3 <= #FORT_GUARDS then addGuard(6 + wave // 3) end
 end
 
 -- Tougher types join as rounds go on: two at first, eight by round 30.
@@ -913,6 +950,72 @@ function armyRoad(id, entrance, target)
   return road
 end
 
+-- Spawn marks: a circle and a name wherever units appear. Checked every second, because a player
+-- whose ally is out gets the second entrance too.
+function markSpawn(spot, text, owner)
+  local x, y = spot[1], spot[2]
+  local circle = AddSpecialEffect("buildings\\other\\CircleOfPower\\CircleOfPower.mdl", x, y)
+  BlzSetSpecialEffectScale(circle, owner == FOE and 2.5 or 1.6)
+  BlzSetSpecialEffectColorByPlayer(circle, Player(owner))
+  local name = CreateTextTag()
+  SetTextTagText(name, text, 0.032)
+  SetTextTagPos(name, x - 14.0 * #text, y + 160.0, 60.0)
+  if owner == FOE then SetTextTagColor(name, 255, 70, 50, 255) else SetTextTagColor(name, 255, 220, 0, 255) end
+  SetTextTagPermanent(name, true)
+  SetTextTagVisibility(name, true)
+  return { circle = circle, name = name }
+end
+
+function updateSpawnMarks()
+  local spots, order = {}, {}
+  for _, id in ipairs(standing()) do
+    local seen = {}
+    for _, entrance in ipairs(spawnEntrances(id)) do
+      local lane = site[id].lanes[entrance]
+      local spot = lane[#lane - 1]
+      local place = spot[1] .. "," .. spot[2]
+      if not seen[place] then
+        seen[place] = true
+        if not spots[place] then
+          spots[place] = { spot = spot, owner = id, text = GetPlayerName(Player(id)) }
+          order[#order + 1] = place
+        else -- a base with one entrance, shared by two
+          spots[place].text = spots[place].text .. " + " .. GetPlayerName(Player(id))
+        end
+      end
+    end
+  end
+  for place, mark in pairs(spawnMarks) do
+    if not spots[place] or spots[place].text ~= mark.text then
+      DestroyEffect(mark.circle)
+      DestroyTextTag(mark.name)
+      spawnMarks[place] = nil
+    end
+  end
+  for _, place in ipairs(order) do
+    local s = spots[place]
+    if not spawnMarks[place] then
+      spawnMarks[place] = markSpawn(s.spot, s.text .. "'s army", s.owner)
+      spawnMarks[place].text = s.text
+      PingMinimapForPlayer(Player(s.owner), s.spot[1], s.spot[2], 6.0)
+    end
+  end
+end
+
+-- Creeps come out below the ramps of the fortress.
+function markCreepSpawns()
+  local seen = {}
+  for _, base in ipairs(BASES) do
+    for _, road in ipairs(base.roads) do
+      local place = road[1][1] .. "," .. road[1][2]
+      if not seen[place] then
+        seen[place] = true
+        markSpawn(road[1], "Enemy spawn", FOE)
+      end
+    end
+  end
+end
+
 function onTrained(id)
   local u = GetTrainedUnit()
   local type = GetUnitTypeId(u)
@@ -976,6 +1079,12 @@ function startArmies()
     TriggerAddAction(researched, safe(function() shareResearch(id) end))
   end
   every(1.0, releaseArmies)
+  spawnMarks = {}
+  updateSpawnMarks()
+  every(1.0, updateSpawnMarks)
+  markCreepSpawns()
+  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3000.0, true)
+  decorateFort()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
 end
 

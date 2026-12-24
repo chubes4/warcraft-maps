@@ -55,7 +55,13 @@ const BASES = [
   { name: 'Old Battlefield', at: [2, 0], w: 13, h: 11, cut: 4, sides: 'T##T', gates: [['n', 1, 4], ['w', 4, 3]],
     halls: [[-5, 1], [5, 0]], mines: [[[-11, -4], [-4, 9]], [[11, 5], [5, -8]]], groves: [[-7, -11, 1, -9], [6, 8, 10, 11]] },
 ]
-const KING = { name: 'Enemy base', at: [4, 4], w: 9, h: 9, cut: 3, sides: '####', gates: [['s', -3, 6], ['w', -3, 6]], halls: [], mines: [], groves: [] }
+// The enemy fortress is not a ring but a hill: a terrace one level up, a rampart around it two levels up,
+// and a keep in the middle that is also two levels up. w and h are the half size of the hill.
+// The ramps of the keep are not in line with the ramps outside, so attackers cross the terrace under fire.
+const KING = { name: 'Enemy fortress', at: [4, 4], w: 21, h: 21, gates: [['s', 3, 6], ['w', 3, 6]], halls: [], mines: [], groves: [] }
+const RAMPART = 4 // points across
+const KEEP = 8 // half size
+const KEEP_RAMP = [-4, 2] // first and last point
 
 for (const b of BASES) {
   b.mines = b.mines.map((spots) => spots.slice(0, 1)) // the second spots are spares
@@ -102,7 +108,7 @@ function gateTiles(b, [side, start, width]) {
   return tiles
 }
 
-for (const b of [...BASES, KING]) {
+for (const b of BASES) {
   const [cx, cy] = middle(b)
   const open = new Set(b.gates.flatMap((g) => gateTiles(b, g)).map(([x, y]) => key(x, y)))
   for (let dx = -b.w - RING; dx < b.w + RING; dx++) {
@@ -124,9 +130,9 @@ for (const b of [...BASES, KING]) {
 const PLATFORM = 7
 const tileAt = (b, side, along, out) => ({ n: [along, b.h + out], s: [along, -b.h - 1 - out], e: [b.w + out, along], w: [-b.w - 1 - out, along] })[side]
 const ramps = new Set() // map points that belong to a ramp
-for (const b of [...BASES, KING]) {
+KING.platforms = []
+for (const b of BASES) {
   b.platforms = []
-  if (b === KING) continue
   const [cx, cy] = middle(b)
   const gates = new Set(b.gates.flatMap((g) => gateTiles(b, g)).map(([x, y]) => key(x, y)))
   const used = new Set([...b.halls, ...b.mines.flat()].flatMap(([x, y]) => [-2, -1, 0, 1].flatMap((i) => [-2, -1, 0, 1].map((j) => key(x + i, y + j)))))
@@ -187,6 +193,56 @@ for (let changed = true; changed;) {
   })
   for (const [k] of thin) grid.set(k, 'T')
   changed = thin.length > 0
+}
+
+// How high a point of the fortress is, counted from the middle.
+function fortHeight(x, y) {
+  const ax = Math.abs(x), ay = Math.abs(y)
+  if (Math.max(ax, ay) <= KEEP && ax + ay <= 2 * KEEP - 2) return 2
+  if (Math.max(ax, ay) > KING.w || ax + ay > 2 * KING.w - 6) return 0
+  // The rampart opens at the gatehouses, three points to each side of a ramp.
+  const opening = KING.gates.some(([side, start, width]) => {
+    const [along, out] = side === 's' ? [x, -y] : [y, -x]
+    return out > KEEP && along >= start - 3 && along <= start + width + 3
+  })
+  if (opening) return 1
+  const edge = KING.w - RAMPART
+  return Math.max(ax, ay) > edge || ax + ay > 2 * edge - 3 ? 2 : 1
+}
+{
+  const [cx, cy] = middle(KING), slope = new Map()
+  const addRamp = (side, from, to, edge) => {
+    for (let along = from; along <= to; along++) {
+      for (let out = 0; out <= 2; out++) ramps.add(side === 's' ? key(cx + along, cy - edge - out) : key(cx - edge - out, cy + along))
+    }
+    for (let along = from - 1; along <= to; along++) {
+      for (let out = 1; out <= 2; out++) {
+        const on = along >= from && along < to
+        if (!on && out === 1) continue // the cliff beside the ramp
+        slope.set(side === 's' ? key(along, -edge - out) : key(-edge - out, along), on ? (out === 1 ? 'R' : 'r') : 'x')
+      }
+    }
+  }
+  for (const [side, start, width] of KING.gates) {
+    addRamp(side, start, start + width, KING.w)
+    addRamp(side, KEEP_RAMP[0], KEEP_RAMP[1], KEEP)
+  }
+  for (let x = -KING.w - 3; x <= KING.w + 1; x++) {
+    for (let y = -KING.h - 3; y <= KING.h + 1; y++) {
+      const corners = [fortHeight(x, y), fortHeight(x + 1, y), fortHeight(x, y + 1), fortHeight(x + 1, y + 1)]
+      const low = Math.min(...corners), high = Math.max(...corners)
+      const outer = Math.max(Math.abs(x + 0.5), Math.abs(y + 0.5)) > KEEP + 1
+      // Nobody walks on the rampart, or attackers would stand below it aiming at things they cannot reach.
+      const kind = slope.get(key(x, y)) || (low !== high || (low === 2 && outer) ? '#' : low ? '^' : null)
+      if (kind) grid.set(key(cx + x, cy + y), kind)
+    }
+  }
+}
+// The level of a map point: 0 is the ground.
+function height(x, y) {
+  const [cx, cy] = middle(KING)
+  if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= KING.w + 3) return fortHeight(x - cx, y - cy)
+  return raised(x, y) ? 1 : 0
 }
 
 // Regions give each part of the map its own ground and trees. ground is the main tile, a tile
@@ -269,7 +325,7 @@ for (const b of [...BASES, KING]) {
   }
   const gates = b.gates.map((g) => gateTiles(b, g).map(([x, y]) => key(cx + x, cy + y)))
   const heart = b.halls[0] ? [cx + b.halls[0][0], cy + b.halls[0][1] - 3] : [cx, cy]
-  check(!grid.has(key(...heart)) && !blocked.has(key(...heart)), 'no room below the hall')
+  check(!blocks(key(...heart)) && !blocked.has(key(...heart)), 'no room below the hall')
   const sealed = new Set([...blocked, ...gates.flat()])
   check(!flood(CENTER, sealed).has(key(...heart)), 'the ring leaks')
   gates.forEach((_, i) => {
@@ -348,7 +404,7 @@ function straight([x0, y0], [x1, y1]) {
   return true
 }
 const kingDoors = KING.gates.map(([side, start, width]) => {
-  const [x, y] = tileAt(KING, side, start + Math.floor(width / 2), RING + 7)
+  const [x, y] = tileAt(KING, side, start + Math.floor(width / 2), 8)
   return [middle(KING)[0] + x, middle(KING)[1] + y]
 })
 for (const [name, starts] of [['roads', kingDoors], ['lanes', [CENTER]]]) {
@@ -391,7 +447,7 @@ const lua = [
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { isRamp, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = SIZE / 2; y >= -SIZE / 2; y -= 2) {

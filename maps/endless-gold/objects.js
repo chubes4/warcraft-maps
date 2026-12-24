@@ -267,6 +267,14 @@ const units = {
       str('unam', 'Plated Abomination'), str('udty', 'fort'), str('ua1t', 'siege'), int('umvs', 200),
       int('uclr', 150), int('uclg', 160), int('uclb', 180),
     ],
+    'n0CT:uzg1': [
+      str('unam', 'Citadel Tower'), int('uhpm', 1500), unreal('udef', 10), int('ua1b', 60), int('ua1r', 850), unreal('uacq', 850), real('usca', 1.35),
+      int('uclr', 255), int('uclg', 150), int('uclb', 150),
+    ],
+    'n0CK:unp2': [
+      str('unam', 'Black Citadel'), int('uhpm', 8000), unreal('udef', 15), int('ua1b', 150), int('ua1r', 1000), unreal('uacq', 1000), real('usca', 1.2),
+      int('uclr', 255), int('uclg', 140), int('uclb', 140),
+    ],
     // A real hero. 20 strength is worth 500 health and 20 damage, so he starts at 6000 and about 70.
     'U00K:Ubal': [
       str('unam', 'Enemy King'), str('upro', 'Enemy King'), int('upru', 1), int('uhpm', 5500), unreal('udef', 5), int('ua1b', 50),
