@@ -205,6 +205,7 @@ if (objects) {
   }
   Object.assign(files, objects.imports)
   if (objects.misc) files['war3mapMisc.txt'] = Buffer.from(objects.misc)
+  if (objects.items) files['war3map.w3t'] = ObjectsTranslator.jsonToWar('items', objects.items).buffer
   if (objects.abilities) files['war3map.w3a'] = ObjectsTranslator.jsonToWar('abilities', objects.abilities).buffer
 }
 

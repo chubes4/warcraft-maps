@@ -26,8 +26,10 @@ def known(path):
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
 num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int'}
 lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
-for typ, meta, base in (('units', um, U), ('upgrades', qm, Q), ('abilities', am, A)):
-    for tab in o[typ].values():
+I = {i: {} for i in re.findall(r'^\[(\w{4})\]', open(ref + '/w3x2lni/template/Custom/item.ini', errors='replace').read(), re.M)}
+lists['umki'] = I
+for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q), ('abilities', am, A)):
+    for tab in o.get(typ, {}).values():
         for k, mods in tab.items():
             if k.split(':')[-1] not in base: bad.append(('object', k))
             for m in mods:

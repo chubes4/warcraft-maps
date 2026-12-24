@@ -6,7 +6,7 @@
 - Check object data with `PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate.py endless-gold /srv/peon/home/ref`.
 
 ## Endless Gold
-- First playtest try, 2026-12-24: the game crashed on opening the Downloads folder with the map in it, and did not list the map from its own folder. Neither map has loaded yet.
+- First playtest try, 2026-12-24: builds from before `91e282e` crashed the game on opening the folder with the map in it. That commit added the missing map files, and Matt played a round about 20 minutes later, so a fixed build loads. Which build he played was not stated.
 - The fix after that: add the files the World Editor always writes (minimap, strings, mmp, w3c, w3r, conversation.json), light setting 0 and terrain format 11. The missing minimap is the main suspect, not proven.
 - Modern editor-saved maps start with `MPQ`, with no `HM3W` header. Real ones to compare with are in War3Net's test data (Drake53/War3Net), cloned in `/srv/peon/home/real`.
 - Building upgrades charge the difference between the two buildings' prices, so objects.js lists totals for towers and War Camps.

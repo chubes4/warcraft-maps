@@ -47,7 +47,7 @@ assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))
 const objectsFile = path.join(dir, 'objects.js')
 if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)
-  for (const [type, name] of [['units', 'war3map.w3u'], ['upgrades', 'war3map.w3q'], ['abilities', 'war3map.w3a'], ['destructables', 'war3map.w3b']]) {
+  for (const [type, name] of [['units', 'war3map.w3u'], ['upgrades', 'war3map.w3q'], ['abilities', 'war3map.w3a'], ['items', 'war3map.w3t'], ['destructables', 'war3map.w3b']]) {
     if (!objects[type]) continue
     const read = ObjectsTranslator.warToJson(type, file(name)).json
     for (const table of ['original', 'custom']) {

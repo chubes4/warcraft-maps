@@ -14,7 +14,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt).
 - Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price. Summons still cost lumber.
 - Every race's workers wear the High Elf worker model (Matt). Builders keep the Peasant look so they stand out.
-- Shop items unlock with the town hall tier, so shops need no upgrade of their own.
+- Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Heroes get 50% more experience for creeps and 100% more for summoned units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
@@ -75,7 +75,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Imported custom skins, and wall styles per race.
 
 ## Open
-- Does the latest map load in Warcraft III?
 - Are the three Blood Orc heroes right?
 - Does "solo has 1 gold mine" mean 1v1? (assumed)
 - Summon prices were set before gathering went up to 50 per trip, and may be too cheap.

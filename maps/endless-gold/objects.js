@@ -185,7 +185,7 @@ const bloodBase = () => ({
   'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2', ['other\\DragonBuildingBlack\\DragonBuildingBlack', 'BlackDragonRoost', 0.9]),
   'oBsl:osld': bloodBuilding('Ritual Lodge', 'S', 'Trains casters.', bloodUnits('oshm', 'odoc', 'ospw'), 'Rowd,Rost,Rowt', 'TWN2', ['other\\CentaurTent1\\CentaurTent1', 'SacrificialSkull', 1.1]),
   'oBto:otto': bloodBuilding('Blood Totem', 'T', 'Trains Blood Tauren.', bloodUnits('otau'), 'Rows', 'TWN3,oBfo', ['other\\ChieftainHut\\ChieftainHut', 'DranaiChiefHut', 1]),
-  'oBsh:ovln': [...bloodBuilding('Fel Market', 'V', 'Sells items to heroes.', '', '', '', ['other\\CentaurTent2\\CentaurTent2', 'Merchant', 1]), str('uabi', 'Abds,Aall,Apit'), str('umki', 'rnec,shas,dust,phea,pman,stwp,oli2')],
+  'oBsh:ovln': [...bloodBuilding('Fel Market', 'V', 'Sells items to heroes.', '', '', '', ['other\\CentaurTent2\\CentaurTent2', 'Merchant', 1]), str('uabi', 'Abds,Aall,Apit')],
   'oBtb:otrb': [...farm(BLOOD_FARM, 1), ...label('Build', 'Blood Burrow', 'O', 'Provides 10 food. Can be upgraded to 50.'), str('ureq', '')],
 })
 // "Needs a tier 2 hall" accepts a Stronghold, and a building's udep lists what counts as that building.
@@ -458,6 +458,45 @@ const lua = [
   `CUSTOM_HEROES = ${names([...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes)].map((h) => h.id))}`,
 ].join('\n') + '\n'
 
+// Item shops (Matt): every race's shop upgrades at a tier 2 and a tier 3 town hall, and each level adds items.
+// Each entry is a shop, its race letter and what levels 1, 2 and 3 add. Level 3 has ten items.
+const POTIONS = ['phea', 'pman', 'stwp']
+const SHOPS = [
+  ['hvlt', 'H', 'Arcane Vault', ['sreg', 'plcl', 'mcri'], 'tsct', ['ofir', 'ssan', 'hval']],
+  ['ovln', 'O', 'Voodoo Lounge', ['hslv', 'shas', 'dust'], 'rst1', ['oli2', 'tgrh', 'ajen']],
+  ['eden', 'E', 'Ancient of Wonders', ['moon', 'plcl', 'dust'], 'spre', ['oven', 'pams', 'belv']],
+  ['utom', 'U', 'Tomb of Relics', ['rnec', 'plcl', 'skul'], 'penr', ['ocor', 'shea', 'modt']],
+  ['oBsh', 'B', 'Fel Market', ['rnec', 'shas', 'dust'], 'rat6', ['odef', 'lgdh', 'modt']],
+  ['oNsh', 'N', 'Sunken Bazaar', ['sreg', 'plcl', 'dust'], 'rde1', ['ofro', 'pmna', 'rhth']],
+  ['oMsh', 'M', 'Shiny Things', ['hslv', 'shas', 'mcri'], 'bspd', ['evtl', 'desc', 'spsh']],
+  ['oDsh', 'D', 'Crystal Vault', ['hslv', 'plcl', 'dust'], 'cnob', ['kpin', 'ciri', 'spsh']],
+  ['oPsh', 'P', 'Wandering Market', ['sreg', 'shas', 'dust'], 'gcel', ['oli2', 'bgst', 'hcun']],
+]
+const shopId = (code, level) => `hV${code}${level}`
+const items = { original: {}, custom: {} }
+const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
+POTIONS.forEach((id, x) => place(id, x, 1))
+for (const [id, code, name, first, extra, last] of SHOPS) {
+  place(extra, 3, 1)
+  last.forEach((item, x) => place(item, x, 2))
+  const own = Object.keys(units.custom).find((key) => key.split(':')[0] === id)
+  const base = own ? own.split(':')[1] : id
+  const shop = own ? units.custom[own] : (units.original[id] ||= [])
+  const scale = shop.filter((m) => m.id === 'usca').pop()?.value ?? 1
+  const looks = [...shop]
+  const stock = [first, [...first, ...POTIONS, extra], [...first, ...POTIONS, extra, ...last]]
+  const level = (n) => [str('umki', stock[n - 1].join(',')), str('uupt', n < 3 ? shopId(code, n + 1) : '')]
+  shop.push(...level(1), str('udep', [2, 3].map((n) => shopId(code, n)).join(',')))
+  for (const n of [2, 3]) units.custom[`${shopId(code, n)}:${base}`] = [
+    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Adds potions and a new item. Needs a tier 2 town hall.' : 'Adds three powerful items. Needs a tier 3 town hall.'),
+    ...button(2, 2), str('ureq', `TWN${n}`), real('usca', Math.round(scale * (1 + 0.08 * (n - 1)) * 100) / 100), ...level(n), str('udep', n === 2 ? shopId(code, 3) : ''),
+    int('ugol', n === 2 ? 230 : 480), int('ulum', n === 2 ? 80 : 230),
+  ]
+}
+// These two place a building, so they cost gold only as well.
+items.original.tsct.push(int('igol', 40), int('ilum', 0))
+items.original.tgrh.push(int('igol', 695), int('ilum', 0))
+
 // Every building a player can build or upgrade to is done in 2 seconds.
 const BUILDINGS = [
   'htow', 'hkee', 'hcas', 'hhou', 'hbar', 'hbla', 'halt', 'harm', 'hars', 'hlum', 'hgra', 'hvlt', 'hwtw', 'hgtw', 'hctw', 'hatw',
@@ -494,4 +533,4 @@ for (const o of objects) {
     int('ugol', gold + Math.ceil(paid / 10) * 5), int('ulum', o.building ? Math.max(0, lumber - paid) : 0), ...(o.building ? [] : [int('ubld', 2)])]
 }
 
-module.exports = { BUILDINGS, units, upgrades, misc, abilities, destructables, imports, lua }
+module.exports = { BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua }

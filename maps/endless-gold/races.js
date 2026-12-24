@@ -9,7 +9,7 @@ const CREEP = 'Units\\Creeps\\'
 const RACES = [
   {
     name: 'Naga', code: 'N', sound: 'murloc',
-    shop: ['Sunken Bazaar', OTHER + 'FountainOfMana\\FountainOfMana', 'Merchant', 0.65, [150, 190, 255]], sells: 'sreg,plcl,dust',
+    shop: ['Sunken Bazaar', OTHER + 'FountainOfMana\\FountainOfMana', 'Merchant', 0.65, [150, 190, 255]],
     farm: { name: 'Coral Bed', gold: 150, lumber: 40, health: 550 },
     weapons: ['Coral Blades', 'NagaWeaponUp'], armor: ['Coral Scales', 'NagaArmorUp'],
     buildings: {
@@ -44,7 +44,7 @@ const RACES = [
   },
   {
     name: 'Murloc', code: 'M', sound: 'Murloc',
-    shop: ['Shiny Things', OTHER + 'ElvenFishVillageBuilding2\\ElvenFishVillageBuilding2', 'Merchant', 1], sells: 'hslv,shas,mcri',
+    shop: ['Shiny Things', OTHER + 'ElvenFishVillageBuilding2\\ElvenFishVillageBuilding2', 'Merchant', 1],
     farm: { name: 'Fishing Hut', gold: 80, lumber: 20, health: 350 },
     weapons: ['Sharpened Fins', 'MurlocWeaponUp'], armor: ['Thick Slime', 'MurlocArmorUp'],
     buildings: {
@@ -78,7 +78,7 @@ const RACES = [
   },
   {
     name: 'Draenei', code: 'D', sound: 'Draenei',
-    shop: ['Crystal Vault', OTHER + 'MagicVault\\MagicVault', 'MagicVault', 0.85], sells: 'hslv,plcl,dust',
+    shop: ['Crystal Vault', OTHER + 'MagicVault\\MagicVault', 'MagicVault', 0.85],
     farm: { name: 'Draenei Hut', gold: 100, lumber: 30, health: 700 },
     weapons: ['Crystal Weapons', 'DraeneiWeaponUp'], armor: ['Crystal Plating', 'DraeneiArmorUp'],
     buildings: {
@@ -112,7 +112,7 @@ const RACES = [
   },
   {
     name: 'Pandaren', code: 'P', sound: 'Furbolg',
-    shop: ['Wandering Market', OTHER + 'Marketplace\\Marketplace', 'Marketplace', 0.85], sells: 'sreg,shas,dust',
+    shop: ['Wandering Market', OTHER + 'Marketplace\\Marketplace', 'Marketplace', 0.85],
     farm: { name: 'Rice Granary', gold: 110, lumber: 25, health: 600 },
     weapons: ['Tempered Staves', 'PandarenWeaponUp'], armor: ['Padded Robes', 'PandarenArmorUp'],
     buildings: {
@@ -216,7 +216,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
     ]
     units[`${buildingId(r, 'sh')}:ovln`] = [
       ...label('Build', r.shop[0], 'V', 'Sells items to heroes.'), ...button(3, 1), ...skin(r.shop), str('uabi', 'Abds,Aall,Apit'), str('upgr', ''),
-      str('ureq', ''), str('umki', r.sells + ',phea,pman,stwp,oli2'),
+      str('ureq', ''), // items and upgrades are in SHOPS in objects.js
     ]
     r.heroes.forEach((h, x) => {
       units[`${h.id}:${h.base}`] = [
