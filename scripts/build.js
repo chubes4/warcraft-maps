@@ -218,7 +218,7 @@ if (objects) {
 }
 
 const mpq = new MpqArchive()
-mpq.resizeHashtable(64)
+mpq.resizeHashtable(256)
 for (const [name, data] of Object.entries(files)) {
   if (!mpq.set(name, new Uint8Array(data))) throw new Error(`Could not add ${name}`)
 }

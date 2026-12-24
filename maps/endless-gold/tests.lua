@@ -41,6 +41,7 @@ local function restart()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
   seats, posts, nextRoad, spawnMarks = {}, {}, {}, {}
+  versusRoads, paid, roundDialog = {}, {}, nil
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
 end
 
@@ -477,7 +478,7 @@ return {
     assert(text[1] ~= text[2], "one each")
     razeBase(1); advance(2.1); assert(marks() == 2)
     for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)), "both are yours now") end
-    restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 1, 1 }); assert(marks() == 1, "one entrance, one mark for both")
+    restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 1, 1 }); assert(marks() == 2, "one each in a small base too")
   end,
 
   ["armies have a limit and the rest wait"] = function()
@@ -519,16 +520,77 @@ return {
     u.life = 0; advance(1); assert(#posts == 0, "gone with the wall")
   end,
 
-  ["heroes get 50% more experience for creeps and 100% more for summons"] = function()
+  ["heroes get 65% more experience for creeps and 120% more for summons"] = function()
     start(2, "1v1", { "Human", "Orc" })
     train(0, "hgry"); advance(241)
     local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], 0.0, 0.0
     for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
     creep.level, dragon.level = 1, 3
-    kill(creep, hero); assert(hero.xp == 6 and second.xp == 6, "half of 25, split")
-    kill(dragon, hero); assert(hero.xp == 36, "all of 60, split")
-    kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 36, "none for towers")
+    kill(creep, hero); assert(hero.xp == 8 and second.xp == 8, "65% of 25, split")
+    kill(dragon, hero); assert(hero.xp == 44, "120% of 60, split")
+    kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 44, "none for towers")
+  end,
+
+  ["every base has two entrances"] = function()
+    for _, base in ipairs(BASES) do assert(base.ways == 2 and #base.roads == 2 and #base.lanes == 2, base.name) end
+  end,
+
+  ["creeps and armies use the same checkpoints"] = function()
+    for _, modeName in ipairs({ "Co-op against waves", "1v1" }) do
+      restart(); start(2, modeName, { "Human", "Orc" }, { 9, 2 })
+      train(0, "hfoo"); advance(241)
+      local creeps, shared, armies = {}, 0, 0
+      for _, a in ipairs(attackers) do
+        if not a.from and a.target == 0 then for i = 1, #a.road - 1 do creeps[a.road[i][1] .. "," .. a.road[i][2]] = true end end
+      end
+      for _, a in ipairs(attackers) do
+        if a.from == 0 then
+          armies = armies + 1
+          for _, spot in ipairs(a.road) do
+            if creeps[spot[1] .. "," .. spot[2]] then shared = shared + 1 end
+            if mode ~= "co-op" and spot[1] == CENTER[1] and spot[2] == CENTER[2] then break end
+            assert(creeps[spot[1] .. "," .. spot[2]], "off the creeps' road in " .. mode)
+          end
+        end
+      end
+      assert(armies == 2 and shared > 4, "both roads, with checkpoints")
+    end
+  end,
+
+  ["with enemies inside the base, units appear at the town hall"] = function()
+    start(1, "Co-op against waves", { "Human" }, { 3 }); advance(241)
+    local hall = owned(0)[1]
+    local creep = CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0)
+    train(0, "hfoo")
+    local fresh = owned(9)
+    assert(#fresh == 2, "still two")
+    for _, u in ipairs(fresh) do assert(u.x == hall.x and u.y == hall.y - 336, "at the hall") end
+    assert(attackers[#attackers].road[1][1] == creep.x, "fights the invader first")
+    creep.life = 0; train(0, "hfoo")
+    assert(owned(9)[3].y ~= hall.y - 336, "outside again once it is clear")
+  end,
+
+  ["units and heroes recover near a town hall"] = function()
+    start(2, "1v1", { "Human", "Orc" })
+    local hall = owned(0)[1]
+    local near, far = CreateUnit(Player(0), "Obla", hall.x + 500, hall.y, 0), CreateUnit(Player(0), "Obla", hall.x + 3000, hall.y, 0)
+    local foe = CreateUnit(Player(1), "Obla", hall.x + 500, hall.y, 0)
+    local footman, soldier = CreateUnit(Player(0), "hfoo", hall.x, hall.y - 400, 0), CreateUnit(Player(9), "hfoo", hall.x, hall.y - 400, 0)
+    near.life, far.life, foe.life, footman.life, soldier.life = 50, 50, 50, 50, 50
+    advance(5.5); assert(near.life > 60 and near.mana > 20, "health and mana"); assert(footman.life > 60 and soldier.life > 60, "units and armies too")
+    assert(far.life == 50 and foe.life == 50, "not far away, and not for enemies")
+    advance(60); assert(near.life == 100 and near.mana == 200, "never above full")
+    kill(hall); near.life = 50; advance(3); assert(near.life == 50, "not without a town hall")
+  end,
+
+  ["defenses cost gold, once"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local price = DEFENSE_GOLD.hWH1
+    local u = begin(0, "hWH1", 5000, 5000); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500 - price, "paid at the start")
+    trained = u; run(trainers["0" .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500 - price, "not twice")
+    SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, price - 1)
+    local n = #owned(0); begin(0, "hWH1", 5400, 5000); assert(#owned(0) == n and state(0, PLAYER_STATE_RESOURCE_GOLD) == price - 1, "not without gold")
   end,
 
   ["co-op armies march on the king"] = function()

@@ -4,6 +4,9 @@ const str = (id, value, level = 0) => ({ id, type: 'string', level, column: 0, v
 const unreal = (id, value, level = 0) => ({ id, type: 'unreal', level, column: 0, value })
 const real = (id, value) => ({ id, type: 'real', level: 0, column: 0, value })
 
+const fs = require('fs')
+const path = require('path')
+
 const LUMBER = 'Rhlh' // the Human lumber upgrade, opened to every race
 const GOLD = 'R00G'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
@@ -99,10 +102,7 @@ const farm = (f, n) => [
 ]
 const idOf = ([key]) => key.split(':')[0]
 
-// A worker has two build pages. A button swaps it, in no time, with a twin that has the same stats but
-// builds towers, walls and gates. The twins differ only in which tower they build.
-const pagesId = (r) => `A0D${r.code}`
-// The looks of the game's own workers, for their twins. Custom races keep theirs in races.js.
+// The looks of the game's own workers. Custom races keep theirs in races.js.
 const WORKER_LOOKS = {
   H: { name: 'Peasant', model: 'units\\human\\Peasant\\Peasant', icon: 'Peasant', sound: 'Peasant', scale: 1 },
   O: { name: 'Peon', model: 'units\\orc\\Peon\\Peon', icon: 'Peon', sound: 'Peon', scale: 1 },
@@ -118,11 +118,6 @@ const workerLook = (code) => {
     str('usnd', w.sound), real('usca', w.scale), ...(w.move ? [str('umvt', w.move)] : []),
   ]
 }
-const builder = (r) => [
-  ...worker('Ahar,Ahrp', []), ...workerLook(r.code),
-  str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3])].join(',')),
-]
-
 // Blood Orcs have their own buildings, units, heroes and army research. Their buildings work like Orc ones
 // but wear demonic and wild models from the game.
 // Chaos damage is full strength against all armor, so they deal 15% less and move 10% slower.
@@ -254,7 +249,6 @@ const units = {
     ...defenses.units,
     ...Object.fromEntries([...WALLS, ...GATES]),
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
-    ...Object.fromEntries(towers.TOWERS.map((r) => [`${r.builder}:hpea`, builder(r)])),
     [`${BLOOD_PEON}:opeo`]: [
       ...worker('Ahar,Arep,Asal', ['Ropg']), ...workerLook('B'),
       str('ubui', 'oBh1,oBtb,oBba,oBfo,oBal,oBbe,oBsl,oBto,oBsh'),
@@ -415,14 +409,6 @@ const abilities = {
   original: { ...spells, ...Object.fromEntries(Object.entries(REPAIRS).map(([id, r]) => [id, repair(r)])) },
   custom: {
     ...defenses.abilities,
-    ...Object.fromEntries(towers.TOWERS.map((r) => [`${pagesId(r)}:Abrf`, [
-      str('anam', 'Build Pages'), str('ahky', 'T'), str('auhk', 'T'), str('areq', ''), int('abpx', 2), int('abpy', 2), int('aubx', 2), int('auby', 2),
-      str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'), str('auar', 'ReplaceableTextures\\CommandButtons\\BTNBasicStruct.blp'),
-      str('atp1', 'Defenses [|cffffcc00T|r]', 1), str('aub1', 'Changes the build menu to towers, walls and gates.', 1),
-      str('aut1', 'Town Buildings [|cffffcc00T|r]', 1), str('auu1', "Changes the build menu back to your race's own buildings.", 1),
-      int('amcs', 0, 1), unreal('adur', 0, 1), unreal('ahdu', 0, 1), unreal('acdn', 0, 1),
-      data('string', 'Eme1', r.worker, 1, 1), str('Emeu', r.builder, 1),
-    ]])),
     'A0LK:ANcl': [
       str('anam', 'Lock or Unlock'), str('ahky', 'L'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 0), int('abpy', 2),
       str('aart', 'ReplaceableTextures\\CommandButtons\\BTNDefend.blp'),
@@ -456,6 +442,15 @@ const abilities = {
       ]),
     ],
   },
+}
+
+// Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
+const modelFile = (model) => model.split('\\').pop().replace(/\.md[lx]$/i, '').toLowerCase() + '.mdx'
+const MODELS = path.join(__dirname, 'models')
+const clickable = fs.existsSync(MODELS) ? fs.readdirSync(MODELS) : []
+for (const file of clickable) imports[PATHS + file] = fs.readFileSync(path.join(MODELS, file))
+for (const m of [units.original, units.custom].flatMap((t) => Object.values(t)).flat()) {
+  if (m.id === 'umdl' && clickable.includes(modelFile(m.value))) m.value = PATHS + modelFile(m.value)
 }
 
 const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
@@ -518,13 +513,6 @@ const BUILDINGS = [
   'etol', 'etoa', 'etoe', 'emow', 'edos', 'eaom', 'eate', 'eaow', 'eaoe', 'edob', 'etrp', 'eden', 'egol',
   'unpl', 'unp1', 'unp2', 'uzig', 'uzg1', 'uzg2', 'usep', 'ugrv', 'uaod', 'utod', 'uslh', 'ubon', 'usap', 'ugol', 'utom',
 ]
-// Both twins of every worker get the button that swaps them.
-for (const r of towers.TOWERS) {
-  const worker = Object.keys(units.custom).find((key) => key.startsWith(r.worker + ':'))
-  for (const mods of [worker ? units.custom[worker] : units.original[r.worker], units.custom[`${r.builder}:hpea`]])
-    mods.find((m) => m.id === 'uabi').value += ',' + pagesId(r)
-}
-
 // Every hero has an aura (Matt). Heroes without one learn a copy as a fifth spell, so they keep their own four.
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURAS = {
@@ -543,6 +531,20 @@ for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
     const mods = units.custom[Object.keys(units.custom).find((key) => key.startsWith(id + ':'))]
     mods.find((m) => m.id === 'uhab').value += ',' + copy
     mods.find((m) => m.id === 'utub').value += ` Also learns ${name}.`
+  }
+}
+
+// Every hero is 10% stronger than in the normal game (Chubes): attributes, what they gain per level, and
+// starting health. Attributes drive health, mana, damage, armor and attack speed.
+const HERO_POWER = 1.1
+const HERO_STATS = require('./hero-stats.json') // from scripts/hero-stats.py
+for (const id of [...HEROES, ...CUSTOM_HEROES]) {
+  const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
+  const mods = own ? units.custom[own] : (units.original[id] ||= []), stats = HERO_STATS[own ? own.split(':')[1] : id]
+  for (const [name, value] of Object.entries(stats)) {
+    if (!value) continue
+    if (mods.some((m) => m.id === name)) throw new Error(id + ' already sets ' + name)
+    mods.push(name.endsWith('p') ? unreal(name, Math.round(value * HERO_POWER * 100) / 100) : int(name, Math.round(value * HERO_POWER)))
   }
 }
 
@@ -573,6 +575,32 @@ for (const o of objects) {
   if (![gold, lumber, paid].every(Number.isFinite)) throw new Error('no price for ' + o.id)
   o.table[o.key] = [...o.table[o.key].filter((m) => !['ugol', 'ulum', ...(o.building ? [] : ['ubld'])].includes(m.id)),
     int('ugol', gold + Math.ceil(paid / 10) * 5), int('ulum', o.building ? Math.max(0, lumber - paid) : 0), ...(o.building ? [] : [int('ubld', 2)])]
+}
+
+// Defenses: a second build menu beside the race's own (Chubes: a separate menu, not a switch). It is a
+// spellbook of abilities that each place one building, with the normal outline under the cursor. Placing
+// one is free for the game, so the script takes the gold when the building starts.
+const placed = [], priceOf = (id) => objects.filter((o) => o.id === id).map((o) => field(o, 'ugol'))[0]
+const place1 = (ability, id, x, y) => {
+  const o = objects.find((other) => other.id === id), key = field(o, 'uhot')
+  placed.push(id)
+  abilities.custom[`${ability}:AIbl`] = [
+    str('anam', field(o, 'unam')), int('aite', 0), str('ahky', key), int('abpx', x), int('abpy', y), str('aart', field(o, 'uico') || 'ReplaceableTextures\\CommandButtons\\BTNHumanWatchTower.blp'),
+    str('atp1', `${field(o, 'utip')} - |cffffcc00${priceOf(id)} gold|r`, 1), str('aub1', field(o, 'utub'), 1),
+    str('Ibl1', Array(4).fill(id).join(','), 1), unreal('adur', 2, 1), unreal('acdn', 0, 1), int('amcs', 0, 1),
+  ]
+  return ability
+}
+const PLACES = [WALLS[0], WALLS[3], WALLS[6], GATES[0], GATES[3]].map((entry, i) => place1(`A0W${i + 1}`, idOf(entry), (i + 1) % 4, Math.floor((i + 1) / 4)))
+for (const r of towers.TOWERS) {
+  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, 0), ...PLACES], id = `A0D${r.code}`
+  abilities.custom[`${id}:Aspb`] = [
+    str('anam', 'Defenses'), int('aite', 0), str('ahky', 'T'), int('abpx', 2), int('abpy', 2), str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'),
+    str('atp1', 'Build Defenses [|cffffcc00T|r]', 1), str('aub1', 'Opens a menu of towers, walls and gates.', 1),
+    data('string', 'spb1', list.join(','), 1, 1), data('bool', 'spb2', 0, 1, 2), data('int', 'spb3', list.length, 1, 3), data('int', 'spb4', list.length, 1, 4),
+    data('string', 'spb5', 'spellbook', 1, 5),
+  ].map((m) => ({ ...m, type: m.type === 'bool' ? 'int' : m.type }))
+  objects.find((o) => o.id === r.worker).table[Object.keys(units.custom).find((k) => k.startsWith(r.worker + ':')) || r.worker].find((m) => m.id === 'uabi').value += ',' + id
 }
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
@@ -606,4 +634,4 @@ units.custom['n0LS:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua: lua + `UNIT_GOLD = { ${prices.join(', ')} }\n` }
+module.exports = { modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, destructables, imports, lua: lua + `UNIT_GOLD = { ${prices.join(', ')} }\nDEFENSE_GOLD = { ${placed.map((id) => `${id} = ${priceOf(id)}`).join(', ')} }\n` }

@@ -103,7 +103,7 @@ const chain = [3, 5, 7, 12]
 
 // `final` is the special tower's fourth tier. looks: single shot to support, then multishot, gold, research, each [name, model, tint, missile].
 const TOWERS = [
-  { code: 'H', worker: 'hpea', builder: 'h00B', race: 'Human', damage: 1, price: 1, health: 1, slow: slow('Frost Shot', 'BTNFrost', [0.25, 0.35, 0.45]),
+  { code: 'H', worker: 'hpea', race: 'Human', damage: 1, price: 1, health: 1, slow: slow('Frost Shot', 'BTNFrost', [0.25, 0.35, 0.45]),
     trait: crit('Marksmanship', [0, 15, 20], [0, 2, 2.5]), base: ['Scout Tower', human(''), NONE],
     looks: [['Guard Tower', human('upgrade,first'), NONE, M.arrow], ['Cannon Tower', human('upgrade,second'), NONE, M.cannon], ['Flame Spire', elvenFire, NONE, M.dragon],
       ['Frost Tower', defense('fourth'), NONE, M.lich], ['Flak Tower', elven, NONE, M.flak], ['Militia Tower', fit('human\\humanbarracks\\humanbarracks', 376, 214), GOLD],
@@ -111,7 +111,7 @@ const TOWERS = [
       ['Tax Office', fit('other\\citybuildingsmall0_0\\citybuildingsmall0_0', 368, 332), ORANGE, M.arrow], ['Engineer\'s Tower', fit('human\\workshop\\workshop', 273, 186), GOLD]],
     final: 'Archmage\'s Spire',
     special: special('D', 'BTNHumanArcaneTower', { tip: 'Magic damage that burns mana.' }), specialAbilities: [feedback], support: support('BTNDalaranGuardTower'), auras: [armor('Sanctuary', [3, 6, 10]), mana('Clarity', [1, 2, 4])] },
-  { code: 'O', worker: 'opeo', builder: 'h0OB', race: 'Orc', damage: 1.1, price: 1.1, health: 1.15, slow: slow('Crippling Spears', 'BTNEnsnare', [0.25, 0.35, 0.45]),
+  { code: 'O', worker: 'opeo', race: 'Orc', damage: 1.1, price: 1.1, health: 1.15, slow: slow('Crippling Spears', 'BTNEnsnare', [0.25, 0.35, 0.45]),
     trait: recipe('ACbh', 'Concussion', 'BTNBash', (n) => `${[0, 10, 15][n]}% chance to stun ground units for a second and deal ${[0, 25, 60][n]} extra damage.`,
       (n) => [['unreal', 'Hbh1', 1, [0, 10, 15][n]], ['unreal', 'Hbh3', 3, [0, 25, 60][n]]], () => [['unreal', 'adur', 1], ['unreal', 'ahdu', 0.5]]),
     base: ['Lookout Post', watch, DARK],
@@ -121,7 +121,7 @@ const TOWERS = [
       ['Plunder Post', fit('other\\taurentent\\taurentent', 221, 179), ORANGE, M.spear], ['War Council', fit('orc\\greathall\\greathall', 494, 262), GOLD]],
     final: 'Storm Citadel',
     special: special('D', 'BTNEnergyTower', { weapon: 'mbounce', bounces: chain, damage: 30, tip: 'Lightning that jumps between enemies.' }), specialAbilities: [], support: support('BTNDrum'), auras: [drums('War Drums', [0.1, 0.2, 0.35])] },
-  { code: 'E', worker: 'ewsp', builder: 'h0EB', race: 'Night Elf', damage: 0.95, price: 1, health: 1, reach: 75, slow: slow('Entangling Sap', 'BTNEntanglingRoots', [0.25, 0.35, 0.45]),
+  { code: 'E', worker: 'ewsp', race: 'Night Elf', damage: 0.95, price: 1, health: 1, reach: 75, slow: slow('Entangling Sap', 'BTNEntanglingRoots', [0.25, 0.35, 0.45]),
     trait: poison('Nightshade', 'BTNEnvenomedSpear', [0, 12, 30]), base: ['Sapling', protector, DARK],
     looks: [['Ancient Protector', protector, NONE, M.root], ['Ancient Hurler', fit('nightelf\\ancientofwar\\ancientofwar', 348, 342), ORANGE, M.root], ['Moonfire Spire', elvenMagic, NONE, M.moon],
       ['Sapvine Ancient', fit('nightelf\\ancientoflore\\ancientoflore', 314, 320), BLUE, M.green], ['Skywatch Spire', elven, GREEN, M.moon], ['Ancient Brawler', corrupted, GOLD],
@@ -130,7 +130,7 @@ const TOWERS = [
     final: 'Heart of the Stars',
     special: special('D', 'BTNStarFall', { damage: 24, tip: 'Fires at its target and throws bolts at every other enemy in reach.' }), specialAbilities: [bolts('Falling Stars', 'BTNStarFall', [15, 36, 75, 230], [600, 700, 800, 900])],
     support: support('BTNThorns'), auras: [thorns('Thorns', [0.2, 0.4, 0.7]), heal('Renewal', [0.005, 0.01, 0.015])] },
-  { code: 'U', worker: 'uaco', builder: 'h0UB', race: 'Undead', damage: 1, price: 1, health: 1, slow: slow('Grave Chill', 'BTNFrost', [0.3, 0.4, 0.5]),
+  { code: 'U', worker: 'uaco', race: 'Undead', damage: 1, price: 1, health: 1, slow: slow('Grave Chill', 'BTNFrost', [0.3, 0.4, 0.5]),
     trait: slow('Numbing Cold', 'BTNFrost', [0, 0.1, 0.15], [0, 5, 14]), base: ['Bone Spire', ziggurat(''), DARK],
     looks: [['Spirit Tower', ziggurat('upgrade,first'), NONE, M.spirit], ['Corpse Thrower', fit('undead\\graveyard\\graveyard', 282, 245), GREEN, M.boulder], ['Death Tower', defense('fifth'), NONE, M.acid],
       ['Nerubian Tower', ziggurat('upgrade,second'), NONE, M.frost], ['Gargoyle Perch', fit('undead\\boneyard\\boneyard', 386, 271), BLUE, M.spirit], ['Bone Crusher', fit('undead\\crypt\\crypt', 337, 321), GOLD],
@@ -138,7 +138,7 @@ const TOWERS = [
       ['Tomb Robber Spire', fit('undead\\sacrificialpit\\sacrificialpit', 320, 111), ORANGE, M.spirit], ['Forbidden Library', fit('undead\\templeofthedamned\\templeofthedamned', 315, 214), PURPLE]],
     final: 'Throne of Plague',
     special: special('D', 'BTNPlagueCloud', { damage: 26, tip: 'Sickens every ground enemy around it.' }), specialAbilities: [burn('Plague', 'BTNPlagueCloud', [12, 30, 65, 200], [450, 525, 600, 750])], support: support('BTNVampiricAura'), auras: [leech('Blood Thirst', [0.15, 0.25, 0.4])] },
-  { code: 'B', worker: 'oB00', builder: 'h0BB', race: 'Blood Orc', damage: 0.85, price: 1.05, health: 1.05, chaos: true, slow: slow('Fel Shackles', 'BTNCripple', [0.25, 0.35, 0.45]),
+  { code: 'B', worker: 'oB00', race: 'Blood Orc', damage: 0.85, price: 1.05, health: 1.05, chaos: true, slow: slow('Fel Shackles', 'BTNCripple', [0.25, 0.35, 0.45]),
     trait: burn('Fel Fire', 'BTNImmolationOn', [0, 10, 25], [0, 250, 300]), base: ['Blood Post', watch, RED],
     looks: [['Blood Tower', watch, [255, 90, 90], M.spear], ['Demolisher Tower', defense('second'), RED, M.boulder], ['Hellfire Tower', defense('third'), RED, M.fire],
       ['Shackle Tower', fit('orc\\altarofstorms\\altarofstorms', 274, 215), PURPLE, M.necro], ['Wyvern Slayer', fit('other\\dragonbuildingblack\\dragonbuildingblack', 353, 214), ORANGE, M.spear], ['Fel Bunker', burrow, RED],
@@ -147,7 +147,7 @@ const TOWERS = [
     final: 'Doom Spire',
     special: special('D', 'BTNOrbOfDarkness', { gold: 350, lumber: 200, attack: 'chaos', weapon: 'msplash', damage: 53, sides: 10, cooldown: 1.6, range: 700, splash: [75, 150, 225], hits: 'ground,air,structure,enemy,neutral', speed: 900,
       tip: 'Heavy chaos splash damage, full strength against every armor type.' }), specialAbilities: [burn('Hellfire', 'BTNImmolationOn', [8, 20, 45, 150], [300, 350, 400, 500])], support: support('BTNCommand'), auras: [haste('Fury', [0.1, 0.2, 0.3])] },
-  { code: 'N', worker: 'oN00', builder: 'h0NB', race: 'Naga', damage: 1.25, price: 1.3, health: 1.2, slow: slow('Riptide', 'BTNFrost', [0.25, 0.35, 0.45]),
+  { code: 'N', worker: 'oN00', race: 'Naga', damage: 1.25, price: 1.3, health: 1.2, slow: slow('Riptide', 'BTNFrost', [0.25, 0.35, 0.45]),
     trait: poison('Sea Venom', 'BTNEnvenomedSpear', [0, 14, 35]), base: ['Coral Spire', coral, BLUE],
     looks: [['Tidal Guardian', tidal, NONE, M.bolt], ['Coral Mortar', fit('naga\\spawninggrounds\\spawninggrounds', 318, 207), ORANGE, M.cannon], ['Tidebreaker', fit('other\\fountainofmana\\fountainofmana', 392, 198), BLUE, M.lich],
       ['Riptide Spire', defense('fourth'), BLUE, M.frost], ['Couatl Nest', fit('other\\elvenfishvillagebuilding1\\elvenfishvillagebuilding1', 295, 540), GREEN, M.naga], ['Razor Reef', coral, RED],
@@ -155,7 +155,7 @@ const TOWERS = [
       ['Pearl Bed', fit('other\\icecrowntreasurebox\\icecrowntreasurebox', 188, 202), GOLD, M.naga], ['Sunken Archive', fit('naga\\templeoftides\\templeoftides', 494, 335), PURPLE]],
     final: 'Eye of the Deep',
     special: special('D', 'BTNTidalGuardian', { damage: 32, tip: 'Magic damage, and drags at everything around it.' }), specialAbilities: [slowAura('Undertow', [0.15, 0.25, 0.35, 0.5])], support: support('BTNShrineOfAszhara'), auras: [heal('Healing Tides', [0.0075, 0.015, 0.025]), mana('Tidal Mana', [0.5, 1, 2])] },
-  { code: 'M', worker: 'oM00', builder: 'h0MB', race: 'Murloc', damage: 0.75, price: 0.65, health: 0.75, slow: slow('Sticky Slime', 'BTNSlowPoison', [0.2, 0.3, 0.4]),
+  { code: 'M', worker: 'oM00', race: 'Murloc', damage: 0.75, price: 0.65, health: 0.75, slow: slow('Sticky Slime', 'BTNSlowPoison', [0.2, 0.3, 0.4]),
     trait: poison('Fish Rot', 'BTNSlowPoison', [0, 8, 20]), base: ['Lookout Hut', murloc, DARK],
     looks: [['Spear Hut', murloc, NONE, M.spear], ['Rock Lobber', fit('other\\murlochut1\\murlochut1', 206, 275), ORANGE, M.boulder], ['Bubble Hut', fit('other\\gnollhut\\gnollhut', 256, 134), BLUE, M.murgul],
       ['Slime Hut', fit('other\\gnollhut2\\gnollhut2', 246, 136), GREEN, M.acid], ['Gull Hunter Hut', fit('other\\elvenfishvillagebuilding0\\elvenfishvillagebuilding0', 271, 362), NONE, M.spear], ['Fin Slapper', fit('other\\foresttrollhut1\\foresttrollhut1', 206, 130), RED],
@@ -164,7 +164,7 @@ const TOWERS = [
     final: 'The Great Mrgl',
     special: special('D', 'BTNMurlocMutant', { weapon: 'mbounce', bounces: [3, 4, 6, 10], damage: 26, tip: 'Slime that splatters from enemy to enemy and poisons the first one.' }), specialAbilities: [poison('Slime', 'BTNSlowPoison', [6, 16, 36, 110])],
     support: support('BTNUnholyAura'), auras: [unholy('Mrglglgl', [0.1, 0.2, 0.3])] },
-  { code: 'D', worker: 'oD00', builder: 'h0DB', race: 'Draenei', damage: 0.95, price: 1.1, health: 1.4, slow: slow('Crystal Shackles', 'BTNFrost', [0.25, 0.35, 0.45]),
+  { code: 'D', worker: 'oD00', race: 'Draenei', damage: 0.95, price: 1.1, health: 1.4, slow: slow('Crystal Shackles', 'BTNFrost', [0.25, 0.35, 0.45]),
     trait: bolts('Crystal Shards', 'BTNStarFall', [0, 10, 24], [0, 350, 450]), base: ['Watch Hut', hut, DARK],
     looks: [['Crystal Tower', hut, NONE, M.bolt], ['Crystal Mortar', fit('other\\draneihut1\\draneihut1', 305, 336), ORANGE, M.cannon], ['Prism Hut', fit('other\\arcaneobservatory\\arcaneobservatory', 474, 743), BLUE, M.moon],
       ['Shackle Hut', fit('other\\powergenerator\\powergenerator', 225, 268), BLUE, M.lich], ['Sky Lance', fit('other\\bridgeobelisk\\bridgeobelisk', 160, 326), GREEN, M.bolt], ['Vindicator Post', fit('other\\chieftainhut\\chieftainhut', 289, 308), RED],
@@ -173,7 +173,7 @@ const TOWERS = [
     final: 'Light of Argus',
     special: special('D', 'BTNEnergyTower', { damage: 95, sides: 20, cooldown: 2.2, range: 1100, tip: 'Slow, heavy shots from far away.' }), specialAbilities: [crit('Focus', [20, 25, 30, 35], [2, 2.5, 3, 4])],
     support: support('BTNDevotion'), auras: [armor('Light of the Naaru', [2, 4, 7]), heal('Holy Radiance', [0.005, 0.01, 0.015])] },
-  { code: 'P', worker: 'oP00', builder: 'h0PB', race: 'Pandaren', damage: 1.05, price: 1.05, health: 1.1, slow: slow('Strong Drink', 'BTNStrongDrink', [0.25, 0.35, 0.45]),
+  { code: 'P', worker: 'oP00', race: 'Pandaren', damage: 1.05, price: 1.05, health: 1.1, slow: slow('Strong Drink', 'BTNStrongDrink', [0.25, 0.35, 0.45]),
     trait: kindle('Burning Brew', 'BTNIncinerate', [0, 1, 3], [0, 20, 50]), base: ['Garden Post', stand, DARK],
     looks: [['Keg Tower', fit('other\\magetower\\magetower', 299, 227), NONE, M.keg], ['Firework Mortar', defense('second'), GREEN, M.rocket], ['Dragon Breath Tower', defense('third'), GREEN, M.dragon],
       ['Strong Drink Stand', stand, BLUE, M.keg], ['Kite Cutter Tower', fit('other\\harpynest\\harpynest', 247, 327), BLUE, M.rocket], ['Sparring Post', fit('other\\mercenary\\mercenary', 302, 271), NONE],
@@ -260,5 +260,4 @@ function build({ str, int, real, unreal, label, button }) {
   return { units, abilities, upgrades }
 }
 
-const BUILDER_OF = Object.fromEntries(TOWERS.map((r) => [r.worker, r.builder]))
-module.exports = { RESEARCH, TOWERS, KINDS, build, baseId, towerId, BUILDER_OF }
+module.exports = { RESEARCH, TOWERS, KINDS, build, baseId, towerId }

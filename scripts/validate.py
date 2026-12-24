@@ -25,7 +25,7 @@ def known(path):
     return path in text or re.sub(r'\d\.mdl$', '', path) + '"' in text # numbered variations
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
 num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int'}
-lists = {'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
+lists = {'spb1': A, 'Ibl1': U, 'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
 I = {i: {} for i in re.findall(r'^\[(\w{4})\]', open(ref + '/w3x2lni/template/Custom/item.ini', errors='replace').read(), re.M)}
 lists['umki'] = lists['usei'] = I
 for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q), ('abilities', am, A)):
@@ -39,8 +39,8 @@ for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q),
                 if typ == 'abilities' and int(r.get('data') or 0) != m['column']: bad.append(('column', k, m['id']))
                 for i in m['value'].split(',') if m['id'] in lists and m['value'] else []:
                     if i not in lists[m['id']] and i not in own: bad.append((m['id'], k, i))
-                if m['id'] == 'umdl' and not known(m['value']): bad.append(('model', k, m['value']))
-                if str(m['value']).lower().endswith(('.blp', '.mdl')) and not known(m['value']): bad.append(('art', k, m['value']))
+                if m['id'] == 'umdl' and not known(m['value']) and m['value'] not in o.get('imports', {}): bad.append(('model', k, m['value']))
+                if str(m['value']).lower().endswith(('.blp', '.mdl')) and m['value'] not in o.get('imports', {}) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |builder = |return )"(\w{4})"', lua)):
     if i not in U and i not in own and i not in ('LTlt', 'SNls'): bad.append(('lua', i))

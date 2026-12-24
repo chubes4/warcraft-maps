@@ -58,9 +58,9 @@ function impl.CreateUnit(p, t, x, y)
   units[#units + 1] = u
   return u
 end
-function impl.GetUnitState(u, s) return s == UNIT_STATE_MAX_LIFE and u.maxLife or u.life end
+function impl.GetUnitState(u, s) if s == UNIT_STATE_MANA then return u.mana or 0 end if s == UNIT_STATE_MAX_MANA then return 200 end return s == UNIT_STATE_MAX_LIFE and u.maxLife or u.life end
 function impl.GetWidgetLife(u) return u.life end
-function impl.SetUnitState(u, s, v) if s == UNIT_STATE_LIFE then u.life = v end end
+function impl.SetUnitState(u, s, v) if s == UNIT_STATE_LIFE then u.life = v elseif s == UNIT_STATE_MANA then u.mana = v end end
 function impl.BlzGetUnitMaxHP(u) return u.maxLife end
 function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end
 function impl.BlzGetUnitBaseDamage(u, i) return u.damage[i] end
@@ -75,6 +75,8 @@ function research(id, tech, n) techCount[id .. tech] = n; researched = tech; run
 function impl.GetTrainedUnit() return trained end
 function train(id, type) trained = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_FINISH]); return trained end
 function impl.GetConstructedStructure() return trained end
+function impl.GetConstructingStructure() return trained end
+function begin(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_START]); return trained end
 function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); return trained end
 function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
 function impl.GetSpellAbilityId() return spell end
@@ -120,7 +122,7 @@ function impl.DestructableRestoreLife(d, v) d.life = v end
 
 techCount = {}
 function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 end
-REPAIR_OF = { hpea = "Ahrp", h00B = "Ahrp", h0OB = "Ahrp", h0EB = "Ahrp", h0UB = "Ahrp", h0BB = "Ahrp", h0NB = "Ahrp", h0MB = "Ahrp", h0DB = "Ahrp", h0PB = "Ahrp", oP00 = "Arep", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
+REPAIR_OF = { hpea = "Ahrp", oP00 = "Arep", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
 function impl.GetUnitAbilityLevel(u, a) if u.skills then return u.skills[a] or 0 end return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
 function impl.SetUnitAbilityLevel(u, a, n) u.levels = u.levels or {}; u.levels[a] = n; return n end
 function impl.CreateGroup() return {} end

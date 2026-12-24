@@ -10,15 +10,17 @@ START_GOLD = 2500
 START_LUMBER = 500
 PICK_TIME = 30.0
 LOOK_TIME = 4.0 -- how long you see a base before the question comes back
-CREEP_XP = 0.5 -- extra hero experience on top of the normal amount
-SUMMON_XP = 1.0
-ARMY_INCOME = 0.05 -- a trained unit adds this part of its price to the income
+CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times, and 10% more (Matt)
+SUMMON_XP = 1.2 -- twice, and 10% more
+ARMY_INCOME = 0.10 -- a trained unit adds this part of its price to the income
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
 TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
 WAVE_INCOME = 10 -- income grows this much each round
+REST_RANGE = 1000.0 -- units this near a town hall of their side recover
+REST_RATE = 0.03 -- part of their health and mana, every second
 GATE_ALARM = 700.0 -- gates close when a ground enemy is this near
 
 RACES = {
@@ -44,6 +46,7 @@ wave = 0
 attackers = {}
 chooser = nil -- who picks the mode
 nextRoad = {} -- which entrance each player's last attacker was sent to
+versusRoads = {} -- the creeps' roads to each player in versus
 spawnMarks = {} -- circles and names where armies appear
 armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
@@ -63,6 +66,9 @@ fog = {} -- shows the map while bases are being picked
 signs = {}
 markers = {}
 gameOver = false
+roundDialog = nil
+defenseGold = {} -- price of everything in the Defenses menu, by type
+paid = {} -- defenses under construction that are paid for
 
 -- Helpers
 
@@ -243,6 +249,7 @@ end
 
 function onBuilt()
   local u = GetConstructedStructure()
+  if not payDefense(GetPlayerId(GetOwningPlayer(u)), u, true) then return end
   addPost(u)
   local shape = isGate[GetUnitTypeId(u)]
   if shape then addGate(u, shape) end
@@ -419,6 +426,7 @@ end
 
 function startBuildings()
   for name, look in pairs(WALL_LOOKS) do wallLooks[FourCC(name)] = look end
+  for name, price in pairs(DEFENSE_GOLD) do defenseGold[FourCC(name)] = price end
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for i, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
@@ -428,6 +436,9 @@ function startBuildings()
     local built, upgraded, cast = CreateTrigger(), CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(upgraded, Player(id), EVENT_PLAYER_UNIT_UPGRADE_FINISH, nil)
     TriggerAddAction(upgraded, safe(onUpgraded))
+    local begun = CreateTrigger()
+    TriggerRegisterPlayerUnitEvent(begun, Player(id), EVENT_PLAYER_UNIT_CONSTRUCT_START, nil)
+    TriggerAddAction(begun, safe(function() payDefense(id, GetConstructingStructure()) end))
     TriggerRegisterPlayerUnitEvent(built, Player(id), EVENT_PLAYER_UNIT_CONSTRUCT_FINISH, nil)
     TriggerAddAction(built, safe(onBuilt))
     TriggerRegisterPlayerUnitEvent(cast, Player(id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
@@ -443,7 +454,47 @@ function startBuildings()
   every(2.0, updateRepair)
 end
 
+-- Towers, walls and gates come from the Defenses menu, which is free for the game. The gold is taken when
+-- the building starts, or when it is done if the game did not report the start.
+function payDefense(id, u, done)
+  local price = defenseGold[GetUnitTypeId(u)]
+  if not price then return true end
+  if not paid[u] then
+    local p = Player(id)
+    local gold = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
+    if gold < price then
+      RemoveUnit(u)
+      tell(id, "|cffffcc00Not enough gold.|r That costs " .. price .. ".")
+      return false
+    end
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold - price)
+  end
+  paid[u] = not done or nil
+  return true
+end
+
 -- Income
+
+-- Gold text that floats up from a spot. Only one player sees it.
+function floatText(p, x, y, text)
+  local tag = CreateTextTag()
+  SetTextTagText(tag, text, 0.024)
+  SetTextTagPos(tag, x, y, 0.0)
+  SetTextTagColor(tag, 255, 220, 0, 255)
+  SetTextTagVelocity(tag, 0.0, 0.03)
+  SetTextTagVisibility(tag, GetLocalPlayer() == p)
+  SetTextTagPermanent(tag, false)
+  SetTextTagLifespan(tag, 2.0)
+end
+
+-- Everyone sees their own income in the title of the round timer.
+function showIncome()
+  if not roundDialog then return end
+  for _, id in ipairs(playing()) do
+    local title = "Round " .. (wave + 1) .. "  |cffffcc00+" .. income[id] .. " gold/min|r"
+    if GetLocalPlayer() == Player(id) then TimerDialogSetTitle(roundDialog, title) end
+  end
+end
 
 function payIncome()
   if gameOver then return end
@@ -715,6 +766,22 @@ function takeTurn(turns, key, roads)
   return roads[turns[key]]
 end
 
+-- Creeps and armies share their roads, so they meet head on. In co-op that is the direct road between the
+-- fortress and an entrance. In versus everything goes through the middle of the map.
+function creepRoads(id)
+  if mode == "co-op" then return site[id].roads end
+  if not versusRoads[id] then
+    versusRoads[id] = {}
+    for i, lane in ipairs(site[id].lanes) do
+      local road = {}
+      for _, spot in ipairs(KING_LANES[(i - 1) % #KING_LANES + 1]) do road[#road + 1] = spot end
+      for n = 2, #lane do road[#road + 1] = lane[n] end
+      versusRoads[id][i] = road
+    end
+  end
+  return versusRoads[id]
+end
+
 -- target is a player number, or "king" for armies in co-op. from is the player whose army it is, nil for creeps.
 function addAttacker(u, target, road, from)
   local a = { unit = u, target = target, road = road, step = 1, from = from, x = 0.0, y = 0.0, still = 0 }
@@ -808,7 +875,7 @@ function spawnWave()
       if (marching[id] or 0) >= most then break end
       marching[id] = (marching[id] or 0) + 1
       -- Creeps come out of the enemy base, at the start of the road to this entrance.
-      local road = takeTurn(nextRoad, id, site[id].roads)
+      local road = takeTurn(nextRoad, id, creepRoads(id))
       slots[road[1][1]] = (slots[road[1][1]] or 0) + 1
       local x, y = spread(road[1], slots[road[1][1]])
       local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
@@ -831,12 +898,12 @@ end
 -- Both modes. Round 1 comes after four minutes, then one every minute, together with the income.
 function startRounds()
   local timer = CreateTimer()
-  local dialog = CreateTimerDialog(timer)
-  TimerDialogSetTitle(dialog, "Round 1")
-  TimerDialogDisplay(dialog, true)
+  roundDialog = CreateTimerDialog(timer)
+  showIncome()
+  TimerDialogDisplay(roundDialog, true)
   local function tick()
     spawnWave()
-    TimerDialogSetTitle(dialog, "Round " .. (wave + 1))
+    showIncome()
     if wave == 1 then TimerStart(timer, WAVE_EVERY, true, safe(tick)) end
   end
   TimerStart(timer, FIRST_WAVE, false, safe(tick))
@@ -890,14 +957,7 @@ function onKill()
   addExperience(u, killer, id)
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
-  local tag = CreateTextTag()
-  SetTextTagText(tag, "+" .. gold, 0.024)
-  SetTextTagPos(tag, GetUnitX(u), GetUnitY(u), 0.0)
-  SetTextTagColor(tag, 255, 220, 0, 255)
-  SetTextTagVelocity(tag, 0.0, 0.03)
-  SetTextTagVisibility(tag, GetLocalPlayer() == p)
-  SetTextTagPermanent(tag, false)
-  SetTextTagLifespan(tag, 2.0)
+  floatText(p, GetUnitX(u), GetUnitY(u), "+" .. gold)
 end
 
 function startBounty()
@@ -1002,6 +1062,26 @@ function updateSpawnMarks()
   end
 end
 
+-- A small circle at every checkpoint of the roads in use, leaving out ones that nearly overlap.
+function markCheckpoints()
+  local marked = {}
+  for _, id in ipairs(playing()) do
+    for _, road in ipairs(creepRoads(id)) do
+      for i = 2, #road - 2 do
+        local free = true
+        for _, spot in ipairs(marked) do
+          local dx, dy = spot[1] - road[i][1], spot[2] - road[i][2]
+          if dx * dx + dy * dy < 800.0 * 800.0 then free = false end
+        end
+        if free then
+          marked[#marked + 1] = road[i]
+          BlzSetSpecialEffectScale(AddSpecialEffect("buildings\\other\\CircleOfPower\\CircleOfPower.mdl", road[i][1], road[i][2]), 1.0)
+        end
+      end
+    end
+  end
+end
+
 -- Creeps come out below the ramps of the fortress.
 function markCreepSpawns()
   local seen = {}
@@ -1021,13 +1101,84 @@ function onTrained(id)
   local type = GetUnitTypeId(u)
   local price = armyUnits[type]
   if not price or gameOver then return end
+  local more = math.ceil(price * ARMY_INCOME)
+  floatText(Player(id), GetUnitX(u), GetUnitY(u), "+" .. more .. " income")
   RemoveUnit(u)
-  income[id] = income[id] + math.ceil(price * ARMY_INCOME)
+  income[id] = income[id] + more
+  showIncome()
   queued[id][#queued[id] + 1] = type
   releaseArmy(id)
   if #queued[id] == 1 then
     tell(id, wave == 0 and "Your army marches when round 1 starts." or "Your army is at its limit. New units march as others fall.")
   end
+end
+
+-- Every second. Units and heroes near a town hall of their side, at any tier, get health and mana back.
+function restUnits()
+  if gameOver then return end
+  local halls, resting = {}, {}
+  for _, id in ipairs(standing()) do
+    for _, owner in ipairs({ id, FOE + 1 + id }) do -- the player and their army
+      local g = CreateGroup()
+      GroupEnumUnitsOfPlayer(g, Player(owner), nil)
+      local u = FirstOfGroup(g)
+      while u do
+        if isAlive(u) then
+          if isHall[GetUnitTypeId(u)] then halls[#halls + 1] = u end
+          if not IsUnitType(u, UNIT_TYPE_STRUCTURE) then resting[#resting + 1] = u end
+        end
+        GroupRemoveUnit(g, u)
+        u = FirstOfGroup(g)
+      end
+      DestroyGroup(g)
+    end
+  end
+  for _, u in ipairs(resting) do
+    for _, hall in ipairs(halls) do
+      if not IsUnitEnemy(hall, GetOwningPlayer(u)) and distanceTo(u, { GetUnitX(hall), GetUnitY(hall) }) <= REST_RANGE then
+        local life, mana = GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_MAX_MANA)
+        SetUnitState(u, UNIT_STATE_LIFE, math.min(life, GetUnitState(u, UNIT_STATE_LIFE) + life * REST_RATE))
+        SetUnitState(u, UNIT_STATE_MANA, math.min(mana, GetUnitState(u, UNIT_STATE_MANA) + mana * REST_RATE))
+        break
+      end
+    end
+  end
+end
+
+-- An enemy inside the player's base, buildings not counted.
+function invader(id)
+  local base, found = site[id], nil
+  local x, y, w, h = base.middle[1], base.middle[2], base.half[1], base.half[2]
+  local g = CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, math.sqrt(w * w + h * h), nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if not found and isAlive(u) and IsUnitEnemy(u, Player(id)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+      and math.abs(GetUnitX(u) - x) < w and math.abs(GetUnitY(u) - y) < h then found = u end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return found
+end
+
+-- In front of the player's town hall, or of another building once that has fallen.
+function musterSpot(id)
+  local x, y = home(id)
+  local g, best, bestDistance = CreateGroup(), nil, 0.0
+  GroupEnumUnitsOfPlayer(g, Player(id), nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if IsUnitType(u, UNIT_TYPE_STRUCTURE) and isAlive(u) and not isWall[GetUnitTypeId(u)] then
+      local away = distanceTo(u, { x, y })
+      if not best or away < bestDistance then best, bestDistance = u, away end
+    end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  if best then x, y = GetUnitX(best), GetUnitY(best) end
+  return { x, y - 336.0 }
 end
 
 function releaseArmy(id)
@@ -1037,11 +1188,16 @@ function releaseArmy(id)
   local room = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do if a.from == id and isAlive(a.unit) then room = room - 1 end end
   local entrances = spawnEntrances(id)
+  -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
+  local enemy = invader(id)
+  local muster = enemy and musterSpot(id)
   while #queued[id] > 0 and room >= #entrances do
     local type = table.remove(queued[id], 1)
     for _, entrance in ipairs(entrances) do
       local road = armyRoad(id, entrance, target)
-      local u = CreateUnit(Player(FOE + 1 + id), type, road[1][1], road[1][2], 270.0)
+      local from = muster or road[1]
+      if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
+      local u = CreateUnit(Player(FOE + 1 + id), type, from[1], from[2], 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
       for _, order in ipairs(AUTOCASTS) do IssueImmediateOrder(u, order) end
       bounty[u] = armyBounty(wave, armyUnits[type])
@@ -1083,6 +1239,7 @@ function startArmies()
   updateSpawnMarks()
   every(1.0, updateSpawnMarks)
   markCreepSpawns()
+  markCheckpoints()
   SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3000.0, true)
   decorateFort()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
@@ -1160,6 +1317,10 @@ function beginMatch()
   every(5.0, pushAttackers)
   every(1.0, followRoads)
   every(1.0, checkBases)
+  isHall = {}
+  for _, r in ipairs(RACES) do isHall[FourCC(r.hall)] = true end
+  for _, tier in ipairs(TIER_HALLS) do for _, hall in ipairs(tier) do isHall[FourCC(hall)] = true end end
+  every(1.0, restUnits)
 end
 
 function chooseRaces()

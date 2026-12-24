@@ -18,12 +18,14 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Heroes never share a model with a normal unit (Chubes).
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
-- Heroes get 50% more experience for creeps and 100% more for enemy army units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
+- Every hero has 10% more attributes, growth and starting health than in the normal game (Chubes). Spells are unchanged.
+- Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.
+- Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
 - Every hero has an aura (Matt). Heroes that had none learn one as a fifth spell and keep their own four.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
 - No food cap, no upkeep (proposed). Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map
-- 12 single bases with 1-2 entrances and 6 double bases with 2-3, each hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.
+- 12 single bases and 6 double bases. Every base has exactly two entrances (Chubes), each base hand-shaped by trees and ledges. Enemy base top right. All 18 are on the menu in both modes.
 - Every entrance has a raised platform (7 by 6 tiles) beside it for towers and ranged units, with a ramp on the inside. Ledge walls are 6 tiles thick (Matt).
 - The map is 256 by 256 tiles to make room for this.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base).
@@ -44,15 +46,16 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Armies
 - Every unit a player trains, apart from workers and heroes, marches on the enemy by itself and cannot be controlled (Chubes). There is no Summoning House.
-- They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). In a base with one entrance everything uses that one.
+- They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). With enemies inside the base, they appear at the town hall instead and fight those first (Chubes).
 - Every spawn point has a circle and a name (Chubes): player color for armies, red text for creeps.
 - In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
-- (proposed) Units trained before round 1 wait for it. Each adds 5% of its price to the income per minute, and pays its killer a tenth of its price on top of the creep gold. They get their player's research, and use no food once they march. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
+- Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 20 tiles apart. In versus the creeps go through the middle of the map too.
+- (proposed) Units trained before round 1 wait for it. Each adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research, and use no food once they march. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
 ### Legendary Shop
 - In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates
 - Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one.
-- No separate Builder (Chubes). Every worker has two build pages, swapped with a button (`T`): the race's own buildings, and Defenses with the race's towers, walls and gates.
+- No separate Builder (Chubes). Every worker has two separate build menus (Chubes: not a switch): Build with the race's own buildings, and Build Defenses (`T`) with the race's tower, walls and gates.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
   - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.
@@ -80,6 +83,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The game has only two Murloc building models, so some buildings share one, told apart by size and tint. Its Draenei huts look like troll huts, so Draenei use seven different arcane stone and crystal buildings instead (Chubes).
 
 ## Planned
+- Matt: 18 unique bases that fit together like a puzzle, two entrances each with larger ones for harder bases, and an elevated wall around every base with ramps up to it for towers and repairs. Some larger, some smaller, by region.
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.
