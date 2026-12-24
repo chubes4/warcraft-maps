@@ -10,6 +10,7 @@ const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').defa
 const root = path.join(__dirname, '..')
 const dir = path.join(root, 'maps', process.argv[2] || 'first-wave')
 const def = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
+const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray']
 const mpq = new MpqArchive()
 mpq.load(new Uint8Array(fs.readFileSync(path.join(root, 'dist', def.file))), true)
 const file = (name) => {
@@ -20,8 +21,9 @@ const file = (name) => {
 
 const info = InfoTranslator.warToJson(file('war3map.w3i')).json
 assert.equal(info.scriptLanguage, 1)
-assert.equal(info.players.length, 3)
-assert.deepEqual(info.forces.map((f) => f.players), [['red', 'blue'], ['teal']])
+const slots = def.startLocations.length
+assert.equal(info.players.length, slots)
+assert.deepEqual(info.forces.map((f) => f.players), [PLAYER_COLORS.slice(0, slots - 1), [PLAYER_COLORS[slots - 1]]])
 // Terrain format 11: a header, then 7 bytes per map point.
 const terrain = file('war3map.w3e')
 const tiles = terrain.readInt32LE(13), cliffs = terrain.readInt32LE(17 + tiles * 4)
@@ -40,7 +42,7 @@ assert.equal(minimap.toString('latin1', 0, 4), 'BLP1')
 assert.equal(minimap.length, minimap.readUInt32LE(28) + minimap.readUInt32LE(92))
 assert.equal(file('war3map.wpm').length, 16 + width * height * 16)
 assert.equal(file('war3map.shd').length, width * height * 16)
-assert.equal(UnitsTranslator.warToJson(file('war3mapUnits.doo')).json.length, 3)
+assert.equal(UnitsTranslator.warToJson(file('war3mapUnits.doo')).json.length, slots)
 DoodadsTranslator.warToJson(file('war3map.doo'))
 const script = file('war3map.lua').toString()
 assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))

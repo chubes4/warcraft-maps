@@ -2,7 +2,7 @@
  "name": "Endless Gold",
  "author": "Chubes, Matt and Peon",
  "description": "Unlimited gold mines. Send armies at each other, or hold out together against endless waves and kill the enemy king.",
- "recommendedPlayers": "1-2",
+ "recommendedPlayers": "1-8",
  "file": "endless-gold.w3x",
  "size": 192,
  "startLocations": [
@@ -13,6 +13,30 @@
   [
    4608,
    -4864
+  ],
+  [
+   -4736,
+   -256
+  ],
+  [
+   -384,
+   8960
+  ],
+  [
+   9344,
+   -4736
+  ],
+  [
+   -9344,
+   4480
+  ],
+  [
+   -4480,
+   -9728
+  ],
+  [
+   9472,
+   -256
   ],
   [
    9216,

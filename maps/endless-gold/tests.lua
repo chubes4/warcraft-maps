@@ -6,22 +6,32 @@ local function basesFor(double)
   return fitting
 end
 
-local function look(id, base) click(id, base.name .. " (" .. whereIs(base) .. ")"); advance(LOOK_TIME) end
+-- The button on screen that starts with a text.
+local function shown(id, text)
+  for _, d in ipairs(dialogs) do
+    if d.shownTo == id then
+      for _, b in ipairs(d.buttons) do if b.text:sub(1, #text) == text then return b.text end end
+    end
+  end
+end
+local function look(id, base)
+  for _ = 1, 3 do
+    if not shown(id, base.name .. " (") then click(id, shown(id, "More bases")) end
+  end
+  click(id, shown(id, base.name .. " (") or base.name)
+  advance(LOOK_TIME)
+end
 local function take(id, base) look(id, base); click(id, "Take this base") end
 
--- picks are numbers in the list of bases that fit the match.
+-- picks are numbers in the list of bases, one per player.
 local function start(humans, modeName, races, picks)
-  picks = picks or { 1, 5 }
+  picks = picks or { 1, 5, 2, 10, 11, 6, 7, 12 }
   HUMANS = humans
   config(); main(); advance(1)
   click(0, modeName)
-  local fitting = basesFor(humans == 2 and modeName ~= "1v1")
   for id = 0, humans - 1 do
-    click(id, races[id + 1])
-    if id == 0 or modeName == "1v1" then -- the host picks for both in co-op
-      if picks[id + 1] > 6 then click(id, "More bases") end
-      take(id, fitting[picks[id + 1]])
-    end
+    click(id, races[id % #races + 1])
+    take(id, BASES[picks[id + 1]])
   end
   assert(started, "match started")
 end
@@ -30,6 +40,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
+  seats, posts = {}, {}
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
 end
 
@@ -86,7 +97,7 @@ return {
     assert(king.level == 43 and king.maxLife == math.floor(grown + 42 * 3 * 25), "king grows and levels")
     for _, spell in ipairs(KING_SPELLS) do assert(king.skills[spell] >= 10, "king learns " .. spell) end
     local towers, keep = 0, 0
-    for _, u in ipairs(owned(2)) do
+    for _, u in ipairs(owned(FOE)) do
       if u.type == "uzg1" then towers = towers + 1; assert(u.maxLife == math.floor(100 * 1.05 ^ 42), "towers grow too") end
       if u.type == "unp2" then keep = keep + 1 end
     end
@@ -134,8 +145,8 @@ return {
     start(2, "1v1", { "Orc", "Human" })
     assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED, "enemies")
     assert(#mines == 1 * 2, 'one mine each')
-    advance(239); assert(#owned(2) == 0, "four minutes to set up")
-    advance(2); assert(wave == 1 and #owned(2) == 2 * waveSize(1), "creeps for both")
+    advance(239); assert(#owned(FOE) == 0, "four minutes to set up")
+    advance(2); assert(wave == 1 and #owned(FOE) == 2 * waveSize(1), "creeps for both")
     assert(not king and attackers[1].target == 0 and attackers[#attackers].target == 1, "no king in 1v1")
     advance(60); assert(wave == 2, "one round a minute")
     razeBase(1)
@@ -149,9 +160,9 @@ return {
 
   ["idle players get defaults"] = function()
     HUMANS = 2
-    config(); main(); advance(130)
+    config(); main(); advance(400)
     assert(started and mode == "co-op" and race[0] == 1 and race[1] == 1)
-    assert(site[0] == site[1], "one shared base")
+    assert(site[0] and site[1] and site[0] ~= site[1], "a base each")
   end,
 
   ["trees never fall, and mines refill"] = function()
@@ -163,9 +174,9 @@ return {
   end,
 
   ["co-op players share a double base with a mine each"] = function()
-    for pick, base in ipairs(basesFor(true)) do
+    for i, base in ipairs(basesFor(true)) do
       restart()
-      start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { pick })
+      start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { 12 + i, 12 + i })
       advance(5)
       assert(#mines == 2 and site[0] == base and site[1] == base, "shared " .. base.name)
       checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2] }, base.name)
@@ -196,9 +207,9 @@ return {
     local gate = gates[1]
     advance(1); assert(gate.door.type == "B1GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
     local friend = CreateUnit(Player(1), "hfoo", 5000, 5100, 0.0)
-    local flyer = CreateUnit(Player(2), "ugar", 5000, 5100, 0.0)
+    local flyer = CreateUnit(Player(FOE), "ugar", 5000, 5100, 0.0)
     advance(1); assert(gate.door.open, "ignores friends and flyers")
-    local enemy = CreateUnit(Player(2), "ugho", 5000, 5100, 0.0)
+    local enemy = CreateUnit(Player(FOE), "ugho", 5000, 5100, 0.0)
     advance(1); assert(not gate.door.open, "closes on enemies")
     assert(blockedCount() == 16 and blockedCells["5016,5080"], "blocks 2x8 cells")
     kill(enemy); advance(1); assert(gate.door.open and blockedCount() == 0, "opens again")
@@ -223,6 +234,45 @@ return {
     build(0, "hWH1", 0, 0)
     for _, u in ipairs(owned(0)) do if u.type == "htow" then kill(u) end end
     advance(2); assert(results[0] == "loss", "a wall is not a base")
+  end,
+
+  ["every base is on the menu, and a full one leaves it"] = function()
+    HUMANS = 1
+    config(); main(); advance(1); click(0, "Co-op against waves"); click(0, "Human")
+    for _, base in ipairs(BASES) do look(0, base); click(0, "Look at another") end
+    restart(); HUMANS = 3
+    config(); main(); advance(1); click(0, "Co-op against waves")
+    for id = 0, 2 do click(id, "Human") end
+    take(0, BASES[13]); assert(shown(1, "Miller"), "others keep choosing")
+    look(1, BASES[14]); click(1, "Look at another")
+    assert(shown(1, "Kingsfork (") and shown(1, "Kingsfork ("):find("join your ally"), "room for an ally")
+    take(1, BASES[13])
+    look(2, BASES[14]); click(2, "Look at another"); assert(not shown(2, "Kingsfork"), "full")
+    take(2, BASES[1]); assert(started and #mines == 3)
+  end,
+
+  ["eight players in co-op"] = function()
+    start(8, "Co-op against waves", { "Human", "Orc", "Naga" })
+    assert(#mines == 8 and king.maxLife == 24000, "a mine each and a tougher king, got " .. king.maxLife)
+    for i, a in ipairs(mines) do for j = 1, i - 1 do assert(a.x ~= mines[j].x or a.y ~= mines[j].y) end end
+    advance(241); assert(#attackers == 8 * waveSize(1), "creeps for everyone")
+    advance(60 * 12); local per = {}
+    for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
+    for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
+    train(7, "nS01"); advance(60); assert(#owned(16) == 1 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
+    kill(king); for id = 0, 7 do assert(results[id] == "win") end
+  end,
+
+  ["eight players in versus, last one standing"] = function()
+    start(8, "Versus, last one standing", { "Human", "Orc" })
+    assert(alliance["0-7"] == bj_ALLIANCE_UNALLIED and alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
+    razeBase(1); assert(not next(results), "the others play on")
+    train(0, "nS01"); train(7, "nS01"); advance(241)
+    local aims = {}
+    for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > 8 then aims[o] = a.target end end
+    assert(aims[9] == 2 and aims[16] == 0, "summons go to the next player in line")
+    for id = 2, 7 do razeBase(id) end
+    assert(results[0] == "win" and results[7] == "loss", "last one wins")
   end,
 
   ["12 single bases, with one mine"] = function()
@@ -290,20 +340,20 @@ return {
     local total = BASE_INCOME
     for _, s in ipairs(SENDS) do train(0, s.id); total = total + s.income end
     assert(income[0] == total and income[1] == BASE_INCOME, "only the summoner earns, at once")
-    assert(#owned(3) == 0 and #attackers == 0, "they wait for the round")
+    assert(#owned(9) == 0 and #attackers == 0, "they wait for the round")
     advance(61); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == START_GOLD + total)
-    advance(180); assert(#owned(3) == #SENDS, "all join round 1")
+    advance(180); assert(#owned(9) == #SENDS, "all join round 1")
     for i = 1, #SENDS do
       local a = attackers[i]
-      assert(a.unit.owner.id == 3 and a.target == 1 and a.unit.order == 1, "attacks the enemy on its own")
+      assert(a.unit.owner.id == 9 and a.target == 1 and a.unit.order == 1, "attacks the enemy on its own")
       assert(math.abs(a.unit.x - CENTER[1]) < 700 and math.abs(a.unit.y - CENTER[2]) < 700, "spawns at the center")
     end
-    advance(60); assert(#owned(3) == #SENDS, "each joins only one round")
+    advance(60); assert(#owned(9) == #SENDS, "each joins only one round")
     for i = 2, #SENDS do
       assert(SENDS[i].income / SENDS[i].lumber < SENDS[i - 1].income / SENDS[i - 1].lumber, "bigger summons are less efficient")
     end
-    assert(alliance["3-1"] == bj_ALLIANCE_UNALLIED and alliance["3-0"] == bj_ALLIANCE_ALLIED_VISION)
-    assert(alliance["3-2"] == bj_ALLIANCE_ALLIED, "creeps and summons do not fight each other")
+    assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
+    assert(alliance["9-8"] == bj_ALLIANCE_ALLIED, "creeps and summons do not fight each other")
     local before = income[0]; train(0, "ogru"); assert(income[0] == before, "normal units are not summons")
   end,
 
@@ -311,12 +361,12 @@ return {
     start(2, "1v1", { "Human", "Orc" })
     train(0, "nS09"); advance(241)
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
-    local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(2)[1], owned(3)[1]
+    local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(9)[1]
     local before = gold(1)
     kill(creep, tower); assert(gold(1) == before + creepBounty(1), "creep")
     kill(dragon, tower); assert(gold(1) == before + 2 * creepBounty(1) + 140, "summoned unit")
-    before = gold(0); kill(owned(2)[2]); assert(gold(0) == before, "no killer, no gold")
-    kill(owned(2)[3], CreateUnit(Player(3), "nS01", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "summoner is paid for its units' kills")
+    before = gold(0); kill(owned(FOE)[2]); assert(gold(0) == before, "no killer, no gold")
+    kill(owned(FOE)[3], CreateUnit(Player(9), "nS01", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "summoner is paid for its units' kills")
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
   end,
 
@@ -332,21 +382,21 @@ return {
   ["heroes get 50% more experience for creeps and 100% more for summons"] = function()
     start(2, "1v1", { "Human", "Orc" })
     train(0, "nS09"); advance(241)
-    local creep, dragon, x, y = owned(2)[1], owned(3)[1], CENTER[1], CENTER[2]
+    local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], CENTER[1], CENTER[2]
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
     creep.level, dragon.level = 1, 3
     kill(creep, hero); assert(hero.xp == 6 and second.xp == 6, "half of 25, split")
     kill(dragon, hero); assert(hero.xp == 36, "all of 60, split")
-    kill(owned(2)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 36, "none for towers")
+    kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 36, "none for towers")
   end,
 
   ["co-op summons march on the king and pay income"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
     train(1, "nS01"); advance(241)
-    local u = owned(4)[1]
+    local u = owned(10)[1]
     assert(u.order == 1 and attackers[1].unit == u and attackers[1].target == "king", "attacks the king")
     assert(income[1] == BASE_INCOME + SENDS[1].income + WAVE_INCOME and income[0] == BASE_INCOME + WAVE_INCOME, "only the summoner earns")
-    assert(alliance["4-2"] == bj_ALLIANCE_UNALLIED and alliance["4-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["3-1"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
+    assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-1"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
     u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
     for _ = 1, 150 do train(0, "nS01") end
     advance(60); assert(#attackers == 151 + 2 * (waveSize(1) + waveSize(2)), "summons do not crowd out creeps")

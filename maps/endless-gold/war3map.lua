@@ -1,7 +1,9 @@
--- Endless Gold. Players 0 and 1 are humans. Player 2 owns the creeps and the enemy king.
--- Players 3 and 4 are empty slots that own the units players 0 and 1 summon.
+-- Endless Gold. Players 0 to 7 are people. Player 8 owns the creeps and the enemy king.
+-- Players 9 to 16 are empty slots that own the units players 0 to 7 summon.
 -- SENDS and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
+SLOTS = 8 -- slots for people
+FOE = 8 -- owns the creeps and the enemy king
 FIRST_WAVE = 240.0
 WAVE_EVERY = 60.0
 START_GOLD = 2500
@@ -11,7 +13,7 @@ LOOK_TIME = 4.0 -- how long you see a base before the question comes back
 CREEP_XP = 0.5 -- extra hero experience on top of the normal amount
 SUMMON_XP = 1.0
 TREE_LIFE = 1000000.0
-MAX_WAVE_UNITS = 100
+MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 50 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
 WAVE_INCOME = 10 -- income grows this much each round
@@ -34,6 +36,7 @@ race = {}
 site = {}
 income = {}
 out = {}
+seats = {} -- which hall of a double base each player has
 mines = {}
 wave = 0
 attackers = {}
@@ -74,9 +77,7 @@ function after(delay, fn)
 end
 
 -- Each player's own hall in the base. Two co-op players share a double base.
-function seat(id)
-  return site[id].double and id + 1 or 1
-end
+function seat(id) return seats[id] or 1 end
 
 function home(id)
   local spot = site[id].halls[seat(id)]
@@ -106,7 +107,7 @@ end
 
 function playing()
   local ids = {}
-  for id = 0, 1 do
+  for id = 0, SLOTS - 1 do
     if isPlaying(id) then ids[#ids + 1] = id end
   end
   return ids
@@ -138,10 +139,10 @@ function knockOut(id)
   if not started or gameOver or out[id] then return end
   out[id] = true
   local left = standing()
-  if mode == "1v1" then
-    finish({ [1 - id] = true })
-  elseif #left == 0 then
+  if #left == 0 then
     finish({})
+  elseif mode == "versus" and #left == 1 then
+    finish({ [left[1]] = true })
   else
     say(GetPlayerName(Player(id)) .. " has fallen!")
   end
@@ -456,8 +457,8 @@ FORT_GUARDS = { "uabo", "uabo", "uabo", "unec", "unec", "uabo", "ucry", "ucry", 
 
 -- Remembers a unit's own health and damage, so it can grow from them every round.
 function addToFort(type, x, y, gold)
-  local u = CreateUnit(Player(2), FourCC(type), x, y, 270.0)
-  local part = { unit = u, strength = IsUnitType(u, UNIT_TYPE_HERO) and GetHeroStr(u, false) or nil, health = BlzGetUnitMaxHP(u), damage = BlzGetUnitBaseDamage(u, 0) }
+  local u = CreateUnit(Player(FOE), FourCC(type), x, y, 270.0)
+  local part = { unit = u, strength = IsUnitType(u, UNIT_TYPE_HERO) and GetHeroStr(u, false) or nil, health = BlzGetUnitMaxHP(u) * math.max(1.0, #playing() / 2.0), damage = BlzGetUnitBaseDamage(u, 0) }
   fort[#fort + 1] = part
   bounty[u] = gold
   growPart(part)
@@ -481,14 +482,16 @@ function createKing()
   levelKing()
   every(5.0, kingCast)
   addToFort("unp2", x + 512.0, y + 512.0, 150)
-  SetBlight(Player(2), x, y, 1280.0, true)
+  SetBlight(Player(FOE), x, y, 1280.0, true)
   for n = 1, 4 do addTower(n) end
   for n = 1, 3 do addGuard(n) end
   local died = CreateTrigger()
   TriggerRegisterDeathEvent(died, king)
   TriggerAddAction(died, safe(function()
     say("The enemy king is dead!")
-    finish({ [0] = true, [1] = true })
+    local winners = {}
+    for _, id in ipairs(playing()) do winners[id] = true end
+    finish(winners)
   end))
 end
 
@@ -517,6 +520,7 @@ function strengthen(u, hpFactor, damageFactor)
 end
 
 -- Health +5% and damage +3% a round, compounding, for the king, his towers and his guards.
+-- Two players face the normal fortress. More players face a tougher one.
 function growPart(part)
   local u = part.unit
   local gained = BlzGetUnitMaxHP(u)
@@ -616,7 +620,15 @@ function waveDamage(n) return 1.04 ^ (n - 1) end
 
 function targetFor(id)
   if not out[id] and isPlaying(id) then return id end
-  return standing()[1]
+  return nextFoe(id)
+end
+
+-- The next player in line who is still standing.
+function nextFoe(id)
+  for step = 1, SLOTS - 1 do
+    local other = (id + step) % SLOTS
+    if isPlaying(other) and not out[other] then return other end
+  end
 end
 
 -- Any building except walls and gates.
@@ -635,7 +647,7 @@ end
 
 -- Everything spawns at the center of the map. n spreads a group out in rows of ten.
 function spawnPoint(n)
-  return CENTER[1] + ((n - 1) % 10 - 4.5) * 112.0, CENTER[2] + (2.5 - math.floor((n - 1) / 10)) * 112.0
+  return CENTER[1] + ((n - 1) % 10 - 4.5) * 112.0, CENTER[2] + (2.5 - math.floor((n - 1) / 10) % 6) * 112.0
 end
 
 -- target is a player number, or "king" for units summoned in co-op.
@@ -682,16 +694,17 @@ function spawnWave()
   if gameOver then return end
   wave = wave + 1
   pushAttackers()
-  local slot, marching = 0, 0
-  for _, a in ipairs(attackers) do if a.target ~= "king" then marching = marching + 1 end end
+  local slot, marching = 0, {}
+  local most = math.min(50, MAX_WAVE_UNITS // math.max(1, #standing()))
+  for _, a in ipairs(attackers) do marching[a.target] = (marching[a.target] or 0) + 1 end
   releaseSummons()
   for _, id in ipairs(standing()) do
     for i = 1, waveSize(wave) do
-      if marching >= MAX_WAVE_UNITS then break end
-      marching = marching + 1
+      if (marching[id] or 0) >= most then break end
+      marching[id] = (marching[id] or 0) + 1
       slot = slot + 1
       local x, y = spawnPoint(slot)
-      local u = CreateUnit(Player(2), FourCC(waveUnitType(wave, i)), x, y, 270.0)
+      local u = CreateUnit(Player(FOE), FourCC(waveUnitType(wave, i)), x, y, 270.0)
       strengthen(u, waveHealth(wave), waveDamage(wave))
       bounty[u] = creepBounty(wave)
       addAttacker(u, id)
@@ -753,7 +766,7 @@ function addExperience(u, killer, id)
     hero = FirstOfGroup(g)
   end
   DestroyGroup(g)
-  local summoned = GetPlayerId(GetOwningPlayer(u)) > 2
+  local summoned = GetPlayerId(GetOwningPlayer(u)) > FOE
   for _, h in ipairs(heroes) do
     AddHeroXP(h, math.floor(xp * (summoned and SUMMON_XP or CREEP_XP) / #heroes + 0.5), true)
   end
@@ -765,8 +778,8 @@ function onKill()
   bounty[u] = nil
   if not gold or not killer or gameOver then return end
   local id = GetPlayerId(GetOwningPlayer(killer))
-  if id == 3 or id == 4 then id = id - 3 end -- kills by summoned units pay their summoner
-  if id > 1 or not IsUnitEnemy(u, Player(id)) then return end
+  if id > FOE then id = id - FOE - 1 end -- kills by summoned units pay their summoner
+  if id >= SLOTS or not IsUnitEnemy(u, Player(id)) then return end
   addExperience(u, killer, id)
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
@@ -782,7 +795,7 @@ end
 
 function startBounty()
   local died = CreateTrigger()
-  for id = 2, 4 do TriggerRegisterPlayerUnitEvent(died, Player(id), EVENT_PLAYER_UNIT_DEATH, nil) end
+  for id = FOE, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(died, Player(id), EVENT_PLAYER_UNIT_DEATH, nil) end
   TriggerAddAction(died, safe(onKill))
 end
 
@@ -806,11 +819,11 @@ function releaseSummons()
     for i, send in ipairs(queued[id]) do
       local x, y = spawnPoint((i - 1) % 50 + 1)
       if mode == "co-op" then x, y = x + 1280.0, y + 1280.0 end
-      local u = CreateUnit(Player(3 + id), FourCC(send.id), x, y, 270.0)
+      local u = CreateUnit(Player(FOE + 1 + id), FourCC(send.id), x, y, 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
-      if mode == "1v1" then strengthen(u, waveHealth(wave), waveDamage(wave)) end
+      if mode == "versus" then strengthen(u, waveHealth(wave), waveDamage(wave)) end
       bounty[u] = summonBounty(wave, send.lumber)
-      addAttacker(u, mode == "co-op" and "king" or 1 - id)
+      addAttacker(u, mode == "co-op" and "king" or nextFoe(id))
     end
     if #queued[id] > 0 then
       local x, y = spawnPoint(1)
@@ -837,7 +850,7 @@ end
 -- 1v1
 
 function startVersus()
-  say("Destroy every enemy building to win. Creeps attack both of you every minute. Build a Summoning House to add units to the enemy's round and raise your income.")
+  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. Units from your Summoning House attack the next player in line and raise your income.")
 end
 
 -- Choosing mode, race and base
@@ -871,13 +884,19 @@ function beginMatch()
     SetPlayerAllianceStateBJ(Player(a), Player(b), state)
     SetPlayerAllianceStateBJ(Player(b), Player(a), state)
   end
-  relate(0, 1, mode == "co-op" and bj_ALLIANCE_ALLIED_VISION or bj_ALLIANCE_UNALLIED)
-  relate(3, 4, bj_ALLIANCE_ALLIED) -- summoned units pass each other on the road
-  for id = 0, 1 do
-    relate(id, 2, bj_ALLIANCE_UNALLIED)
-    relate(id, 3 + id, bj_ALLIANCE_ALLIED_VISION)
-    relate(3 + id, 2, mode == "co-op" and bj_ALLIANCE_UNALLIED or bj_ALLIANCE_ALLIED)
-    relate(id, 4 - id, mode == "co-op" and bj_ALLIANCE_ALLIED_VISION or bj_ALLIANCE_UNALLIED)
+  local friends, foes = bj_ALLIANCE_ALLIED_VISION, bj_ALLIANCE_UNALLIED
+  local together = mode == "co-op"
+  for id = 0, SLOTS - 1 do
+    local summons = FOE + 1 + id
+    relate(id, FOE, foes)
+    relate(summons, FOE, together and foes or bj_ALLIANCE_ALLIED)
+    for other = 0, SLOTS - 1 do
+      relate(id, FOE + 1 + other, (together or other == id) and friends or foes)
+      if other > id then
+        relate(id, other, together and friends or foes)
+        relate(summons, FOE + 1 + other, bj_ALLIANCE_ALLIED) -- summoned units pass each other on the road
+      end
+    end
     income[id] = BASE_INCOME
     queued[id] = {}
     SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)
@@ -900,26 +919,22 @@ function beginMatch()
   every(1.0, checkBases)
 end
 
--- In co-op both players share the base the host picks.
 function chooseRaces()
-  local host = playing()[1]
   showBases()
   for _, id in ipairs(playing()) do
     ask(id, "Choose your race", RACES, function(choice)
       race[id] = choice
-      if mode == "1v1" or id == host then
-        chooseSite(id, 1)
-      else
-        if not site[id] then tell(id, GetPlayerName(Player(host)) .. " is choosing your shared base.") end
-        beginMatch()
-      end
+      chooseSite(id, 1)
     end)
   end
 end
 
 -- While bases are being picked, the whole map is visible and every base has its name above it.
-function fits(base)
-  return base.double == (mode == "co-op" and #playing() == 2)
+-- A double base has room for two allies. In versus every base holds one player.
+function seatsLeft(base)
+  local taken = 0
+  for id = 0, SLOTS - 1 do if site[id] == base then taken = taken + 1 end end
+  return (mode == "co-op" and #base.halls or 1) - taken
 end
 
 function middleOf(base)
@@ -933,7 +948,7 @@ function showBases()
     FogModifierStart(fog[#fog])
   end
   for _, base in ipairs(BASES) do
-    if fits(base) then
+    do
       local x, y = middleOf(base)
       local sign = CreateTextTag()
       SetTextTagText(sign, base.name, 0.04)
@@ -954,7 +969,7 @@ end
 function hideBases()
   for _, f in ipairs(fog) do DestroyFogModifier(f) end
   for _, sign in ipairs(signs) do DestroyTextTag(sign) end
-  for id = 0, 1 do clearMarkers(id) end
+  for id = 0, SLOTS - 1 do clearMarkers(id) end
   fog, signs = {}, {}
 end
 
@@ -967,11 +982,10 @@ function whereIs(base)
 end
 
 -- Flies the camera to a base and marks where halls (circles) and gold mines will stand.
--- In co-op both players watch.
 function preview(id, base)
   local x, y = middleOf(base)
   clearMarkers(id)
-  for _, viewer in ipairs(mode == "co-op" and playing() or { id }) do
+  for _, viewer in ipairs({ id }) do
     local p = Player(viewer)
     SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, base.double and 4200.0 or 3300.0, 0.5)
     PanCameraToTimedForPlayer(p, x, y, 0.5)
@@ -990,22 +1004,20 @@ function preview(id, base)
   end
 end
 
--- Two co-op players share a double base. Everyone else gets a single one.
--- Six bases per page, because twelve buttons may not fit on screen.
+-- Every base is on offer in both modes, six per page, because more buttons may not fit on screen.
 function chooseSite(id, page)
-  local fitting, options = {}, {}
-  for _, base in ipairs(BASES) do
-    if fits(base) then fitting[#fitting + 1] = base end
-  end
-  for i = page * 6 - 5, math.min(page * 6, #fitting) do
-    if site[1 - id] ~= fitting[i] then
-      options[#options + 1] = { name = fitting[i].name .. " (" .. whereIs(fitting[i]) .. ")", base = fitting[i] }
+  local options, pages = {}, math.ceil(#BASES / 6)
+  for i = page * 6 - 5, math.min(page * 6, #BASES) do
+    local base = BASES[i]
+    if seatsLeft(base) > 0 then
+      local room = mode == "co-op" and base.double and (seatsLeft(base) == 2 and ", room for 2" or ", join your ally") or ""
+      options[#options + 1] = { name = base.name .. " (" .. whereIs(base) .. room .. ")", base = base }
     end
   end
-  if #fitting > 6 then options[#options + 1] = { name = "More bases" } end
+  options[#options + 1] = { name = "More bases (" .. page .. " of " .. pages .. ")" }
   ask(id, "Choose a base to look at", options, function(choice)
     local base = options[choice].base
-    if not base then return chooseSite(id, 3 - page) end
+    if not base then return chooseSite(id, page % pages + 1) end
     preview(id, base)
     after(LOOK_TIME, function() confirmSite(id, page, base) end)
   end)
@@ -1015,12 +1027,16 @@ function confirmSite(id, page, base)
   ask(id, "Start at " .. base.name .. "?", { { name = "Take this base", key = "T" }, { name = "Look at another", key = "L" } }, function(choice)
     if choice == 2 then
       chooseSite(id, page)
-    elseif site[1 - id] == base then
+    elseif seatsLeft(base) < 1 then
       tell(id, "That base was just taken. Pick another.")
       chooseSite(id, page)
     else
+      seats[id] = 1
+      for other = 0, SLOTS - 1 do if site[other] == base and seats[other] == 1 then seats[id] = 2 end end
       site[id] = base
-      if mode == "co-op" then site[1 - id] = base end
+      for _, other in ipairs(playing()) do
+        if mode == "co-op" and other ~= id then tell(other, GetPlayerName(Player(id)) .. " starts at " .. base.name .. ".") end
+      end
       beginMatch()
     end
   end)
@@ -1029,8 +1045,8 @@ end
 function chooseMode()
   local ids = playing()
   local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" } }
-  if #ids == 2 then modes[2] = { name = "1v1", key = "V", mode = "1v1" } end
-  if #ids == 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
+  if #ids >= 2 then modes[2] = { name = #ids == 2 and "1v1" or "Versus, last one standing", key = "V", mode = "versus" } end
+  if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
   ask(ids[1], "Choose a mode", modes, function(choice)
     mode = modes[choice].mode
     chooseRaces()
@@ -1038,7 +1054,7 @@ function chooseMode()
 end
 
 function watchLeavers()
-  for id = 0, 1 do
+  for id = 0, SLOTS - 1 do
     local left = CreateTrigger()
     TriggerRegisterPlayerEvent(left, Player(id), EVENT_PLAYER_LEAVE)
     TriggerAddAction(left, safe(function()
@@ -1068,24 +1084,24 @@ function main()
   after(1.0, chooseMode)
 end
 
-START_BASES = { [0] = 1, [1] = 4 }
+START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 11, [5] = 6, [6] = 7, [7] = 12 }
 
 function config()
   SetMapName("Endless Gold")
   SetMapDescription("Unlimited gold mines. Send armies at each other, or hold out together against endless waves and kill the enemy king.")
-  SetPlayers(3)
+  SetPlayers(SLOTS + 1)
   SetTeams(2)
   SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)
-  for id = 0, 2 do
+  for id = 0, FOE do
     local p = Player(id)
     local spot = START_BASES[id] and BASES[START_BASES[id]].halls[1] or KING_SPOT
     DefineStartLocation(id, spot[1], spot[2])
     SetPlayerStartLocation(p, id)
     ForcePlayerStartLocation(p, id)
     SetPlayerColor(p, ConvertPlayerColor(id))
-    SetPlayerRacePreference(p, id == 2 and RACE_PREF_UNDEAD or RACE_PREF_HUMAN)
+    SetPlayerRacePreference(p, id == FOE and RACE_PREF_UNDEAD or RACE_PREF_HUMAN)
     SetPlayerRaceSelectable(p, false)
-    SetPlayerController(p, id == 2 and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER)
-    SetPlayerTeam(p, id == 2 and 1 or 0)
+    SetPlayerController(p, id == FOE and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER)
+    SetPlayerTeam(p, id == FOE and 1 or 0)
   end
 end

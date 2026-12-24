@@ -102,7 +102,7 @@ function minimap() {
 
 // Start locations on the minimap picture.
 function minimapIcons() {
-  const colors = [[255, 3, 3], [0, 66, 255], [28, 230, 185]]
+  const colors = [[255, 3, 3], [0, 66, 255], [28, 230, 185], [84, 0, 129], [255, 252, 1], [254, 138, 14], [32, 192, 0], [229, 91, 176], [149, 150, 151]]
   const out = Buffer.alloc(8 + def.startLocations.length * 16)
   out.writeInt32LE(def.startLocations.length, 4)
   def.startLocations.forEach(([x, y], i) => {
@@ -135,7 +135,9 @@ function pathing() {
   return out
 }
 
+const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray']
 function info() {
+  const people = def.startLocations.length - 1
   const half = SIZE * 64
   const left = -half + EDGE.left * 128 + 512, right = half - EDGE.right * 128 - 512
   const bottom = -half + EDGE.bottom * 128 + 256, top = half - EDGE.top * 128 - 256
@@ -162,12 +164,11 @@ function info() {
     fog: { type: 0, startHeight: 3000, endHeight: 5000, density: 0.5, color: [0, 0, 0] },
     globalWeather: '', customSoundEnvironment: '', customLightEnv: '\0', water: [255, 255, 255],
     forceDefaultCameraZoom: 0, forceMaxCameraZoom: 0, forceMinCameraZoom: 0,
-    players: [
-      { playerNum: 0, type: 1, race: 1, name: 'Player 1', startingPos: start(0) },
-      { playerNum: 1, type: 1, race: 1, name: 'Player 2', startingPos: start(1) },
-      { playerNum: 2, type: 2, race: 3, name: 'The Wave', startingPos: start(2) },
-    ],
-    forces: [force('Defenders', ['red', 'blue']), force('The Wave', ['teal'])],
+    // The last start location is the enemy's. The others are people.
+    players: def.startLocations.map((_, i) => (i < people
+      ? { playerNum: i, type: 1, race: 1, name: 'Player ' + (i + 1), startingPos: start(i) }
+      : { playerNum: i, type: 2, race: 3, name: 'The Wave', startingPos: start(i) })),
+    forces: [force('Defenders', PLAYER_COLORS.slice(0, people)), force('The Wave', [PLAYER_COLORS[people]])],
     upgrades: [], techtree: [], randomGroupTable: [], randomItemTable: [],
   }).buffer
 }

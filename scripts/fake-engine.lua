@@ -38,9 +38,9 @@ function impl.Player(i) return players[i] end
 function impl.GetPlayerName(p) return "Player " .. p.id + 1 end
 function impl.GetPlayerSlotState(p)
   if gone[p.id] then return PLAYER_SLOT_STATE_LEFT end
-  return (p.id < HUMANS or p.id == 2) and PLAYER_SLOT_STATE_PLAYING or PLAYER_SLOT_STATE_EMPTY
+  return (p.id < HUMANS or p.id == (rawget(G, "FOE") or 2)) and PLAYER_SLOT_STATE_PLAYING or PLAYER_SLOT_STATE_EMPTY
 end
-function impl.GetPlayerController(p) return p.id == 2 and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER end
+function impl.GetPlayerController(p) return p.id == (rawget(G, "FOE") or 2) and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER end
 function impl.SetPlayerState(p, s, v) states[p.id .. s] = v end
 function impl.GetPlayerState(p, s) return states[p.id .. s] or 0 end
 function impl.SetPlayerTechMaxAllowed(p, t, n) techMax[p.id .. t] = n end
