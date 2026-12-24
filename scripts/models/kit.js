@@ -1,0 +1,182 @@
+// Builds Warcraft III models from code, in the classic format (version 800), which every patch reads.
+// const m = new Model('Name'); m.material('iron', { texture: 'war3mapImported\\iron.blp' })
+// m.box('iron', [x0, y0, z0], [x1, y1, z1]); m.save() gives the bytes of the .mdx file.
+// Units: 128 is one map tile, 64 one build square. z is up. A building faces 270 degrees, so its long side in
+// the game's x direction is y in the model.
+const { parsers, utils } = require('mdx-m3-viewer-th')
+const D = 'mdx-m3-viewer-th/dist/cjs/parsers/mdlx/'
+const [Geoset, Material, Layer, Texture, Sequence, Bone, CollisionShape, GeosetAnimation, Attachment] =
+  ['geoset', 'material', 'layer', 'texture', 'sequence', 'bone', 'collisionshape', 'geosetanimation', 'attachment'].map((f) => require(D + f).default)
+const { FloatAnimation, Vector3Animation } = require(D + 'animations')
+
+const sub = (a, b) => a.map((v, i) => v - b[i])
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }
+const FILTER = { solid: 0, cutout: 1, blend: 2, glow: 3 } // glow adds light to what is behind it
+const STAND = [0, 3000], DEATH = [3500, 5500]
+
+class Model {
+  constructor(name) {
+    this.name = name
+    this.materials = new Map() // name to { texture, team, filter, unlit, twoSided, tile, pulse }
+    this.meshes = new Map() // one per material
+    this.move = (p) => p
+  }
+
+  // tile: how many units one repeat of the texture covers. pulse: [low, high] brightness while standing.
+  // team: true for the player's color instead of a texture.
+  material(name, options) {
+    this.materials.set(name, { filter: 'solid', tile: 64, ...options })
+    this.meshes.set(name, { points: [], normals: [], uvs: [], faces: [] })
+    return this
+  }
+
+  // Everything added inside make() is placed by move, a function from point to point. Mirrors work too.
+  place(move, make) {
+    const before = this.move
+    this.move = (p) => before(move(p))
+    make()
+    this.move = before
+    return this
+  }
+
+  // A flat face, corners counterclockwise seen from outside. inner is a point behind it, which decides
+  // the front, so mirrored parts come out right.
+  face(material, corners, inner, uv) {
+    const mesh = this.meshes.get(material), { tile } = this.materials.get(material)
+    let pts = corners.filter((p, i) => Math.hypot(...sub(p, corners[(i + 1) % corners.length])) > 0.01)
+    if (pts.length < 3) return this
+    const flat = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))).map(Math.abs)
+    // The texture is laid on from the side the face looks at most.
+    const axis = flat.indexOf(Math.max(...flat))
+    let uvs = uv || pts.map((p) => (axis === 2 ? [p[0] / tile, p[1] / tile] : [p[axis === 0 ? 1 : 0] / tile, -p[2] / tile]))
+    let real = pts.map(this.move)
+    let normal = unit(cross(sub(real[1], real[0]), sub(real[2], real[0])))
+    const out = sub(real[0], this.move(inner))
+    if (normal.reduce((s, v, i) => s + v * out[i], 0) < 0) { real = real.reverse(); uvs = [...uvs].reverse(); normal = normal.map((v) => -v) }
+    const first = mesh.points.length
+    mesh.points.push(...real); mesh.uvs.push(...uvs); real.forEach(() => mesh.normals.push(normal))
+    for (let i = 1; i + 1 < real.length; i++) mesh.faces.push(first, first + i, first + i + 1)
+    return this
+  }
+
+  // A solid between two outlines with the same number of points. Give one point as top for a spike.
+  solid(material, bottom, top, caps = [true, true]) {
+    const upper = top.length === 1 ? bottom.map(() => top[0]) : top
+    const all = [...bottom, ...upper], inner = [0, 1, 2].map((c) => all.reduce((s, p) => s + p[c], 0) / all.length)
+    bottom.forEach((p, i) => { const j = (i + 1) % bottom.length; this.face(material, [p, bottom[j], upper[j], upper[i]], inner) })
+    if (caps[0]) this.face(material, bottom, inner)
+    if (caps[1] && top.length > 1) this.face(material, upper, inner)
+    return this
+  }
+
+  // taper: how much of the bottom's size is left at the top, in x and y.
+  box(material, [x0, y0, z0], [x1, y1, z1], taper = [1, 1]) {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2
+    const ring = (z, [a, b]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [cx + (x - cx) * a, cy + (y - cy) * b, z])
+    return this.solid(material, ring(z0, [1, 1]), ring(z1, taper), [z0 > 0, true])
+  }
+
+  // A round thing along a path of [point, radius]. The last radius may be 0 for a tip. Bends make horns.
+  tube(material, path, sides = 6) {
+    const rings = path.map(([p, r], i) => {
+      const a = path[Math.max(0, i - 1)][0], b = path[Math.min(path.length - 1, i + 1)][0], along = unit(sub(b, a))
+      const side = unit(cross(along, Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), up = cross(along, side)
+      return r ? Array.from({ length: sides }, (_, n) => { const t = (n / sides) * 2 * Math.PI; return p.map((v, c) => v + (side[c] * Math.cos(t) + up[c] * Math.sin(t)) * r) }) : [p]
+    })
+    for (let i = 0; i + 1 < rings.length; i++) this.solid(material, rings[i], rings[i + 1], [i === 0, i + 2 === rings.length])
+    return this
+  }
+
+  // A flat picture seen from both sides, for halos: two crossed squares. The whole texture fits once.
+  halo(material, [x, y, z], w, h = w) {
+    const uv = [[0, 1], [1, 1], [1, 0], [0, 0]]
+    for (const [a, b] of [[w, 0], [0, w]]) this.face(material, [[x - a, y - b, z - h], [x + a, y + b, z - h], [x + a, y + b, z + h], [x - a, y - b, z + h]], [x - b, y - a, z], uv)
+    return this
+  }
+
+  bounds() {
+    const box = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]
+    for (const { points } of this.meshes.values()) for (const p of points) p.forEach((v, c) => { box[0][c] = Math.min(box[0][c], v); box[1][c] = Math.max(box[1][c], v) })
+    return box
+  }
+
+  build() {
+    const model = new parsers.mdlx.Model(), [min, max] = this.bounds()
+    const extent = (e) => { e.min.set(min); e.max.set(max); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) ; return e }
+    Object.assign(model, { version: 800, name: this.name, blendTime: 150 })
+    extent(model.extent)
+    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1]]) {
+      const s = new Sequence()
+      Object.assign(s, { name, nonLooping: once })
+      s.interval.set(interval)
+      extent(s.extent)
+      model.sequences.push(s)
+    }
+    // One bone. When the building dies, everything sinks into the ground.
+    const bone = new Bone(), sink = new Vector3Animation()
+    Object.assign(bone, { name: 'Bone_Root', objectId: 0, parentId: -1, geosetId: -1, geosetAnimationId: -1 })
+    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1]],
+      values: [0, 0, 0, -max[2] - 20].map((z) => new Float32Array([0, 0, z])) })
+    bone.animations.push(sink)
+    model.bones.push(bone)
+    const used = [...this.meshes].filter(([, mesh]) => mesh.points.length)
+    used.forEach(([name, mesh], id) => {
+      const look = this.materials.get(name), texture = new Texture(), layer = new Layer(), material = new Material(), g = new Geoset()
+      Object.assign(texture, look.team ? { replaceableId: 1 } : { path: look.texture }, { wrapMode: 3 })
+      model.textures.push(texture)
+      layer.filterMode = FILTER[look.filter]
+      layer.flags = (look.unlit || look.filter === 'glow' ? 1 : 0) | (look.twoSided ? 16 : 0)
+      layer.textureId = id
+      material.layers.push(layer)
+      model.materials.push(material)
+      Object.assign(g, {
+        vertices: Float32Array.from(mesh.points.flat()), normals: Float32Array.from(mesh.normals.flat()), uvSets: [Float32Array.from(mesh.uvs.flat())],
+        faceTypeGroups: Uint32Array.of(4), faceGroups: Uint32Array.of(mesh.faces.length), faces: Uint16Array.from(mesh.faces),
+        vertexGroups: new Uint8Array(mesh.points.length), matrixGroups: Uint32Array.of(1), matrixIndices: Uint32Array.of(0), materialId: id,
+        sequenceExtents: model.sequences.map((s) => s.extent),
+      })
+      extent(g.extent)
+      model.geosets.push(g)
+      if (!look.pulse) return
+      const fade = new GeosetAnimation(), alpha = new FloatAnimation(), [low, high] = look.pulse
+      fade.geosetId = id
+      Object.assign(alpha, { name: 'KGAO', interpolationType: 1, frames: [STAND[0], (STAND[0] + STAND[1]) / 2, STAND[1], DEATH[0], DEATH[0] + 600, DEATH[1]],
+        values: [low, high, low, low, 0, 0].map((v) => Float32Array.of(v)) })
+      fade.animations.push(alpha)
+      model.geosetAnimations.push(fade)
+    })
+    const node = (o, name) => { o.name = name; o.objectId = model.pivotPoints.length; o.parentId = -1; model.pivotPoints.push(new Float32Array(3)); return o }
+    model.pivotPoints.push(new Float32Array(3))
+    const click = node(new CollisionShape(), 'ClickArea') // without one a unit cannot be clicked
+    click.vertices = [Float32Array.from([min[0], min[1], 0]), Float32Array.from(max)]
+    const middle = node(new Attachment(), 'Origin Ref')
+    middle.attachmentId = 0
+    model.attachments.push(middle)
+    model.collisionShapes.push(click)
+    return model
+  }
+
+  save() {
+    const bytes = Buffer.from(this.build().saveMdx())
+    const problems = check(bytes)
+    if (problems.length) throw new Error(this.name + ' is not a sound model:\n' + problems.join('\n'))
+    return bytes
+  }
+}
+
+// Reads a model back and lists what is wrong with it.
+function check(bytes) {
+  const model = new parsers.mdlx.Model(), found = []
+  model.load(new Uint8Array(bytes))
+  const walk = (nodes, path) => nodes.forEach((n) => (n.type === 'node' ? walk(n.nodes, path + '/' + n.name) : ['error', 'severe'].includes(n.type) && found.push(n.type + path + ': ' + n.message)))
+  walk(utils.mdlx.sanityTest(model).nodes, '')
+  model.geosets.forEach((g, i) => {
+    const count = g.vertices.length / 3
+    if (count > 65535 || g.faces.some((f) => f >= count)) found.push('part ' + i + ' points past its corners')
+    if (![...g.vertices, ...g.normals, ...g.uvSets[0]].every(Number.isFinite)) found.push('part ' + i + ' has a broken number')
+  })
+  return found
+}
+
+module.exports = { Model, check }

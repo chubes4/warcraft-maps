@@ -71,6 +71,14 @@ const WALLS = [
   ...wallKind({ ...wall, code: 'WS', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], looks: PILLAR, pathing: PATHS + 'solid1x1.tga',
     health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
 ]
+// Blood Orcs have walls of their own, with our own models (walls.js). Same prices and health.
+const bloodWalls = require('./walls')
+Object.assign(imports, bloodWalls.files)
+const BLOOD_WALLS = WALLS.map(([key, mods]) => {
+  const shape = key.slice(1, 4) // WH1 for the first level of the wall along x
+  const swap = { umdl: bloodWalls.fileOf(shape), usca: 1, uupt: mods.find((m) => m.id === 'uupt').value.replace('hW', 'hB') }
+  return [key.replace('hW', 'hB'), mods.map((m) => (m.id in swap ? { ...m, value: swap[m.id] } : m))]
+})
 const GATES = [
   ...wallKind({ ...gate, code: 'GH', name: 'Gate 4x1', key: 'G', at: [0, 1], looks: HORIZONTAL, pathing: PATHS + 'open4x1.tga' }),
   ...wallKind({ ...gate, code: 'GV', name: 'Gate 1x4', key: 'T', at: [1, 1], looks: VERTICAL, pathing: PATHS + 'open1x4.tga' }),
@@ -247,7 +255,7 @@ const units = {
   },
   custom: {
     ...defenses.units,
-    ...Object.fromEntries([...WALLS, ...GATES]),
+    ...Object.fromEntries([...WALLS, ...BLOOD_WALLS, ...GATES]),
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
     [`${BLOOD_PEON}:opeo`]: [
       ...worker('Ahar,Arep,Asal', ['Ropg']), ...workerLook('B'),
@@ -456,7 +464,7 @@ for (const m of [units.original, units.custom].flatMap((t) => Object.values(t)).
 const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
 const lua = [
   towers.lua,
-  `WALL_IDS = ${names(WALLS.map(idOf))}`,
+  `WALL_IDS = ${names([...WALLS, ...BLOOD_WALLS].map(idOf))}`,
   `REPAIR = '${REPAIR}'`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
   `REPAIRS = ${names(Object.keys(REPAIRS))}`,
@@ -629,8 +637,9 @@ const place1 = (ability, id, slot, size) => {
   return ability
 }
 const PLACES = [WALLS[0], WALLS[3], WALLS[6], GATES[0], GATES[3]].map((entry, i) => place1(`A0W${i + 1}`, idOf(entry), i + 1, [[128, 32], [32, 128], [32, 32], [128, 32], [32, 128]][i]))
+const BLOOD_PLACES = [0, 3, 6].map((n, i) => place1(`A0W${i + 6}`, idOf(BLOOD_WALLS[n]), i + 1, [[128, 32], [32, 128], [32, 32]][i])).concat(PLACES.slice(3))
 for (const r of towers.TOWERS) {
-  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, [64, 64]), ...PLACES], id = `A0D${r.code}`
+  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, [64, 64]), ...(r.code === 'B' ? BLOOD_PLACES : PLACES)], id = `A0D${r.code}`
   abilities.custom[`${id}:Aspb`] = [
     str('anam', 'Defenses'), int('aite', 0), str('ahky', 'T'), int('abpx', 2), int('abpy', 2), str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'),
     str('atp1', 'Build Defenses [|cffffcc00T|r]', 1), str('aub1', 'Opens a menu of towers, walls and gates.', 1),

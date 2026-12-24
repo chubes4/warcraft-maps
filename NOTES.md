@@ -49,3 +49,5 @@
 - The loading screen text is drawn into pictures, because the game decides where its own loading text goes. Change `loading.json`, then run `node scripts/loading-text.js endless-gold`.
 - Army food is added to the player's food used with SetPlayerState. If the game refuses, the script lowers the food cap instead. Not proven in game.
 - `SPELLS` in `war3map.lua` lists the spells the script casts for units nobody controls. Add a line when a new unit gets an active spell.
+- Our own models: `scripts/models/kit.js` builds .mdx files from shapes in code (version 800, checked with a sanity test on save), `scripts/models/textures.js` draws textures, `scripts/models/preview.js` renders ours and the game's own to a PNG. Blood Orc walls are in `maps/endless-gold/walls.js`; see them with `node scripts/preview-walls.js out.png [close]`. Not proven in game.
+- The parser in `mdx-m3-viewer-th` cannot read the game's current models (version 1800), only older versions such as ours. `preview.js` has its own reader.

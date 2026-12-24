@@ -517,6 +517,8 @@ return {
     local u = build(0, "hWH1", 5000, 5000)
     assert(#posts == 1 and posts[1].unit == u, "a mirrored copy")
     build(0, "hWS1", 5200, 5000); assert(#posts == 1, "none for stubs")
+    build(0, "hBH1", 5600, 5000); assert(#posts == 1, "Blood Orc models have both posts already")
+    assert(isWall[FourCC("hBH1")] and isWall[FourCC("hBS3")], "they count as walls")
     u.type = "hWH2"; upgrade(u); assert(#posts == 1, "replaced, not added")
     u.life = 0; advance(1); assert(#posts == 0, "gone with the wall")
   end,
@@ -591,7 +593,7 @@ return {
       start(1, "Co-op against waves", { r.name })
       local worker = CreateUnit(Player(0), r.worker, 5000, 5000, 0)
       local letter = r.worker == "hpea" and "H" or r.worker == "opeo" and "O" or r.worker == "ewsp" and "E" or r.worker == "uaco" and "U" or r.worker:sub(2, 2)
-      for i, button in ipairs({ "A0T" .. letter, "A0W1", "A0W2", "A0W3", "A0W4", "A0W5" }) do
+      for i, button in ipairs(letter == "B" and { "A0TB", "A0W6", "A0W7", "A0W8", "A0W4", "A0W5" } or { "A0T" .. letter, "A0W1", "A0W2", "A0W3", "A0W4", "A0W5" }) do
         local d, before = DEFENSES[button], state(0, PLAYER_STATE_RESOURCE_GOLD)
         assert(d, "no button " .. button)
         SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, 1000)

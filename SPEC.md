@@ -58,7 +58,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Legendary Shop
 - In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates
-- Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one.
+- Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one. Not confirmed in the game.
+- Blood Orc walls and stubs have our own models (Chubes): black iron on blackrock, spikes, fel fire, a shield in the player's color, and both posts built in. Longer spikes and more fire per level. Same prices and health. Their gates still look like everyone's.
 - No separate Builder (Chubes). Every worker has two separate build menus (Chubes: not a switch): Build with the race's own buildings, and Build Defenses (`T`) with the race's tower, walls and gates. Defenses show a target circle, snap to the building grid and take two seconds.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
   - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
@@ -89,7 +90,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ## Planned
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
-- Imported custom skins, and wall styles per race.
+- Custom models for gates and for the other races' walls, once the Blood Orc walls prove themselves in the game.
 
 ## Open
 - Are the three Blood Orc heroes right?
