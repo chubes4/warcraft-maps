@@ -90,10 +90,10 @@ const FARMS = [
   { base: 'emow', code: 'eF', name: 'Moon Well', gold: 180, lumber: 40, health: 600 },
   { base: 'uzig', code: 'uF', name: 'Ziggurat', gold: 150, lumber: 50, health: 550 },
 ]
-const BLOOD_FARM = { base: 'oBtb', from: 'otrb', code: 'oG', name: 'Blood Burrow', gold: 160, lumber: 40, health: 600, red: true }
+const BLOOD_FARM = { base: 'oBtb', from: 'otrb', code: 'oG', name: 'Blood Burrow', gold: 160, lumber: 40, health: 600 }
 const farmId = (f, n) => (n === 1 ? f.base : `${f.code}0${n}`)
 const farm = (f, n) => [
-  ...(f.red ? RED : []), ...(f.look || []), int('ufma', n * 10), str('uupt', n < 5 ? farmId(f, n + 1) : ''),
+  ...(f.look || []), int('ufma', n * 10), str('uupt', n < 5 ? farmId(f, n + 1) : ''),
   ...(n === 1 ? [] : [
     ...label('Upgrade to', `${f.name} ${n}`, 'U', `Provides ${n * 10} food.`), ...button(3, 1), str('ureq', ''),
     int('ugol', f.gold + (n - 1) * 60), int('ulum', f.lumber + (n - 1) * 30), int('ubld', 20), int('uhpm', f.health + (n - 1) * 150),
@@ -109,13 +109,14 @@ const builder = (r) => [
   str('ubui', [towers.baseId(r), idOf(WALLS[0]), idOf(WALLS[3]), idOf(WALLS[6]), idOf(GATES[0]), idOf(GATES[3]), 'oC01'].join(',')),
 ]
 
-// Blood Orcs have their own buildings, units and heroes. The buildings are red copies of Orc ones.
+// Blood Orcs have their own buildings, units, heroes and army research. Their buildings work like Orc ones
+// but wear demonic and wild models from the game.
 // Chaos damage is full strength against all armor, so they deal 15% less and move 10% slower.
 // plus, dice and sides are the Orc unit's own damage roll.
 const BLOOD_ORCS = [
   { id: 'oB01', base: 'ogru', needs: '', name: 'Fel Grunt', key: 'G', plus: 17, dice: 1, sides: 4, speed: 270, model: 'ChaosGrunt', tip: 'Basic melee fighter.' },
   { id: 'oB02', base: 'ohun', needs: 'oBfo', name: 'Blood Headhunter', key: 'H', plus: 22, dice: 1, sides: 5, speed: 270, tip: 'Ranged. Hits ground and air.',
-    extra: [str('uabi', 'Aion'), str('upgr', 'Roar,Rora,Rotr,Ropm,Rguv')] }, // no Berserker form
+    extra: [str('uabi', 'Aion')] }, // no Berserker form
   { id: 'oB03', base: 'ocat', needs: 'oBfo,TWN2', name: 'Blood Demolisher', key: 'D', plus: 71, dice: 1, sides: 18, speed: 220, second: true, tip: 'Long range siege weapon.' },
   { id: 'oB04', base: 'orai', needs: '', name: 'Fel Raider', key: 'R', plus: 22, dice: 1, sides: 5, speed: 350, model: 'ChaosWolfRider', tip: 'Fast rider that can ensnare.' },
   { id: 'oB05', base: 'okod', needs: 'oBfo', name: 'Fel Kodo Beast', key: 'K', plus: 15, dice: 1, sides: 5, speed: 220, model: 'ChaosKotoBeast', tip: 'War drums raise the damage of nearby allies.' },
@@ -136,7 +137,10 @@ const bloodDamage = (u) => {
   const roll = u.dice * (u.sides + 1) / 2
   return Math.round((u.plus + roll) * 0.85 - roll)
 }
+// Their own weapon, armor, speed and health research, plus what unlocks each unit's own abilities.
+const BLOOD_UNLOCKS = { ocat: 'Robf', orai: 'Roen', okod: 'Rwdm', owyv: 'Rovs', oshm: 'Rost', odoc: 'Rowd', ospw: 'Rowt', otau: 'Rows', ogru: 'Ropg' }
 const bloodOrc = (u) => [
+  str('upgr', ['R0BW', 'R0BA', 'R0BF', 'R0BH', BLOOD_UNLOCKS[u.base], u.base === 'orai' ? 'Ropg' : ''].filter(Boolean).join(',')),
   ...label('Train', u.name, u.key, `${u.tip} Chaos damage.`), str('ureq', u.needs), ...(u.model ? look(u.model) : RED),
   int('umvs', Math.round(u.speed * 0.9)), str('ua1t', 'chaos'), int('ua1b', bloodDamage(u)),
   ...(u.second ? [str('ua2t', 'chaos'), int('ua2b', bloodDamage(u))] : []), ...(u.extra || []),
@@ -157,26 +161,31 @@ const bloodHero = (h) => [
   str('ua1t', 'chaos'), int('ua1s', h.sides),
 ]
 const BLOOD_HALLS = ['oBh1', 'oBh2', 'oBh3']
+const bloodLook = (model, art, scale, tint = [255, 150, 150]) => [
+  str('umdl', 'buildings\\' + model), str('uico', `ReplaceableTextures\\CommandButtons\\BTN${art}.blp`), real('usca', scale), str('uani', ''), str('ushb', ''),
+  int('uclr', tint[0]), int('uclg', tint[1]), int('uclb', tint[2]), str('upgr', 'Rosp'), // spikes
+]
+BLOOD_FARM.look = bloodLook('other\\PigFarm\\PigFarm', 'PigFarm', 0.85)
 const bloodHall = (n, name, tip) => [
-  ...hall(null, ['Ropg'], BLOOD_PEON), ...label(n ? 'Upgrade to' : 'Build', name, n ? 'U' : 'G', tip), ...RED,
+  ...hall(null, ['Ropg'], BLOOD_PEON), ...label(n ? 'Upgrade to' : 'Build', name, n ? 'U' : 'G', tip), ...bloodLook('demon\\DemonGate\\DemonGate', 'DemonGate', 0.8 + n * 0.06, [255, 255, 255]),
   str('uupt', BLOOD_HALLS[n + 1] || ''), str('udep', BLOOD_HALLS.slice(n + 1).join(',')),
   str('ureq', n === 2 ? 'oBal' : ''),
 ]
-const bloodBuilding = (name, key, tip, trains, researches, needs = '') => [
-  ...label('Build', name, key, tip), ...RED, str('ureq', needs), str('utra', trains), str('ures', researches),
+const bloodBuilding = (name, key, tip, trains, researches, needs, look) => [
+  ...label('Build', name, key, tip), ...bloodLook(...look), str('ureq', needs), str('utra', trains), str('ures', researches),
 ]
 const bloodUnits = (...bases) => BLOOD_ORCS.filter((u) => bases.includes(u.base)).map((u) => u.id).join(',')
 const bloodBase = () => ({
   'oBh1:ogre': bloodHall(0, 'Blood Hall', 'Main building. Trains workers and Builders, and takes gold and lumber.'),
   'oBh2:ostr': bloodHall(1, 'Blood Stronghold', 'Unlocks tier 2.'),
   'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3. Needs a Blood Altar.'),
-  'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'Robs,Rotr,Robf'),
-  'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'Rome,Roar,Rora,Rosp'),
-  'oBal:oalt': bloodBuilding('Blood Altar', 'A', 'Summons and revives heroes.', BLOOD_HEROES.map((h) => h.id).join(','), ''),
-  'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2'),
-  'oBsl:osld': bloodBuilding('Ritual Lodge', 'S', 'Trains casters.', bloodUnits('oshm', 'odoc', 'ospw'), 'Rowd,Rost,Rowt', 'TWN2'),
-  'oBto:otto': bloodBuilding('Blood Totem', 'T', 'Trains Blood Tauren.', bloodUnits('otau'), 'Rows', 'TWN3,oBfo'),
-  'oBsh:ovln': [...bloodBuilding('Fel Market', 'V', 'Sells items to heroes.', '', ''), str('uabi', 'Abds,Aall,Apit'), str('umki', 'rnec,shas,dust,phea,pman,stwp,oli2')],
+  'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'R0BF,R0BH,Robf', '', ['undead\\SacrificialPit\\SacrificialPit', 'SacrificialPit', 1]),
+  'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'R0BW,R0BA,Rosp', '', ['other\\AmmoDump\\AmmoDump', 'AmmoDump', 0.75]),
+  'oBal:oalt': bloodBuilding('Blood Altar', 'A', 'Summons and revives heroes.', BLOOD_HEROES.map((h) => h.id).join(','), '', '', ['other\\SacrificialAltar\\SacrificialAltar', 'Sacrifice', 1.1]),
+  'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2', ['other\\DragonBuildingBlack\\DragonBuildingBlack', 'BlackDragonRoost', 0.9]),
+  'oBsl:osld': bloodBuilding('Ritual Lodge', 'S', 'Trains casters.', bloodUnits('oshm', 'odoc', 'ospw'), 'Rowd,Rost,Rowt', 'TWN2', ['other\\CentaurTent1\\CentaurTent1', 'SacrificialSkull', 1.1]),
+  'oBto:otto': bloodBuilding('Blood Totem', 'T', 'Trains Blood Tauren.', bloodUnits('otau'), 'Rows', 'TWN3,oBfo', ['other\\ChieftainHut\\ChieftainHut', 'DranaiChiefHut', 1]),
+  'oBsh:ovln': [...bloodBuilding('Fel Market', 'V', 'Sells items to heroes.', '', '', '', ['other\\CentaurTent2\\CentaurTent2', 'Merchant', 1]), str('uabi', 'Abds,Aall,Apit'), str('umki', 'rnec,shas,dust,phea,pman,stwp,oli2')],
   'oBtb:otrb': [...farm(BLOOD_FARM, 1), ...label('Build', 'Blood Burrow', 'O', 'Provides 10 food. Can be upgraded to 50.'), str('ureq', '')],
 })
 // "Needs a tier 2 hall" accepts a Stronghold, and a building's udep lists what counts as that building.
@@ -334,6 +343,15 @@ const LAST_ICON = {
   Rucr: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedCreatureCarapace.blp',
 }
 
+const art = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
+const bloodResearch = (name, key, icon, count, about) => [
+  int('glvl', count), int('gtib', 60), int('gtim', 0),
+  ...Array.from({ length: count }, (_, i) => i + 1).flatMap((n) => [
+    str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n),
+    str('gub1', about(n), n), str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n), str('gar1', art(icon), n),
+  ]),
+]
+
 const upgrades = {
   original: { [LUMBER]: gathering('Lumber Gathering', 'L', 'BTNHumanLumberUpgrade1', 1, 1, [100, 75], [50, 50]),
     ...Object.fromEntries(Object.entries(ENDLESS).map(([id, u]) => [id, endless(u, LAST_ICON[id])])),
@@ -341,6 +359,13 @@ const upgrades = {
   custom: {
     ...more.upgrades,
     ...defenses.upgrades,
+    // Blood Orc army research. One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
+    'R0BW:Rome': [...endless(['Fel Weapons', 'W'], art('OrcMeleeUpThree'), 1), int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)],
+    'R0BA:Roar': [...endless(['Demonhide', 'A'], art('LeatherUpgradeThree'), 1), int('gbpx', 1), int('gbpy', 0)],
+    'R0BF:Rhme': [int('gbpx', 0), int('gbpy', 2), ...bloodResearch('Blood Frenzy', 'F', 'BloodLustOn', 10, (n) => `Blood Orc units attack ${5 * n}% faster.`),
+      int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rats'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
+    'R0BH:Rhme': [int('gbpx', 1), int('gbpy', 2), ...bloodResearch('Demon Blood', 'E', 'FountainOfLifeBlood', 10, (n) => `Blood Orc units have ${5 * n}% more health.`),
+      int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rhpo'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
     [`${GOLD}:Rhlh`]: [
       ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),
       str('gef1', 'rmin'), unreal('gba1', 5), unreal('gmo1', 5),

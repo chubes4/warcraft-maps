@@ -14,6 +14,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt).
 - Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price. Summons still cost lumber.
 - Every race's workers wear the High Elf worker model (Matt). Builders keep the Peasant look so they stand out.
+- Shop items unlock with the town hall tier, so shops need no upgrade of their own.
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Heroes get 50% more experience for creeps and 100% more for summoned units (Matt), split between heroes within 1200. As in the normal game, tower kills give none.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it.
@@ -55,10 +56,10 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Numbers grow by the normal step.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
 ### Blood Orcs
-- Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc. They still use Orc building models, tinted red.
+- Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Fel Warlord (Cleave, Howl of Terror, War Stomp, Avatar), Blood Warlock (Life Drain, Soul Burn, Rain of Fire, Inferno), Wolf Rider (Net, Rending Throw, Critical Strike, Blood Pack).
-- They research the same Orc upgrades.
+- Own army research (numbers proposed): Fel Weapons and Demonhide (100 levels each), Blood Frenzy (+5% attack speed, 10 levels) and Demon Blood (+5% health, 10 levels). Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
 ### Naga, Murloc, Draenei, Pandaren
 - All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)
 - One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
@@ -70,8 +71,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Planned
 - Matt will say more about walls.
-- Blood Orc building models and researches of their own.
-- Tier 2 upgrade for shops, tied to the main base tier.
 - Imported building models, with the creator's permission.
 - Imported custom skins, and wall styles per race.
 
