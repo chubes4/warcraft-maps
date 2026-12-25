@@ -88,6 +88,16 @@ if (fs.existsSync(objectsFile)) {
       const titan = Math.min(...strength.titans.map((t) => strength.against(t, level)))
       for (const h of LEGENDS) { const x = strength.against(h.id, level); assert(x >= 1.125 && x <= 1.15 && strength.late(h.id, level) < titan, `${h.name}, level ${level}: ${x}. Run node scripts/fit-legends.js`) }
     }
+    // Each one is a hero of its main attribute, and no two with the same one are alike (Matt).
+    const people = LEGENDS.map((h) => ({ name: h.name, ...strength.hero(h.id) }))
+    for (const h of people) {
+      const main = { STR: 0, AGI: 1, INT: 2 }[h.upra], start = [h.ustr, h.uagi, h.uint], each = [h.ustp, h.uagp, h.uinp]
+      for (const i of [0, 1, 2]) if (i !== main) assert(start[main] >= start[i] + 5 && each[main] >= each[i] * 1.19, `${h.name}: the main attribute leads`)
+      for (const o of people) if (o.name < h.name && o.upra === h.upra) {
+        const apart = [['ustr', 3], ['uagi', 3], ['uint', 3], ['uhpm', 40], ['udef', 1], ['ua1c', 0.15]].reduce((sum, [k, unit]) => sum + Math.abs(h[k] - o[k]) / unit, 0)
+        assert(apart >= 3, `${h.name} and ${o.name} are too alike: ${apart}`)
+      }
+    }
     // Rosa's Cantina sells everyone who was not in the Grateful Dead (Chubes).
     assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JC', 'O0LX', 'O0NP', 'O0TR'])
     assert.equal(objects.units.custom['n0LI:ngme'].find((m) => m.id === 'useu').value, '', 'the Legendary Shop sells only items (Chubes)')
