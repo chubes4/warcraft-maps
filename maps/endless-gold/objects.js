@@ -385,9 +385,9 @@ const upgrades = {
     'R0BW:Rome': [...endless(['Fel Weapons', 'W'], art('OrcMeleeUpThree'), 1), int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)],
     'R0BA:Roar': [...endless(['Demonhide', 'A'], art('LeatherUpgradeThree'), 1), int('gbpx', 1), int('gbpy', 0)],
     // Every race's army units (Chubes), in every forge.
-    [`${ARMY_SPEED}:Rhme`]: [int('gbpx', 0), int('gbpy', 2), ...repeated('Unit Attack Speed', 'D', 'Glove', 20, () => 'Your units, but not heroes, attack 5% faster per level.'),
+    [`${ARMY_SPEED}:Rhlh`]: [int('gbpx', 0), int('gbpy', 2), ...repeated('Unit Attack Speed', 'D', 'Glove', 20, () => 'Your units, but not heroes, attack 5% faster per level.'),
       int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rats'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
-    [`${ARMY_HEALTH}:Rhme`]: [int('gbpx', 1), int('gbpy', 2), ...repeated('Unit Health', 'E', 'Periapt', 100, () => 'Your units, but not heroes, have 5% more health per level.'),
+    [`${ARMY_HEALTH}:Rhlh`]: [int('gbpx', 1), int('gbpy', 2), ...repeated('Unit Health', 'E', 'Periapt', 100, () => 'Your units, but not heroes, have 5% more health per level.'),
       int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rhpo'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
     [`${GOLD}:Rhlh`]: [
       ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),

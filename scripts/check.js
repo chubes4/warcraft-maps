@@ -127,6 +127,10 @@ if (fs.existsSync(objectsFile)) {
     for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
     // Towers use every tower research, and summoned units the weapon and armor research of every race.
     for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
+    // A copy keeps the class of its original, and the game shows an upgrade of class melee or ranged in a unit's attack box
+    // and one of class armor in its armor box. So only real weapon and armor research may be a copy of one (Chubes saw health there).
+    const CLASSED = ['Rhme', 'Rome', 'Rume', 'Resm', 'Rhra', 'Rora', 'Rura', 'Resw', 'Rhar', 'Rhac', 'Rhla', 'Roar', 'Ruar', 'Rucr', 'Rema', 'Rerh']
+    assert.deepEqual(Object.keys(objects.upgrades.custom).filter((key) => CLASSED.includes(key.split(':')[1]) && !/^R0([A-SU-Z][WA]|T[DA]):/.test(key)), [], 'shown in the attack or armor box')
     // Building health and armor work for everything a player can build, one armor a level.
     for (const [key, mods] of [...Object.entries(objects.units.original), ...Object.entries(objects.units.custom)]) {
       const [id, base = id] = key.split(':')
