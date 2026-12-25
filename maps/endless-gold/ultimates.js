@@ -32,6 +32,9 @@ const SPELLS = {
     text: (n) => `Throws 10 rocks at random enemies within 900. Each deals ${90 + 45 * n} damage to enemies within 200 of where it lands and stuns them for a moment.` }),
   lovelight: ult('O0PP', 'Turn On Your Lovelight', 'BTNInnerFireOn', 0, { area: () => 800, more: (n) => 20 + 3 * n, heal: (n) => 10 + n, seconds: 12,
     text: (n) => `Gets everybody dancing: for 12 seconds friends who were within 800 deal ${20 + 3 * n}% more damage and are healed for ${10 + n}% of what they deal.` }),
+  // Trey (Chubes): 1997, cow funk, "dancing on my lawn". Not an ultimate.
+  disease: own('Down With Disease', 'BTNPlagueCloud', 1, 'thunderbolt', { hero: 'O0TR', cool: () => 12, cost: 100, range: 700, area: () => 350, damage: (n) => 10 + 8 * n, seconds: 6, most: 8, stun: 1, heroStun: 0.5, cast: ['thunderbolt', 'foe', 0],
+    text: (n) => `Infects one enemy with the funk: it dances for 1 second, heroes for 0.5, and takes ${10 + 8 * n} damage a second for 6 seconds. Every second each sick enemy infects another within 350, up to 8 in all.` }),
   bouncing: ult('O0TR', 'You Enjoy Myself', 'BTNBoots', 3, { range: 800, area: () => 400, damage: (n) => 100 + 60 * n, waves: 4,
     text: (n) => `Boy! Man! God! Shit! Then Trey jumps on a trampoline, where nothing can hurt him, and so do all enemies within 400 of a spot. Units bounce 4 times, heroes twice, and take ${100 + 60 * n} damage every time they land. Nobody can act in the air.` }),
   eleven: ult('O0BK', 'The Eleven', 'BTNThunderClap', 0, { area: () => 400, damage: (n) => 8 + 4 * n, waves: 11,

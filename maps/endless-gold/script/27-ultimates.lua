@@ -205,6 +205,34 @@ function trampoline(u, times, land, done)
   end
 end
 
+-- Each enemy falls ill once. It dances on the spot, then carries the disease to a healthy one beside it every second.
+function ULTIMATE.disease(u, p, s, n, _, _, first)
+  if not first then return end
+  local sick, count = {}, 0
+  local function infect(foe)
+    sick[foe], count = true, count + 1
+    local cloud = AddSpecialEffectTarget("Abilities\\Spells\\Undead\\UnholyFrenzy\\UnholyFrenzyTarget.mdl", foe, "overhead")
+    after(s.seconds + 0.1, function() DestroyEffect(cloud) end)
+    hold(foe, s.stun, s.heroStun)
+    local facing = GetUnitFacing(foe)
+    for step = 1, 4 do
+      after(step * 0.12, function() if isAlive(foe) then SetUnitFacing(foe, facing + step * 90.0) end end)
+    end
+    for second = 1, s.seconds do
+      after(second * 1.0, function()
+        if not isAlive(foe) then return end
+        spellDamage(u, foe, s.damage[n])
+        if count >= s.most or second == s.seconds then return end
+        for _, other in ipairs(foesAround(p, GetUnitX(foe), GetUnitY(foe), s.area[n])) do
+          if not sick[other] then infect(other) return end
+        end
+      end)
+    end
+  end
+  floatText(p, GetUnitX(u), GetUnitY(u), "Dancing on my lawn!")
+  infect(first)
+end
+
 function ULTIMATE.bouncing(u, p, s, n, x, y)
   for i, word in ipairs(YEM) do
     after((i - 1) * YEM_WORD, function() if isAlive(u) then floatText(p, GetUnitX(u), GetUnitY(u), word) end end)

@@ -1067,6 +1067,10 @@ local TESTS = {
     scene("O0BB"); cast(me, S.stones.id); advance(6); assert(lost(foe) == 10 * S.stones.damage[1] and lost(hero) == lost(foe), "stones"); clean("stones")
     scene("O0PP"); impl.UnitDamageTarget = plain; local before = hit(own, foe, 100, false); own.life = 1000; cast(me, S.lovelight.id)
     assert(near(hit(own, foe, 100, false), before * (1 + S.lovelight.more[1] / 100)) and own.life > 1000, "lovelight"); advance(13); assert(near(hit(own, foe, 100, false), before), "lights out")
+    scene("O0TR"); local crowd = {}; for i = 1, 12 do crowd[i] = unit(1, "hfoo", 250) end
+    cast(me, S.disease.id, foe); assert(foe.paused == 1 and (hero.paused or 0) == 0, "one falls ill"); advance(1.1); assert((foe.paused or 0) == 0, "danced"); advance(20)
+    local ill = 0; for t, d in pairs(dealt) do ill = ill + 1; assert(near(d, 6 * S.disease.damage[1]), "six seconds each") end
+    assert(ill == 8 and lost(foe) > 0, "spreads to eight, once each"); clean("disease"); for _, c in ipairs(crowd) do assert((c.paused or 0) == 0); RemoveUnit(c) end
     scene("O0TR"); cast(me, S.bouncing.id, spot); advance(1); assert((foe.paused or 0) == 0, "words first"); advance(1); assert(foe.paused == 1 and hero.paused == 1 and me.paused == 1, "all jump"); advance(4); assert(lost(foe) == 4 * S.bouncing.damage[1] and lost(hero) == 2 * S.bouncing.damage[1], "bounces"); clean("bouncing")
     scene("O0BK"); cast(me, S.eleven.id); advance(7); assert(lost(foe) == 66 * S.eleven.damage[1], "eleven"); clean("eleven")
     scene("O0MH"); cast(me, S.devils.id); hit(own, foe, 1000, false); advance(1)

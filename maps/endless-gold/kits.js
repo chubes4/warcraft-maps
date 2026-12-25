@@ -18,7 +18,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace
   O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:n0SK'],
-  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'Afra', 'Asps', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'AIlb', 'ACde', 'script:bouncing'],
+  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'Afra', 'Asps', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
   O0DJ: ['ANre', 'ACac', 'AIpb', 'script:birds'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
@@ -152,7 +152,6 @@ const UNITS = {
   Aasl: { name: 'Easy Wind', icon: 'BTNWandOfCyclone', A: even(-0.15, -0.4), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${exact(even(0.15, 0.4)(n))} slower.` },
   Adda: { name: "Death Don't Have No Mercy", icon: 'BTNDeathPact', A: 250, B: (n) => 200 + 150 * n, C: 450, D: (n) => 100 + 75 * n, targets: 'ground,structure,debris,enemy', text: (n) => `Explodes when he dies: ${200 + 150 * n} damage to enemies close by, ${100 + 75 * n} further out.` },
   ACbf: { name: "It's Ice", icon: 'BTNBreathOfFrost', cost: 100, A: (n) => 50 + 40 * n, E: (n) => 5 * n, text: (n) => `Breathes ice over a line of enemies for ${50 + 40 * n} damage, and slows them for 5 seconds.` },
-  AIlb: { name: 'Chalk Dust Torture', icon: 'BTNOrbOfLightning', A: (n) => 7 * n, text: (n) => `Adds ${7 * n} attack damage.` },
   ACde: { name: 'Divided Sky', icon: 'BTNDevourMagic', cool: down(10, 4), cost: 50, area: (n) => upTo(500, 240 + 10 * n), text: (n) => `Eats all magic within ${upTo(500, 240 + 10 * n)} of a spot. Every unit it eats from gives health and mana.` },
   ACtb: { name: 'The Other One', icon: 'BTNStormBolt', cool: 9, cost: 75, dur: (n) => 2 + hold(n), hero: (n) => 1 + 0.5 * hold(n), A: (n) => 60 + 50 * n, text: (n) => `Hits a unit for ${60 + 50 * n} damage and stuns it for ${2 + hold(n)} seconds, heroes for ${1 + 0.5 * hold(n)}.` },
   Aweb: { name: 'Slipknot!', icon: 'BTNWeb', auto: true, cool: down(14, 6), cost: 40, dur: (n) => 6 + 2 * hold(n), hero: (n) => 2 + hold(n), text: (n) => `Ties a flyer to the ground for ${6 + 2 * hold(n)} seconds, heroes for ${2 + hold(n)}.` },

@@ -23,7 +23,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Donna Jean (Donna Jean Godchaux) | INT ranged | 14 (+1.55) | 23 (+1.5) | 29 (+3.05) | 90 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
 | Brent (Brent Mydland) | INT ranged | 17 (+2.47) | 8 (+1.19) | 28 (+3.04) | 230 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
 | Vince (Vince Welnick) | INT ranged | 19 (+2.1) | 17 (+1.4) | 26 (+2.8) | 140 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
-| Trey (Trey Anastasio) | INT ranged | 15 (+1.6) | 14 (+1.3) | 28 (+3.2) | 105 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, You Enjoy Myself | Brilliance |
+| Trey (Trey Anastasio) | INT ranged | 15 (+1.6) | 14 (+1.3) | 28 (+3.2) | 105 | 300 | It's Ice, Down With Disease, Divided Sky, You Enjoy Myself | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 16 (+1.25) | 26 (+2.65) | 15 (+1.6) | 155 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
 | Honest Abe (Abraham Lincoln) | STR melee | 28 (+3.05) | 8 (+1.7) | 20 (+2) | 245 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
 | José | AGI melee | 16 (+1.95) | 25 (+2.45) | 9 (+1) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
