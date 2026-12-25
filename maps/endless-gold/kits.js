@@ -20,6 +20,7 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0PL: ['ACtc', 'ACnr', 'AIsr', 'army:ngst'], O0BB: ['Afzy', 'Afra', 'Asps', 'army:ncea'], O0PP: ['ANse', 'Aasl', 'Adda', 'army:nqbh'], O0TR: ['ACbf', 'AIlb', 'ACde', 'army:nwlg'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'army:ngrk'], O0MH: ['AIfb', 'ACad', 'Atdg', 'army:nsth'], O0TC: ['Aadm', 'Acmg', 'AImb', 'army:nfot'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'army:nsel'],
   O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
+  O0AL: ['Adts', 'Adch', 'Aabr', 'army:hrif'], // Abe Lincoln
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -43,7 +44,7 @@ const ARMIES = {
   n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], okod: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
   ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
   ngrk: ['Stronger Than Dirt', 'RockGolem', 'Mud Golems', 10], nsth: ['Rhythm Devils', 'Satyr', 'Satyr Hellcallers', 3], nfot: ['Dark Star', 'FacelessOne', 'Faceless Terrors', 3], nsel: ['Wake of the Flood', 'SeaElemental', 'Sea Elementals', 5],
-  nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8],
+  nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8], hrif: ['Union Army', 'Rifleman', 'Riflemen', 8],
 }
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
@@ -109,6 +110,9 @@ const UNITS = {
   Acor: { name: 'Tons of Steel', icon: 'BTNCorrosiveBreath', A: (n) => 15 * n, text: (n) => `Attacks on enemy buildings eat them away for ${15 * n} damage a second.` },
   ANss: { name: 'Easy Answers', icon: 'BTNSpellShieldAmulet', cool: down(40, 10), text: (n) => `Blocks an enemy spell against this hero every ${Math.round(down(40, 10)(n))} seconds.` },
   Apo2: { name: 'Samba in the Rain', icon: 'BTNEnvenomedSpear', A: (n) => 7 * n, text: (n) => `Attacks poison the target for ${7 * n} damage a second, for 8 seconds.` },
+  Adts: { name: 'Honest Abe', icon: 'BTNScout', range: (n) => upTo(1800, 850 + 50 * n), text: (n) => `Nobody hides the truth from him: sees invisible units within ${upTo(1800, 850 + 50 * n)}.` },
+  Adch: { name: 'Emancipation Proclamation', icon: 'BTNScrollOfProtection', cool: down(10, 5), cost: 75, area: (n) => upTo(450, 190 + 10 * n), B: (n) => 200 * n, targets: 'air,ground,ward,invu,vuln', text: (n) => `Frees every unit in the area from magic. Deals ${200 * n} damage to summoned units.` },
+  Aabr: { name: 'Gettysburg Address', icon: 'BTNSpellBookBLS', A: (n) => 0.003 + 0.001 * n, area: 900, targets: 'ground,air,organic,vuln,invu,friend,self', text: (n) => `Friends nearby regain ${(0.3 + 0.1 * n).toFixed(1)}% of their health a second.` },
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
   Aven: { name: 'Envenomed Blade', icon: 'PASBTNEnvenomedSpear', dur: 10, hero: 10, A: (n) => 5 * n, text: (n) => `Attacks poison the target for ${5 * n} damage a second, for 10 seconds.` },
   Asal: { name: 'Pillage', icon: 'PASBTNPillage', A: (n) => 0.4 + 0.1 * n, text: () => 'Attacks on enemy buildings earn gold. Every level earns more.' },
@@ -186,7 +190,7 @@ function build({ str, int, real, unreal }) {
   function fromUnit(base, x, key, last) {
     const s = UNITS[base], fields = unitSpells[base]
     if (!s) throw new Error(`no hero version of ${base}`)
-    const own = { Cool: s.cool, Cost: s.cost, Dur: s.dur, HeroDur: s.hero, Area: s.area, targs: s.targets, UnitID: s.UnitID }
+    const own = { Cool: s.cool, Cost: s.cost, Dur: s.dur, HeroDur: s.hero, Area: s.area, Rng: s.range, targs: s.targets, UnitID: s.UnitID }
     for (const c of 'ABCDEF') own[`Data${c}`] = s[c]
     for (const f of Object.keys(own)) if (own[f] !== undefined && !fields[f]) throw new Error(`${base} has no ${f}`)
     return [int('alev', NORMAL), int('achd', 0), int('aite', 0), ...placed(x, key, last), ...named(s.name, key, NORMAL), str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon)),

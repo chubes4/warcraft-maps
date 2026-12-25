@@ -66,3 +66,4 @@
 - Two spell ids can be the same spell underneath (Howl of Terror `Acht` is `ANht`). Compare the `code` column of `abilitydata.slk` before giving a hero a unit spell.
 - `R0UH`, `R0US` (unit health, attack speed) and `R0TR` (tower range) are shared by all races. The script raises the towers' target search to match their range. Slowing abilities on towers keep their own range. Not proven in game.
 - A neutral shop has 11 places, because one goes to choosing the customer. The Kush Palace is full. Not proven in game: 11 heroes showing in one shop, and item bonuses learned as hero spells (health, mana, sight, orbs).
+- The Legendary Shop is full too: eight items and three heroes make 11.

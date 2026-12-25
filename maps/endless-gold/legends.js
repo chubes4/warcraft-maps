@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Neil Peart are guests, sold in the shop next door. Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish, Neil Peart and Abe Lincoln are guests, sold in the shop next door. Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -39,6 +39,8 @@ const LEGENDS = [
     stats: { ustr: 24, uagi: 18, uint: 30, ustp: 2.7, uagp: 2, uinp: 3.6, uhpm: 250 }, tip: 'Hard-hitting organist, good against buildings.' },
   { id: 'O0VW', base: 'Ofar', name: 'Vince', proper: 'Vince Welnick', key: 'V', x: 2, y: 2, file: 'vince', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
     stats: { ustr: 21, uagi: 21, uint: 30, ustp: 2.4, uagp: 2.3, uinp: 3.6, uhpm: 220 }, tip: 'Keyboard player with poison and fire.' },
+  { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 2, guest: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
+    stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -249,6 +251,25 @@ person('EgDonna', player(181, [112, 68, 40], [186, 60, 90], [186, 60, 90], { ste
   },
 })
 
+// Abe Lincoln: stovepipe hat, beard without a moustache, long black coat, white shirt, bow tie and an axe.
+person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: plain([176, 182, 192], [232, 236, 244], 0.4, 210) }), {
+  head: (m) => {
+    locks(m, 36, 5.5, (p) => p[2] > -0.5, [13, 13, 15])
+    chin(m, 4.8, [[0, 91], [-5, 93], [5, 93], [-9, 97], [9, 97], [-11, 102], [11, 102], [0, 86]])
+    m.tube('dark', [[[1, 0, 119], 25], [[1, 0, 121.5], 25]], 18).tube('dark', [[[1, 0, 121], 15.5], [[1, 0, 158], 16.5], [[1, 0, 159], 15]], 18).tube('team', [[[1, 0, 121.5], 16.4], [[1, 0, 127], 16.5]], 18)
+  },
+  play: (m) => {
+    m.tube('shirt', [[[-2, 0, 64], 19], [[-3, 0, 44], 20], [[-4, 0, 24], 23]], 14).box('ivory', [14, -5, 62], [20, 5, 86])
+    for (const k of [-1, 1]) m.ball('dark', [18, k * 4, 87], [2.4, 4, 3], 7, 4)
+    m.joint([0, 27, 86], { turns: beat(Y, -12, 12, { stand: 2, walk: 2, big: 2 }) }, () => m.tube('shirt', [[[0, 25, 87], 9], [[2, 34, 70], 8], [[9, 35, 56], 7]], 8).ball('skin', [11, 35, 51], [5, 5, 5], 8, 5))
+    m.joint([0, -27, 86], { turns: beat(Y, -12, 6, { stand: 2, walk: 2, big: 6 }) }, () => {
+      m.tube('shirt', [[[0, -25, 87], 9], [[5, -35, 72], 8], [[21, -33, 71], 7]], 8).ball('skin', [27, -32, 71], [5.5, 5.5, 5.5], 8, 5)
+      m.tube('wood', [[[27, -32, 34], 2.4], [[27, -32, 124], 2.4]], 7).box('steel', [22, -34.5, 108], [34, -29.5, 121])
+      m.solid('steel', [[34, -34.5, 108], [34, -29.5, 108], [34, -29.5, 121], [34, -34.5, 121]], [[48, -32.4, 101], [48, -31.6, 101], [48, -31.6, 127], [48, -32.4, 127]])
+    })
+  },
+})
+
 // Their faces for the buttons, and a grey copy for when the button is off.
 const oval = (x, y, a, b, c, d) => Math.hypot((x - a) / c, (y - b) / d) < 1
 const portrait = (name, back, paint) => {
@@ -293,6 +314,9 @@ simple('Tc', [40, 30, 90], [164, 122, 74], [110, 50, 124], { long: 52, lips: 8, 
 simple('Brent', [50, 90, 110], [164, 120, 70], [60, 76, 104], { long: 56, beard: 13, lips: 6, bush: 1 })
 simple('Vince', [150, 40, 80], [220, 186, 116], [220, 90, 60], {})
 simple('Donna', [210, 130, 160], [124, 78, 46], [186, 60, 90], { long: 62 })
+portrait('Abe', [120, 130, 150], (x, y) => y < 17 && Math.abs(x - 32) < 14 ? (y > 12 ? [170, 30, 36] : INK) : y >= 17 && y < 21 && Math.abs(x - 32) < 23 ? INK : eyes(x, y) ? INK : nose(x, y) ? NOSE
+  : oval(x, y, 32, 44, 5, 1.4) ? [170, 90, 84] : oval(x, y, 32, 47, 14, 11) && !oval(x, y, 32, 40, 10, 9) ? strands([58, 44, 38], x, y, 21) : face(x, y) ? TAN : oval(x, y, 32, 30, 16, 15) ? strands([52, 40, 34], x, y, 22)
+    : y > 54 && Math.abs(x - 32) < 5 ? [236, 234, 224] : y > 50 && oval(x, y, 32, 66, 28, 16) ? [34, 34, 40] : null)
 
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [
