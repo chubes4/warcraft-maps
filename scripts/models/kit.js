@@ -24,6 +24,7 @@ class Model {
     this.doors = [] // { pivot, turn } for a door, or { pivot, parent, turns, moves, loop } for a joint
     this.clouds = []
     this.birth = false // true for a building, which rises out of the ground while it is built
+    this.clips = [] // more animations: { name, range: [first, last], once, sunk }, in order of time, after OPEN
     this.door = 0 // 0 for parts that stand still, else the number of a door
   }
 
@@ -163,7 +164,7 @@ class Model {
     const extent = (e) => { e.min.set(min); e.max.set(max); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) ; return e }
     Object.assign(model, { version: 800, name: this.name, blendTime: 150 })
     extent(model.extent)
-    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.some((d) => !d.turns) ? [['Death Alternate', OPEN, 1]] : []), ...(this.birth ? [['Birth', BIRTH, 1]] : [])]) {
+    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.some((d) => !d.turns) ? [['Death Alternate', OPEN, 1]] : []), ...(this.birth ? [['Birth', BIRTH, 1]] : []), ...this.clips.map((c) => [c.name, c.range, c.once ? 1 : 0])]) {
       const s = new Sequence()
       Object.assign(s, { name, nonLooping: once })
       s.interval.set(interval)
@@ -173,8 +174,9 @@ class Model {
     // One bone. When the building dies, everything sinks into the ground.
     const bone = new Bone(), sink = new Vector3Animation()
     Object.assign(bone, { name: 'Bone_Root', objectId: 0, parentId: -1, geosetId: -1, geosetAnimationId: -1 })
-    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1], OPEN[0], OPEN[1], BIRTH[0], BIRTH[1]],
-      values: [0, 0, 0, -max[2] - 20, 0, 0, -max[2] - 20, 0].map((z) => new Float32Array([0, 0, z])) })
+    if (this.birth && this.clips.length) throw new Error(this.name + ': clips use the time of the birth animation')
+    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1], OPEN[0], OPEN[1], ...(this.birth ? BIRTH : []), ...this.clips.flatMap((c) => c.range)],
+      values: [0, 0, 0, -max[2] - 20, 0, 0, ...(this.birth ? [-max[2] - 20, 0] : []), ...this.clips.flatMap((c) => (c.sunk ? [-max[2] - 20, -max[2] - 20] : [0, 0]))].map((z) => new Float32Array([0, 0, z])) })
     bone.animations.push(sink)
     model.bones.push(bone)
     model.pivotPoints.push(new Float32Array(3))

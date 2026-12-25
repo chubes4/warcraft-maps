@@ -13,5 +13,16 @@ async function main() {
       console.log(name, time, faces, 'faces,', backwards, 'backwards')
     }
   }
+  const legends = require('../maps/endless-gold/legends')
+  const things = legends.LEGENDS.flatMap((h, n) => [0, legends.CLIPS.attack[0] + 200].map((time, i) => ({ model: legends.files[`${FOLDER}eg-${h.file}.mdx`], textures: legends.TEXTURES, at: [(n * 2 + i - 1.5) * 170, 0], yaw: 270 + (i ? 35 : 0), time })))
+  const { image, backwards } = await scene(things, { eye: [0, -430, 330], look: [0, 0, 60], width: 1300, height: 700, zoom: 1.4 })
+  fs.writeFileSync(path.join(folder, 'legends.png'), image)
+  console.log('legends', backwards, 'backwards')
+  for (const h of legends.LEGENDS) { // each one up close: front, side, attack
+    const model = legends.files[`${FOLDER}eg-${h.file}.mdx`]
+    const poses = [[270, 0], [320, 0], [270, legends.CLIPS.attack[0] + 200]].map(([yaw, time], i) => ({ model, textures: legends.TEXTURES, at: [(i - 1) * 140, 0], yaw, time }))
+    const close = await scene(poses, { eye: [0, -420, 150], look: [0, 0, 68], width: 1400, height: 700, zoom: 1.7 })
+    fs.writeFileSync(path.join(folder, `${h.file}.png`), close.image)
+  }
 }
 main()
