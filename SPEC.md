@@ -52,7 +52,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The six largest bases are marked "big" in the list. The sign over each base has the same number as the list and the picture.
 ### Rounds, both modes
 - Every player gets the same number of units each round, a mix of types (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
-- Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 3:30 (Matt), then every minute. Income comes with the rounds: 100, +10 per round, plus army income. It pays 85% of that in gold and 35% in lumber (Matt: 15% moved from gold to lumber; before, 100% and 20%).
+- Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 3:30 (Matt), then every minute. Income comes with the rounds: 100, +10 per round, plus army income. It pays 90% of that in gold and 30% in lumber (Matt: 10% moved from gold to lumber; 15% was too much).
 - A scoreboard shows the round and, for every player, income, food, attack, defense and agility research, and hero levels. It can be minimized (Matt). In Free for all, everyone sees everyone's (proposed). Not confirmed in the game.
 - Units per player 6 / 15 / 20 (max, so late rounds are less crowded: Chubes) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding. From round 16 each creep also counts for more, up to one and a half at round 25, in health, damage, gold and experience (proposed): as strong as the 30 there were before.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
@@ -67,7 +67,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - With players' units or armies inside his base, up to the ramps outside, new creeps appear in front of the king and fight them before they march, as the players' armies do at home (Chubes). Otherwise they appear at the enemy spawn mark.
 - Against flyers (Chubes: his base was weak there): six Citadel Spires from the start, two beside the king and four around the terrace, which hit only flyers. (numbers proposed: 120 splash damage, 1200 range, they grow like his other towers, and losing them does not anger him). All Crypt Fiends of the enemy throw webs that pull flyers down (Chubes). The king himself hits flyers too (Chubes), with 250 range instead of 100 (proposed).
 ### Free for all (`versus` in the code)
-- Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line.
+- Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line. Enemy armies that meet on the road fight each other first (Matt). Creeps and armies ignore each other in this mode.
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Armies
 - Flyers follow the same roads and entrances as ground units (Chubes). Walls still do not stop them.

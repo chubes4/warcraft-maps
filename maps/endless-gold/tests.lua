@@ -187,6 +187,16 @@ return {
     assert(results[0] == "win" and results[1] == "loss")
   end,
 
+  ["armies fight each other in Free for all, not in co-op"] = function()
+    start(3, "Free for all", { "Orc", "Human" })
+    local mine, theirs = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0), CreateUnit(Player(FOE + 3), "hfoo", 100, 0, 0)
+    assert(IsUnitEnemy(mine, Player(FOE + 3)) and IsUnitEnemy(theirs, Player(FOE + 1)), "hostile both ways")
+    assert(not IsUnitEnemy(mine, Player(0)) and IsUnitEnemy(theirs, Player(0)), "own army stays a friend")
+    restart(); start(2, "Co-op against waves", { "Orc", "Human" })
+    mine = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0)
+    assert(not IsUnitEnemy(mine, Player(FOE + 2)), "co-op armies are allies")
+  end,
+
   ["Free for all is won when the opponent leaves"] = function()
     start(2, "Free for all", { "Orc", "Human" })
     leave(1); assert(results[0] == "win")
@@ -417,15 +427,15 @@ return {
   ["income pays every minute, with the rounds"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
     advance(59); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500, "nothing early")
-    advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2585, "first pay")
-    advance(180); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2840, "paid with wave 1")
+    advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2590, "first pay")
+    advance(180); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2860, "paid with wave 1")
     assert(income[0] == 110, "co-op income grows")
   end,
 
-  ["income pays 85% in gold and 35% in lumber"] = function()
+  ["income pays 90% in gold and 30% in lumber"] = function()
     start(1, "Co-op against waves", { "Human" })
     local before = state(0, PLAYER_STATE_RESOURCE_LUMBER)
-    income[0] = 129; advance(61); assert(state(0, PLAYER_STATE_RESOURCE_LUMBER) == before + 45 and goldIncome(0) == 109, "rounded down")
+    income[0] = 129; advance(61); assert(state(0, PLAYER_STATE_RESOURCE_LUMBER) == before + 38 and goldIncome(0) == 116, "rounded down")
   end,
 
   ["the scoreboard follows every race"] = function()
@@ -434,7 +444,7 @@ return {
       start(2, "Co-op against waves", { r.name, "Human" })
       local cells = scoreboard.cells
       assert(scoreboard.rows == 3 and scoreboard.title == "Before round 1", "a row each")
-      assert(cells["1,1"] == "+85" and cells["1,2"] == "+35" and cells["1,7"] == "-", "income, no heroes yet")
+      assert(cells["1,1"] == "+90" and cells["1,2"] == "+30" and cells["1,7"] == "-", "income, no heroes yet")
       local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); hero.level = 7; watchHero(hero)
       techCount["0" .. SCORE_RESEARCH[r.name][2]] = 4; techCount["0R0US"] = 2
       advance(2)

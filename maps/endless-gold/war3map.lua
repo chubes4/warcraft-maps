@@ -19,8 +19,8 @@ TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
-GOLD_INCOME = 85 -- percent of the income paid in gold (Matt)
-LUMBER_INCOME = 35 -- and percent paid in lumber (Matt)
+GOLD_INCOME = 90 -- percent of the income paid in gold (Matt)
+LUMBER_INCOME = 30 -- and percent paid in lumber (Matt)
 WAVE_INCOME = 10 -- income grows this much each round
 REST_RANGE = 1000.0 -- units this near a town hall of their side recover
 REST_RATE = 0.03 -- part of their health and mana, every second
@@ -2476,7 +2476,7 @@ function beginMatch()
       relate(id, FOE + 1 + other, (together or other == id) and friends or foes)
       if other > id then
         relate(id, other, together and friends or foes)
-        relate(army, FOE + 1 + other, bj_ALLIANCE_ALLIED)
+        relate(army, FOE + 1 + other, together and bj_ALLIANCE_ALLIED or foes) -- armies that meet on the road fight (Matt)
       end
     end
     income[id] = BASE_INCOME
