@@ -138,6 +138,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.
 - Murloc: cheap, weak and fast to train, most cost 1 food. No flyers; Spitters hit air. Heroes: Murloc Chieftain, Night Stalker, Tide Shaman.
 - Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.
+- Every Murloc building has a model of its own, because they all looked the same (Matt). (looks proposed) A giant conch as town hall that gains huts at tier 2 and a pearl beacon at tier 3, a nest of eggs under ribs, a turning grindstone, a clam with a pearl, a fishing hut on stilts, a slime pool and an anglerfish. Made in `murloc-buildings.js`.
 - Pandaren: balanced and sturdy, strong with buffs. Bamboo Guard, Keg Tosser, Firework Cart, Mistweaver, Brewmaster Adept, Ember Dancer, Stone Guardian and the Jade Dragon flyer. Heroes: Brewmaster (the game's own spells), Ember Monk, Mist Sage. The game has no Pandaren buildings, so they use neutral ones, such as the Tavern as town hall.
 - The game has only two Murloc building models, so some buildings share one, told apart by size and tint. Its Draenei huts look like troll huts, so Draenei use seven different arcane stone and crystal buildings instead (Chubes).
 - In Free for all a base is destroyed to the last building (Chubes). Then its owner is out: walls, gates, workers, heroes and army go too (proposed), and every unit on its way there turns to the next player at once (Chubes).
@@ -145,7 +146,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Computer players are enemies in Free for all (Chubes). They are only there when the host sets a slot to Computer in the lobby; a slot nobody took has no base (Chubes). One person can play Free for all against them. In co-op they stay out. They get a random race and play by the same prices, income and limits as people: they mine, build and rebuild their base, train units that march by themselves, research, hire three heroes (the third from the Kush Palace), defend, and buy titans. They upgrade towers and buildings too, and train every kind of unit their race has (Chubes). Their heroes cast spells, walk with the army and go home when hurt. Their buildings stand at once when paid for, workers do not build them. They build no walls. The game ends when no person is left. (proposed) One difficulty. Co-op allies may come later.
 
 ## Planned
-- New looks for the Murloc buildings, which all look the same (Matt).
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
 

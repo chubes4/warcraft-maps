@@ -7,17 +7,18 @@ const { scene, png, game, bounds, standing } = require('./models/preview')
 const { texture } = require('./models/textures')
 const { OPEN } = require('./models/kit')
 const { files, fileOf, TEXTURES, RACES, KIND_NAMES } = require('../maps/endless-gold/defense-skins')
+const murlocs = require('../maps/endless-gold/murloc-buildings')
 const SIZE = 64, OUT = path.join(__dirname, '../maps/endless-gold/icons')
 // Shape letter of the building: model, angle and how far away the camera is. The camera looks north, as in the game.
 const SHAPES = { H: ['wall', 270, 560], V: ['side', 270, 560], S: ['stub', 270, 420], G: ['gate', 270, 560], T: ['gate', 0, 560] }
 
-// Units and buildings: model, color in the game, backdrop, for units the angle, and whether to show all of a wide one. Ids as in races.js.
+// Units and buildings: model (a file of the game, or a name in murloc-buildings.js), color in the game, backdrop, for units the angle, and whether to show all of a wide one. Ids as in races.js.
 const NAGA = 'buildings/naga/', OTHER = 'buildings/other/', CREEP = 'units/creeps/', DRANAI = 'units/other/'
 const PLAIN = [255, 255, 255], SEA = [30, 70, 100], MOSS = [44, 78, 44], RUST = [100, 52, 30], DUSK = [74, 40, 100], NIGHT = [34, 44, 66], SAND = [112, 88, 40], WINE = [96, 28, 38], STEEL = [70, 78, 88]
 const DRAWN = {
   oNto: [NAGA + 'spawninggrounds/spawninggrounds', [150, 170, 255], DUSK], oNfo: [NAGA + 'coralbed/coralbed', [255, 170, 120], RUST],
-  oMh1: [OTHER + 'murlochut1/murlochut1', PLAIN, SEA], oMba: [OTHER + 'murlochut0/murlochut0', PLAIN, WINE], oMfo: [OTHER + 'murlochut1/murlochut1', [255, 160, 120], RUST],
-  oMtb: [OTHER + 'murlochut0/murlochut0', PLAIN, SAND], oMsl: [OTHER + 'murlochut1/murlochut1', [150, 255, 130], MOSS], oMto: [OTHER + 'murlochut0/murlochut0', [210, 140, 255], DUSK],
+  oMh1: ['hall1', PLAIN, SEA], oMba: ['barracks', PLAIN, WINE], oMfo: ['forge', PLAIN, STEEL], oMal: ['altar', PLAIN, NIGHT],
+  oMtb: ['farm', PLAIN, SAND], oMsl: ['lodge', PLAIN, DUSK], oMto: ['elite', PLAIN, MOSS],
   nM01: [CREEP + 'murloc/murloc', [200, 255, 200], WINE, 235], nM03: [CREEP + 'murlocwarrior/murlocwarrior', PLAIN, SAND, 300],
   nME1: [CREEP + 'giantseaturtle/giantseaturtle', PLAIN, SEA, 310, true], nM06: [CREEP + 'murlocmutant/murlocmutant', [255, 120, 255], MOSS, 300],
   nD01: [DRANAI + 'dranai/dranai', [255, 165, 165], STEEL, 300], nD06: [DRANAI + 'dranai/dranai', [150, 200, 160], MOSS, 235], nD07: [DRANAI + 'dranai/dranai', [255, 215, 130], SAND, 270],
@@ -73,9 +74,10 @@ async function main() {
   const save = (name, rgb) => { fs.writeFileSync(path.join(OUT, `BTNEg${name}.blp`), texture(SIZE, (x, y) => [...rgb.subarray((y * SIZE + x) * 3, (y * SIZE + x) * 3 + 3)]).blp); return rgb }
   const things = []
   for (const [id, [file, tint, back, yaw, whole]] of Object.entries(DRAWN)) {
-    const model = await game(file + '.mdx')
+    const own = murlocs.NAMES.includes(file), model = own ? murlocs.files[murlocs.fileOf(file)] : await game(file + '.mdx')
     if (!model) throw new Error('no model ' + file)
-    things.push([id, await portrait(model, whole ? { tint, back, yaw } : yaw ? { tint, back, yaw, from: 0.12, to: 1.02, tilt: 0.2, room: 1.1 } : { tint, back })])
+    const look = whole ? { tint, back, yaw } : yaw ? { tint, back, yaw, from: 0.12, to: 1.02, tilt: 0.2, room: 1.1 } : { tint, back }
+    things.push([id, await portrait(model, own ? { ...look, textures: murlocs.TEXTURES } : look)])
   }
   fs.rmSync(OUT, { recursive: true, force: true })
   fs.mkdirSync(OUT, { recursive: true })

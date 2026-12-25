@@ -2,6 +2,7 @@
 // Every number that matters is set here, because the originals are creeps and campaign units.
 // Buildings are copies of Orc ones (so halls, altars and footprints work) wearing each race's own models.
 const icon = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
+const murlocs = require('./murloc-buildings') // the Murlocs have models of their own (Matt)
 const NAGA = 'buildings\\naga\\', OTHER = 'buildings\\other\\'
 const UNITS = 'units\\'
 const CREEP = 'Units\\Creeps\\'
@@ -48,13 +49,13 @@ const RACES = [
     shop: ['Shiny Things', OTHER + 'ElvenFishVillageBuilding2\\ElvenFishVillageBuilding2', 'Merchant', 1],
     farm: { name: 'Fishing Hut', gold: 80, lumber: 20, health: 350 },
     buildings: {
-      hall: [['Murloc Village', 'Murloc Town', 'Murloc Kingdom'], OTHER + 'MurlocHut1\\MurlocHut1', 'GenericCreepBuilding', 2.3],
-      barracks: ['Spawning Hut', OTHER + 'MurlocHut0\\MurlocHut0', 'GenericCreepBuilding', 1.8],
-      forge: ['Fin Sharpener', OTHER + 'MurlocHut1\\MurlocHut1', 'GenericCreepBuilding', 1.1, [255, 160, 120]],
-      altar: ['Tide Altar', NAGA + 'AltarOfDepths\\AltarOfDepths', 'AltarOfDepths', 0.9, [150, 255, 170]],
-      farm: ['Fishing Hut', OTHER + 'MurlocHut0\\MurlocHut0', 'GenericCreepBuilding', 1],
-      lodge: ['Slime Pool', OTHER + 'MurlocHut1\\MurlocHut1', 'GenericCreepBuilding', 1.7, [150, 255, 130]],
-      elite: ['Mutation Den', OTHER + 'MurlocHut0\\MurlocHut0', 'GenericCreepBuilding', 1.9, [210, 140, 255]],
+      hall: [['Murloc Village', 'Murloc Town', 'Murloc Kingdom'], [1, 2, 3].map((n) => murlocs.fileOf('hall' + n)), 'GenericCreepBuilding', 1],
+      barracks: ['Spawning Hut', murlocs.fileOf('barracks'), 'GenericCreepBuilding', 1],
+      forge: ['Fin Sharpener', murlocs.fileOf('forge'), 'GenericCreepBuilding', 1],
+      altar: ['Tide Altar', murlocs.fileOf('altar'), 'AltarOfDepths', 1],
+      farm: ['Fishing Hut', murlocs.fileOf('farm'), 'GenericCreepBuilding', 1],
+      lodge: ['Slime Pool', murlocs.fileOf('lodge'), 'GenericCreepBuilding', 1],
+      elite: ['Mutation Den', murlocs.fileOf('elite'), 'GenericCreepBuilding', 1],
     },
     research: { barracks: ['Roen'], lodge: ['Rupc'], elite: [] },
     units: [
@@ -172,7 +173,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, HERO
       units[`${halls[n]}:${base}`] = [
         ...hall('Abdl,Argl', [], workerId(r)), ...label(n ? 'Upgrade to' : 'Build', names[n], n ? 'U' : 'G',
           ['Main building. Trains workers, and takes gold and lumber.', 'Unlocks tier 2.', 'Unlocks tier 3.'][n]),
-        ...(n ? [] : button(0, 0)), ...skin([, model, art, scale * (1 + n * 0.06)]), str('upgr', ''),
+        ...(n ? [] : button(0, 0)), ...skin([, Array.isArray(model) ? model[n] : model, art, scale * (1 + n * 0.06)]), str('upgr', ''),
         str('uupt', halls[n + 1] || ''), str('udep', halls.slice(n + 1).join(',')), str('ureq', n === 2 ? altar : ''),
       ]
     })
