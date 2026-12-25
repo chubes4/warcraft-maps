@@ -3,6 +3,7 @@
 // bear: the dancing bear that Jerry summons (Chubes). The game tints each one in a color of its own.
 // bears: six dancing bears marching around the palace (Matt).
 // stealie: a giant skull with a lightning bolt behind the palace (Chubes).
+// shroom: a giant red mushroom beside the palace, with small ones around its foot (Chubes).
 // mark: a few flat stones at each checkpoint of the roads, on fire (Chubes).
 // Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -183,6 +184,34 @@ stealie.material('stone', { texture: add('stealie-stone', surfaces.blocks([112, 
   stealie.face('halo', [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => put([u * 1.55, v * 1.55 + 0.05], -18)), put([0, 0], -40), [[0, 1], [1, 1], [1, 0], [0, 0]])
 }
 files[`${FOLDER}eg-stealie.mdx`] = stealie.save()
+
+// The giant shroom (Chubes): a red cap with raised white spots, pale gills that glow, a skirt around the stem and a few small ones.
+const shroom = new Model('EgShroom')
+shroom.material('cap', { texture: add('shroom-cap', texture(64, (x, y) => shade([206, 30, 34], 0.72 + rough(x, y, 64, 41) * 0.5))), tile: 90 })
+shroom.material('spot', { texture: add('shroom-spot', plain([250, 244, 226], [226, 214, 188], 0.5, 43)) })
+shroom.material('spot2', { texture: `${FOLDER}eg-shroom-spot.blp` })
+shroom.material('stem', { texture: add('shroom-stem', texture(64, (x, y) => shade([238, 226, 196], 0.74 + rough(x * 4 % 64, y, 64, 45) * 0.4))), tile: 60 })
+shroom.material('gill', { texture: add('shroom-gill', plain([255, 214, 160], [226, 160, 120], 0.5, 47)), unlit: true, twoSided: true })
+shroom.material('glow', { texture: add('shroom-glow', halo([255, 90, 150])), filter: 'glow', twoSided: true, pulse: [0.25, 0.7] })
+function mushroom(m, [x, y], high, wide, lean, sides, spots) {
+  const top = [x + lean, y, high], dome = wide * 0.72
+  const rim = (t) => [Math.cos(t * Math.PI / 2) * wide, Math.sin(t * Math.PI / 2) * dome] // radius and height, from the rim up
+  m.tube('stem', [[[x, y, 0], wide * 0.36], [[x + lean * 0.1, y, high * 0.14], wide * 0.29], [[x + lean * 0.5, y, high * 0.55], wide * 0.2], [[top[0], y, high + 6], wide * 0.23]], sides)
+  m.tube('stem', [[[x + lean * 0.62, y, high * 0.62], wide * 0.42], [[x + lean * 0.76, y, high * 0.76], wide * 0.2]], sides) // the skirt
+  m.tube('cap', [[[top[0], y, high - wide * 0.1], wide * 0.94], ...[0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.92].map((t) => [[top[0], y, high + rim(t)[1]], rim(t)[0]]), [[top[0], y, high + dome], 0]], sides)
+  for (let i = 0; i < sides * 2; i++) { // gills, hanging just below the cap
+    const a = (i / (sides * 2)) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), p = (r, z) => [top[0] + c * r, y + s * r, z]
+    m.face('gill', [p(wide * 0.22, high - wide * 0.1), p(wide * 0.9, high - wide * 0.1), p(wide * 0.22, high - wide * 0.27)], [p(0, high)[0] - s * 40, p(0, high)[1] + c * 40, high])
+  }
+  for (let i = 0; i < spots; i++) { // wound around like seeds, so they never line up
+    const t = 0.14 + 0.82 * ((i + 0.5) / spots) ** 1.1, a = i * GOLDEN, [r, z] = rim(t), size = wide * (0.075 + hash(i, 3, 49) * 0.065)
+    m.ball(i % 2 ? 'spot' : 'spot2', [top[0] + Math.cos(a) * r, y + Math.sin(a) * r, high + z], [size, size, size * 0.62], 8, 4)
+  }
+}
+mushroom(shroom, [0, 0], 330, 235, 26, 24, 26)
+for (const [x, y, high, wide, lean] of [[185, -70, 92, 62, 12], [-170, -105, 120, 74, -14], [70, -185, 58, 42, 6], [-60, -165, 40, 30, -4]]) mushroom(shroom, [x, y], high, wide, lean, 14, 7)
+shroom.halo('glow', [26, 0, 290], 330, 190)
+files[`${FOLDER}eg-shroom.mdx`] = shroom.save()
 
 // One bear on its own, for Jerry. White fur, because the script tints it. It never stops dancing, also when it walks and fights.
 const single = new Model('EgBear')

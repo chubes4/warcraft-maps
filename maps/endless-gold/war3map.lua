@@ -1233,10 +1233,11 @@ function decorateFort()
   put("Doodads\\LordaeronSummer\\Props\\SkullPile\\SkullPile1.mdl", -1280.0, 1280.0, 1.5)
 end
 
--- Only for looks (decorations.js): bears dance around the Kush Palace, and a stealie stands behind it.
+-- Only for looks (decorations.js): bears dance around the Kush Palace, a stealie stands behind it and a giant shroom beside that.
 function decorateMap()
   AddSpecialEffect("war3mapImported\\eg-stealie.mdx", CENTER[1], CENTER[2] + 832.0)
   AddSpecialEffect("war3mapImported\\eg-bears.mdx", CENTER[1], CENTER[2])
+  AddSpecialEffect("war3mapImported\\eg-shroom.mdx", CENTER[1] - 736.0, CENTER[2] + 704.0)
 end
 
 -- Remembers a unit's own health and damage, so it can grow from them every round.
