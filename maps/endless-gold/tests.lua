@@ -115,6 +115,23 @@ return {
     assert(results[0] == "win" and results[1] == "win")
   end,
 
+  ["creeps appear beside the king while enemies are in his base"] = function()
+    start(2, "Co-op against waves", { "Human", "Orc" })
+    assert(count(FOE, "n0CA") == 6, "anti-air towers")
+    assert(techCount[FOE .. "Ruwb"] == 1, "webs")
+    advance(215); assert(wave == 1 and distanceTo(attackers[#attackers].unit, KING_SPOT) > 4000, "outside at first")
+    local u = CreateUnit(Player(0), FourCC("hfoo"), KING_SPOT[1], KING_SPOT[2] - 3000.0, 270.0)
+    local from, length = #attackers, #creepRoads(0)[1]
+    advance(60); assert(wave == 2 and #attackers == from + 2 * waveSize(2), "round 2")
+    for i = from + 1, #attackers do
+      local a = attackers[i]
+      assert(distanceTo(a.unit, KING_SPOT) < 1000, "beside the king")
+      assert(a.target ~= 0 or #a.road == length + 1, "then the road")
+    end
+    assert(#creepRoads(0)[1] == length, "the shared road is unchanged")
+    RemoveUnit(u); advance(60); assert(distanceTo(attackers[#attackers].unit, KING_SPOT) > 4000, "outside again")
+  end,
+
   ["breaking a part of the fortress makes it stronger and sends a swarm"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
     advance(215); local before, level, life, armor = #attackers, king.level, king.maxLife, BlzGetUnitArmor(king)

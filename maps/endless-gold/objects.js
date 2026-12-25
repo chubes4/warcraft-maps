@@ -289,6 +289,14 @@ const units = {
       str('unam', 'Citadel Tower'), int('uhpm', 1500), unreal('udef', 10), int('ua1b', 60), int('ua1r', 850), unreal('uacq', 850), real('usca', 1.35),
       int('uclr', 255), int('uclg', 150), int('uclb', 150),
     ],
+    // Only flyers. Range and blast as the players' own.
+    'n0CA:hgtw': [
+      str('unam', 'Citadel Spire'), str('umdl', 'war3mapImported\\eg-u-air3.mdx'), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNEgUair3.blp'), str('ushb', ''), str('uabi', ''), str('uupt', ''), str('upgr', ''),
+      int('uhpm', 1500), unreal('udef', 10), real('usca', 1.35), int('uclr', 255), int('uclg', 150), int('uclb', 150),
+      int('uaen', 1), str('ua1t', 'pierce'), str('ua1w', 'msplash'), str('ua1g', 'air'), str('ua1p', 'air,enemy,neutral'), int('ua1b', 120), int('ua1d', 1), int('ua1s', 20),
+      unreal('ua1c', 1), int('ua1r', 1200), unreal('uacq', 1200), str('ua1m', 'Abilities\\Weapons\\ZigguratMissile\\ZigguratMissile.mdl'), int('ua1z', 1500),
+      int('ua1f', 100), int('ua1h', 200), int('ua1q', 300), unreal('uhd1', 0.5), unreal('uqd1', 0.25),
+    ],
     'n0CK:unp2': [
       str('unam', 'Black Citadel'), int('uhpm', 8000), unreal('udef', 15), int('ua1b', 150), int('ua1r', 1000), unreal('uacq', 1000), real('usca', 1.2),
       int('uclr', 255), int('uclg', 140), int('uclb', 140),

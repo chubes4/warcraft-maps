@@ -214,6 +214,21 @@ function createForests()
   end
 end
 
+-- The game reads a model from disk the first time it is used, which stops the game for a moment. So every hero, titan and
+-- creep appears once in a corner while players pick their race (Chubes: lag when a hero appears).
+function loadModels()
+  local types = {}
+  for _, list in ipairs({ ALL_HEROES, TITANS, WAVE_UNITS }) do
+    for _, type in ipairs(list) do types[#types + 1] = type end
+  end
+  for i, type in ipairs(types) do
+    after(1.0 + i * 0.1, function()
+      local u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(type), VIEW.left, VIEW.bottom, 270.0)
+      after(0.5, function() RemoveUnit(u) end)
+    end)
+  end
+end
+
 function startSnow()
   for _, r in ipairs(SNOW) do
     local area = Rect(r[1], r[2], r[3], r[4])
@@ -909,6 +924,11 @@ FORT_TOWERS = {
   { -448.0, -1856.0 }, { -1856.0, -448.0 }, { 1664.0, -1664.0 }, { -1664.0, 1664.0 },
   { 1856.0, 0.0 }, { 0.0, 1856.0 }, { 1664.0, 1664.0 }, { 1856.0, 896.0 },
 }
+-- Six anti-air towers from the start (Chubes): two beside the king, four around the terrace.
+FORT_AIR_TOWERS = {
+  { 704.0, 0.0 }, { 0.0, 704.0 }, { -1152.0, -1856.0 }, { -1856.0, -1152.0 }, { 1856.0, -640.0 }, { -640.0, 1856.0 },
+}
+FORT_REACH = 3600.0 -- enemies this close to the king, along x and y, are in his base: walls, gates and the ramps outside
 -- Six guards from the start, one more every third round: type and post.
 FORT_GUARDS = {
   { "uabo", 640.0, -2176.0 }, { "uabo", 896.0, -2176.0 }, { "uabo", -2176.0, 640.0 }, { "uabo", -2176.0, 896.0 },
@@ -965,7 +985,9 @@ end
 
 function addGuard(n)
   local type, x, y = FORT_GUARDS[n][1], KING_SPOT[1] + FORT_GUARDS[n][2] * FORT_SCALE, KING_SPOT[2] + FORT_GUARDS[n][3] * FORT_SCALE
-  guards[#guards + 1] = { unit = addToFort(type, x, y, 20), x = x, y = y }
+  local u = addToFort(type, x, y, 20)
+  guards[#guards + 1] = { unit = u, x = x, y = y }
+  IssueImmediateOrder(u, "webon")
 end
 
 function addTower(n)
@@ -980,6 +1002,7 @@ function createKing()
   every(5.0, kingCast)
   citadel = addToFort("n0CK", x + 512.0, y + 512.0, 150)
   for n = 1, 8 do addTower(n) end
+  for _, spot in ipairs(FORT_AIR_TOWERS) do addToFort("n0CA", x + spot[1] * FORT_SCALE, y + spot[2] * FORT_SCALE, 60) end
   for n = 1, 6 do addGuard(n) end
   local died = CreateTrigger()
   TriggerRegisterDeathEvent(died, king)
@@ -1036,7 +1059,7 @@ end
 
 -- Half again as many as a normal round and tougher, out of the fortress along the roads of the creeps.
 function sendSwarm()
-  local slots, n = {}, math.max(1, wave)
+  local slots, n = { enemy = fortInvader() }, math.max(1, wave)
   local size = math.min(waveSize(n) * 3 // 2, SWARM_UNITS // math.max(1, #standing()))
   for _, id in ipairs(standing()) do
     for i = 1, size do sendCreep(id, WAVE_UNITS[(i - 1) % waveTypes(n) + 1], slots, SWARM_HEALTH, SWARM_DAMAGE) end
@@ -1349,11 +1372,33 @@ function pushAttackers()
   attackers = living
 end
 
--- Creeps come out of the enemy base, at the start of the road to this entrance.
+-- A player's or army's unit inside the king's base, buildings not counted.
+function fortInvader()
+  if not king or not isAlive(king) then return end
+  local g, found = CreateGroup(), nil
+  GroupEnumUnitsInRange(g, KING_SPOT[1], KING_SPOT[2], FORT_REACH * 1.5, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if not found and isAlive(u) and IsUnitEnemy(u, Player(FOE)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+      and math.abs(GetUnitX(u) - KING_SPOT[1]) <= FORT_REACH and math.abs(GetUnitY(u) - KING_SPOT[2]) <= FORT_REACH then found = u end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return found
+end
+
+-- Creeps come out of the enemy base, at the start of the road to this entrance. With enemies inside (slots.enemy), they
+-- appear in front of the king and fight those before they march, as the players' armies do (Chubes).
 function sendCreep(id, kind, slots, health, damage)
   local road, n = takeTurn(nextRoad, id, creepRoads(id)), math.max(1, wave)
   slots[road[1][1]] = (slots[road[1][1]] or 0) + 1
   local x, y = spread(road[1], slots[road[1][1]])
+  if slots.enemy then
+    slots.inside = (slots.inside or 0) + 1
+    x, y = spread({ KING_SPOT[1], KING_SPOT[2] - 336.0 }, slots.inside)
+    road = { { GetUnitX(slots.enemy), GetUnitY(slots.enemy) }, table.unpack(road) }
+  end
   local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
   strengthen(u, waveHealth(n) * health * FURY_CREEPS ^ fury, waveDamage(n) * damage * FURY_CREEPS ^ fury)
   bounty[u] = creepBounty(n)
@@ -1364,7 +1409,7 @@ function spawnWave()
   if gameOver then return end
   wave = wave + 1
   pushAttackers()
-  local slots, marching = {}, {}
+  local slots, marching = { enemy = fortInvader() }, {}
   local most = math.min(100, MAX_WAVE_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do
     if not a.from then marching[a.target] = (marching[a.target] or 0) + 1 end
@@ -2164,6 +2209,7 @@ function startArmies()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0RC"), CENTER[1] + 832.0, CENTER[2], 270.0)
   startPalace()
   startSummons()
+  SetPlayerTechResearched(Player(FOE), FourCC("Ruwb"), 1) -- his Crypt Fiends throw webs (Chubes)
 end
 
 -- 1v1
@@ -2328,6 +2374,7 @@ function main()
   InitBlizzard()
   safe(createForests)()
   safe(startSnow)()
+  safe(loadModels)()
   safe(watchLeavers)()
   after(1.0, chooseMode)
 end
