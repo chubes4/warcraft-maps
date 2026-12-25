@@ -67,7 +67,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./dive-bar').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./trampoline').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./trampoline').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -521,6 +521,7 @@ const lua = [
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
   `ROCKER_DAMAGE = { each = ${rockers.LEGEND_DAMAGE.each}, most = ${rockers.LEGEND_DAMAGE.most} }`,
+  require('./wares').lua(),
   `TAVERN_HEROES = ${names(TAVERN_HEROES)}`, `TAVERN_GOLD = ${TAVERN_GOLD}`,
   `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS, RANDOM_HERO])}`,
@@ -1070,6 +1071,13 @@ units.custom['n0SL:ngme'] = [
 ]
 for (const id of TAVERN_HEROES) units.original[id].push(int('ugol', TAVERN_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), str('ureq', ''), ...HERO_TIERS)
 units.original.Nalc.push(str('uhab', 'ANhs,ANab,A0CR,ANtm'))
+// Furthur (Matt, Chubes): the bus that sells strong and strange things. script/28-furthur.lua does what they do.
+const wares = require('./wares').build({ str, int, unreal, data })
+Object.assign(items.custom, wares.items)
+Object.assign(abilities.custom, wares.abilities)
+units.custom['n0FB:ngme'] = [
+  str('unam', 'Furthur'), str('umdl', require('./furthur').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNGoblinZeppelin.blp'), real('usca', 1), str('umki', ''), str('useu', ''), str('usei', wares.ids.join(',')),
+]
 // The fountain in the middle (Matt). Unlike the game's own it can be destroyed. script/25-arena.lua does the healing.
 units.custom['n0FR:ngme'] = [
   str('unam', 'Fountain of Regeneration'), str('umdl', 'buildings\\other\\FountainOfLife\\FountainOfHealth'), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNFountainOfLife.blp'), real('usca', 1.1), str('uabi', ''),

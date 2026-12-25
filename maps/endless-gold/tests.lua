@@ -1099,6 +1099,36 @@ local TESTS = {
     assert(far.life == before and own.life == mine, "nobody else")
   end,
 
+  ["the wares of Furthur work and wear off"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local hero, friend, foe = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0)
+    foe.life, foe.maxLife, hero.maxLife, hero.life = 5000, 5000, 1000, 100
+    local function use(key) cast(hero, FourCC(wareOf(key).id)) end
+    local cup, before = wareOf("koolaid"), GetHeroStr(hero, false)
+    use("koolaid"); advance(cup.seconds - 10); use("koolaid")
+    assert(GetHeroStr(hero, false) == before + cup.points, "two cups do not add up")
+    advance(20); assert(GetHeroStr(hero, false) == before + cup.points, "the second cup starts the time again")
+    advance(cup.seconds); assert(GetHeroStr(hero, false) == before, "sober")
+    hero.life = 100; use("cheese"); assert(hero.life == 1000, "full")
+    use("miracle"); assert(undying[hero] and undying[friend] and not undying[foe], "friends only")
+    advance(wareOf("miracle").seconds + 1); assert(not undying[hero] and not undying[friend], "over")
+    use("truckin"); assert(friend.speed == 2 * ownSpeed(friend), "fast"); advance(wareOf("truckin").seconds + 1); assert(friend.speed == ownSpeed(friend), "slow again")
+    use("drums"); assert(hasty[friend] and hasty[friend].drums == wareOf("drums").share and not hasty[foe], "drums")
+    use("brownie"); assert(undying[hero] and not undying[friend], "only the hero"); advance(wareOf("brownie").seconds + 1); assert(not undying[hero] and not grown[hero], "small again")
+    local life = foe.life; use("trip"); use("lava")
+    assert(foe.life < life, "lava")
+    local random = GetRandomInt
+    for roll = 1, 4 + #WARES - 1 do
+      GetRandomInt = function(low, high) assert(high == 4 + #WARES - 1); return roll end
+      local gold = state(0, PLAYER_STATE_RESOURCE_GOLD)
+      use("mystery")
+      if roll == 1 then assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == gold + wareOf("mystery").gold, "gold") end
+      advance(1)
+    end
+    GetRandomInt = random
+    advance(70); assert(GetHeroStr(hero, false) == before, "nothing stays")
+  end,
+
   ["holy light hurts the undead around its target"] = function()
     start(2, "Free for all", { "Human", "Undead" })
     local paladin = CreateUnit(Player(0), "Hpal", 0, 0, 0)
@@ -1201,7 +1231,7 @@ local TESTS = {
         assert(away > 2500 and away < 3500, u.type .. " is " .. away .. " from the fountain")
       end
     end
-    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 6 and count.n0SL == 1, "eleven shops")
+    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1, "eleven shops")
     assert(#ROCKERS == 19, "the Grateful Dead, six guests and a cat")
   end,
 
