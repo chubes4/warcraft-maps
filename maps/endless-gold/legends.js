@@ -583,6 +583,12 @@ portrait('Burger', [60, 150, 210], (x, y) => oval(x, y, 32, 27, 23, 16) && y < 2
 portrait('Kesey', [240, 130, 40], (x, y) => eyes(x, y) ? [40, 70, 110] : pair(x, y, 6, 27, 4, 1.2) ? [170, 134, 84] : nose(x, y) ? NOSE : oval(x, y, 32, 43, 6.5, 2.6) && y > 42 ? [250, 250, 246] : oval(x, y, 32, 32, 14, 19) ? TAN
   : pair(x, y, 15, 32, 6.5, 11) ? strands([186, 148, 92], x, y, 25) : y > 50 && oval(x, y, 32, 66, 30, 16) ? STRIPES[(y >> 2) % 4] : null)
 simple('Cassady', [60, 130, 200], [66, 46, 36], [238, 238, 234], {})
+// Neil's drum solo: a red drum from above, two sticks and the shock around it.
+portrait('Solo', [70, 10, 16], (x, y) => {
+  for (const k of [-1, 1]) { const along = (x - 32) * k * 0.6 + (32 - y) * 0.8, off = (x - 32) * k * 0.8 - (32 - y) * 0.6; if (Math.hypot(along - 3, off) < 3 || (along > 3 && along < 33 && Math.abs(off) < 1.7)) return [240, 204, 140] }
+  const r = Math.hypot(x - 32, y - 34)
+  return r < 14 ? shade([238, 234, 222], 1.05 - r * 0.012) : r < 17 ? [226, 180, 70] : r < 20 ? [170, 24, 34] : r < 31 && Math.abs((r % 5.5) - 2) < 1.1 && Math.sin(Math.atan2(y - 34, x - 32) * 9) > -0.5 ? [255, 130, 50] : null
+})
 // José's ultimate: a cheese stick, half out of its wrapper.
 portrait('Cheese', [60, 90, 150], (x, y) => {
   const along = (x - 32) * 0.6 - (y - 32) * 0.8, off = (x - 32) * 0.8 + (y - 32) * 0.6

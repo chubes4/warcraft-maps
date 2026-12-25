@@ -46,6 +46,9 @@ const SPELLS = {
     text: (n) => `Feels no pain. Regains ${5 * n} health a second, always.` }),
   burger: ult('O0JB', 'Cheeseburger in Paradise', 'BTNEgBurger', 3, { range: 800, area: () => 400, damage: (n) => 200 + 120 * n, share: (n) => 3 + 0.4 * n, waves: 8, stun: 1.5, heroStun: 0.75,
     text: (n) => `Drops a giant cheeseburger from the sky: ${200 + 120 * n} damage to every enemy within 400, who cannot do anything for 1.5 seconds, heroes for 0.75. Then it is lunch for 8 seconds: friends within 400 eat back ${tenth(3 + 0.4 * n)}% of their health a second.` }),
+  // Neil Peart (Matt): like Death and Decay, with his drums, and very powerful. Takes a part of all health, so nothing is too big for it.
+  solo: ult('O0NP', 'O Baterista', 'BTNEgSolo', 3, { range: 900, area: () => 500, share: (n) => 4 + 0.6 * n, damage: (n) => 40 + 30 * n, waves: 20, king: 10, buildings: 4,
+    text: (n) => `The drum solo. For 10 seconds the ground within 500 of a spot shakes with his drums, while he fights on. Every second enemies there lose ${tenth(4 + 0.6 * n)}% of their full health and ${40 + 30 * n} more. Heroes lose a third of the percentage, buildings a quarter, the enemy king a tenth. Ends if he dies.` }),
   eleven: ult('O0BK', 'The Eleven', 'BTNThunderClap', 0, { area: () => 400, damage: (n) => 8 + 4 * n, waves: 11,
     text: (n) => `Eleven beats, faster and faster, wherever he walks. The first deals ${8 + 4 * n} damage to enemies within 400, the second twice that, and the eleventh eleven times that: ${11 * (8 + 4 * n)}.` }),
   devils: ult('O0MH', 'Rhythm Devils', 'BTNSpiritLink', 0, { area: () => 700, share: (n) => 15 + 2 * n, most: 8, seconds: 10,

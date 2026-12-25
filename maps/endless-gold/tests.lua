@@ -1178,6 +1178,11 @@ local TESTS = {
     assert(near(lost(hero) * rockerDamage(me), 1000 * S.devils.share[1] / 100) and lost(foe) == 0, "one rhythm"); advance(10); hit(own, foe, 1000, false); advance(1); assert(near(lost(hero) * rockerDamage(me), 1000 * S.devils.share[1] / 100), "ends"); clean("devils")
     scene("O0MH"); impl.UnitDamageTarget = plain; cast(me, S.devils.id); foe.life, hero.life = 100000, 100000; hit(own, foe, 1000, false); local after_ = foe.life; advance(9); assert(near(100000 - hero.life, 1000 * S.devils.share[1] / 100) and foe.life >= after_, "no echo of the echo")
     scene("O0TC"); cast(me, S.darkstar.id, spot); advance(1); assert(foe.paused == 1 and lost(foe) == 0); advance(3); assert(lost(foe) == S.darkstar.damage[1], "dark star"); clean("darkstar")
+    scene("O0NP"); STRUCTURES.solohall = true; local hall, real = unit(1, "solohall", 250), king; cast(me, S.solo.id, spot); advance(11)
+    local all, flat = 100000 * S.solo.share[1] / 10, 10 * S.solo.damage[1] -- ten seconds
+    assert(near(lost(foe), all + flat) and near(lost(hero), all / 3 + flat) and near(lost(hall), all / 4 + flat), "the drum solo"); clean("solo"); RemoveUnit(hall); STRUCTURES.solohall = nil
+    scene("O0NP"); king = hero; cast(me, S.solo.id, spot); advance(11); assert(near(lost(hero), all / 10 + flat), "the king stands more"); king = real
+    scene("O0NP"); cast(me, S.solo.id, spot); advance(2.1); local health = me.life; me.life = 0; advance(9); assert(near(lost(foe), (all + flat) / 5), "it ends with him"); me.life = health
     scene("O0KG"); foe.speed = 300; cast(me, S.flood.id, spot); advance(1.5); assert(foe.speed == 150, "wet"); advance(9); assert(near(lost(foe), 8 * 100000 * S.flood.share[1] / 100) and near(lost(hero) * 3, lost(foe)) and foe.speed == 300, "flood"); clean("flood")
     scene("O0DJ"); foe.life = 500; cast(me, S.birds.id); advance(5); assert(lost(foe) == S.birds.waves[1] * S.birds.damage[1] and lost(hero) == 0, "the weakest"); clean("birds")
     scene("O0BM"); cast(me, S.engines.id, { x = 900, y = 0 }); advance(1); assert(me.x == 900 and lost(foe) == S.engines.damage[1], "runs over"); advance(7); assert(lost(foe) == S.engines.damage[1] + 6 * S.engines.burn[1], "burns"); clean("engines")

@@ -17,7 +17,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   // Pandaren
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace
-  O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:n0SK'],
+  O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'script:solo'],
   O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'Afra', 'Asps', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
   O0DJ: ['ANre', 'ACac', 'AIpb', 'script:birds'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
@@ -53,7 +53,6 @@ const ARMIES = {
   owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
-  n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
  
  
   n0SU: ['Union Army', 'Rifleman', 'Riflemen', 8],

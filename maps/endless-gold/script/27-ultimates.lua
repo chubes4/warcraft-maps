@@ -407,6 +407,31 @@ function ULTIMATE.roses(u, p, s, n, x, y)
   end
 end
 
+-- Neil Peart's drum solo (Matt): Death and Decay with drums, two beats a second.
+function ULTIMATE.solo(u, p, s, n, x, y)
+  floatText(p, GetUnitX(u), GetUnitY(u), "O Baterista!")
+  local ground = AddSpecialEffect("Abilities\\Spells\\Undead\\DeathandDecay\\DeathandDecayTarget.mdl", x, y)
+  BlzSetSpecialEffectScale(ground, 2.0)
+  BlzSetSpecialEffectColor(ground, 255, 70, 50)
+  local over = false
+  for beat = 1, s.waves do
+    after(beat * 0.5, function()
+      if over then return end
+      if not isAlive(u) then over = true; DestroyEffect(ground); return end
+      boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, beat % 2 == 0 and 1.9 or 1.2)
+      for i = 1, 4 do -- the toms, around the kit
+        local angle = i / 2.0 * math.pi + beat * 0.4
+        boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x + math.cos(angle) * s.area[n] * 0.65, y + math.sin(angle) * s.area[n] * 0.65, 0.8)
+      end
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n], true)) do
+        local less = foe == king and s.king or IsUnitType(foe, UNIT_TYPE_STRUCTURE) and s.buildings or IsUnitType(foe, UNIT_TYPE_HERO) and 3 or 1
+        spellDamage(u, foe, (GetUnitState(foe, UNIT_STATE_MAX_LIFE) * s.share[n] / 100.0 / less + s.damage[n]) / 2.0)
+      end
+      if beat == s.waves then DestroyEffect(ground) end
+    end)
+  end
+end
+
 -- Jimmy Buffett (Chubes).
 sailing = {} -- unit: the level of the wave that his next hit brings
 CHEESEBURGER, BURGER_FALL = "war3mapImported\\eg-cheeseburger.mdx", 0.6 -- seconds in the air

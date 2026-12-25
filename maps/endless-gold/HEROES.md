@@ -24,7 +24,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Brent (Brent Mydland) | INT ranged | 17 (+2.47) | 8 (+1.19) | 28 (+3.04) | 230 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
 | Vince (Vince Welnick) | INT ranged | 19 (+2.1) | 17 (+1.4) | 26 (+2.8) | 140 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
 | Trey (Trey Anastasio) | INT ranged | 15 (+1.6) | 14 (+1.3) | 28 (+3.2) | 105 | 300 | It's Ice, Down With Disease, Divided Sky, You Enjoy Myself | Brilliance |
-| The Professor (Neil Peart) | AGI melee | 18 (+1.3) | 24 (+2.65) | 15 (+1.6) | 150 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+| The Professor (Neil Peart) | AGI melee | 18 (+1.3) | 24 (+2.65) | 15 (+1.6) | 150 | 310 | War Drums, Red Barchetta, Cymbal Crash, O Baterista | Endurance |
 | Honest Abe (Abraham Lincoln) | STR melee | 27 (+3) | 9 (+1.7) | 20 (+2) | 245 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
 | José | AGI melee | 15 (+1.91) | 25 (+2.5) | 9 (+1) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 | Geddy (Geddy Lee) | INT ranged | 13 (+1.35) | 19 (+1.4) | 31 (+3.8) | 125 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |

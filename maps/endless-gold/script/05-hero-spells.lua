@@ -1,11 +1,11 @@
 -- José munches a mozzarella stick: a cheese explosion, pure joy, then mud butt all over the enemies (Chubes).
 -- Living enemies of p around a spot, buildings not counted.
-function foesAround(p, x, y, range)
+function foesAround(p, x, y, range, buildings) -- buildings: these too
   local found, g = {}, CreateGroup()
   GroupEnumUnitsInRange(g, x, y, range, nil)
   local u = FirstOfGroup(g)
   while u do
-    if isAlive(u) and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then found[#found + 1] = u end
+    if isAlive(u) and IsUnitEnemy(u, p) and (buildings or not IsUnitType(u, UNIT_TYPE_STRUCTURE)) then found[#found + 1] = u end
     GroupRemoveUnit(g, u)
     u = FirstOfGroup(g)
   end
