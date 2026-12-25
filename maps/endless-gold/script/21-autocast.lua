@@ -17,6 +17,8 @@ SPELLS = {
   { id = "Amls", order = "magicleash", at = "foe", wait = 30 }, { id = "Adev", order = "devour", at = "foe", wait = 20, nonhero = true },
   { id = "Aam2", order = "antimagicshell", at = "friend", wait = 60 }, { id = "Aspl", order = "spiritlink", at = "friend", wait = 60 },
   { id = "Auhf", order = "unholyfrenzy", at = "friend", wait = 45 }, { id = "ACuf", order = "unholyfrenzy", at = "friend", wait = 45 },
+  { id = "AChx", order = "hex", at = "foe", wait = 20, nonhero = true }, { id = "ACsl", order = "sleep", at = "foe", wait = 20, nonhero = true },
+  { id = "Acdh", order = "drunkenhaze", at = "foe", wait = 12 }, { id = "ACsi", order = "silence", at = "spot", wait = 20 },
   { id = "Arej", order = "rejuvination", at = "hurt", wait = 12 },
   { id = "Ahwd", order = "healingward", at = "ward", wait = 25 }, { id = "Asta", order = "stasistrap", at = "spot", wait = 15 },
   { id = "ACcv", order = "carrionswarm", at = "spot", wait = 0 },

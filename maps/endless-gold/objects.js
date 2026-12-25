@@ -471,7 +471,7 @@ for (const e of elites.ELITES) {
 // Demolishers have the Grunt's button place in the game's data. Theirs is set, so that they cannot push another button away.
 ;(units.original.ocat ||= []).push(...button(2, 0))
 units.custom[Object.keys(units.custom).find((key) => key.startsWith('oB03:'))].push(...button(2, 0))
-unitResearch.build({ str, int, unreal, art, units, abilities, upgrades })
+unitResearch.build({ str, int, unreal, data, art, units, abilities, upgrades })
 
 // Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
 const modelFile = (model) => model.split('\\').pop().replace(/\.md[lx]$/i, '').toLowerCase() + '.mdx'

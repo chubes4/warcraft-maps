@@ -136,7 +136,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Heroes: Fel Warlord, Blood Warlock, Wolf Rider. Spells are in `maps/endless-gold/HEROES.md`.
 - Spiked Barricades and most upgrades that unlock unit abilities are still the Orc ones. Four are their own: Fel Strength, Blood Regeneration, Long Spears and Scarred Hide (proposed).
 ### Research for single units
-- Every custom race has as many upgrades as the normal races (Chubes): 13 or 14 for single units, sold in the building that trains the unit. The normal races have 12 to 14. They add health, range or speed, or unlock a spell such as a critical strike, poison or dodging. Casters have training in two levels, each with more mana and health and a new spell. (upgrades, values and prices proposed) All are in `maps/endless-gold/unit-research.js`.
+- Every custom race has as many upgrades as the normal races (Chubes): 13 or 14 for single units, sold in the building that trains the unit. The normal races have 12 to 14. They add health, range or speed, or unlock a spell. No two unrelated races unlock the same spell; Orcs and Blood Orcs may share (Chubes). So Naga chill, poison and curse, Murlocs hex, silence and belly flop, Draenei protect with auras, links and shells, and Pandaren stun, breathe fire and put enemies to sleep. Casters have training in two levels, each with more mana and health and a new spell. (upgrades, values and prices proposed) All are in `maps/endless-gold/unit-research.js`.
 - They work for the army at once, also for units already on the road. Computer players buy them.
 - Murloc Huntsmen need Ensnare and Plaguebearers need Disease Cloud researched first, as in the normal game (proposed).
 ### Naga, Murloc, Draenei, Pandaren

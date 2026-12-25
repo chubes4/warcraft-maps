@@ -2,11 +2,12 @@
 // the normal game, which have 12 to 14 of these each). Names and numbers are proposed; the numbers follow the game's own.
 // Three kinds:
 //   stats:  the game's own upgrade effects, for the units in `for`
-//   spell:  a copy of one of the game's spells that works once the research is done
+//   spell:  a copy of one of the game's spells that works once the research is done. `free`: costs no mana, for units without any
 //   spells: caster training as in the normal game: two levels, each with more mana and health and one new spell
 // What the game already has for them (Ensnare, Burning Oil, ...) is in `research` in races.js and bloodBase in objects.js.
 const HP = (n) => ['rhpx', n], RANGE = (n) => ['ratr', n], HASTE = (n) => ['rats', n], MOVE = (n) => ['rmvx', n]
-const CRIT = 'ACct', CLEAVE = 'ACce', BASH = 'ACbh', DODGE = 'ACev', POISON = 'Aven' // stock: 20% for double damage, 25%, 15% for 2 seconds, 15%, 4 a second
+// No two unrelated races share a spell here (Chubes). Double damage and dodging belong to the Orcs and Night Elves (racial.js).
+const CLEAVE = 'ACce', BASH = 'ACbh', POISON = 'Aven' // stock: 25%, 15% for 2 seconds, 4 a second
 const PRICES = { 1: [100, 100], 2: [125, 150], 3: [150, 200] } // gold and lumber, by the town hall tier it takes
 const TRAINING = { gold: [100, 0], lumber: [50, 100] } // as Priests and Shamans
 
@@ -18,7 +19,7 @@ const RESEARCH = {
     { at: 'oBto', name: 'Scarred Hide', icon: 'HardenedSkin', tier: 3, for: ['oB0B'], stats: [HP(250)], tip: 'Blood Tauren have 250 more health.' },
   ],
   N: [
-    { at: 'oNba', name: 'Serrated Claws', icon: 'CreatureAttack', tier: 1, for: ['nN01'], spell: CRIT, tip: "Attacks of Mur'gul Reavers have a 20% chance to deal double damage." },
+    { at: 'oNba', name: 'Freezing Claws', icon: 'FreezingBreath', tier: 1, for: ['nN01'], spell: 'Afra', tip: 'Attacks of Mur\'gul Reavers chill enemies, who then move and attack slower.' },
     { at: 'oNba', name: 'Barbed Spines', icon: 'QuillSpray', tier: 2, for: ['nN02'], stats: [RANGE(150)], tip: 'Snap Dragons attack from 150 further away.' },
     { at: 'oNba', name: 'Barnacled Plates', icon: 'ReinforcedHides', tier: 2, for: ['nN04'], stats: [HP(200)], tip: 'Siege Turtles have 200 more health.' },
     { at: 'oNba', name: 'Myrmidon Fury', icon: 'NagaWeaponUp1', tier: 3, for: ['nN03'], stats: [HASTE(0.25)], tip: 'Naga Myrmidons attack 25% faster.' },
@@ -31,37 +32,37 @@ const RESEARCH = {
     { at: 'oNto', name: 'Ancient Blood', icon: 'Regenerate', tier: 3, for: ['nN08'], stats: [HP(250)], tip: 'Hydras have 250 more health.' },
   ],
   M: [
-    { at: 'oMba', name: 'Slippery Scales', icon: 'Evasion', tier: 1, for: ['nM01'], spell: DODGE, tip: 'Murloc Tiderunners dodge 15% of all attacks.' },
-    { at: 'oMba', name: 'Venom Spit', icon: 'CorrosiveBreath', tier: 2, for: ['nM02'], spell: POISON, tip: 'Attacks of Blood-Gill Spitters poison living enemies for 4 damage a second.' },
+    { at: 'oMba', name: 'War Gurgle', icon: 'Command', tier: 1, for: ['nM01'], spell: 'ACac', tip: 'Murloc Tiderunners gurgle so wildly that all friends around them deal 10% more damage.' },
+    { at: 'oMba', name: 'Spit Volley', icon: 'CorrosiveBreath', tier: 2, for: ['nM02'], stats: [HASTE(0.3)], tip: 'Blood-Gill Spitters spit 30% faster.' },
     { at: 'oMba', name: 'Bigger Rocks', icon: 'HumanArtilleryUpOne', tier: 2, for: ['nM04'], stats: [RANGE(150)], tip: 'Snapjaw Turtles attack from 150 further away.' },
     { at: 'oMba', name: 'Frenzied Gills', icon: 'GhoulFrenzy', tier: 3, for: ['nM01', 'nM03'], stats: [HASTE(0.25), MOVE(30)], tip: 'Tiderunners and Huntsmen attack 25% faster and move 30 faster.' },
     { at: 'oMsl', name: 'Snarecaster Training', icon: 'SorceressAdept', for: ['nM07'], unit: 'Snarecasters', spells: [
-      { name: 'Rotten Luck', icon: 'CurseOn', spell: 'ACcs', tip: 'can curse enemies, who then miss a third of their attacks' },
+      { name: 'Swamp Hex', icon: 'Hex', spell: 'AChx', tip: 'can turn an enemy into a harmless critter for 15 seconds' },
       { name: 'Cripple', icon: 'Cripple', spell: 'Acri', tip: 'can cripple enemies: slower, and with half of their damage' }] },
-    { at: 'oMsl', name: 'Night Blades', icon: 'DaggerOfEscape', tier: 2, for: ['nM05'], spell: CRIT, tip: 'Attacks of Nightcrawlers have a 20% chance to deal double damage.' },
+    { at: 'oMsl', name: 'Fin over Mouth', icon: 'Silence', tier: 2, for: ['nM05'], spell: 'ACsi', free: true, tip: 'Nightcrawlers can silence enemies in an area, who then cannot cast spells.' },
     { at: 'oMsl', name: 'Thick Blubber', icon: 'ReinforcedHides', tier: 2, for: ['nM06'], stats: [HP(150)], tip: 'Plaguebearers have 150 more health.' },
     { at: 'oMsl', name: 'Shadow Fins', icon: 'GreaterInvisibility', tier: 3, for: ['nM05'], stats: [HASTE(0.2), MOVE(30)], tip: 'Nightcrawlers attack 20% faster and move 30 faster.' },
     { at: 'oMto', name: 'Still Growing', icon: 'StrengthOfTheWild', tier: 3, for: ['nM08'], stats: [HP(250)], tip: 'Murloc Mutants have 250 more health.' },
-    { at: 'oMto', name: 'Crushing Fists', icon: 'WarStomp', tier: 3, for: ['nM08'], spell: BASH, tip: 'Attacks of Murloc Mutants have a 15% chance to stun for 2 seconds.' },
+    { at: 'oMto', name: 'Belly Flop', icon: 'GolemThunderclap', tier: 3, for: ['nM08'], spell: 'ACtc', free: true, tip: 'Murloc Mutants can drop on their belly: 70 damage to ground enemies around them, and they are slowed.' },
     { at: 'oMto', name: 'Mutant Frenzy', icon: 'Berserk', tier: 3, for: ['nM08'], stats: [HASTE(0.25)], tip: 'Murloc Mutants attack 25% faster.' },
   ],
   D: [
     { at: 'oDba', name: 'Tower Shields', icon: 'Defend', tier: 1, for: ['nD01'], stats: [HP(125)], tip: 'Draenei Guardians have 125 more health.' },
     { at: 'oDba', name: 'Focusing Crystals', icon: 'PendantOfEnergy', tier: 2, for: ['nD02'], stats: [RANGE(150)], tip: 'Draenei Harbingers attack from 150 further away.' },
     { at: 'oDba', name: 'Mana Splitter', icon: 'ManaBurn', tier: 2, for: ['nD02'], spell: 'Afbk', tip: 'Attacks of Draenei Harbingers burn up to 20 mana and hurt the target for as much.' },
-    { at: 'oDba', name: 'Blessed Hammers', icon: 'StormHammer', tier: 3, for: ['nD01'], spell: BASH, tip: 'Attacks of Draenei Guardians have a 15% chance to stun for 2 seconds.' },
+    { at: 'oDba', name: 'Guardian Aura', icon: 'Devotion', tier: 3, for: ['nD01'], spell: 'ACav', tip: 'Draenei Guardians give all friends around them 3 armor.' },
     { at: 'oDsl', name: 'Disciple Training', icon: 'PriestAdept', for: ['nD04'], unit: 'Disciples', spells: [
-      { name: 'Inner Light', icon: 'DivineIntervention', spell: 'ACif', tip: 'can give friends 10% more damage and 5 armor' },
-      { name: 'Renewal', icon: 'NaturesBlessing', spell: 'Arej', tip: 'can heal wounded friends for 400 over 12 seconds' }] },
+      { name: 'Bond of the Naaru', icon: 'NaturesBlessing', spell: 'Aspl', tip: 'can link four friends, who then share half of the damage they take' },
+      { name: 'Shell of Light', icon: 'DivineIntervention', spell: 'Aam2', tip: 'can put a shell around friends that soaks up 300 damage from spells' }] },
     { at: 'oDsl', name: 'Seer Training', icon: 'FarSight', for: ['nD05'], unit: 'Seers', spells: [
       { name: 'Star Mark', icon: 'Marksmanship', spell: 'ACff', tip: 'can mark enemies, who then have 4 less armor' },
       { name: 'Crystal Storm', icon: 'OrbOfLightning', spell: 'Alsh', tip: 'can put a storm around an enemy that hurts everyone beside it for 20 a second' }] },
     { at: 'oDsl', name: 'Shadow Step', icon: 'WindWalkOn', tier: 2, for: ['nD06'], stats: [HASTE(0.2), MOVE(30)], tip: 'Draenei Stalkers attack 20% faster and move 30 faster.' },
-    { at: 'oDsl', name: 'Ambush', icon: 'DaggerOfEscape', tier: 3, for: ['nD06'], spell: CRIT, tip: 'Attacks of Draenei Stalkers have a 20% chance to deal double damage.' },
+    { at: 'oDsl', name: 'Shadow Dagger', icon: 'ShadowStrike', tier: 3, for: ['nD06'], spell: 'ACss', free: true, tip: 'Draenei Stalkers can throw a dagger: 75 damage at once, more over 15 seconds, and the enemy is slowed.' },
     { at: 'oDto', name: "Vindicator's Plate", icon: 'ThoriumArmor', tier: 3, for: ['nD07'], stats: [HP(250)], tip: 'Draenei Vindicators have 250 more health.' },
-    { at: 'oDto', name: 'Wide Swings', icon: 'ThoriumMelee', tier: 3, for: ['nD07'], spell: CLEAVE, tip: 'Attacks of Draenei Vindicators also deal 25% of their damage to enemies beside the target.' },
+    { at: 'oDto', name: 'Wave of Light', icon: 'ShockWave', tier: 3, for: ['nD07'], spell: 'ACsh', free: true, tip: 'Draenei Vindicators can send out a wave that deals 75 damage to every ground enemy in a line.' },
     { at: 'oDto', name: 'Dark Edge', icon: 'VorpalBlades', tier: 3, for: ['nD08'], stats: [HASTE(0.25)], tip: 'Draenei Darkslayers attack 25% faster.' },
-    { at: 'oDto', name: 'Veil of Shadows', icon: 'Evasion', tier: 3, for: ['nD08'], spell: DODGE, tip: 'Draenei Darkslayers dodge 15% of all attacks.' },
+    { at: 'oDto', name: 'Dark Fire', icon: 'MarkOfFire', tier: 3, for: ['nD08'], spell: 'Apxf', tip: 'Draenei Darkslayers throw dark fire at enemies around them, on their own and while they fight.' },
   ],
   P: [
     { at: 'oPba', name: 'Bamboo Armor', icon: 'LeatherUpgradeOne', tier: 1, for: ['nP01'], stats: [HP(125)], tip: 'Bamboo Guards have 125 more health.' },
@@ -73,9 +74,9 @@ const RESEARCH = {
       { name: 'Renewing Mist', icon: 'HealingWave', spell: 'Arej', tip: 'can heal wounded friends for 400 over 12 seconds' },
       { name: 'Cleansing Mist', icon: 'CloudOfFog', spell: 'Andm', tip: 'can remove magic from friends and enemies' }] },
     { at: 'oPsl', name: 'Adept Training', icon: 'DOCAdeptTraining', for: ['nP05'], unit: 'Brewmaster Adepts', spells: [
-      { name: 'Sticky Brew', icon: 'PotionBlueBig', spell: 'ACsw', tip: 'can slow enemies' },
-      { name: 'Dizzy Brew', icon: 'PotionGreen', spell: 'ACcs', tip: 'can make enemies dizzy, who then miss a third of their attacks' }] },
-    { at: 'oPsl', name: 'Dancing Flames', icon: 'Evasion', tier: 2, for: ['nP06'], spell: DODGE, tip: 'Ember Dancers dodge 15% of all attacks.' },
+      { name: 'Nightcap', icon: 'Sleep', spell: 'ACsl', tip: 'can put an enemy to sleep until something hits it' },
+      { name: 'Drunken Haze', icon: 'StrongDrink', spell: 'Acdh', tip: 'can drench enemies in brew, who then move slower and often miss' }] },
+    { at: 'oPsl', name: 'Fire Breath', icon: 'LiquidFire', tier: 2, for: ['nP06'], spell: 'ACbc', free: true, data: [['Ucs1', 60, 1], ['Nbf5', 8, 5]], tip: 'Ember Dancers can breathe fire: 60 damage to every enemy in a line, who then burn for 5 seconds.' },
     { at: 'oPsl', name: 'Blazing Feet', icon: 'WallOfFire', tier: 3, for: ['nP06'], stats: [HASTE(0.2), MOVE(30)], tip: 'Ember Dancers attack 20% faster and move 30 faster.' },
     { at: 'oPto', name: 'Mountain Heart', icon: 'StoneForm', tier: 3, for: ['nP07'], stats: [HP(250)], tip: 'Stone Guardians have 250 more health.' },
     { at: 'oPto', name: 'Spell Ward', icon: 'ResistantSkin', tier: 3, for: ['nP07'], spell: 'ACsk', tip: 'Harmful spells last much shorter on Stone Guardians, and some do not work on them at all.' },
@@ -93,7 +94,7 @@ const all = () => Object.entries(RESEARCH).flatMap(([code, list]) => list.map((r
 const PLACES = ['1,1', '2,1', '0,2', '1,2', '2,2', '0,1', '2,0'] // 3,1 is the rally point and 3,2 cancels
 const STOCK = require('./stock-research.json') // from scripts/stock-costs.py: price, levels, place, key and halls of the game's own research
 
-function build({ str, int, unreal, art, units, abilities, upgrades }) {
+function build({ str, int, unreal, data, art, units, abilities, upgrades }) {
   const keyOf = (id) => Object.keys(units.custom).find((k) => k.startsWith(id + ':'))
   const get = (mods, f) => mods.filter((m) => m.id === f).pop()?.value
   const add = (mods, f, id) => { const m = mods.find((x) => x.id === f); if (m) m.value = [...m.value.split(',').filter(Boolean), id].join(','); else throw new Error(`no ${f} for ${id}`) }
@@ -125,6 +126,7 @@ function build({ str, int, unreal, art, units, abilities, upgrades }) {
       const about = r.spells ? s.tip[0].toUpperCase() + s.tip.slice(1) + '.' : r.tip
       abilities.custom[`${s.id}:${s.spell}`] = [
         str('anam', s.name), str('areq', r.id), str('arqa', String(s.level)), int('achd', 1), str('aart', art(s.icon)), str('atp1', s.name, 1), str('aub1', about, 1),
+        ...(s.free ? [int('amcs', 0, 1)] : []), ...(s.data || []).map(([field, v, column]) => data('unreal', field, v, 1, column)),
       ]
     }
     for (const id of r.for) {

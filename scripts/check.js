@@ -187,6 +187,10 @@ if (fs.existsSync(objectsFile)) {
     const least = Math.min(...['H', 'O', 'E', 'U'].map((c) => counts[c]))
     console.log('unit research: ' + Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(', '))
     for (const [code, n] of Object.entries(counts)) assert(n >= least, `${code} has ${n} upgrades for single units, the normal races at least ${least}`)
+    // Unrelated races share no spell (Chubes). Orc and Blood Orc may.
+    const teachers = {}
+    for (const r of depth.all()) for (const s of r.teaches) (teachers[s.spell] ||= new Set()).add(r.code)
+    for (const [spell, codes] of Object.entries(teachers)) assert.equal(codes.size, 1, `${[...codes]} all research ${spell}`)
     for (const r of depth.all()) {
       const mods = upgradeOf(r.id), sold = soldAt(r.at), place = (id) => { const m = upgradeOf(id) || [], at = (f) => m.find((x) => x.id === f)?.value; return at('gbpx') === undefined ? depth.STOCK[id].place : `${at('gbpx')},${at('gbpy')}` }
       assert.equal(new Set(sold.map(place)).size, sold.length, `${r.at} has two upgrades on one button`)

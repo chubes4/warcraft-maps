@@ -332,7 +332,7 @@ return {
     assert(GetPlayerTechCount(army, "R2D9", true) == 1, "caught later")
     local seen = {}
     for _, s in ipairs(SPELLS) do assert(not seen[s.id], s.id .. " twice"); seen[s.id] = s end
-    assert(seen.A3D5.order == "rejuvination" and seen.A3D5.at == "hurt" and seen.A3M5.order == "cripple" and seen.A3D6.order == "lightningshield")
+    assert(seen.A3D5.order == "antimagicshell" and seen.A3D5.at == "friend" and seen.A2M5.order == "hex" and seen.A3M5.order == "cripple" and seen.A3D6.order == "lightningshield")
     local known = {}
     for _, s in ipairs(UNIT_SPELLS) do known[s.like] = true end
     for _, like in ipairs({ "Arej", "Acri", "Alsh" }) do assert(known[like] and seen[like], like) end
