@@ -1700,6 +1700,8 @@ local TESTS = {
     set(1, "fade", 1); random = 0.0; b.x = a.x + 100; hit(a, b, 1); advance(0.5); reads(b.x, a.x + 400, "never there"); hit(a, b, 1); advance(0.5); reads(b.x, a.x + 400, "once in 6 seconds")
     advance(7); a.ranged = true; hit(a, b, 1); advance(0.5); reads(b.x, a.x + 400, "not from arrows")
     set(0, "pierce", 2); a.ranged = true; b.x, c.x = a.x + 400, a.x + 600; hit(a, b, 100); advance(0.1); reads(c.life, 950, "the next one too"); c.x = a.x + 300; hit(a, b, 100); advance(0.1); reads(c.life, 950, "only behind")
+    advance(1); c.x = a.x + 600; b.maxLife, b.life, c.maxLife, c.life = 100000, 100000, 100000, 100000
+    for _ = 1, 100 do hit(a, b, 100) end advance(0.1); reads(c.life, 100000 - 50 * PIERCE_MOST, "a hundred arrows at once stay cheap")
     set(0, "cuts", 2); b.life = 1000; reads(hit(a, b, 100), 100, "first cut"); reads(hit(a, b, 100), 102, "second cut"); reads(hit(a, b, 100), 104, "third cut"); advance(4.5); reads(hit(a, b, 100), 100, "cuts close")
     b.life = 1000
     set(0, "bleed", 1); hit(a, b, 100); reads(b.life, 900, "a wound"); advance(2); assert(b.life < 900 and b.life > 888, "bleeds: " .. b.life); advance(4); reads(b.life, 888, "12 in all"); assert(#bleeding == 0, "closed")

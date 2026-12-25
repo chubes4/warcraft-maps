@@ -29,6 +29,8 @@ SHOVE_STEPS = 6 -- of 0.04 seconds
 SIGHT_FROM, SIGHT_MOST = 300.0, 8 -- hundreds of distance that count
 REPEL_FAR, REPEL_REST = 150.0, 2.0
 PIERCE_FAR = 350.0
+PIERCE_MOST = 15 -- for each player in half a second, so that big fights stay smooth
+pierced = {} -- by player: when, and how many since
 FADE_FAR, FADE_REST = 300.0, 6.0
 repelled, faded = {}, {} -- by unit, until when
 titanTypes = {}
@@ -220,6 +222,11 @@ function pierce(source, target, amount)
   local dx, dy = x - GetUnitX(source), y - GetUnitY(source)
   local long = math.sqrt(dx * dx + dy * dy)
   if long < 1.0 then return end
+  local id = GetPlayerId(p)
+  local count = pierced[id]
+  if not count or count.at ~= racialClock then count = { at = racialClock, n = 0 }; pierced[id] = count end
+  if count.n >= PIERCE_MOST then return end
+  count.n = count.n + 1
   after(0.0, function() -- not inside this damage event
     if gameOver then return end
     local best, far = nil, nil

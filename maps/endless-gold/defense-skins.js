@@ -364,7 +364,7 @@ const SKINS = {
     },
     wall(m, inner, high, tier) {
       const side = [[-24, 0], [24, 0], [17, high * 0.5], [21, high - 16], [12, high - 2], [-12, high - 2], [-21, high - 16], [-17, high * 0.5]]
-      m.solid('stone', side.map(([x, z]) => [x, -inner, z]), side.map(([x, z]) => [x, inner, z]))
+      m.solid('stone', side.map(([x, z]) => [x, -inner, z]), side.map(([x, z]) => [x, inner, z]), [false, false]) // the ends are inside the posts
       both(m, () => {
         m.box('trim', [17, -inner, high * 0.48], [20, inner, high * 0.54])
         for (const y of spread(1 + tier, -inner, inner)) { m.solid('crystal', [[19, y - 11, 34], [19, y, 20], [19, y + 11, 34], [19, y, high * 0.74]], [[26, y, 38]]); if (tier > 1) m.halo('glow', [26, y, 42], 24) }
