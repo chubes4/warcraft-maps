@@ -6,7 +6,7 @@ const NORMAL = 30, ULTIMATE = 10
 
 const KITS = { // the ultimate comes last. A summoning ultimate is written as 'army:' and the unit.
   // Blood Orc
-  O0FW: ['ANca', 'ANht', 'Absk', 'ANdo'], O0BW: ['ANdr', 'ANso', 'ANrf', 'ANrc'], O0WR: ['Aens', 'Aven', 'Asal', 'army:orai'],
+  O0FW: ['ANca', 'ANht', 'Absk', 'ANdo'], O0BW: ['ANdr', 'ANso', 'ANrf', 'ANrc'], O0WR: ['Aens', 'Aven', 'Asal', 'army:n0SR'],
   // Naga
   O0NS: ['ANfl', 'ANfa', 'ANms', 'ANto'], O0NC: ['Assk', 'Atau', 'Adef', 'army:nahy'], O0NO: ['ANhs', 'Acyc', 'ANwm', 'ANmo'],
   // Murloc
@@ -16,11 +16,11 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   // Pandaren
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'army:nwna'],
   // Rock legends (legends.js), sold in the Kush Palace
-  O0JG: ['Arpm', 'Aroa', 'Aclf', 'army:n0DB'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:okod'],
+  O0JG: ['Arpm', 'Aroa', 'Aclf', 'army:n0DB'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:n0SK'],
   O0PL: ['ACtc', 'ACnr', 'AIsr', 'army:ngst'], O0BB: ['Afzy', 'Afra', 'Asps', 'army:ncea'], O0PP: ['ANse', 'Aasl', 'Adda', 'army:nqbh'], O0TR: ['ACbf', 'AIlb', 'ACde', 'army:nwlg'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'army:ngrk'], O0MH: ['AIfb', 'ACad', 'Atdg', 'army:nsth'], O0TC: ['Aadm', 'Acmg', 'AImb', 'army:nfot'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'army:nsel'],
   O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
-  O0AL: ['Adts', 'Adch', 'Aabr', 'army:hrif'], // Abe Lincoln
+  O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -36,15 +36,15 @@ const STOCK_KITS = {
 // Summoning ultimates: [name, icon, plural, how many at level 1]. Twice as many at level 10. The counts even out health times
 // damage: about 500 for a normal hero and 650 for a titan, as the square root of total health times damage a second.
 const ARMIES = {
-  orai: ['Warband', 'Raider', 'Raiders', 6], nahy: ['Wake the Hydra', 'GreenHydra', 'Ancient Hydras', 2], nsgt: ['Brood Call', 'Spider', 'Giant Spiders', 6],
+  n0SR: ['Warband', 'Raider', 'Raiders', 6], nahy: ['Wake the Hydra', 'GreenHydra', 'Ancient Hydras', 2], nsgt: ['Brood Call', 'Spider', 'Giant Spiders', 6],
   nndr: ['Nether Flight', 'NetherDragon', 'Nether Dragons', 2], nwna: ['Mist Walkers', 'Wendigo', 'Ancient Wendigos', 2], hkni: ['Silver Hand', 'Knight', 'Knights', 5],
   owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
-  n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], okod: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
+  n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
   ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
   ngrk: ['Stronger Than Dirt', 'RockGolem', 'Mud Golems', 10], nsth: ['Rhythm Devils', 'Satyr', 'Satyr Hellcallers', 3], nfot: ['Dark Star', 'FacelessOne', 'Faceless Terrors', 3], nsel: ['Wake of the Flood', 'SeaElemental', 'Sea Elementals', 5],
-  nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8], hrif: ['Union Army', 'Rifleman', 'Riflemen', 8],
+  nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8], n0SU: ['Union Army', 'Rifleman', 'Riflemen', 8],
 }
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.

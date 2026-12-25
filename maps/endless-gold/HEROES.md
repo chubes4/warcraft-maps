@@ -29,7 +29,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 
 ## Titans
 
-One per race, bought at the altar. 2500 gold, then 1000 more for each one after, needs a tier 3 town hall. Chaos damage, 8 base armor. They march with the army, nobody controls them. They start at the level of the round and gain two levels a round. Any number per player, on top of the three normal heroes. All in `titans.js`. The +10% hero bonus is not added to these numbers.
+One per race, bought at the altar. 2500 gold, then 1000 more for each one after, needs a tier 3 town hall. Chaos damage, 8 base armor. They use no food and march with the army, nobody controls them. They start at the level of the round and gain two levels a round. Any number per player, on top of the three normal heroes. All in `titans.js`. The +10% hero bonus is not added to these numbers.
 
 | Race | Titan | Type | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|

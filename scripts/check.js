@@ -84,6 +84,11 @@ if (fs.existsSync(objectsFile)) {
     for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
     assert(['R0TD', 'R0TH', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
     for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0UH']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
+    // Whatever a hero's ultimate calls uses the owner's research. Titans always belong to their own race, so theirs may be trained units.
+    const titans = require('../maps/endless-gold/titans')
+    for (const [hero, kit] of Object.entries(KITS)) for (const spell of kit) if (spell.startsWith('army:') && !titans.TITANS.some((t) => titans.titanId(t) === hero))
+      for (const up of ['Rhme', 'Rhar', 'R0BW', 'R0NA', 'R0UH', 'R0US']) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
+    for (const t of titans.TITANS) for (const id of titans.sales(t)) assert.equal(objects.units.custom[`${id}:hfoo`].find((m) => m.id === 'ufoo').value, 0, `${id} uses food`)
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }

@@ -784,8 +784,11 @@ const RACE_RESEARCH = 'Rhar,Rhme,Roar,Rome,Rema,Resm,Ruar,Rume,R0BA,R0BW,R0NA,R0
 const SUMMONS = (
   'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns nsgt nndr npn1 npn2 npn3 npn4 npn5 npn6 ' +
   'nwna nba2 nbal nfel nqb1 nqb2 nqb3 nqbh nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ncea ngst nwlg ' +
-  'ngrk nsth nsel nhrq nfot ngir nenp n0DB'
+  'ngrk nsth nsel nhrq nfot ngir nenp n0DB n0SR n0SK n0SU'
 ).split(' ')
+// Raiders, Kodo Beasts and Riflemen are trained too and know only their own race's research. The called ones are copies,
+// so the trained ones do not count two kinds of weapon research.
+for (const [id, base] of [['n0SR', 'orai'], ['n0SK', 'okod'], ['n0SU', 'hrif']]) units.custom[`${id}:${base}`] = [int('ufoo', 0)]
 for (const id of SUMMONS) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
   addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED, ARMY_HEALTH])
