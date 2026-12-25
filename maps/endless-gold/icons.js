@@ -25,6 +25,7 @@ const BY_NAME = {
   'Crystal Guard': 'BTNGem', 'Crystal Core': 'BTNEnchantedGemstone', 'Mending Light': 'BTNPotionOfDivinity',
   'Strong Drink': 'BTNBarrel',
   'Here Comes Sunshine': 'BTNSunKey', 'The Spirit of Radio': 'BTNCommand', Zoomies: 'BTNCritterRabbit', Hairball: 'BTNRacoon', 'Easy Answers': 'BTNBookOfSummoning',
+  'Shaken, Not Stirred': 'BTNAcidBomb', 'For Your Eyes Only': 'BTNFlare',
   'The Music Never Stopped': 'BTNAlleriaFlute', 'Stronger Than Dirt': 'BTNClayFigurine',
 }
 function apply({ units, abilities, upgrades, items, str }) {

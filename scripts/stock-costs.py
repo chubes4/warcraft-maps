@@ -1,5 +1,5 @@
 """Writes maps/<map>/stock-costs.json: the game's own [gold, lumber] price of every building in the map's
-BUILDINGS list and every unit those buildings train. Also stock-upgrades.json: the upgrades those use and research, and
+BUILDINGS list and every unit those buildings train. Also stock-upgrades.json: the upgrades those use and research, stock-ranged.json: who shoots, and
 stock-tips.json: the English tooltips of the units.
 Usage: python3 scripts/stock-costs.py endless-gold <ref folder> (see validate.py for the folder)"""
 import glob, json, re, sys
@@ -27,6 +27,8 @@ def words(i, field):
     return found[1] if found else ''
 json.dump({i: {'upgrades': words(i, 'upgrades'), 'researches': words(i, 'Researches')} for i in dict.fromkeys(ids + FORMS)},
     open(f'maps/{name}/stock-upgrades.json', 'w'))
+ranged = [i for i, body in units.items() if (found := re.search(r'(?m)^rangeN1 = (\d+)', body)) and int(found[1]) >= 200]
+json.dump(sorted(ranged), open(f'maps/{name}/stock-ranged.json', 'w')) # everyone whose attack reaches far
 tips = {}
 for f in glob.glob(ref + '/ap/gamedata/2_0/enus-strings/units/*unitstrings.txt'):
     for m in re.finditer(r'(?ms)^\[(\w{4})\]\s*?\n(.*?)(?=^\[|\Z)', open(f, encoding='utf-8-sig', errors='replace').read()):

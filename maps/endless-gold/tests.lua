@@ -649,6 +649,55 @@ return {
     impl.UnitDamageTarget = plain
   end,
 
+  ["bond's four spells and his aura"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    local bond = unit(0, "O007", 0)
+    local foe, near, hero, far, own = unit(1, "hfoo", 500), unit(1, "hfoo", 700), unit(1, "Obla", 600), unit(1, "hfoo", 2500), unit(0, "hfoo", 500)
+    local bonus = rockerDamage(bond)
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; if t.fragile then t.life = 0 end return true end
+    local function lost(u, n) local d = dealt[u] or 0; dealt[u] = nil; return math.abs(d - n) < 0.01 end
+    cast(bond, BOND.licence.id, foe); advance(1); assert(lost(foe, BOND.licence.damage[1]) and not bond.ready, "licence")
+    local weak = unit(1, "hfoo", 5000); weak.fragile = true
+    cast(bond, BOND.licence.id, weak); advance(1); assert(bond.ready, "a kill makes it ready")
+    cast(bond, BOND.martini.id, { x = 500, y = 0 })
+    assert(lost(foe, BOND.martini.damage[1]) and lost(near, BOND.martini.damage[1]) and lost(hero, BOND.martini.damage[1]), "martini")
+    assert(foe.paused == 1 and hero.paused == 1 and not own.paused and not far.paused, "stunned")
+    advance(1.2); assert(foe.paused == 1 and hero.paused == 0, "heroes recover first")
+    advance(1.2); assert(foe.paused == 0, "all recover")
+    hit(bond, foe, 100, true); advance(0.1); assert(lost(near, 0), "one target without goldeneye")
+    cast(bond, BOND.goldeneye.id); hit(bond, foe, 100, true); advance(0.1)
+    assert(lost(near, 100 * HERO_DAMAGE * BOND.goldeneye.damage[1] / 100) and lost(foe, 0) and lost(far, 0) and lost(own, 0), "goldeneye")
+    advance(11); hit(bond, foe, 100, true); advance(0.1); assert(lost(near, 0), "goldeneye ends")
+    dealt = {}; cast(bond, BOND.skyfall.id, { x = 500, y = 0 }); advance(5)
+    assert(lost(foe, 8 * BOND.skyfall.damage[1]) and lost(far, 0) and lost(own, 0), "skyfall")
+    impl.UnitDamageTarget = plain
+    shareSights(0, 3); shareSights(0, 2)
+    assert(techCount["0" .. BOND_RANGE] == 3 and techCount[(FOE + 1) .. BOND_RANGE] == 3 and not techCount["1" .. BOND_RANGE], "range for him and his army")
+  end,
+
+  ["the big fella's beers and body slams"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    local fella, foe, far, own = unit(0, "O0BF", 0), unit(1, "hfoo", 600), unit(1, "hfoo", 2500), unit(0, "hfoo", 600)
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function lost(u) local d = dealt[u] or 0; dealt[u] = nil; return d end
+    cast(fella, FELLA.bodyslam.id, { x = 500, y = 0 }); advance(0.4)
+    assert(fella.paused == 1 and fella.x > 50 and fella.x < 500 and lost(foe) == 0, "in the air")
+    advance(0.5); assert(fella.x == 500 and fella.paused == 0 and lost(foe) == FELLA.bodyslam.damage[1] and foe.paused == 1, "lands")
+    advance(2); assert(foe.paused == 0, "recovers")
+    fella.life = 1000; cast(fella, FELLA.coldone.id); assert(fella.life == 1000 + FELLA.coldone.heal[1], "beer heals")
+    local with = hit(fella, foe, 100, true); advance(11); local without = hit(fella, foe, 100, true)
+    assert(math.abs(with / without - 1 - FELLA.coldone.damage[1] / 100) < 0.001, "beer hits harder, then wears off")
+    cast(fella, FELLA.lastcall.id); advance(6)
+    assert(lost(foe) == 5 * FELLA.lastcall.damage[1] and foe.paused == 0 and lost(far) == 0 and lost(own) == 0, "last call")
+    cast(fella, FELLA.bodyslam.id, { x = 900, y = 0 }); advance(0.3); fella.life = 0; advance(2)
+    assert(lost(foe) == 0 and fella.paused == 0, "dies in the air")
+    impl.UnitDamageTarget = plain
+  end,
+
   ["jose's cheese stick hurts, slows and heals"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local cat, foe, far, own = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0), CreateUnit(Player(1), "hfoo", 900, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0)
@@ -684,7 +733,7 @@ return {
     local found
     for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end
     assert(found and found.x == CENTER[1] and found.y == CENTER[2])
-    assert(#ROCKERS == 16, "the Grateful Dead, four guests and a cat")
+    assert(#ROCKERS == 18, "the Grateful Dead, six guests and a cat")
     local shop
     for _, u in ipairs(units) do if u.type == "n0LI" then shop = u end end
     assert(shop and math.abs(shop.x - found.x) > 600, "the item shop stands clear of the bears")

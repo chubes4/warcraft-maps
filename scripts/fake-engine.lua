@@ -84,6 +84,10 @@ function impl.GetSpellAbilityId() return spell end
 function impl.GetSpellTargetUnit() return spellTarget end
 function impl.GetUnitFoodUsed(u) return 2 end
 keys = {}
+function impl.BlzPauseUnitEx(u, on) u.paused = (u.paused or 0) + (on and 1 or -1); assert(u.paused >= 0, "unpaused too often") end
+function impl.BlzEndUnitAbilityCooldown(u, id) u.ready = id end
+function impl.SetUnitX(u, x) u.x = x end
+function impl.SetUnitY(u, y) u.y = y end
 function impl.UnitAddAbility() return true end
 selected = {}
 function impl.IsUnitSelected(u, p) return selected[u] == true end
@@ -114,7 +118,7 @@ function impl.IssuePointOrder(u, order, x, y) assert(u.life > 0, "ordered a dead
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true, O007 = true, O0BF = true }
 function impl.GetHeroAgi(u, bonus) return u.agility or 0 end
 function impl.SetHeroAgi(u, v, permanent) assert(math.type(v) == "integer", "agility must be an integer"); u.agility = v end
 function impl.GetHeroLevel(u) return u.level or 1 end

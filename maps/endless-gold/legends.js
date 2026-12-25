@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Abe Lincoln are guests, sold in the shop next door. José, Neil Peart and Geddy Lee are in Rosa's Cantina. Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Abe Lincoln are guests, sold in the shop next door. José, Neil Peart, Geddy Lee, James Bond and the Big Fella are in Rosa's Cantina. Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -48,6 +48,12 @@ const LEGENDS = [
     stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },
   { id: 'O0GL', base: 'Ofar', name: 'Geddy', proper: 'Geddy Lee', key: 'G', x: 2, y: 0, cantina: true, file: 'geddy', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
     stats: { ustr: 19, uagi: 18, uint: 35, ustp: 2.2, uagp: 1.9, uinp: 4.2, uhpm: 200 }, tip: 'Caster with a bass, whose four spells all deal damage.' },
+  { id: 'O007', base: 'Ofar', name: '007', proper: 'James Bond', key: 'B', x: 3, y: 0, cantina: true, file: 'bond', scale: 1.15, sound: 'Rifleman', speed: 320, range: 700, armor: 2, primary: 'AGI',
+    // A pistol instead of the Far Seer's lightning: the bullet is there at once.
+    weapon: { ua1w: 'instant', ua1m: 'Abilities\\Weapons\\Rifle\\RifleImpact.mdl', ua1c: 1.6, udp1: 0.2 },
+    stats: { ustr: 19, uagi: 37, uint: 16, ustp: 2.1, uagp: 4.4, uinp: 1.8, uhpm: 200 }, tip: 'Assassin with a pistol. Shoots far and fast, kills one enemy or a whole crowd.' },
+  { id: 'O0BF', base: 'Otch', name: 'The Big Fella', proper: 'The Big Fella', key: 'F', x: 0, y: 1, cantina: true, file: 'fella', scale: 1.35, sound: 'PandarenBrewmaster', speed: 340, range: 100, armor: 4, primary: 'STR',
+    stats: { ustr: 36, uagi: 21, uint: 15, ustp: 4.1, uagp: 2.5, uinp: 1.7, uhpm: 450 }, tip: 'Huge, thirsty and surprisingly light on his feet.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -285,6 +291,59 @@ person('EgGeddy', player(261, [54, 38, 32], [226, 224, 230], [40, 40, 50], { woo
   },
 })
 
+// 007: black dinner jacket, white shirt, bow tie, short dark hair with a side parting, and a pistol with a silencer.
+person('EgBond', player(281, [44, 32, 26], [24, 24, 30], [22, 22, 28], { steel: plain([62, 64, 72], [120, 124, 134], 0.4, 290), lapel: plain([44, 44, 54], [74, 74, 88], 0.4, 291), rose: plain([170, 20, 34], [220, 50, 60], 0.4, 292) }), {
+  wide: 0.86,
+  head: (m) => {
+    m.ball('hair', [0, 0, 114], [14.5, 14, 13], 14, 9).ball('hair', [-4, 0, 107], [11, 14, 14], 12, 8)
+    m.tube('hair', [[[13, 9, 119], 4], [[14, 0, 122], 5], [[11, -10, 119], 4.5]], 8) // combed to one side
+    for (const k of [-1, 1]) m.ball('hair', [17, k * 5.6, 114.6], [1.6, 3.6, 1], 7, 4).ball('skin', [3, k * 13.4, 106], [3, 2, 4.4], 7, 5)
+    m.tube('lapel', [[[17.4, -4, 98.6], 0.8], [[17.6, 3.5, 99.6], 0.8]], 4) // half a smile
+  },
+  play: (m) => {
+    m.solid('ivory', [[17.5, -1.5, 60], [17.5, 1.5, 60], [12.5, 9, 90], [12.5, -9, 90]], [[19, -1.5, 60], [19, 1.5, 60], [15, 9, 90], [15, -9, 90]])
+    for (const k of [-1, 1]) {
+      m.tube('lapel', [[[19, k * 2.4, 60], 1.6], [[19, k * 8, 76], 3], [[12, k * 11, 91], 2]], 6)
+      m.tube('dark', [[[16.6, k * 0.8, 90.5], 1.2], [[16, k * 7.5, 90.5], 3.4]], 7) // the bow tie
+    }
+    m.ball('rose', [18.5, 13, 80], [2.4, 3, 3], 8, 5).ball('dark', [18.8, 0, 66], [1, 1.2, 1.2], 6, 4)
+    m.tube('team', [[[0, 0, 50], 15.4], [[0, 0, 54], 15.8]], 14)
+    // Both arms raise the pistol in front of him. It kicks when he shoots.
+    m.joint([0, 0, 84], { turns: beat(Y, -7, 1, { stand: 1, walk: 2, big: 2 }) }, () => {
+      m.tube('shirt', [[[0, -24, 86], 9], [[12, -30, 77], 7.5], [[32, -14, 84], 6]], 8).tube('ivory', [[[32, -14, 84], 5], [[35, -11.5, 85], 4.6]], 8).ball('skin', [39, -8, 86], [5.5, 4.6, 5], 8, 6)
+      m.tube('shirt', [[[0, 24, 86], 9], [[12, 28, 75], 7.5], [[31, 5, 81], 6]], 8).tube('ivory', [[[31, 5, 81], 5], [[34, 1, 82.5], 4.6]], 8).ball('skin', [38, -3, 84], [5, 4.6, 4.6], 8, 6)
+      m.box('steel', [37, -8.4, 82], [42.5, -4.6, 92]).box('steel', [35, -8.8, 90], [58, -4.2, 96]).tube('dark', [[[58, -6.5, 93.4], 2.4], [[74, -6.5, 93.4], 2.4]], 8)
+    })
+  },
+})
+
+// The Big Fella: a mountain of belly in a shirt that is too short, red beard, cap on backwards, a full mug and dainty shoes.
+person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { beer: plain([226, 150, 34], [255, 200, 80], 0.5, 310), rosy: plain([226, 130, 110], [244, 160, 140], 0.4, 313), foam: plain([244, 240, 226], [255, 255, 255], 0.3, 311), cap: plain([32, 60, 120], [60, 92, 160], 0.4, 312) }), {
+  shorts: true, wide: 1.5,
+  head: (m) => {
+    m.ball('skin', [3, 0, 102], [16, 18, 14], 12, 8) // cheeks and chins
+    chin(m, 7.5, [[0, 92], [-8, 94], [8, 94], [-13, 100], [13, 100], [0, 85], [-5, 88], [5, 88]]); lip(m, 5, -0.5)
+    m.ball('rosy', [19.2, 0, 106], [4.4, 4, 4.2], 8, 6)
+    m.ball('cap', [1, 0, 116], [16.5, 16.5, 12.5], 14, 8).tube('cap', [[[-12, 0, 115.5], 13], [[-25, 0, 113], 9]], 10).tube('team', [[[1, 0, 114], 17], [[1, 0, 117.5], 16.8]], 16)
+    for (const k of [-1, 1]) m.ball('beard', [17.4, k * 5.6, 115], [1.8, 4, 1.5], 7, 4)
+  },
+  play: (m) => {
+    m.joint([0, 0, 62], { turns: beat(X, -3, 3, { stand: 2, walk: 2, big: 2 }) }, () => { // it wobbles
+      m.ball('skin', [9, 0, 57], [33, 36, 21], 18, 11).ball('shirt', [7, 0, 69], [33.5, 37, 25], 18, 11)
+      m.ball('dark', [41, 0, 53], [1.6, 2, 2], 7, 5)
+      for (const z of [66, 75]) m.ball('ivory', [40 - (z - 66) * 0.25, 0, z], [1.8, 2, 2], 7, 5)
+    })
+    m.joint([0, 30, 88], { turns: beat(Y, -16, 12, { stand: 2, walk: 2, big: 3 }) }, () => m.tube('shirt', [[[0, 27, 90], 13], [[4, 45, 78], 13]], 9).tube('skin', [[[4, 45, 78], 9.5], [[20, 52, 62], 8]], 9).ball('skin', [24, 52, 58], [8, 8, 8], 9, 6))
+    m.joint([0, -30, 88], { turns: beat(Y, -14, 5, { stand: 2, walk: 2, big: 3 }) }, () => {
+      m.tube('shirt', [[[0, -27, 90], 13], [[8, -45, 80], 13]], 9).tube('skin', [[[8, -45, 80], 9.5], [[34, -46, 82], 8]], 9).ball('skin', [39, -45, 84], [7.5, 8, 8], 9, 6)
+      m.tube('beer', [[[47, -44, 73], 9.5], [[47, -44, 94], 10]], 12).tube('foam', [[[47, -44, 94], 10.5], [[47, -44, 98], 10.5]], 12)
+      for (const [x, y] of [[43, -48], [51, -47], [47, -39]]) m.ball('foam', [x, y, 98], [5, 5, 4], 8, 5)
+      for (const z of [74, 91]) m.tube('brass', [[[47, -44, z], 10.6], [[47, -44, z + 2], 10.6]], 12)
+      m.tube('brass', [[[47, -54, 78], 1.6], [[47, -61, 80], 1.6], [[47, -61, 89], 1.6], [[47, -54, 91], 1.6]], 6)
+    })
+  },
+})
+
 // José: a very fat, bear-sized, very black cat on four stubby legs, with big yellow-green eyes. No collar (Chubes).
 // His tail never stops.
 {
@@ -354,6 +413,10 @@ simple('Tc', [40, 30, 90], [164, 122, 74], [110, 50, 124], { long: 52, lips: 8, 
 simple('Brent', [50, 90, 110], [164, 120, 70], [60, 76, 104], { long: 56, beard: 13, lips: 6, bush: 1 })
 simple('Vince', [150, 40, 80], [220, 186, 116], [220, 90, 60], {})
 simple('Donna', [210, 130, 160], [124, 78, 46], [186, 60, 90], { long: 62 })
+portrait('Bond', [60, 70, 90], (x, y) => pair(x, y, 5, 57, 4.5, 3) ? INK : y > 53 && Math.abs(x - 32) < 9 - (y - 53) * 0.5 ? [240, 240, 236] : eyes(x, y) ? [60, 80, 110] : pair(x, y, 6, 27, 4, 1.1) ? [44, 32, 28] : nose(x, y) ? NOSE
+  : oval(x, y, 33, 43, 5, 1.1) ? [168, 92, 84] : oval(x, y, 32, 35, 12.5, 16) && y > 21 - (x - 32) * 0.18 ? TAN : oval(x, y, 32, 28, 15, 16) ? strands([52, 38, 32], x, y, 23) : y > 49 && oval(x, y, 32, 66, 28, 16) ? [26, 26, 34] : null)
+portrait('Fella', [190, 130, 40], (x, y) => oval(x, y, 32, 36, 4.2, 4) ? [226, 124, 104] : eyes(x, y) ? INK : pair(x, y, 6, 27, 4.4, 1.4) ? [150, 74, 40] : y < 23 && oval(x, y, 32, 23, 19, 17) ? (y > 19 ? [220, 180, 70] : [44, 74, 140]) : pair(x, y, 11, 38, 4, 3) ? [232, 150, 128]
+  : oval(x, y, 32, 44, 5, 1.6) ? [120, 40, 40] : oval(x, y, 32, 47, 17, 12) && y > 39 ? strands([176, 84, 42], x, y, 24) : oval(x, y, 32, 34, 18, 17) ? TAN : y > 48 && oval(x, y, 32, 66, 31, 17) ? [206, 58, 44] : null)
 simple('Geddy', [150, 30, 40], [66, 46, 38], [228, 226, 232], { long: 60, round: true })
 portrait('Abe', [120, 130, 150], (x, y) => y < 17 && Math.abs(x - 32) < 14 ? (y > 12 ? [170, 30, 36] : INK) : y >= 17 && y < 21 && Math.abs(x - 32) < 23 ? INK : eyes(x, y) ? INK : nose(x, y) ? NOSE
   : oval(x, y, 32, 44, 5, 1.4) ? [170, 90, 84] : oval(x, y, 32, 47, 14, 11) && !oval(x, y, 32, 40, 10, 9) ? strands([58, 44, 38], x, y, 21) : face(x, y) ? TAN : oval(x, y, 32, 30, 16, 15) ? strands([52, 40, 34], x, y, 22)
@@ -374,6 +437,7 @@ function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [
     ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Deals ${LEGEND_DAMAGE.each * 100}% more damage per level, up to ${LEGEND_DAMAGE.most * 100}%. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
     str('umdl', `${FOLDER}eg-${h.file}.mdx`), str('uico', `ReplaceableTextures\\CommandButtons\\BTNEg${h.file[0].toUpperCase()}${h.file.slice(1)}.blp`), real('usca', h.scale), str('usnd', h.sound), int('umvs', h.speed), int('ua1r', h.range),
+    ...Object.entries(h.weapon || {}).map(([f, v]) => (typeof v === 'string' ? str(f, v) : unreal(f, v))),
     ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, Math.round(v * LEGEND_POWER * 100) / 100) : int(f, Math.round(v * LEGEND_POWER)))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))
 }

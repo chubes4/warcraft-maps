@@ -4,11 +4,11 @@ Every hero in Endless Gold, as a starting point for balancing. Numbers are at le
 
 A self-growing aura is not learned. It is there from the start and gains a rank at hero levels 10, 20, 30, 40 and 50. Auras among a hero's own spells are learned and level as usual.
 
-No two heroes share a spell, titans included. The kits of the custom heroes and titans are in `kits.js`. Only the self-growing auras repeat.
+No two heroes share a spell, titans included, except that the Big Fella has the Pandaren Brewmaster's Drunken Brawler (Matt). The kits of the custom heroes and titans are in `kits.js`. Only the self-growing auras repeat.
 
 ## Rock legends
 
-For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Abe Lincoln in the Legendary Shop beside it, José, Neil Peart and Geddy Lee in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Abe Lincoln in the Legendary Shop beside it, José, Neil Peart, Geddy Lee, James Bond and the Big Fella in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
@@ -28,6 +28,8 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Honest Abe (Abraham Lincoln) | STR melee | 35 (+3.87) | 19 (+1.88) | 25 (+2.93) | 440 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
 | José | AGI melee | 30 (+3.14) | 35 (+3.66, +8.66 after level 50) | 14 (+1.88) | 1320 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 | Geddy (Geddy Lee) | INT ranged | 21 (+2.3) | 20 (+1.99) | 39 (+4.39) | 220 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
+| 007 (James Bond) | AGI ranged | 21 (+2.19) | 41 (+4.6) | 18 (+1.88) | 220 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
+| The Big Fella | STR melee | 40 (+4.28) | 23 (+2.61) | 17 (+1.78) | 495 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
 
 ## Titans
 

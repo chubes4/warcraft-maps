@@ -501,6 +501,7 @@ const lua = [
   `RANDOM_LEGEND = ${RANDOM_LEGEND}`,
   `BOOTS = "${BOOTS}"`,
   `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(), require('./kits').geddyLua(kits.O0GL.ids.split(',')),
+  require('./kits').spellsLua('BOND', 'O007', kits.O007.ids.split(',')), require('./kits').spellsLua('FELLA', 'O0BF', kits.O0BF.ids.split(',')),
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id))}`,
@@ -697,7 +698,7 @@ const BUILDINGS = [
 const AURA_RANKS = 6
 const AURAS = {
   AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
@@ -742,6 +743,24 @@ const RADIO = 'The Spirit of Radio'
   geddy.push(str('uabi', 'AInv,A1AS,A1AT'))
   geddy.find((m) => m.id === 'utub').value += ` Has an aura, ${RADIO}, that restores health and mana and grows by itself up to level 50.`
 }
+// James Bond's aura (Matt): half attack speed, half attack range. The speed is half of an Endurance Aura, without the
+// movement. No aura of the game lengthens attacks, but research does, so the script gives his player BOND_RANGE
+// research at the same ranks. It reaches all of the player's ranged units, not only those nearby.
+const SIGHTS = 'For Your Eyes Only', BOND_RANGE = 'R007', RANGE_STEP = 25
+{
+  const speed = (n) => Math.round(spells.AOae.find((m) => m.id === 'Oae2' && m.level === 2 * n - 1).value * 5000) / 10000
+  abilities.custom['A1AX:AOae'] = [
+    ...spells.AOae.filter((m) => m.level <= AURA_RANKS && !['alev', 'alsk', 'atp1', 'aub1', 'arut', 'abuf', 'Oae1', 'Oae2'].includes(m.id)),
+    int('aher', 0), int('alev', AURA_RANKS), str('anam', SIGHTS), int('abpx', 1), int('abpy', 1), str('aart', 'ReplaceableTextures\\PassiveButtons\\PASBTNTrueShot.blp'),
+    ...levels(AURA_RANKS, (n) => [str('abuf', 'B0SB', n), data('unreal', 'Oae1', 0, n, 1), data('unreal', 'Oae2', speed(n), n, 2), str('atp1', `${SIGHTS} - [|cffffcc00Rank ${n}|r]`, n),
+      str('aub1', `Friends nearby attack ${(speed(n) * 100).toFixed(1)}% faster. All your ranged units and he himself reach ${RANGE_STEP * n} further, wherever they are. ${n < AURA_RANKS ? `Grows by itself at hero level ${n * 10}` : 'Fully grown'}.`, n)]).flat(),
+  ]
+  upgrades.custom[`${BOND_RANGE}:Rhlh`] = [int('glvl', AURA_RANKS), str('gef1', 'ratr'), unreal('gba1', RANGE_STEP), unreal('gmo1', RANGE_STEP), str('gef2', ''),
+    ...levels(AURA_RANKS, (n) => [str('gnam', SIGHTS, n), str('greq', '', n)]).flat()]
+  const bond = units.custom[Object.keys(units.custom).find((key) => key.startsWith('O007:'))]
+  bond.push(str('uabi', 'AInv,A1AX'), str('upgr', BOND_RANGE))
+  bond.find((m) => m.id === 'utub').value += ` Has an aura, ${SIGHTS}, for attack speed and attack range, that grows by itself up to level 50.`
+}
 
 // Every town hall has a Devotion Aura: 3 armor for the units around it, and 2 more per tier (Matt).
 // It has its own buff, so it adds up with the auras of heroes. A button row of -11 hides an icon, because
@@ -754,6 +773,7 @@ const HALLS = [ // with the normal game's abilities, for halls that do not have 
 ]
 const buffs = { original: {}, custom: {
   'B0HD:BHad': [str('ftip', 'Town Hall Devotion Aura'), str('fube', 'Near a town hall: 3, 5 or 7 more armor, by the tier of the hall.')],
+  'B0SB:BOae': [str('ftip', SIGHTS), str('fube', 'Attacks faster.')],
   'B0SM:BHab': [str('ftip', RADIO), str('fube', 'Mana comes back faster.')], 'B0SH:BUau': [str('ftip', RADIO), str('fube', 'Health comes back faster.')],
 } }
 const hidden = [int('abpx', 0), int('abpy', -11)]
@@ -954,6 +974,15 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
 ;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms makes room for Building Armor
 const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
 
+// Everyone who shoots learns the longer range of James Bond's aura. stock-ranged.json has the game's units that do.
+{
+  const ranged = new Set(require('./stock-ranged.json')) // from scripts/stock-costs.py
+  for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
+    const [id, base = id] = key.split(':'), mods = table[key]
+    if ((armyTypes.includes(id) || SUMMONS.includes(id)) && (mods.find((m) => m.id === 'ua1r')?.value >= 200 || (ranged.has(base) && !mods.some((m) => m.id === 'ua1r')))) addTo(mods, 'upgr', '', [BOND_RANGE])
+  }
+}
+
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
 const ARMY_INCOME = 5 // percent of its price (Chubes)
 const STOCK_TIPS = require('./stock-tips.json') // from scripts/stock-costs.py
@@ -1032,4 +1061,4 @@ for (const [id, stock] of Object.entries(SIZES)) units.original[id] = smaller(un
 
 require('./icons').apply({ units, abilities, upgrades, items, str })
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT'])}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

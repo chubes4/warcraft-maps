@@ -68,16 +68,17 @@ if (fs.existsSync(objectsFile)) {
         const summons = key && objects.abilities.custom[key].find((m) => m.id === 'Osf1')
         // Spells done by the script are all the same empty spell, so their name tells them apart.
         const effect = summons ? `army of ${summons.value}` : key?.endsWith(':ANcl') ? objects.abilities.custom[key].find((m) => m.id === 'anam').value : key ? key.split(':')[1] : spell
+        if (hero === 'O0BF' && effect === 'ANdb') continue // Matt wants the Brewmaster's Drunken Brawler on him
         assert(!owner[effect], `${hero} and ${owner[effect]} share ${effect}`)
         owner[effect] = hero
       }
     }
-    assert.equal(Object.keys(owner).length, 224)
+    assert.equal(Object.keys(owner).length, 231)
     // Custom heroes differ, but nobody gets more attributes than another.
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
-    // Every hero in the middle of the map has the same total of attributes, and Rosa's Cantina sells José, Neil Peart and Geddy Lee.
+    // Every hero in the middle of the map has the same total of attributes, and Rosa's Cantina sells five of them.
     const { LEGENDS } = require('../maps/endless-gold/legends'), total = (h, keys) => Math.round(sum(keys.map((k) => h.stats[k])) * 10) / 10
     for (const h of LEGENDS) assert.deepEqual([total(h, ['ustr', 'uagi', 'uint']), total(h, ['ustp', 'uagp', 'uinp'])], [72, 8.3], h.name)
     // And 10% on top of it in the game (Matt).
@@ -86,18 +87,23 @@ if (fs.existsSync(objectsFile)) {
       assert.equal(given('ustr'), Math.round(h.stats.ustr * 1.1), h.name)
       assert(Math.abs(given('uinp') - h.stats.uinp * 1.1 * 0.95) < 0.011, h.name)
     }
-    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O0GL', 'O0JC', 'O0NP'])
+    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0BF', 'O0GL', 'O0JC', 'O0NP'])
     // Geddy Lee's aura has half the regeneration of the two it comes from (Matt), and no speed.
     const at = (key, id, n) => objects.abilities.custom[key].find((m) => m.id === id && m.level === n).value
     for (let n = 1; n <= 6; n++) {
       assert(Math.abs(at('A1AS:AHab', 'Hab1', n) - at('A1AB:AHab', 'Hab1', n) / 2) < 0.006 && Math.abs(at('A1AT:AUau', 'Uau2', n) - at('A1AU:AUau', 'Uau2', n) / 2) < 0.006)
       assert.equal(at('A1AT:AUau', 'Uau1', n), 0)
     }
+    // James Bond's aura: half the attack speed of an Endurance Aura, no movement, and longer attacks for those who shoot (Matt).
+    for (let n = 1; n <= 6; n++) assert(Math.abs(at('A1AX:AOae', 'Oae2', n) - at('A1AE:AOae', 'Oae2', n) / 2) < 0.0002 && at('A1AX:AOae', 'Oae1', n) === 0)
+    const learns = (id) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).find((m) => m.id === 'upgr').value.includes('R007') }
+    for (const id of ['O007', 'hrif', 'earc', 'ohun']) assert(learns(id), id)
+    for (const id of ['hfoo', 'ogru', 'ugho']) assert(!learns(id), id)
     // Auras and passives: every level adds the same, all the way to the last one (Matt, Chubes).
     const EVEN = { AEev: ['Eev1'], AHbh: ['Hbh1'], AOcr: ['Ocr2'], ANdb: ['Ocr2', 'Ocr4'], AUts: ['Uts1', 'Uts3'], ANca: ['nca1'], AHad: ['Had1'], AHab: ['Hab1'], AOae: ['Oae1', 'Oae2'], AUau: ['Uau1', 'Uau2'], AUav: ['Uav1'], AEar: ['Ear1'], AEah: ['Eah1'],
       Aakb: ['Akb1'], ACac: ['Cac1'], AIsx: ['Isx1'], AIva: ['Ivam'], AIsr: ['isr2'], Aasl: ['Slo1'], Adef: ['Def1', 'Def3'], Aspo: ['Spo2'], Awar: ['War1'], Assk: ['Ssk2'], AId1: ['Idef'], ACnr: ['Oar1'], ANre: ['Arm1'], Aabr: ['Oar1'] }
     for (const [base, ids] of Object.entries(EVEN)) for (const id of ids) {
-      const lists = [objects.abilities.original[base], ...Object.entries(objects.abilities.custom).filter(([k]) => k.endsWith(':' + base) && !(k === 'A1AT:AUau' && id === 'Uau1')).map(([, v]) => v)].filter((v) => v && v.some((m) => m.id === id) && v.some((m) => m.id === 'alev' && m.value > 5)) // the others are not learned
+      const lists = [objects.abilities.original[base], ...Object.entries(objects.abilities.custom).filter(([k]) => k.endsWith(':' + base) && !(k === 'A1AT:AUau' && id === 'Uau1') && !(k === 'A1AX:AOae' && id === 'Oae1')).map(([, v]) => v)].filter((v) => v && v.some((m) => m.id === id) && v.some((m) => m.id === 'alev' && m.value > 5)) // the others are not learned
       assert(lists.length, `nobody has ${base} ${id}`)
       for (const list of lists) {
         const count = list.find((m) => m.id === 'alev').value, v = list.filter((m) => m.id === id).sort((a, b) => a.level - b.level).map((m) => m.value)

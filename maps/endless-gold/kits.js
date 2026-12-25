@@ -27,7 +27,11 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
   O0TM: ['AId1', 'Amls', 'ANcs', 'army:ntrd'], O0TD: ['ANfb', 'AIrm', 'ANsy', 'army:nsgg'], O0TP: ['ANsg', 'AHca', 'ANab', 'army:nmdr'],
+  // Added later, so everybody else's spell ids stay the same
+  O007: ['script:licence', 'script:martini', 'script:goldeneye', 'script:skyfall'], // James Bond (Matt). The script does all four
+  O0BF: ['script:bodyslam', 'script:coldone', 'again:ANdb', 'script:lastcall'], // The Big Fella: beers and body slams (Matt)
 }
+// Matt asked for Drunken Brawler on the Big Fella, so he shares it with the Pandaren Brewmaster. 'again:' marks that.
 const STOCK_KITS = {
   Hpal: 'AHhb,AHds,AHad,AHre', Hamg: 'AHbz,AHwe,AHab,AHmt', Hmkg: 'AHtc,AHtb,AHbh,AHav', Hblm: 'AHfs,AHbn,AHdr,AHpx',
   Obla: 'AOwk,AOcr,AOmi,AOww', Ofar: 'AOfs,AOsf,AOcl,AOeq', Otch: 'AOsh,AOws,AOae,AOre', Oshd: 'AOhw,AOhx,AOsw,AOvd',
@@ -67,6 +71,36 @@ const GEDDY = {
 const geddyLua = (ids) => {
   const list = (s, f) => `{ ${Array.from({ length: s.count }, (_, i) => s[f](i + 1) + '.0').join(', ')} }`
   return `GEDDY = { ${Object.entries(GEDDY).map(([key, s], i) => `${key} = { id = "${ids[i]}", area = ${list(s, 'area')}, damage = ${list(s, 'damage')}${s.blast ? `, blast = ${list(s, 'blast')}` : ''} }`).join(', ')} }`
+}
+
+// James Bond and the Big Fella (Matt). onBond, onFella and onDamage in the script read the same numbers from BOND and FELLA.
+const BOND = {
+  licence: { name: 'Licence to Kill', icon: 'BTNDwarvenLongRifle', aim: 1, order: 'thunderbolt', count: NORMAL, cool: () => 10, cost: 90, range: 900, area: () => 0, damage: (n) => 110 + 80 * n,
+    text: (n) => `Shoots one enemy for ${110 + 80 * n} damage. When the shot kills, it is ready again at once.` },
+  martini: { name: 'Shaken, Not Stirred', icon: 'BTNPotionGreen', aim: 3, order: 'flamestrike', count: NORMAL, cool: () => 14, cost: 110, range: 800, area: () => 350, damage: (n) => 50 + 30 * n, stun: 2, heroStun: 1,
+    text: (n) => `Throws an exploding martini: ${50 + 30 * n} damage to every enemy within 350, who cannot do anything for 2 seconds, heroes for 1.` },
+  goldeneye: { name: 'Goldeneye', icon: 'BTNMarksmanship', aim: 0, order: 'roar', count: NORMAL, cool: () => 22, cost: 100, range: 0, area: () => 300, damage: (n) => 39 + n, seconds: 10,
+    text: (n) => `For 10 seconds every shot goes on through the crowd: all other enemies within 300 of the target take ${39 + n}% of its damage.` },
+  skyfall: { name: 'Skyfall', icon: 'BTNClusterRockets', aim: 3, order: 'blizzard', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 900, area: () => 500, damage: (n) => 60 + 35 * n, waves: 8,
+    text: (n) => `Calls in an air strike: 8 waves of missiles in 4 seconds, each ${60 + 35 * n} damage to every enemy within 500.` },
+}
+const FELLA = {
+  bodyslam: { name: 'Body Slam', icon: 'BTNWarStomp', aim: 3, order: 'flamestrike', count: NORMAL, cool: () => 10, cost: 90, range: 600, area: () => 300, damage: (n) => 80 + 50 * n, stun: 1.5, heroStun: 0.75,
+    text: (n) => `Leaps up to 600 away and lands on his belly: ${80 + 50 * n} damage to every enemy within 300, who cannot do anything for 1.5 seconds, heroes for 0.75.` },
+  coldone: { name: 'Cold One', icon: 'BTNStrongDrink', aim: 0, order: 'roar', count: NORMAL, cool: () => 18, cost: 80, range: 0, area: () => 0, damage: (n) => 19 + n, heal: (n) => 100 + 60 * n, seconds: 10,
+    text: (n) => `Cracks open a beer: heals ${100 + 60 * n} health, and his attacks deal ${19 + n}% more damage for 10 seconds.` },
+  lastcall: { name: 'Last Call', icon: 'BTNStormEarth&Fire', aim: 0, order: 'stomp', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 0, area: () => 500, damage: (n) => 100 + 60 * n, waves: 5, stun: 0.5, heroStun: 0.25,
+    text: (n) => `Empties the keg, then belly flops once a second, 5 times, wherever he walks: each ${100 + 60 * n} damage to every enemy within 500 and a short stun.` },
+}
+const SCRIPTED = { ...GEDDY, ...BOND, ...FELLA }
+// The numbers of a hero's scripted spells for the script. ids are the ids those spells got.
+const spellsLua = (name, hero, ids) => {
+  const list = (s, f) => `{ ${Array.from({ length: s.count }, (_, i) => s[f](i + 1) + '.0').join(', ')} }`
+  return `${name} = { ${KITS[hero].flatMap((spell, i) => {
+    if (!spell.startsWith('script:')) return []
+    const s = SCRIPTED[spell.slice(7)]
+    return [`${spell.slice(7)} = { id = "${ids[i]}", area = ${list(s, 'area')}, damage = ${list(s, 'damage')}${s.heal ? `, heal = ${list(s, 'heal')}` : ''}${['stun', 'heroStun', 'seconds', 'waves'].filter((f) => s[f]).map((f) => `, ${f} = ${s[f]}`).join('')} }`]
+  }).join(', ')} }`
 }
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
@@ -255,6 +289,7 @@ function build({ str, int, real, unreal }) {
   }
 
   const used = new Map()
+  const again = 'again:'
   const use = (spell, hero) => {
     if (used.has(spell)) throw new Error(`${hero} and ${used.get(spell)} share ${spell}`)
     used.set(spell, hero)
@@ -263,13 +298,14 @@ function build({ str, int, real, unreal }) {
   const abilities = {}, kits = {}
   Object.entries(KITS).forEach(([hero, list], h) => {
     const names = []
-    const ids = list.map((spell, x) => {
-      use(spell, hero)
+    const ids = list.map((entry, x) => {
+      const shared = entry.startsWith(again), spell = shared ? entry.slice(again.length) : entry
+      if (!shared) use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
-      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(GEDDY[spell.slice(7)], x, key, last)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
       const name = mods.find((m) => m.id === 'anam').value
-      use(name, hero)
+      if (!shared) use(name, hero)
       names.push(name)
       return id
     })
@@ -284,4 +320,4 @@ const HERO_TEXT = {
   ANmo: (n) => `Calls a storm whose lightning strikes enemies in an area for ${40 + 20 * n} damage a bolt.`,
   ANch: (n) => `Takes over an enemy unit up to level ${5 + Math.floor(n / 2)}. Not heroes.`, ANtm: (n) => `Turns an enemy unit up to level ${5 + Math.floor(n / 2)} into gold. Not heroes.`,
 }
-module.exports = { cheeseLua, geddyLua, KITS, STOCK_KITS, STATS, build }
+module.exports = { cheeseLua, geddyLua, spellsLua, KITS, STOCK_KITS, STATS, build }

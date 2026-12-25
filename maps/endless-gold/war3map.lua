@@ -522,6 +522,144 @@ function onCheese()
   end)
 end
 
+-- What the spells of James Bond and the Big Fella share.
+function spellDamage(u, foe, amount)
+  if isAlive(foe) then UnitDamageTarget(u, foe, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS) end
+end
+function boom(model, x, y, scale)
+  local e = AddSpecialEffect(model, x, y)
+  BlzSetSpecialEffectScale(e, scale)
+  DestroyEffect(e)
+end
+-- Pauses like a stun does: orders are kept. Stuns count, so two at once end one after the other.
+function stun(foe, spell)
+  if not isAlive(foe) then return end
+  BlzPauseUnitEx(foe, true)
+  local star = AddSpecialEffectTarget("Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl", foe, "overhead")
+  after(IsUnitType(foe, UNIT_TYPE_HERO) and spell.heroStun or spell.stun, function()
+    BlzPauseUnitEx(foe, false)
+    DestroyEffect(star)
+  end)
+end
+function slam(u, spell, n, x, y)
+  boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x, y, spell.area[n] / 300.0)
+  for _, foe in ipairs(foesAround(GetOwningPlayer(u), x, y, spell.area[n])) do
+    spellDamage(u, foe, spell.damage[n])
+    stun(foe, spell)
+  end
+end
+
+-- James Bond's four spells (Matt). The numbers come from BOND in kits.js.
+goldeneye, coldOne = {}, {} -- unit: until when, and how strong
+function onBond()
+  local id, u = GetSpellAbilityId(), GetTriggerUnit()
+  local function levelOf(spell) return math.max(1, GetUnitAbilityLevel(u, FourCC(spell.id))) end
+  if id == FourCC(BOND.licence.id) then
+    local spell, foe = BOND.licence, GetSpellTargetUnit()
+    if not foe then return end
+    boom("Abilities\\Weapons\\Rifle\\RifleImpact.mdl", GetUnitX(foe), GetUnitY(foe), 2.5)
+    spellDamage(u, foe, spell.damage[levelOf(spell)])
+    if not isAlive(foe) then
+      floatText(GetOwningPlayer(u), GetUnitX(u), GetUnitY(u), "Licence renewed")
+      after(0.1, function() BlzEndUnitAbilityCooldown(u, FourCC(spell.id)) end) -- the cooldown starts right after this event
+    end
+
+  elseif id == FourCC(BOND.martini.id) then
+    local spell, n, x, y = BOND.martini, levelOf(BOND.martini), GetSpellTargetX(), GetSpellTargetY()
+    boom("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", x, y, 3.0)
+    boom("Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl", x, y, 3.0)
+    for _, foe in ipairs(foesAround(GetOwningPlayer(u), x, y, spell.area[n])) do
+      spellDamage(u, foe, spell.damage[n])
+      stun(foe, spell)
+    end
+
+  elseif id == FourCC(BOND.goldeneye.id) then
+    local spell, n = BOND.goldeneye, levelOf(BOND.goldeneye)
+    local mine = { share = spell.damage[n] / 100.0, area = spell.area[n] }
+    local glow = AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIhe\\AIheTarget.mdl", u, "origin")
+    goldeneye[u] = mine
+    after(spell.seconds, function()
+      DestroyEffect(glow)
+      if goldeneye[u] == mine then goldeneye[u] = nil end
+    end)
+
+  elseif id == FourCC(BOND.skyfall.id) then
+    local spell, n, x, y, p = BOND.skyfall, levelOf(BOND.skyfall), GetSpellTargetX(), GetSpellTargetY(), GetOwningPlayer(u)
+    for wave = 1, spell.waves do
+      after(wave * 0.5, function()
+        for i = 1, 4 do
+          local angle, far = (i / 2.0 + wave / 7.0) * math.pi, spell.area[n] * (0.25 + 0.6 * (wave * i % 3) / 2.0)
+          boom("Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl", x + math.cos(angle) * far, y + math.sin(angle) * far, 0.8)
+        end
+        for _, foe in ipairs(foesAround(p, x, y, spell.area[n])) do spellDamage(u, foe, spell.damage[n]) end
+      end)
+    end
+  end
+end
+
+-- The Big Fella's beers and body slams (Matt). The numbers come from FELLA in kits.js.
+LEAP_STEPS = 12 -- of 0.05 seconds
+function onFella()
+  local id, u = GetSpellAbilityId(), GetTriggerUnit()
+  local function levelOf(spell) return math.max(1, GetUnitAbilityLevel(u, FourCC(spell.id))) end
+  if id == FourCC(FELLA.bodyslam.id) then
+    local spell, n, x, y = FELLA.bodyslam, levelOf(FELLA.bodyslam), GetSpellTargetX(), GetSpellTargetY()
+    local fromX, fromY = GetUnitX(u), GetUnitY(u)
+    UnitAddAbility(u, FourCC("Amrf")) -- lets a unit on foot leave the ground
+    UnitRemoveAbility(u, FourCC("Amrf"))
+    after(0.05, function() -- the spell has to be over first
+      if not isAlive(u) then return end
+      BlzPauseUnitEx(u, true)
+      SetUnitFlyHeight(u, 320.0, 1100.0)
+      for step = 1, LEAP_STEPS do
+        after(step * 0.05, function()
+          local part = step / LEAP_STEPS
+          if isAlive(u) then
+            if step == LEAP_STEPS // 2 then SetUnitFlyHeight(u, 0.0, 1100.0) end
+            if step < LEAP_STEPS then
+              SetUnitX(u, fromX + (x - fromX) * part)
+              SetUnitY(u, fromY + (y - fromY) * part)
+              return
+            end
+            SetUnitPosition(u, x, y) -- finds room when somebody stands there
+          end
+          if step == LEAP_STEPS then
+            BlzPauseUnitEx(u, false)
+            SetUnitFlyHeight(u, 0.0, 0.0)
+            if isAlive(u) then slam(u, spell, n, GetUnitX(u), GetUnitY(u)) end
+          end
+        end)
+      end
+    end)
+
+  elseif id == FourCC(FELLA.coldone.id) then
+    local spell, n = FELLA.coldone, levelOf(FELLA.coldone)
+    local mine = { more = spell.damage[n] / 100.0 }
+    DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIhe\\AIheTarget.mdl", u, "origin"))
+    SetUnitState(u, UNIT_STATE_LIFE, math.min(GetUnitState(u, UNIT_STATE_MAX_LIFE), GetWidgetLife(u) + spell.heal[n]))
+    coldOne[u] = mine
+    after(spell.seconds, function() if coldOne[u] == mine then coldOne[u] = nil end end)
+
+  elseif id == FourCC(FELLA.lastcall.id) then
+    local spell, n = FELLA.lastcall, levelOf(FELLA.lastcall)
+    floatText(GetOwningPlayer(u), GetUnitX(u), GetUnitY(u), "LAST CALL!")
+    for flop = 1, spell.waves do
+      after(flop * 1.0, function()
+        if isAlive(u) then slam(u, spell, n, GetUnitX(u), GetUnitY(u)) end
+      end)
+    end
+  end
+end
+
+-- Goldeneye: a shot goes on into everyone around its target.
+function shootThrough(source, target, amount)
+  local mine = goldeneye[source]
+  local bonus = rockerDamage(source) -- it comes on top of spell damage again
+  for _, foe in ipairs(foesAround(GetOwningPlayer(source), GetUnitX(target), GetUnitY(target), mine.area)) do
+    if foe ~= target then UnitDamageTarget(source, foe, amount * mine.share / bonus, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS) end
+  end
+end
+
 -- Holy Light on an undead enemy also hurts the undead around it (Chubes). The game hurts the target itself.
 function onHolyLight()
   if GetSpellAbilityId() ~= FourCC("AHhb") then return end
@@ -824,12 +962,20 @@ function growLate(u)
   end
 end
 
+-- The range half of James Bond's aura: research for his player and for the army that fights for that player (Matt).
+function shareSights(id, rank)
+  for _, p in ipairs({ Player(id), Player(FOE + 1 + id) }) do
+    if GetPlayerTechCount(p, FourCC(BOND_RANGE), true) < rank then SetPlayerTechResearched(p, FourCC(BOND_RANGE), rank) end
+  end
+end
+
 -- An aura nobody learned gains a rank every ten hero levels, the last at level 50 (Matt).
 function growAura(u)
   local rank = math.min(AURA_RANKS, 1 + math.floor(GetHeroLevel(u) / 10))
   for _, aura in ipairs(GROWING_AURAS) do
     local now = GetUnitAbilityLevel(u, FourCC(aura))
     if now > 0 and now ~= rank then SetUnitAbilityLevel(u, FourCC(aura), rank) end
+    if now > 0 and aura == BOND_AURA then shareSights(GetPlayerId(GetOwningPlayer(u)), rank) end
   end
 end
 
@@ -853,6 +999,8 @@ function startBuildings()
       onCheese()
       onHolyLight()
       onGeddy()
+      onBond()
+      onFella()
       swapMenu(id)
     end))
   end
@@ -1764,6 +1912,11 @@ function onDamage()
   local attack, old = BlzGetEventIsAttack(), amount
   if attack and IsUnitType(source, UNIT_TYPE_HERO) and GetPlayerId(GetOwningPlayer(source)) < SLOTS then amount = amount * HERO_DAMAGE end
   amount = amount * rockerDamage(source)
+  if attack and coldOne[source] then amount = amount * (1 + coldOne[source].more) end
+  if attack and goldeneye[source] then
+    local shot = amount
+    after(0.0, function() if goldeneye[source] then shootThrough(source, target, shot) end end) -- not inside this damage event
+  end
   if next(powers) == nil then
     if amount ~= old then BlzSetEventDamage(amount) end
     return
