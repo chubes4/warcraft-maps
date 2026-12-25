@@ -77,13 +77,30 @@ const sleeve = (m, [x, y, z], r, [tx, ty, tz], hem) => {
   return m.ball('shirt', top, [r, r, r], 12, 8).tube('shirt', [[at(0), r * 0.97], [at(0.5), (r + hem) / 2 * 0.97], [at(1), hem * 0.92]], 12)
 }
 
+// The body of Trey's Languedoc (Chubes): hollow, with two horns, f-holes and cream edges. a runs along the neck, b across it.
+const languedoc = (m) => {
+  const [c, d] = [Math.cos(0.31), Math.sin(0.31)], at = (x, [a, b]) => [x, -5 + a * c - b * d, 58.5 + a * d + b * c]
+  const slab = (look, points, x0, x1) => m.solid(look, points.map((p) => at(x0, p)), points.map((p) => at(x1, p)))
+  const round = (a, w, h) => Array.from({ length: 18 }, (_, i) => { const t = (i / 18) * 2 * Math.PI; return [a + Math.cos(t) * w, Math.sin(t) * h] })
+  const horn = (k, grow) => [[4, 12], [13, 13.4], [21, 12.6], [25, 10.4], [24, 8], [17, 5], [4, 3]].map(([a, b]) => [14 + (a - 14) * (1 + grow / 11), k * (8.5 + (b - 8.5) * (1 + grow / 5))])
+  for (const [look, grow, x0, x1] of [['edge', 1.1, 25, 28.8], ['wood', 0, 24, 30]]) {
+    slab(look, round(-9, 15.5 + grow, 16 + grow), x0, x1); slab(look, round(5, 11 + grow, 12.6 + grow), x0, x1)
+    for (const k of [-1, 1]) slab(look, horn(k, grow), x0, x1 - 0.2)
+  }
+  for (const k of [-1, 1]) for (const [look, r, x] of [['edge', 1.5, 29.6], ['dark', 0.9, 30.4]]) m.tube(look, [[-15, 7.6], [-14.5, 10], [-12, 10.6], [-7, 9], [-2, 8], [0.4, 9], [0, 11]].map(([a, b]) => [at(x, [a, k * b]), r]), 5)
+  for (const a of [2, 11]) slab('dark', [[a - 1.7, -4], [a + 1.7, -4], [a + 1.7, 4], [a - 1.7, 4]], 29, 31.4) // pickups
+  slab('dark', [[-7, -4.5], [-5.4, -4.5], [-5.4, 4.5], [-7, 4.5]], 29, 31.6); slab('dark', [[-20, -2], [-10, -3], [-10, 3], [-20, 2]], 29, 31)
+}
 // A guitar with its neck to the left, and the arms that play it. long makes it a bass.
 // thin: how thick the arms are, 1 for most. Thin arms also sit closer to the body.
-const guitar = (m, long = 0, thin = 1) => {
+const guitar = (m, long = 0, thin = 1, body) => {
   const near = (1 - thin) * 15
   const slab = (material, y, z, a, c, x0, x1) => { const ring = (x) => Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * 2 * Math.PI; return [x, y + Math.cos(t) * a, z + Math.sin(t) * c] }); m.solid(material, ring(x0), ring(x1)) }
-  for (const [y, z, a, c] of [[-13, 56, 16, 15], [6, 61, 12, 12]]) { slab('brass', y, z, a + 1.2, c + 1.2, 25, 28); slab('wood', y, z, a, c, 24, 30) }
-  slab('brass', -14, 56, 5, 4, 29, 31); m.box('dark', [29, -6, 55], [31.5, -3, 64]).box('dark', [29, 1, 57], [31.5, 4, 66])
+  if (body) body(m)
+  else {
+    for (const [y, z, a, c] of [[-13, 56, 16, 15], [6, 61, 12, 12]]) { slab('brass', y, z, a + 1.2, c + 1.2, 25, 28); slab('wood', y, z, a, c, 24, 30) }
+    slab('brass', -14, 56, 5, 4, 29, 31); m.box('dark', [29, -6, 55], [31.5, -3, 64]).box('dark', [29, 1, 57], [31.5, 4, 66])
+  }
   m.tube('dark', [[[29, 6, 61], 3], [[27, 56 + long, 77 + long / 4], 2.4]], 6).tube('wood', [[[27, 55 + long, 76.5 + long / 4], 4.5], [[26, 68 + long, 81 + long / 4], 3.5]], 6)
   for (const o of [-1.4, 0, 1.4]) m.tube('brass', [[[32, -15, 55 + o], 0.4], [[30.5, 58 + long, 78.5 + long / 4 + o * 0.6], 0.4]], 3)
   m.tube('team', [[[22, -20, 66], 2.6], [[16, -6, 86], 2.6], [[0, 14, 98], 2.6], [[-18, 20, 86], 2.6]], 5) // the strap
@@ -239,8 +256,8 @@ const print = (m, text, side, middle, low, size, thick) => [...text].forEach((c,
   const bent = (line) => line.flatMap((p, k) => (k ? [1, 2, 3] : [3]).map((n) => (k ? p.map((v, d) => line[k - 1][d] + (v - line[k - 1][d]) * n / 3) : p)))
   for (const line of LETTERS[c]) m.tube('print', bent(line).map(([a, b]) => { const y = side * (middle + from + a * size), z = low + b * size; return [[side * (chest(y, z) + 0.5), y, z], thick] }), 4)
 })
-person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([240, 196, 36], [255, 222, 84], 0.4, 116), print: plain([24, 22, 20], [40, 36, 32], 0.3, 119), pants: plain([44, 72, 124], [76, 106, 160], 0.5, 117), wood: wood([124, 52, 30], 118, 5) }, {
-  wide: SLIM, play: (m) => { guitar(m, 0, 0.7); print(m, 'JAH', 1, 3.5, 80.8, 2, 0.65); print(m, 'VOLUNTEER', 1, 3.5, 75.6, 1.85, 0.55); print(m, 'JAH', -1, 0, 74, 2.9, 0.85); print(m, 'VOLUNTEER', -1, 0, 67, 1.9, 0.6) }, head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) },
+person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([240, 196, 36], [255, 222, 84], 0.4, 116), print: plain([24, 22, 20], [40, 36, 32], 0.3, 119), pants: plain([44, 72, 124], [76, 106, 160], 0.5, 117), wood: wood([124, 52, 30], 118, 5), edge: plain([236, 226, 196], [250, 244, 222], 0.3, 120) }, {
+  wide: SLIM, play: (m) => { guitar(m, 0, 0.7, languedoc); print(m, 'JAH', 1, 3.5, 80.8, 2, 0.65); print(m, 'VOLUNTEER', 1, 3.5, 75.6, 1.85, 0.55); print(m, 'JAH', -1, 0, 74, 2.9, 0.85); print(m, 'VOLUNTEER', -1, 0, 67, 1.9, 0.6) }, head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) },
 })
 
 // Things to play. sticks are two arms that drum, hands two arms on a keyboard.

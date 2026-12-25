@@ -176,7 +176,7 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
       const draw = (glow) => {
         for (let f = 0; f < part.faces.length; f += 3) {
           const ids = part.faces.slice(f, f + 3), local = ids.map((i) => part.points.slice(i * 3, i * 3 + 3))
-          const world = local.map((p) => { const [x, y, z] = turn(p); return [x + at[0], y + at[1], z] })
+          const world = local.map((p) => { const [x, y, z] = turn(p); return [x + at[0], y + at[1], z + (at[2] || 0)] })
           const flat = cross(world[1].map((v, i) => v - world[0][i]), world[2].map((v, i) => v - world[0][i]))
           const normals = ids.map((i) => unit(turn(part.normals.slice(i * 3, i * 3 + 3))))
           faces++; if (dot(flat, normals[0]) < 0) backwards++
