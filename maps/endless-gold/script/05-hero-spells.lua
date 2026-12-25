@@ -124,12 +124,12 @@ function onCheese()
   hurt(CHEESE.blast[n])
   splash("Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudCaster.mdl", 260.0, 6, 1.4, { 120, 70, 25 }, CHEESE.seconds)
   for _, enemy in ipairs(hit) do
-    if isAlive(enemy) then SetUnitMoveSpeed(enemy, GetUnitDefaultMoveSpeed(enemy) * 0.5) end
+    if isAlive(enemy) then SetUnitMoveSpeed(enemy, ownSpeed(enemy) * 0.5) end
   end
   for second = 1, CHEESE.seconds do after(second, function() hurt(CHEESE.mud[n]) end) end
   after(CHEESE.seconds, function()
     for _, enemy in ipairs(hit) do
-      if isAlive(enemy) then SetUnitMoveSpeed(enemy, GetUnitDefaultMoveSpeed(enemy)) end
+      if isAlive(enemy) then SetUnitMoveSpeed(enemy, ownSpeed(enemy)) end
     end
   end)
 end

@@ -5,6 +5,7 @@
 const { Model } = require('../../scripts/models/kit')
 const { surfaces, texture, noise, rough, hash, mix, shade } = require('../../scripts/models/textures')
 const { blocks, wood, ridges, scales, plain, veins, halo } = surfaces
+const GAME = require('../../scripts/models/game-textures')
 const FOLDER = 'war3mapImported\\'
 
 // Black iron plates with rivets, scratches and rust.
@@ -446,6 +447,50 @@ const SKINS = {
       this.eaves(m, 0, 50, high - 12, 12, 0.8)
     },
   },
+  // Living brambles that hold up mud, tusks and skulls.
+  Q: {
+    textures: { fire: veins([210, 60, 10], [255, 220, 100], 97), glow: halo([255, 90, 40]) },
+    vine(m, line, size = 1) {
+      m.tube('bramble', line, 7)
+      for (let i = 0; i + 1 < line.length; i++) {
+        const [p, r] = line[i], [q, s] = line[i + 1], c = p.map((v, k) => (v + q[k]) / 2), w = (r + s) / 2, a = i * 2.3 + p[1] * 0.1, out = [Math.cos(a), Math.sin(a), 0.5]
+        m.tube('thorn', [[c.map((v, k) => v + out[k] * w * 0.5), 3.5 * size], [c.map((v, k) => v + out[k] * (w + 15 * size)), 0]], 5)
+      }
+    },
+    skull(m, x, y, z, s) {
+      m.ball('bone', [x, y, z], [12 * s, 14 * s, 12 * s], 8, 5).tube('bone', [[[x + 6 * s, y, z - 2 * s], 9 * s], [[x + 25 * s, y, z - 9 * s], 6 * s]], 7)
+      for (const k of [-1, 1]) { m.ball('fire', [x + 9 * s, y + k * 8 * s, z + 3 * s], [3 * s, 3 * s, 3 * s], 6, 4).tube('bone', [[[x + 16 * s, y + k * 6 * s, z - 9 * s], 3 * s], [[x + 25 * s, y + k * 15 * s, z - 5 * s], 2.5 * s], [[x + 23 * s, y + k * 16 * s, z + 9 * s], 0]], 5) }
+    },
+    post(m, y, w, high, tier) {
+      m.tube('stone', [[[0, y, 0], w + 1], [[0, y, 14], w - 3]], 8).tube('mud', [[[0, y, 12], w - 4], [[0, y, high * 0.6], w - 9], [[0, y, high - 6], w - 7]], 8)
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * 2 * Math.PI + 0.6, c = Math.cos(a), s = Math.sin(a); this.vine(m, [[[c * (w - 5), y + s * (w - 5), 0], 5], [[c * (w - 7), y + s * (w - 7), high * 0.5], 5], [[c * (w - 9), y + s * (w - 9), high], 4], [[c * (w - 3), y + s * (w - 3), high + 14 + tier * 6], 0]], 0.6) }
+      if (tier > 1) both(m, () => this.skull(m, w - 10, y, high - 14, 0.62 + tier * 0.06))
+    },
+    wall(m, inner, high, tier) {
+      m.solid('mud', [[-21, -inner, 0], [21, -inner, 0], [21, inner, 0], [-21, inner, 0]], [[-10, -inner, high - 26], [10, -inner, high - 26], [10, inner, high - 26], [-10, inner, high - 26]])
+      both(m, () => {
+        for (const [i, z] of (tier > 1 ? [26, 50, 74] : [30, 62]).entries()) { // brambles woven along the wall
+          const line = Array.from({ length: 7 }, (_, n) => [[18 - z * 0.1 + (n + i) % 2 * 5, -inner + (n / 6) * inner * 2, z + ((n + i) % 2 ? 9 : -9)], 7 - i])
+          this.vine(m, line, 0.7)
+        }
+        for (const y of spread(1 + tier, -inner, inner)) m.tube('bone', [[[17, y, 4], 5], [[31, y, 26], 4], [[33, y, 48], 0]], 6)
+        if (tier === 3) for (const y of spread(2, -inner, inner)) this.skull(m, 16, y * 1.1, high - 34, 0.6)
+      })
+      spread(4 + tier, -inner, inner).forEach((y, i) => m.tube(i % 2 ? 'bramble' : 'door', [[[0, y, high - 32], 7], [[wobble(i, 5) * 8, y, high - 4], 6], [[wobble(i, 6) * 14, y + wobble(i, 7) * 10, high + 14 + (i % 3) * 5], 0]], 6))
+    },
+    beam(m, inner, z, tier) {
+      for (const s of [-1, 1]) this.vine(m, [[[s * 8, -inner - 4, z - 4], 9], [[s * 9, -inner * 0.4, z + 16], 10], [[-s * 8, inner * 0.4, z + 18], 10], [[-s * 8, inner + 4, z - 4], 9]], 0.8)
+      both(m, () => { this.skull(m, 10, 0, z + 20, 1); for (const s of [-1, 1]) m.tube('bone', [[[4, s * inner * 0.5, z + 18], 6], [[8, s * inner * 0.55, z + 44], 5], [[4, s * inner * 0.32, z + 60 + tier * 4], 0]], 6) })
+    },
+    shaft(m, high, tier) {
+      m.tube('stone', [[[0, 0, 0], 54], [[0, 0, 18], 48]], 9).tube('mud', [[[0, 0, 16], 42], [[0, 0, high * 0.45], 30], [[0, 0, high * 0.8], 28], [[0, 0, high - 10], 42]], 10).tube('door', [[[0, 0, high - 10], 46], [[0, 0, high], 46]], 10)
+      quarters(m, (i) => {
+        this.vine(m, [[[50, -10, 0], 8], [[38, 0, high * 0.3], 8], [[32, 12, high * 0.6], 7], [[44, 4, high * 0.88], 6], [[56, -6, high + 12], 0]], 0.9)
+        if (tier > 1) m.tube('bone', [[[40, 18, high - 8], 6], [[56, 20, high + 6], 5], [[54, 18, high + 30], 0]], 6)
+      }, 3 + tier, 0.5)
+      if (tier === 3) this.skull(m, 34, 0, high * 0.62, 1)
+    },
+  },
 }
 
 const WEAPONS = require('./tower-weapons')
@@ -455,12 +500,21 @@ const BODY = [[0.84, 1.1], [1.06, 0.68], [0.98, 0.88], [0.88, 0.98], [0.74, 1.24
 const KIND_NAMES = ['shot', 'siege', 'splash', 'slow', 'air']
 
 // Player color for races whose own style has none: a pennant on towers and a small banner on walls.
-const PLAIN = 'EUNMDP'
+const PLAIN = 'EUNMDPQ'
 const pennant = (m, z) => {
   m.tube('door', [[[-38, 34, z - 6], 2.5], [[-38, 34, z + 62], 2]], 4)
   m.solid('team', [[-38, 34, z + 60], [-38, 34, z + 34], [-32, 74, z + 47]], [[-36, 34, z + 60], [-36, 34, z + 34], [-30, 74, z + 47]])
 }
 
+// The custom races wear the game's own painted textures (Matt), as their buildings do.
+const PAINTED = {
+  B: { rock: GAME.masonry, iron: GAME.iron, steel: GAME.steel, door: GAME.beam, metal: GAME.steel },
+  N: { shell: GAME.shell, coral: GAME.redshell, scale: GAME.serpent, door: GAME.scales, metal: GAME.tide },
+  M: { drift: GAME.bamboo, thatch: GAME.reed, fish: GAME.scales, door: GAME.driftwood, net: GAME.moss, metal: GAME.bone },
+  D: { stone: GAME.crag, trim: GAME.bronze, door: GAME.post, metal: GAME.bronze },
+  P: { red: GAME.redwood, plaster: GAME.plaster, tile: GAME.jade, stone: GAME.cobble, door: GAME.planks, metal: GAME.gold },
+  Q: { bramble: GAME.bark, thorn: GAME.bone, mud: GAME.cliff, bone: GAME.bone, hide: GAME.leather, stone: GAME.masonry, door: GAME.planks, metal: GAME.iron },
+}
 const files = {}, TEXTURES = {}
 const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path] = t; files[path] = t.blp; return path }
 const COMMON = { ice: add('ice', veins([70, 150, 220], [236, 252, 255], 91)), cold: add('cold', halo([70, 160, 255])) }
@@ -471,12 +525,13 @@ const heights = [92, 106, 120], POST = 24, INNER = 128 - POST * 2
 const MODELS = {}, launch = {}
 for (const [race, skin] of Object.entries(SKINS)) {
   const paths = { ...COMMON }, known = new Map()
-  for (const [name, t] of Object.entries(skin.textures)) { if (!known.has(t)) known.set(t, add(`${race}-${name}`, t)); paths[name] = known.get(t) }
+  for (const [name, t] of Object.entries(skin.textures)) { if (PAINTED[race]?.[name]) continue; if (!known.has(t)) known.set(t, add(`${race}-${name}`, t)); paths[name] = known.get(t) }
   const start = (name) => {
     const m = new Model(`Eg${race}${name}`)
     m.birth = true
     for (const [part, path] of Object.entries(paths)) m.material(part, { texture: path, ...LIGHT[part] })
-    return m.material('team', { team: true, twoSided: true })
+    for (const [part, piece] of Object.entries(PAINTED[race] || {})) m.material(part, piece)
+    return m.material('team', PAINTED[race] ? GAME.cloth : { team: true, twoSided: true })
   }
   const keep = (name, m) => { MODELS[`${race}-${name}`] = m; files[fileOf(race, name)] = m.save() }
   for (const tier of [1, 2, 3]) {
@@ -489,8 +544,7 @@ for (const [race, skin] of Object.entries(SKINS)) {
     // still: true for the building, which is only seen shut, while it is placed and built. The door that opens takes over then.
     const makeGate = (gate, still) => {
       // Doors belong to no player, so a gate has no team color.
-      const team = gate.materials.get('team')
-      Object.assign(team, { team: false, texture: paths.metal, twoSided: true })
+      gate.materials.set('team', { tile: 64, filter: 'solid', ...(PAINTED[race]?.metal || { texture: paths.metal }), team: false, twoSided: true })
       for (const end of [-1, 1]) {
         gate.place(([x, y, z]) => [x, end * (128 - width) + y, z], () => skin.post(gate, 0, width, high + 10, tier))
         const leaf = () => {

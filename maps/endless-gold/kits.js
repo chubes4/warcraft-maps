@@ -2,6 +2,7 @@
 // theirs, and everyone else gets one nobody has. `build` throws when a spell is used twice.
 // Every spell is a copy with its own button and Q, W, E, R, because spells from different heroes would cover each other.
 const heroSpells = require('./hero-spells.json'), unitSpells = require('./unit-spells.json') // from scripts/hero-spells.py
+const raceSpells = require('./race-spells')
 const NORMAL = 30, ULTIMATE = 10
 
 const KITS = { // the ultimate comes last. Summoning is written as 'army:' and the unit, a spell the script does as 'script:'.
@@ -31,6 +32,8 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O007: ['script:licence', 'script:martini', 'script:goldeneye', 'script:skyfall'], // James Bond (Matt). The script does all four
   O0BF: ['script:bodyslam', 'script:coldone', 'again:ANdb', 'script:lastcall'], // The Big Fella: beers and body slams (Matt)
   O0LX: ['script:bytor', 'script:heart', 'script:working', 'script:suite'], // Alex Lifeson (Matt)
+  // The Quilboar and later races: all scripted, see race-spells.js
+  ...Object.fromEntries(Object.entries(raceSpells.KITS).map(([hero, list]) => [hero, list.map((spell) => 'script:' + spell)])),
 }
 // Matt asked for Drunken Brawler on the Big Fella, so he shares it with the Pandaren Brewmaster. 'again:' marks that.
 const STOCK_KITS = {
@@ -93,7 +96,7 @@ const FELLA = {
   lastcall: { name: 'Last Call', icon: 'BTNBattleStations', aim: 0, order: 'stomp', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 0, area: () => 500, damage: (n) => 100 + 60 * n, waves: 5, stun: 0.5, heroStun: 0.25,
     text: (n) => `Empties the keg, then belly flops once a second, 5 times, wherever he walks: each ${100 + 60 * n} damage to every enemy within 500 and a short stun.` },
 }
-const SCRIPTED = { ...GEDDY, ...BOND, ...FELLA, ...require('./ultimates').SPELLS }
+const SCRIPTED = { ...GEDDY, ...BOND, ...FELLA, ...require('./ultimates').SPELLS, ...raceSpells.SPELLS }
 // The numbers of a hero's scripted spells for the script. ids are the ids those spells got.
 const spellsLua = (name, hero, ids) => {
   const list = (s, f) => `{ ${Array.from({ length: s.count }, (_, i) => s[f](i + 1) + '.0').join(', ')} }`
@@ -110,6 +113,7 @@ const STATS = {
   O0FW: [26, 13, 14, 3.1, 1.6, 1.3], O0NC: [28, 9, 16, 3.4, 1, 1.6], O0MC: [24, 16, 13, 2.7, 2.1, 1.2], O0DX: [23, 10, 20, 2.7, 1.1, 2.2], O0PB: [25, 14, 14, 2.9, 1.7, 1.4],
   O0WR: [20, 23, 10, 2.2, 2.2, 1.6], O0MN: [16, 25, 12, 1.8, 2.6, 1.6], O0DE: [17, 19, 17, 1.8, 2.2, 2], O0PE: [19, 22, 12, 2.3, 2.1, 1.6],
   O0BW: [17, 13, 23, 2, 0.9, 3.1], O0NS: [15, 18, 20, 1.7, 1.4, 2.9], O0NO: [18, 14, 21, 2.2, 1, 2.8], O0MS: [16, 16, 21, 2, 1.2, 2.8], O0DF: [14, 15, 24, 1.6, 1, 3.4], O0PM: [19, 15, 19, 2.3, 1.1, 2.6],
+  O0QC: [25, 17, 11, 2.7, 2.1, 1.2], O0QB: [18, 25, 10, 2, 2.7, 1.3], O0QS: [15, 17, 21, 1.6, 1.4, 3],
 }
 
 // Changes to spells of the game's other heroes, some of which are free or harm friends in the campaign.

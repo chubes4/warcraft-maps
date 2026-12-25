@@ -62,6 +62,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 | Murloc | Deep Titan (Old Clacker) | STR melee | Ancient Shell, Pincer Grip, Cluster Rockets, Tide Elders | Endurance |
 | Draenei | Crystal Colossus (Heart of Argus) | STR melee | Firebolt, Crystal Core, Pocket Factory, Crystal Guard | Brilliance |
 | Pandaren | Great White Bear (Shan Bu) | STR melee | Summon Bear, Cold Arrows, Acid Bomb, Mammoth Charge | Devotion |
+| Quilboar | Great Boar (Gorrhak the First) | STR melee | Ground to Dust, Tusk Furrow, Rain of Spines, The Old Boar Remembers | Unholy |
 
 - STR: 45 (+5.7), AGI 22 (+2.38), INT 28 (+2.38), 1500 health before strength.
 - AGI: STR 36 (+4.28), AGI 45 (+3.8), INT 25 (+2.38), 1500 health before strength.
@@ -210,8 +211,24 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 - Spells: Rejuvenation, Dispel Magic, Healing Ward. Ultimate: Dance of the Jade Serpent. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 21 (+2.4), AGI 17 (+1.15), INT 21 (+2.72).
 
+## Quilboar
+
+The script does all of their spells (`race-spells.js`).
+
+**Razormane Chieftain (Chief Goretusk)**: Fast melee tank.
+- Spells: Gore, War Squeal, Mud Wallow. Ultimate: Charge of the Kraul. Self-growing aura: Endurance Aura.
+- STR hero, melee, speed 320. STR 28 (+2.82), AGI 19 (+2.19), INT 12 (+1.25).
+
+**Bristleback (Old Needles)**: The fastest hero of any race altar.
+- Spells: Quill Burst, Hit and Run, Pincushion. Ultimate: Thousand Needles. Self-growing aura: Thorns Aura.
+- AGI hero, melee, speed 340. STR 20 (+2.09), AGI 28 (+2.82), INT 11 (+1.36).
+
+**Bramble Seer (Mother Briarhide)**: Ranged caster.
+- Spells: Bramble Patch, Boar Spirits, Healing Mud. Ultimate: Heart of the Thicket. Self-growing aura: Brilliance Aura.
+- INT hero, ranged, speed 310. STR 17 (+1.67), AGI 19 (+1.46), INT 23 (+3.14).
+
 ## Worth deciding
 
-- **Attributes:** the 15 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
+- **Attributes:** the 18 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
 - **Numbers of heroes:** the four original races have four heroes to pick from, the custom races three.
 - **Blood Orcs:** their heroes deal chaos damage, but hit about 13% weaker and walk 10% slower.

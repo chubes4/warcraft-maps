@@ -20,6 +20,7 @@ SPELLS = {
   { id = "AChx", order = "hex", at = "foe", wait = 20, nonhero = true }, { id = "ACsl", order = "sleep", at = "foe", wait = 20, nonhero = true },
   { id = "Acdh", order = "drunkenhaze", at = "foe", wait = 12 }, { id = "ACsi", order = "silence", at = "spot", wait = 20 },
   { id = "Arej", order = "rejuvination", at = "hurt", wait = 12 },
+  { id = "Aenr", order = "entanglingroots", at = "foe", wait = 14, nonhero = true }, { id = "AChw", order = "healingward", at = "ward", wait = 25 },
   { id = "Ahwd", order = "healingward", at = "ward", wait = 25 }, { id = "Asta", order = "stasistrap", at = "spot", wait = 15 },
   { id = "ACcv", order = "carrionswarm", at = "spot", wait = 0 },
   -- Elite units (elites.js). Mana and cooldown decide how often.

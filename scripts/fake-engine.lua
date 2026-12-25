@@ -4,7 +4,7 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { EnumDestructablesInRect = true, GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, oPh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, }
+STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, oPh1 = true, oQh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, }
 for r in ("HOEUBNMDP"):gmatch(".") do for s in ("HVSGT"):gmatch(".") do STRUCTURES["h" .. r .. s .. "1"] = true end end
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true, ITtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
@@ -161,6 +161,7 @@ function impl.SetUnitAbilityLevel(u, a, n) if u.skills then u.skills[a] = n end 
 function impl.UnitDamageTarget(u, t, d) t.life = t.life - d; return true end
 function impl.GetUnitDefaultMoveSpeed(u) return 300.0 end
 function impl.SetUnitMoveSpeed(u, v) u.speed = v end
+function impl.GetUnitMoveSpeed(u) return u.speed or 300.0 end
 function impl.CreateGroup() return {} end
 function impl.GroupEnumUnitsInRange(g, x, y, r)
   for _, u in ipairs(units) do if (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r then g[#g + 1] = u end end

@@ -53,6 +53,12 @@ const ELITES = [
   { at: 'oPba', base: 'nfpu', name: 'Ursa Champion', key: 'U', gold: 750, hp: 2100, armor: 5, plus: 56, sides: 14, scale: 1.4, up: own('P'), abilities: 'ACac', model: 'units\\creeps\\Furbolg\\Furbolg', icon: 'Furbolg', tip: 'Melee fighter. Nearby allies deal more damage.' },
   { at: 'oPsl', base: 'nsqe', name: 'Mountain Sage', key: 'S', gold: 700, hp: 1750, armor: 4, plus: 48, sides: 14, scale: 1.2, up: own('P'), abilities: 'ACtc,ACbh', mana: 500, tip: 'Melee caster. Thunder Clap, and attacks can stun.' },
   { at: 'oPto', base: 'nbds', name: 'Jade Dragonspawn', key: 'D', gold: 850, hp: 2200, armor: 6, plus: 60, sides: 16, scale: 1.5, up: own('P'), abilities: 'ACfn', mana: 400, tip: 'Melee fighter. Frost Nova.' },
+
+  { at: 'oQba', base: 'nmdr', name: 'Dire Boar', key: 'D', gold: 700, hp: 1750, armor: 3, plus: 52, sides: 14, cooldown: 1.2, scale: 3.2, speed: 380, up: own('Q'), abilities: 'ACpv',
+    model: 'units\\critters\\Felboar\\Felboar', sound: 'QuillBeast', tip: 'Huge and very fast melee beast. Attacks can shake everyone around it.' },
+  { at: 'oQsl', base: 'nqb3', name: 'Elder Spinehide', key: 'E', icon: 'MonsterLure', gold: 650, hp: 1150, armor: 2, plus: 44, sides: 12, cooldown: 1.2, range: 600, scale: 1.8, tint: [200, 120, 110], speed: 340, up: own('Q'), abilities: 'Aroa', mana: 400, targets: AIR, tip: 'Fast ranged beast with splash damage. Its roar makes friends hit harder. Hits ground and air.' },
+  { at: 'oQto', base: 'nogr', name: 'Avatar of Thorns', key: 'A', gold: 900, hp: 2300, armor: 4, plus: 64, sides: 18, scale: 2.4, tint: [150, 190, 120], speed: 340, up: own('Q'), abilities: 'ACah',
+    model: 'Units\\Creeps\\Bristleback\\Bristleback', sound: 'Bristleback', tip: 'Huge, fast melee fighter. Enemies that hit nearby friends in melee are hurt by thorns.' },
 ]
 // What the game's own buildings train. The other races' lists are in races.js and objects.js.
 const STOCK_TRAINS = {
@@ -72,7 +78,7 @@ function build({ str, int, real, unreal, label, button }) {
       int('ugol', e.gold), int('ulum', 0), int('ufoo', Math.round(e.gold / 125)), int('uhpm', e.hp), unreal('udef', e.armor), unreal('udup', 2), str('udty', 'large'),
       int('uaen', 1), int('ua1b', e.plus), int('ua1d', 1), int('ua1s', e.sides), str('ua1t', e.attack || 'chaos'), unreal('ua1c', e.cooldown || 1.35),
       ...(e.range ? [int('ua1r', e.range), unreal('uacq', Math.max(600, e.range))] : []), ...(e.targets ? [str('ua1g', e.targets)] : []),
-      str('uabi', e.abilities), int('umpm', e.mana || 0), int('umpi', e.mana || 0), unreal('umpr', e.mana ? 3 : 0),
+      ...(e.speed ? [int('umvs', e.speed)] : []), str('uabi', e.abilities), int('umpm', e.mana || 0), int('umpi', e.mana || 0), unreal('umpr', e.mana ? 3 : 0),
       real('usca', e.scale), int('uclr', r), int('uclg', g), int('uclb', b),
       ...(e.model ? [str('umdl', e.model)] : []), ...(e.sound ? [str('usnd', e.sound)] : []), ...(e.icon ? [str('uico', `ReplaceableTextures\\CommandButtons\\BTN${e.icon}.blp`)] : []),
       ...(e.missile ? [str('ua1m', `Abilities\\Weapons\\${e.missile}.mdl`)] : []), str('upgr', e.up),

@@ -57,6 +57,9 @@ const barrage = (damage, extra, range, missile) => recipe('Aroc', 'Multishot', '
 const kindle = (name, art, step, blast) => recipe('ANic', name, art, (n) => `Every hit in a row on the same enemy deals ${step[n]} more damage. Enemies that die burning explode for ${blast[n]}.`,
   (n) => [['unreal', 'Nic1', 1, step[n]], ['unreal', 'Nic2', 2, blast[n]], ['unreal', 'Nic3', 3, 100], ['unreal', 'Nic4', 4, blast[n] / 2], ['unreal', 'Nic5', 5, 180], ['unreal', 'Nic6', 6, 0.2]],
   () => [['int', 'aher', 0], ['int', 'alev', 1], ['unreal', 'adur', 4], ['unreal', 'ahdu', 4]])
+const slivers = recipe('Acor', 'Splinters', 'BTNCorpseExplode', (n) => `Splinters fly off the target for ${[0, 12, 30][n]} damage a second.`,
+  (n) => [['unreal', 'Cor1', 1, [0, 12, 30][n]]],
+  () => [['string', 'atar', 'ground,air,structure,enemy,neutral']])
 const feedback = recipe('Afbk', 'Feedback', 'BTNManaBurn', (n) => `Burns ${[20, 45, 90, 250][n]} mana per hit, dealing that much damage. Extra damage to summoned units.`,
   (n) => [['unreal', 'fbk1', 1, [20, 45, 90, 250][n]], ['unreal', 'fbk3', 3, [8, 18, 36, 100][n]], ['unreal', 'fbk5', 5, [20, 50, 110, 300][n]]])
 
@@ -83,6 +86,7 @@ const M = {
   frost: W + 'ZigguratFrostMissile\\ZigguratFrostMissile.mdl', lich: W + 'LichMissile\\LichMissile.mdl', bolt: W + 'FarseerMissile\\FarseerMissile.mdl', spirit: W + 'ZigguratMissile\\ZigguratMissile.mdl',
   spear: W + 'huntermissile\\huntermissile.mdl', flak: W + 'GyroCopter\\GyroCopterMissile.mdl', green: W + 'GreenDragonMissile\\GreenDragonMissile.mdl', moon: W + 'AncestralGuardianMissile\\AncestralGuardianMissile.mdl',
   naga: W + 'NagaArrowMissile\\NagaArrowMissile.mdl', murgul: W + 'MurgulMagicMissile\\MurgulMagicMissile.mdl', necro: W + 'NecromancerMissile\\NecromancerMissile.mdl',
+  quill: W + 'BristleBackMissile\\BristleBackMissile.mdl',
   death: S + 'Undead\\OrbOfDeath\\OrbOfDeathMissile.mdl', coil: S + 'Undead\\DeathCoil\\DeathCoilMissile.mdl', acid: S + 'NightElf\\CorrosiveBreath\\CorrosiveBreathMissile.mdl',
 }
 const skins = require('./defense-skins')
@@ -184,6 +188,12 @@ const TOWERS = [
     final: 'Celestial Fireworks',
     special: special('D', 'BTNFlare', { damage: 9, sides: 2, cooldown: 0.25, speed: 1800, tip: 'Never stops firing.' }), specialAbilities: [slow('Dazzle', 'BTNFlare', [0.1, 0.15, 0.2, 0.3], [0, 0, 0, 0])],
     support: support('BTNTavern'), auras: [haste('Festival Spirit', [0.08, 0.15, 0.25]), heal('Soothing Tea', [0.005, 0.01, 0.015])] },
+  { code: 'Q', worker: 'oQ00', race: 'Quilboar', damage: 1, price: 0.95, health: 0.95, slow: slow('Snagging Briars', 'BTNEnsnare', [0.25, 0.35, 0.45]),
+    trait: slivers,
+    looks: [['Quill Tower', watch, NONE, M.quill], ['Boulder Tusk', defense('second'), NONE, M.boulder], ['Ember Cauldron', defense('third'), NONE, M.fire], ['Briar Snare', protector, NONE, M.quill], ['Wing Skewer', watch, NONE, M.quill], ['Thorn Pit', burrow, NONE],
+      ['Great Thorn', corrupted, NONE, M.quill], ['Totem of the Boar', burrow, NONE, M.quill], ['Thousand Quills', watch, NONE, M.quill], ['Loot Heap', burrow, NONE, M.quill], ['Mud Den', burrow, NONE]],
+    final: 'Mother Bramble',
+    special: special('D', 'BTNThorns', { tip: 'Magic damage.' }), specialAbilities: [], support: support('BTNThorns'), auras: [thorns('Briar Wall', [0.2, 0.4, 0.7])] },
 ]
 
 const baseId = (r) => towerId(r, 0, 0)

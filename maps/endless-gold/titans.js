@@ -20,7 +20,9 @@ const TITANS = [
   { code: 'M', altar: 'oMal', kind: 'strength', name: 'Deep Titan', proper: 'Old Clacker', key: 'T', model: 'Units\\Creeps\\Lobstrokkgreen\\Lobstrokkgreen', icon: 'LobstrokkBlue', scale: 1.3, sound: 'Lobstrokk' },
   { code: 'D', altar: 'oDal', kind: 'strength', name: 'Crystal Colossus', proper: 'Heart of Argus', key: 'T', model: 'units\\creeps\\GolemStatue\\GolemStatue', icon: 'ArmorGolem', scale: 1.6, sound: 'RockGolem', tint: [190, 150, 255] },
   { code: 'P', altar: 'oPal', kind: 'strength', name: 'Great White Bear', proper: 'Shan Bu', key: 'T', model: 'units\\creeps\\PolarBear\\PolarBear', icon: 'FrostBear', scale: 2, sound: 'GrizzlyBear' },
+  { code: 'Q', altar: 'oQal', kind: 'strength', name: 'Great Boar', proper: 'Gorrhak the First', key: 'T', model: 'units\\critters\\Felboar\\Felboar', icon: 'FelBoar', scale: 4, sound: 'QuillBeast', speed: 340 },
 ]
+const { SPELLS } = require('./race-spells') // scripted spells: aim 0 self, 1 enemy, 3 spot
 const titanId = (t) => `O0T${t.code}`
 const saleId = (t, n) => `n${t.code}${n.toString(36)}T`
 const sales = (t) => Array.from({ length: TITAN_PRICES }, (_, n) => saleId(t, n))
@@ -38,7 +40,8 @@ function lua(kits, lists) {
     const ids = kits[titanId(t)].ids.split(',')
     known.push(`${titanId(t)} = { ${ids.map((id) => `"${id}"`).join(', ')} }`)
     lists[titanId(t)].forEach((spell, i) => {
-      const cast = spell.startsWith('army:') ? ['spiritwolf', 'self', 150] : CASTS[spell]
+      const own = spell.startsWith('script:') && SPELLS[spell.slice(7)]
+      const cast = own ? [own.order, ['self', 'foe', 'friend', 'spot'][own.aim], Math.ceil(own.cool(1))] : spell.startsWith('army:') ? ['spiritwolf', 'self', 150] : CASTS[spell]
       if (!cast && !PASSIVE.includes(spell)) throw new Error('nobody casts ' + spell)
       if (cast) casts.push(`{ id = "${ids[i]}", order = "${cast[0]}", at = "${cast[1]}", wait = ${cast[2]} }`)
     })
@@ -56,7 +59,7 @@ function build({ str, int, real, unreal, label, button, kits }) {
       str('unam', t.name), str('upro', t.proper), int('upru', 1),
       str('ureq', ''), int('urqc', 0), str('urq1', ''), str('urq2', ''),
       str('umdl', t.model), str('uico', `ReplaceableTextures\\CommandButtons\\BTN${t.icon}.blp`), real('usca', t.scale), real('ussc', 2), str('usnd', t.sound),
-      int('uclr', r), int('uclg', g), int('uclb', b), int('umvs', 300), int('ugol', TITAN_GOLD), int('ulum', 0), str('uhab', kit.ids),
+      int('uclr', r), int('uclg', g), int('uclb', b), int('umvs', t.speed || 300), int('ugol', TITAN_GOLD), int('ulum', 0), str('uhab', kit.ids),
       ...['ustr', 'uagi', 'uint', 'uhpm'].map((f) => int(f, k[f])), ...['ustp', 'uagp', 'uinp'].map((f) => unreal(f, k[f])),
       unreal('udef', 8), str('ua1t', 'chaos'), int('ua1b', 40), int('ua1r', k.range),
       ...(t.missile ? [str('ua1m', `Abilities\\Weapons\\${t.missile}.mdl`)] : []),

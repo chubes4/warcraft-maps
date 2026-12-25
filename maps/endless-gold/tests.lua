@@ -696,7 +696,7 @@ return {
   end,
 
   ["weapon research of the new races reaches their units"] = function()
-    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc" }) do
+    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar" }) do
       start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
       local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
@@ -896,6 +896,32 @@ return {
     assert(lost(foe) == all and lost(hero) == all, "every second and the collapse")
     assert(lost(own) == 0 and lost(far) == 0 and lost(tower) == 0 and own.x == 500, "nobody else")
     foe.life = 10000; cast(geddy, GEDDY.yyz.id); geddy.life = 0; advance(6); assert(lost(foe) == 0, "stops when he dies")
+    impl.UnitDamageTarget = plain
+  end,
+
+  ["the spells of the quilboar heroes and their titan"] = function()
+    start(2, "Free for all", { "Quilboar", "Orc" })
+    local by = {}
+    for _, spell in ipairs(RACE_SPELLS) do by[spell.key] = spell end
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
+    local hero, titan = unit(0, "O0QC", 0), unit(9, "O0TQ", 0)
+    local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
+    local casts = 0
+    for key, spell in pairs(by) do
+      local caster = (key == "trample" or key == "bonequake" or key == "spinestorm" or key == "lastboar") and titan or hero
+      for _, u in ipairs({ hero, titan, own }) do u.x, u.y, u.life = 0, 0, 50000 end
+      foe.x, foe.y, big.x, big.y, foe.life, big.life, dealt = 150, 0, 170, 0, 50000, 50000, {}
+      cast(caster, spell.id, foe); advance(15)
+      casts = casts + 1
+      if spell.damage[1] > 0 then assert((dealt[foe] or 0) + (dealt[big] or 0) >= spell.damage[1], key .. " deals damage") end
+      if spell.heal then assert(caster.life > 50000, key .. " heals") end
+      assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
+      assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0, key .. " lets everyone go")
+      assert(not bent[foe] and not bent[caster] and not coldOne[caster], key .. " wears off")
+    end
+    assert(casts == 16, "all sixteen")
     impl.UnitDamageTarget = plain
   end,
 
@@ -1203,7 +1229,7 @@ return {
   ["titans march on their own and each costs more"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     local sales = TITAN_SALES.O0TN
-    assert(#TITANS == 9 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
+    assert(#TITANS == 10 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
     assert(techMax["0" .. sales[1]] == 0, "none at tier 1")
     techCount["0oNh2"] = 1; advance(2); assert(techMax["0" .. sales[1]] == 0, "none at tier 2")
     techCount["0oNh3"] = 1; advance(2)
@@ -1474,6 +1500,11 @@ return {
     set(1, "resonance", 3); reads(hit(a, b, 700), 200, "resonance")
     set(1, "stored", 1); hit(a, b, 100); reads(hit(b, a, 100), 120, "stored"); reads(hit(b, a, 100), 100, "spent")
     set(0, "tiger", 1); for n = 0, 6 do reads(hit(a, b, 10), 10 * (1 + 0.05 * math.min(4, n)), "tiger") end reads(hit(a, c, 10), 10, "another")
+    set(0, "charge", 1); reads(hit(a, b, 100), 150, "charge"); reads(hit(a, b, 100), 100, "already fighting"); advance(4.5); reads(hit(a, b, 100), 150, "charges again")
+    set(0, "gallop", 3); advance(1.1); reads(a.speed, 354, "stampede"); assert(not b.speed, "nobody else is faster")
+    set(0, "rundown", 1); a.speed, b.speed = 300, 300; reads(hit(a, b, 100), 100, "as fast"); b.speed = 260; reads(hit(a, b, 100), 110, "run down"); b.speed = 380; reads(hit(a, b, 100), 100, "got away")
+    set(0, "bleed", 1); hit(a, b, 100); reads(b.life, 900, "a wound"); advance(2); assert(b.life < 900 and b.life > 888, "bleeds: " .. b.life); advance(4); reads(b.life, 888, "12 in all"); assert(#bleeding == 0, "closed")
+    hit(a, c, 100); kill(c, a); advance(1); assert(#bleeding == 0, "the dead do not bleed")
     set(1, "stagger", 3); reads(hit(a, b, 400), 200, "stagger"); advance(3); assert(b.life < 750 and b.life > 600, "bit by bit"); advance(40); assert(math.abs(b.life - 600) < 0.1, "all of it: " .. b.life)
     b.life = 250; hit(a, b, 400); advance(40); assert(isAlive(b) and b.life >= 1, "never kills")
   end,

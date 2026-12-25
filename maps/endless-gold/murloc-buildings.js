@@ -4,30 +4,25 @@
 // grindstone. altar: a clam with a pearl. farm: a hut on stilts with drying fish. lodge: a pool of slime. elite: an anglerfish.
 // Look at them with: node scripts/preview-murlocs.js <folder>
 const { Model } = require('../../scripts/models/kit')
-const { surfaces, texture, rough, mix, shade } = require('../../scripts/models/textures')
-const { blocks, wood, ridges, scales, plain, veins, halo } = surfaces
+const { surfaces } = require('../../scripts/models/textures')
+const GAME = require('../../scripts/models/game-textures')
+const { plain, veins, halo } = surfaces
 const FOLDER = 'war3mapImported\\'
 const files = {}, TEXTURES = {}
 const TAU = 2 * Math.PI
 
 const LOOKS = {
-  drift: { t: wood([142, 124, 98], 161, 4) }, dark: { t: wood([92, 72, 54], 162, 4) }, thatch: { t: ridges([126, 96, 44], [226, 192, 108], 163, 34, 3) },
-  shell: { t: texture(128, (x, y) => mix(shade([244, 172, 128], 0.75 + rough(x, y, 128, 164) * 0.45), [255, 236, 208], (y % 22) < 6 ? 0.75 : 0)), tile: 90 },
-  lip: { t: plain([250, 140, 150], [255, 206, 200], 0.4, 165) }, sand: { t: plain([206, 180, 126], [232, 212, 164], 0.4, 166) },
-  egg: { t: veins([30, 130, 150], [150, 250, 220], 167), unlit: true }, bone: { t: ridges([184, 172, 138], [244, 236, 208], 168, 8, 3) },
-  stone: { t: blocks([112, 120, 124], [70, 104, 78], 0.45, 169) }, grit: { t: plain([150, 146, 138], [190, 184, 170], 0.5, 170) }, steel: { t: plain([176, 190, 204], [110, 120, 134], 0.4, 171) },
-  ember: { t: veins([220, 60, 10], [255, 226, 110], 172), unlit: true }, clam: { t: ridges([64, 96, 168], [170, 206, 246], 173, 18, 3) }, flesh: { t: plain([232, 130, 170], [255, 190, 210], 0.4, 174) },
-  pearl: { t: plain([232, 240, 255], [255, 255, 255], 0.5, 175), unlit: true }, coral: { t: ridges([206, 60, 70], [255, 150, 120], 176, 10, 6) },
-  fish: { t: scales([70, 142, 168], [214, 236, 214], 177, 16) }, slime: { t: veins([40, 150, 20], [206, 255, 90], 178), unlit: true }, moss: { t: plain([74, 110, 52], [120, 160, 70], 0.5, 179) },
-  hide: { t: scales([112, 58, 148], [196, 120, 224], 180, 16) }, belly: { t: plain([188, 142, 196], [226, 190, 220], 0.4, 181) }, maw: { t: plain([70, 12, 40], [120, 24, 60], 0.4, 182) }, black: { t: plain([16, 12, 20], [30, 24, 36], 0.3, 183) },
+  slime: { t: veins([34, 116, 20], [170, 226, 80], 178), unlit: true }, ember: { t: veins([220, 60, 10], [255, 226, 110], 172), unlit: true }, flesh: { t: plain([186, 96, 116], [226, 150, 156], 0.4, 174) }, pearl: { t: plain([232, 240, 255], [255, 255, 255], 0.5, 175), unlit: true }, maw: { t: plain([70, 12, 40], [120, 24, 60], 0.4, 182) }, black: { t: plain([16, 12, 20], [30, 24, 36], 0.3, 183) },
   aqua: { t: halo([60, 200, 190]), glow: true }, green: { t: halo([110, 230, 50]), glow: true }, warm: { t: halo([255, 150, 50]), glow: true }, white: { t: halo([170, 200, 255]), glow: true }, violet: { t: halo([210, 90, 255]), glow: true },
 }
+// Most is painted with the game's own textures, so that it looks like the game's own buildings (Matt).
+const PAINTED = { drift: GAME.driftwood, dark: GAME.bamboo, thatch: GAME.reed, shell: GAME.shell, lip: GAME.redshell, sand: GAME.pale, egg: GAME.orb, bone: GAME.bone, stone: GAME.crag, grit: GAME.boulder, steel: GAME.steel, clam: GAME.tide, coral: GAME.redshell, fish: GAME.serpent, moss: GAME.moss, hide: GAME.eel, belly: GAME.scales, team: GAME.cloth }
 const path = (name) => `${FOLDER}eg-mb-${name}.blp`
 for (const [name, { t }] of Object.entries(LOOKS)) { files[path(name)] = t.blp; TEXTURES[path(name)] = t }
 function make(name, build, options) {
   const m = new Model('EgMurloc' + name)
   for (const [look, { unlit, glow, tile = 64 }] of Object.entries(LOOKS)) m.material(look, { texture: path(look), tile, unlit, ...(glow ? { filter: 'glow', twoSided: true, pulse: [0.4, 0.9] } : {}) })
-  m.material('team', { team: true, twoSided: true })
+  for (const [look, piece] of Object.entries(PAINTED)) m.material(look, piece)
   m.birth = true
   build(m)
   files[fileOf(name)] = m.save(options)

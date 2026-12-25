@@ -15,6 +15,16 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 const FILTER = { solid: 0, cutout: 1, blend: 2, glow: 3 } // glow adds light to what is behind it
 const STAND = [0, 3000], DEATH = [3500, 5500], OPEN = [6000, 6700], BIRTH = [7000, 9000]
 
+// Corners that meet at a gentle angle share their light, so that round things look round.
+function smooth(mesh) {
+  const spots = new Map(), flat = mesh.normals.slice()
+  mesh.points.forEach((p, i) => { const k = p.map((v) => Math.round(v * 4)).join() + '/' + mesh.doors[i]; if (!spots.has(k)) spots.set(k, []); spots.get(k).push(i) })
+  for (const list of spots.values()) for (const i of list) {
+    const near = list.filter((j) => flat[i].reduce((q, v, c) => q + v * flat[j][c], 0) > 0.45)
+    mesh.normals[i] = unit(near.reduce((q, j) => q.map((v, c) => v + flat[j][c]), [0, 0, 0]))
+  }
+}
+
 class Model {
   constructor(name) {
     this.name = name
@@ -59,7 +69,9 @@ class Model {
   }
 
   // tile: how many units one repeat of the texture covers. pulse: [low, high] brightness while standing.
-  // team: true for the player's color instead of a texture.
+  // team: true for the player's color instead of a texture. over: true for a texture whose holes show the player's color.
+  // rect: use only this piece of the texture, [left, top, right, bottom] from 0 to 1. See game-textures.js. Round things made
+  // of such a material are shaded smoothly, as the game's own are.
   material(name, options) {
     this.materials.set(name, { filter: 'solid', tile: 64, ...options })
     this.meshes.set(name, { points: [], normals: [], uvs: [], faces: [], doors: [] })
@@ -84,7 +96,45 @@ class Model {
     const flat = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))).map(Math.abs)
     // The texture is laid on from the side the face looks at most.
     const axis = flat.indexOf(Math.max(...flat))
-    let uvs = uv || pts.map((p) => (axis === 2 ? [p[0] / tile, p[1] / tile] : [p[axis === 0 ? 1 : 0] / tile, -p[2] / tile]))
+    const look = this.materials.get(material)
+    if (look.rect && !uv) {
+      const [a, b] = axis === 0 ? [1, 2] : axis === 1 ? [0, 2] : [0, 1], size = (c) => (Math.max(...pts.map((p) => p[c])) - Math.min(...pts.map((p) => p[c]))) / tile
+      // A piece cannot repeat by itself, so a large side becomes several faces.
+      const nx = Math.min(8, Math.round(size(a))), ny = Math.min(8, Math.round(size(b)))
+      if (pts.length === 4 && Math.max(nx, ny) > 1) {
+        const along = [0, 1, 2].map((c) => Math.abs(pts[1][c] - pts[0][c]) + Math.abs(pts[2][c] - pts[3][c])), first = along[a] >= along[b]
+        const [nu, nv] = (first ? [nx, ny] : [ny, nx]).map((n) => Math.max(1, n))
+        const point = (u, v) => [0, 1, 2].map((c) => (pts[0][c] * (1 - u) + pts[1][c] * u) * (1 - v) + (pts[3][c] * (1 - u) + pts[2][c] * u) * v)
+        for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) this.face(material, [[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]].map(([u, v]) => point(u / nu, v / nv)), inner, 'one')
+        return this
+      }
+      if (pts.length > 4 && Math.max(nx, ny) > 1) { // a floor, cut along a grid
+        const low = [a, b].map((c) => Math.min(...pts.map((p) => p[c]))), wide = [a, b].map((c, k) => (Math.max(...pts.map((p) => p[c])) - low[k]) / [Math.max(1, nx), Math.max(1, ny)][k])
+        const cut = (shape, c, at, side) => shape.flatMap((p, i) => {
+          const q = shape[(i + 1) % shape.length], d = (p[c] - at) * side, e = (q[c] - at) * side
+          return [...(d >= 0 ? [p] : []), ...(d * e < 0 ? [p.map((v, n) => v + (q[n] - v) * (d / (d - e)))] : [])]
+        })
+        for (let i = 0; i < Math.max(1, nx); i++) for (let k = 0; k < Math.max(1, ny); k++) {
+          let part = pts
+          for (const [c, n, j] of [[a, i, 0], [b, k, 1]]) part = cut(cut(part, c, low[j] + n * wide[j], 1), c, low[j] + (n + 1) * wide[j], -1)
+          part = part.filter((p, n) => Math.hypot(...sub(p, part[(n + 1) % part.length])) > 0.01)
+          const turn = (t, n) => (n % 2 ? 1 - t : t)
+          if (part.length > 2) this.face(material, part, inner, part.map((p) => [turn((p[a] - low[0]) / wide[0] - i, i), turn((p[b] - low[1]) / wide[1] - k, k)].map((v) => Math.max(0, Math.min(1, v)))))
+        }
+        return this
+      }
+    }
+    let uvs = uv && uv !== 'one' ? uv.filter((_, i) => Math.hypot(...sub(corners[i], corners[(i + 1) % corners.length])) > 0.01) : pts.map((p) => (axis === 2 ? [p[0] / tile, p[1] / tile] : [p[axis === 0 ? 1 : 0] / tile, -p[2] / tile]))
+    if (look.rect) {
+      if (!uv || uv === 'one') {
+        const spans = [0, 1].map((k) => { const all = uvs.map((q) => q[k]), low = Math.min(...all); return [low, Math.max(...all) - low] })
+        const turned = look.grain && (look.grain === 'v') === (spans[0][1] > spans[1][1] * 1.05)
+        const place = Math.abs(Math.sin(pts[0][0] * 12.9 + pts[0][1] * 78.2 + pts[0][2] * 37.7)) // not the same corner of the piece everywhere
+        uvs = uvs.map((q) => { const r = spans.map(([low, span], k) => (q[k] - low) / Math.max(1, span) + Math.max(0, 1 - span) * place); return turned ? [r[1], r[0]] : r })
+      }
+      const [l, t, r, b] = look.rect
+      uvs = uvs.map(([u, v]) => [l + (r - l) * u, t + (b - t) * v])
+    }
     let real = pts.map(this.move)
     let normal = unit(cross(sub(real[1], real[0]), sub(real[2], real[0])))
     const out = sub(real[0], this.move(inner))
@@ -122,6 +172,29 @@ class Model {
       const side = unit(cross(along, line || (Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]))), up = cross(along, side)
       return r ? Array.from({ length: sides }, (_, n) => { const t = (n / sides) * 2 * Math.PI; return p.map((v, c) => v + (side[c] * Math.cos(t) + up[c] * Math.sin(t)) * r) }) : [p]
     })
+    const look = this.materials.get(material)
+    if (look.rect) {
+      // The piece goes around and along, and back again, so that it never shows a seam.
+      const widest = Math.max(...path.map(([, r]) => r)), wave = (t) => 1 - Math.abs((t % 2) - 1)
+      const turns = Math.max(1, Math.round((widest * Math.PI) / look.tile)) * 2, [u, w] = [[], [0]]
+      for (let n = 0; n <= sides; n++) u.push(wave((n / sides) * turns))
+      let way = 1
+      for (let i = 1; i < path.length; i++) {
+        const step = Math.min(1, Math.hypot(...sub(path[i][0], path[i - 1][0])) / look.tile)
+        if (w[i - 1] + way * step > 1.001 || w[i - 1] + way * step < -0.001) way = w[i - 1] > 0.5 ? -1 : 1
+        w.push(Math.max(0, Math.min(1, w[i - 1] + way * step)))
+      }
+      for (let i = 0; i + 1 < rings.length; i++) {
+        const low = rings[i], up = rings[i + 1], inner = path[i][0].map((v, c) => (v + path[i + 1][0][c]) / 2)
+        for (let n = 0; n < sides; n++) {
+          const j = (n + 1) % sides, get = (ring, k) => ring[ring.length > 1 ? k : 0]
+          this.face(material, [get(low, n), get(low, j), get(up, j), get(up, n)], inner, [[u[n], 1 - w[i]], [u[n + 1], 1 - w[i]], [u[n + 1], 1 - w[i + 1]], [u[n], 1 - w[i + 1]]])
+        }
+        if (i === 0 && low.length > 1) this.face(material, low, inner)
+        if (i + 2 === rings.length && up.length > 1) this.face(material, up, inner)
+      }
+      return this
+    }
     for (let i = 0; i + 1 < rings.length; i++) this.solid(material, rings[i], rings[i + 1], [i === 0, i + 2 === rings.length])
     return this
   }
@@ -132,13 +205,15 @@ class Model {
       const t = (i / rows) * Math.PI, s = Math.sin(t), h = z - Math.cos(t) * c
       return i === 0 || i === rows ? [[x, y, h]] : Array.from({ length: sides }, (_, n) => { const u = ((n + i / 2) / sides) * 2 * Math.PI; return [x + Math.cos(u) * s * a, y + Math.sin(u) * s * b, h] })
     })
-    const inner = [x, y, z]
+    const inner = [x, y, z], look = this.materials.get(material), wave = (t) => 1 - Math.abs((t % 2) - 1)
+    const around = look.rect && Math.max(1, Math.round((Math.max(a, b) * Math.PI) / look.tile)) * 2, down = look.rect && Math.max(1, Math.round((c * 2.4) / look.tile))
+    const uv = (list) => (look.rect ? list.map(([n, i]) => [wave(((n + i / 2) / sides) * around), wave((1 - i / rows) * down)]) : undefined)
     for (let i = 0; i < rows; i++) {
       const low = rings[i], up = rings[i + 1]
       for (let n = 0; n < sides; n++) {
         const at = (ring, k) => ring[k % ring.length]
-        if (low.length > 1) this.face(material, [at(low, n), at(low, n + 1), at(up, n)], inner)
-        if (up.length > 1) this.face(material, [at(low, n + 1), at(up, n + 1), at(up, n)], inner)
+        if (low.length > 1) this.face(material, [at(low, n), at(low, n + 1), at(up, n)], inner, uv([[n, i], [n + 1, i], [n, i + 1]]))
+        if (up.length > 1) this.face(material, [at(low, n + 1), at(up, n + 1), at(up, n)], inner, uv([[n + 1, i], [n + 1, i + 1], [n, i + 1]]))
       }
     }
     return this
@@ -206,13 +281,21 @@ class Model {
       model.pivotPoints.push(new Float32Array(pivot))
     })
     const used = [...this.meshes].filter(([, mesh]) => mesh.points.length)
+    let player = -1 // the texture that is the player's color, for materials over it
     used.forEach(([name, mesh], id) => {
       const look = this.materials.get(name), bones = [...new Set(mesh.doors)], texture = new Texture(), layer = new Layer(), material = new Material(), g = new Geoset()
+      if (look.rect) smooth(mesh)
       Object.assign(texture, look.team ? { replaceableId: 1 } : { path: look.texture }, { wrapMode: 3 })
-      model.textures.push(texture)
-      layer.filterMode = FILTER[look.filter]
+      const textureId = model.textures.push(texture) - 1
+      if (look.over) {
+        const under = new Layer()
+        if (player < 0) player = model.textures.push(Object.assign(new Texture(), { replaceableId: 1 }, { wrapMode: 3 })) - 1
+        Object.assign(under, { filterMode: 0, flags: look.twoSided ? 16 : 0, textureId: player })
+        material.layers.push(under)
+      }
+      layer.filterMode = look.over ? FILTER.blend : FILTER[look.filter]
       layer.flags = (look.unlit || look.filter === 'glow' ? 1 : 0) | (look.twoSided ? 16 : 0)
-      layer.textureId = id
+      layer.textureId = textureId
       material.layers.push(layer)
       model.materials.push(material)
       Object.assign(g, {

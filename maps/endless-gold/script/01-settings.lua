@@ -38,6 +38,7 @@ RACES = {
   { name = "Murloc", key = "M", hall = "oMh1", worker = "oM00" },
   { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00" },
   { name = "Pandaren", key = "P", hall = "oPh1", worker = "oP00" },
+  { name = "Quilboar", key = "Q", hall = "oQh1", worker = "oQ00" },
 }
 
 mode = nil

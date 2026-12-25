@@ -21,8 +21,12 @@ function startBuildings()
       onBond()
       onFella()
       onUltimate()
+      onRaceSpell()
       swapMenu(id)
     end))
+    local armyCast = CreateTrigger() -- titans fight for the army
+    TriggerRegisterPlayerUnitEvent(armyCast, Player(FOE + 1 + id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
+    TriggerAddAction(armyCast, safe(onRaceSpell))
   end
   for type, price in pairs(FARM_GOLD) do farmGold[FourCC(type)] = price end
   testFarmPrice()

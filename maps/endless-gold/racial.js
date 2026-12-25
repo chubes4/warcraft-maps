@@ -68,8 +68,15 @@ const RACIAL = {
     { power: 'tiger', name: "Tiger's Focus", icon: 'RingJadeFalcon', values: [0.05, 0.1, 0.15], tip: (v) => `Each attack in a row on the same enemy deals ${pct(v)} more damage, adding up to ${pct(v * 4)} from the fifth attack on.` },
     { power: 'stagger', name: 'Drunken Stagger', icon: 'PotionOfOmniscience', values: [0.2, 0.35, 0.5], tip: (v) => `Your units shrug off ${pct(v)} of every blow and feel it bit by bit over the next seconds. That part never kills them.` },
   ],
+  // Speed (Martinglage): run in, hit first, and nobody slower gets away.
+  Q: [
+    { power: 'gallop', name: 'Stampede', icon: 'CallToArms', values: [0.06, 0.12, 0.18], tip: (v) => `Your units move ${pct(v)} faster.` },
+    { power: 'charge', name: 'Headlong Charge', icon: 'BattleStations', values: [0.5, 1, 1.5], tip: (v) => `The first attack of a unit that has not attacked for 4 seconds deals ${pct(v)} more damage.` },
+    { power: 'rundown', name: 'Run Them Down', icon: 'Raider', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to anyone slower than they are. Not to buildings.` },
+    { power: 'bleed', name: 'Barbed Quills', icon: 'QuillSpray', values: [0.12, 0.24, 0.36], tip: (v) => `Attacks of your units leave wounds that bleed for ${pct(v)} of the damage over 4 seconds. Not on buildings.` },
+  ],
 }
-const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo' }
+const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo' }
 const SPOTS = [['Q', 2, 1], ['X', 3, 0], ['W', 1, 1], ['E', 0, 2]] // free in every forge
 const racialId = (code, n) => `R1${code}${n + 1}`
 

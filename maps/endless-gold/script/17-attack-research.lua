@@ -37,6 +37,7 @@ function forgeArmies()
           -- Risen units already have half the damage of the fallen one.
           elseif not IsUnitType(u, UNIT_TYPE_HERO) and not menuSwap[GetUnitTypeId(u)] and GetUnitTypeId(u) ~= FourCC(RISEN) then
             forgeUnit(u, level, ATTACK_EXTRA)
+            gallop(u, id)
           end
         end
         GroupRemoveUnit(g, u)
@@ -76,6 +77,7 @@ function startRacial()
   powers, armySize, racialClock, forged = {}, {}, 0.0, {}
   soaked, numbed, barrier, strikes = {}, {}, {}, {}
   avenging, struck, rampage, focus, stored, staggered, staggering = {}, {}, {}, {}, {}, {}, {}
+  lastAttack, galloping, wounds, bleeding = {}, {}, {}, {}
   titanTypes = {}
   for _, titan in ipairs(TITANS) do titanTypes[FourCC(titan)] = true end
   local damaged = CreateTrigger()
@@ -86,6 +88,7 @@ function startRacial()
     racialClock = racialClock + 0.5
     if racialClock % TIDE_EVERY == 0 then tideComesIn() end
     feelBlows()
+    bleedWounds()
   end)
   every(1.0, tendArmies, 0.55)
 end

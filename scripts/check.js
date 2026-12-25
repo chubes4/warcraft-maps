@@ -75,11 +75,11 @@ if (fs.existsSync(objectsFile)) {
         owner[effect] = hero
       }
     }
-    assert.equal(Object.keys(owner).length, 235)
+    assert.equal(Object.keys(owner).length, 251)
     // Custom heroes differ, but nobody gets more attributes than another.
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
-    assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
+    assert.equal(new Set(Object.values(STATS).map(String)).size, 18)
     // Every hero in the middle of the map has the same total of attributes, and Rosa's Cantina sells everyone who was not in the Grateful Dead (Chubes).
     const { LEGENDS } = require('../maps/endless-gold/legends'), total = (h, keys) => Math.round(sum(keys.map((k) => h.stats[k])) * 10) / 10
     for (const h of LEGENDS) assert.deepEqual([total(h, ['ustr', 'uagi', 'uint']), total(h, ['ustp', 'uagp', 'uinp'])], [72, 8.3], h.name)
@@ -116,12 +116,14 @@ if (fs.existsSync(objectsFile)) {
     }
     // Every race's forge sells one attack, one defense and one agility upgrade, and all its units use exactly those (Matt).
     const listOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).find((m) => m.id === name).value.split(',') }
-    assert.equal(objects.forges.length, 9)
+    assert.equal(objects.forges.length, 10)
     const army = Object.values(objects.ARMY_RESEARCH).flat(), only = (list) => list.filter((up) => army.includes(up) || objects.RETIRED.includes(up) || up === 'R0US' || up === 'R0UH').sort().join()
     const sets = Object.values(objects.ARMY_RESEARCH).map((pair) => [...pair, 'R0US'].sort().join())
     assert.deepEqual(objects.forges.map((id) => only(listOf(id, 'ures'))).sort(), [...sets].sort())
     for (const id of objects.armyTypes) assert(sets.includes(only(listOf(id, 'upgr'))), `${id} has ${only(listOf(id, 'upgr'))}`)
     // Every hero a player controls and every worker has exactly one Blink. The Warden learns hers.
+    // Every hero of a custom race and every titan has a self-growing aura (Matt).
+    for (const id of [...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes.map((h) => h.id)), ...require('../maps/endless-gold/titans').TITANS.map(require('../maps/endless-gold/titans').titanId)]) assert(listOf(id, 'uabi').some((x) => /^A1A[A-Z]$/.test(x)), `${id} has no aura`)
     const blinks = (id) => listOf(id, 'uabi').filter((x) => ['A0BK', 'A0BL'].includes(x)).length
     const { TOWERS } = require('../maps/endless-gold/towers')
     const heroIds = [...LEGENDS, ...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes)].map((h) => h.id)
@@ -174,8 +176,8 @@ if (fs.existsSync(objectsFile)) {
     const racial = require('../maps/endless-gold/racial')
     const stockSpots = { Rosp: '2,0', Reuv: '2,0' }
     const upgradeOf = (id) => { const t = objects.upgrades, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return k ? t.custom[k] : t.original[id] }
-    assert.equal(Object.values(racial.RACIAL).flat().length, 36)
-    assert.equal(new Set(Object.values(racial.RACIAL).flat().map((u) => u.power)).size, 36)
+    assert.equal(Object.values(racial.RACIAL).flat().length, 40)
+    assert.equal(new Set(Object.values(racial.RACIAL).flat().map((u) => u.power)).size, 40)
     for (const [code, forge] of Object.entries(racial.FORGE_OF)) {
       const sold = listOf(forge, 'ures')
       assert.deepEqual(sold.filter((id) => id.startsWith('R1')), [0, 1, 2, 3].map((n) => racial.racialId(code, n)), forge)
@@ -233,7 +235,7 @@ if (fs.existsSync(objectsFile)) {
     for (const t of titans.TITANS) for (const id of titans.sales(t)) assert.equal(objects.units.custom[`${id}:hfoo`].find((m) => m.id === 'ufoo').value, 0, `${id} uses food`)
     // Every farm step has the price of a new farm, and units say what income they add.
     const valueOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).filter((m) => m.id === name).pop().value }
-    for (const base of ['hhou', 'otrb', 'emow', 'uzig', 'oBtb', 'oNtb', 'oMtb', 'oDtb', 'oPtb']) {
+    for (const base of ['hhou', 'otrb', 'emow', 'uzig', 'oBtb', 'oNtb', 'oMtb', 'oDtb', 'oPtb', 'oQtb']) {
       for (let id = base; id; id = valueOf(id, 'uupt')) assert.deepEqual([valueOf(id, 'ugol'), valueOf(id, 'ulum')], [valueOf(base, 'ugol'), 0], id)
     }
     for (const id of ['hfoo', 'ogru', 'nH0T']) assert(valueOf(id, 'utub').includes(`+${Math.ceil(valueOf(id, 'ugol') / 20)} income`), id)
@@ -262,7 +264,7 @@ if (fs.existsSync(objectsFile)) {
     }
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     // The Random Hero has no spells. The script swaps it for a real hero, so it has to be sold at every altar.
-    for (const altar of ['halt', 'oalt', 'eate', 'uaod', 'oBal', 'oNal', 'oMal', 'oDal', 'oPal']) assert(listOf(altar, 'utra').includes('O0RH'), `${altar} has no Random Hero`)
+    for (const altar of ['halt', 'oalt', 'eate', 'uaod', 'oBal', 'oNal', 'oMal', 'oDal', 'oPal', 'oQal']) assert(listOf(altar, 'utra').includes('O0RH'), `${altar} has no Random Hero`)
     for (const id of made) assert(KITS[id] || id === 'O0RH' || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }
   for (const [type, name] of [['units', 'war3map.w3u'], ['upgrades', 'war3map.w3q'], ['abilities', 'war3map.w3a'], ['items', 'war3map.w3t'], ['destructables', 'war3map.w3b']]) {

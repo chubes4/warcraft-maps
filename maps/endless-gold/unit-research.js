@@ -1,4 +1,4 @@
-// Research for single units of the five custom races, sold where those units are trained (Chubes: as much depth as the races of
+// Research for single units of the custom races, sold where those units are trained (Chubes: as much depth as the races of
 // the normal game, which have 12 to 14 of these each). Names and numbers are proposed; the numbers follow the game's own.
 // Three kinds:
 //   stats:  the game's own upgrade effects, for the units in `for`
@@ -82,6 +82,23 @@ const RESEARCH = {
     { at: 'oPto', name: 'Spell Ward', icon: 'ResistantSkin', tier: 3, for: ['nP07'], spell: 'ACsk', tip: 'Harmful spells last much shorter on Stone Guardians, and some do not work on them at all.' },
     { at: 'oPto', name: 'Jade Scales', icon: 'MoonStone', tier: 3, for: ['nP08'], stats: [HP(200)], tip: 'Jade Dragons have 200 more health.' },
     { at: 'oPto', name: 'Jade Fury', icon: 'GhoulFrenzy', tier: 3, for: ['nP08'], stats: [HASTE(0.25)], tip: 'Jade Dragons attack 25% faster.' },
+  ],
+  Q: [
+    { at: 'oQba', name: 'Sharpened Tusks', icon: 'SteelMelee', tier: 1, for: ['nQ01'], stats: [HASTE(0.15), MOVE(20)], tip: 'Thornrunners attack 15% faster and move 20 faster.' },
+    { at: 'oQba', name: 'Hollow Quills', icon: 'EnvenomedSpear', tier: 2, for: ['nQ02'], stats: [RANGE(150)], tip: 'Quill Throwers attack from 150 further away.' },
+    { at: 'oQba', name: 'Fast Hands', icon: 'GhoulFrenzy', tier: 3, for: ['nQ02'], stats: [HASTE(0.3)], tip: 'Quill Throwers throw 30% faster.' },
+    { at: 'oQba', name: 'Longer Spines', icon: 'VorpalBlades', tier: 2, for: ['nQ03'], stats: [RANGE(150)], tip: 'Spinebeasts attack from 150 further away.' },
+    { at: 'oQba', name: 'Coat of Thorns', icon: 'SpikedBarricades', tier: 3, for: ['nQ01'], spell: 'ANth', free: true, tip: 'Thornrunners raise their thorns in a fight, which hurt whoever hits them in melee.' },
+    { at: 'oQsl', name: 'Thornweaver Training', icon: 'ShamanAdept', for: ['nQ04'], unit: 'Thornweavers', spells: [
+      { name: 'Grasping Briars', icon: 'EntanglingRoots', spell: 'Aenr', tip: 'can tie an enemy down with thorns that hurt, but not heroes' },
+      { name: "Boar's Blood", icon: 'Devour', spell: 'ACbl', tip: 'can make friends attack 40% and run 25% faster' }] },
+    { at: 'oQsl', name: 'Ghost Fire', icon: 'ImmolationOn', tier: 2, for: ['nQ05'], spell: 'ACim', free: true, tip: 'Ancestor Boars burn with a cold flame that deals 10 damage a second to ground enemies beside them.' },
+    { at: 'oQsl', name: 'Restless Dead', icon: 'SpiritOfVengeance', tier: 3, for: ['nQ05'], stats: [HP(100), MOVE(40)], tip: 'Ancestor Boars have 100 more health and move 40 faster.' },
+    { at: 'oQsl', name: 'Matted Fur', icon: 'LeatherUpgradeOne', tier: 2, for: ['nQ06'], stats: [HP(150)], tip: 'Raging Quilbeasts have 150 more health.' },
+    { at: 'oQto', name: 'Scar Tissue', icon: 'HardenedSkin', tier: 3, for: ['nQ07'], stats: [HP(250)], tip: 'Tuskbreakers have 250 more health.' },
+    { at: 'oQto', name: 'Skullcracker', icon: 'Berserk', tier: 3, for: ['nQ07'], stats: [HASTE(0.25)], tip: 'Tuskbreakers attack 25% faster.' },
+    { at: 'oQto', name: 'Lead the Herd', icon: 'UnholyAura', tier: 3, for: ['nQ08'], spell: 'ACua', tip: 'Friends around a Kraul Warlord move 10% faster and recover health faster.' },
+    { at: 'oQto', name: 'Trophy Armor', icon: 'ReinforcedHides', tier: 3, for: ['nQ08'], stats: [HP(250)], tip: 'Kraul Warlords have 250 more health.' },
   ],
 }
 const LETTERS = '123456789ABCDEFGHIJ'

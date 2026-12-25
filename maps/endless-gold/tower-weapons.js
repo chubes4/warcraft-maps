@@ -341,4 +341,33 @@ module.exports = {
       }
     },
   ],
+  Q: [
+    (m) => { // a crouching quilbeast's back: a fan of quills over a skull
+      m.ball('hide', [-6, 0, 20], [30, 28, 24], 10, 7)
+      for (let i = 0; i < 13; i++) { const a = -1.3 + (i % 5) * 0.65 + (i > 9 ? 0.3 : 0), row = Math.floor(i / 5); m.tube('thorn', [[[-4 - row * 8, Math.sin(a) * 18, 34 - row * 3], 3.5], [[6 - row * 12, Math.sin(a) * 42, 74 - Math.abs(a) * 14 + row * 6], 0]], 5) }
+      skull(m, 'bone', 'fire', 24, 24, 0.85); sides((s) => m.tube('bone', [[[34, s * 8, 10], 4], [[50, s * 18, 12], 3.5], [[50, s * 20, 32], 0]], 5))
+    },
+    (m) => { // a catapult made of two great tusks
+      m.box('door', [-32, -26, 0], [32, 26, 10], [0.92, 0.92])
+      sides((s) => m.tube('bone', [[[14, s * 30, 6], 10], [[22, s * 34, 44], 8], [[4, s * 22, 78], 0]], 7).tube('door', [[[-24, s * 22, 8], 5], [[4, s * 24, 40], 5]], 5))
+      m.tube('metal', [[[4, -28, 40], 5], [[4, 28, 40], 5]], 6)
+      m.tube('bramble', [[[22, 0, 24], 6], [[4, 0, 40], 7], [[-40, 0, 74], 5]], 7).tube('hide', [[[-44, 0, 70], 8], [[-46, 0, 84], 17]], 8).ball('stone', [-46, 0, 90], [15, 15, 14], 8, 6)
+    },
+    (m, tier) => { // a cauldron of embers on three tusks
+      around(m, 3, () => m.tube('bone', [[[34, 0, 0], 7], [[42, 0, 26], 6], [[30, 0, 54], 0]], 6), 0.5)
+      m.tube('metal', [[[0, 0, 14], 16], [[0, 0, 28], 33], [[0, 0, 48], 30], [[0, 0, 56], 36]], 11).ball('fire', [0, 0, 55], [29, 29, 9], 10, 5).halo('glow', [0, 0, 72], 40 + tier * 4)
+      around(m, 5, (i) => m.tube('fire', [[[14, 0, 56], 6], [[10, 5, 76], 5], [[14, 0, 90 + (i % 2) * 10], 0]], 5))
+    },
+    (m) => { // a snare of briars with cold thorns
+      m.ball('mud', [0, 0, 6], [38, 38, 14], 10, 5)
+      around(m, 6, (i) => m.tube('bramble', [[[30, 0, 0], 7], [[42, 8, 30], 6], [[24, 16, 62], 5], [[-6, 8, 72 + (i % 2) * 14], 0]], 6).tube('thorn', [[[41, 8, 30], 3], [[58, 10, 38], 0]], 5))
+      m.crystal('ice', [0, 0, 14], 11, 46).halo('cold', [0, 0, 40], 40); around(m, 3, () => m.crystal('ice', [18, 0, 8], 6, 26, [7, 0]))
+    },
+    (m) => { // a tall rack of long spears that points at the sky
+      sides((s) => m.tube('door', [[[-10, s * 34, 0], 6], [[-4, s * 32, 66], 5]], 6))
+      m.tube('door', [[[-4, -38, 60], 5], [[-4, 38, 60], 5]], 6)
+      for (const y of [-26, -9, 9, 26]) m.tube('bramble', [[[-26, y, 14], 3.5], [[20, y, 100], 3]], 6).tube('thorn', [[[20, y, 100], 7], [[34, y, 126], 0]], 6)
+      m.solid('team', [[2, -24, 58], [4, -24, 58], [4, 24, 58], [2, 24, 58]], [[4, -18, 30], [6, -18, 30], [6, 18, 30], [4, 18, 30]])
+    },
+  ],
 }

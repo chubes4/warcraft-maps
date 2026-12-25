@@ -1,4 +1,4 @@
-// Naga, Murloc, Draenei and Pandaren. Units keep their own game model, sound and missile through `base`.
+// Naga, Murloc, Draenei and Pandaren, and the Quilboar from quilboar.js. Units keep their own game model, sound and missile through `base`.
 // Every number that matters is set here, because the originals are creeps and campaign units.
 // Buildings are copies of Orc ones (so halls, altars and footprints work) wearing each race's own models.
 const icon = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
@@ -147,6 +147,7 @@ const RACES = [
         missile: 'FarseerMissile\\FarseerMissile', speed: 300, tip: 'Support caster.' },
     ],
   },
+  require('./quilboar'),
 ]
 
 const buildingId = (r, part) => `o${r.code}${part}`

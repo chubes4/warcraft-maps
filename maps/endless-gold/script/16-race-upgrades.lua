@@ -19,6 +19,8 @@ DROWN = 0.25 -- of the full health
 STORED_MOST = 0.25 -- of the full health
 BURST_MOST = 0.25 -- of the target's full health
 SPLASH_MOST = 12 -- enemies that one blast hits, so that big fights stay smooth
+CHARGE_REST = 4.0 -- seconds without an attack
+BLEED_TURNS = 8 -- half seconds
 titanTypes = {}
 
 function chance(share) return share > 0 and GetRandomReal(0.0, 1.0) < share end
@@ -113,6 +115,43 @@ function feelBlows()
   staggering = still
 end
 
+-- Barbed Quills. A new wound joins what is left of the old one. A list, for the same reason as above.
+function wound(source, target, amount)
+  local w = wounds[target]
+  if not w then
+    w = { unit = target, left = 0.0 }
+    wounds[target] = w
+    bleeding[#bleeding + 1] = w
+  end
+  w.source, w.left, w.turns = source, w.left + amount, BLEED_TURNS
+end
+
+function bleedWounds()
+  local still, now = {}, bleeding
+  bleeding = still -- wounds made meanwhile go on the new list
+  for _, w in ipairs(now) do
+    if w.turns > 0 and isAlive(w.unit) then
+      local part = w.left / w.turns
+      w.left, w.turns = w.left - part, w.turns - 1
+      still[#still + 1] = w
+      burn(w.source, w.unit, part)
+    elseif wounds[w.unit] == w then
+      wounds[w.unit] = nil
+    end
+  end
+end
+
+-- How fast a unit is when nothing slows it.
+function ownSpeed(u) return GetUnitDefaultMoveSpeed(u) * (1 + (galloping[u] or 0)) end
+
+-- Stampede. Set once for each level, so that slowing spells keep working.
+function gallop(u, id)
+  local share = power(id, "gallop")
+  if share == (galloping[u] or 0) or GetUnitDefaultMoveSpeed(u) <= 0 then return end
+  galloping[u] = share
+  SetUnitMoveSpeed(u, ownSpeed(u))
+end
+
 function highTide() return racialClock >= TIDE_EVERY and racialClock % TIDE_EVERY < TIDE_TIME end
 
 function tideComesIn()
@@ -163,6 +202,11 @@ function strike(source, target, amount, mine, id)
     if dx * dx + dy * dy > FAR_SHOT * FAR_SHOT then amount = amount * (1 + mine.farsight) end
   end
   if mine.rampage then amount = amount * (1 + mine.rampage * (rampage[source] or 0)) end
+  if mine.charge then
+    if racialClock - (lastAttack[source] or -CHARGE_REST) >= CHARGE_REST then amount = amount * (1 + mine.charge) end
+    lastAttack[source] = racialClock
+  end
+  if mine.rundown and not IsUnitType(target, UNIT_TYPE_STRUCTURE) and GetUnitMoveSpeed(target) < GetUnitMoveSpeed(source) then amount = amount * (1 + mine.rundown) end
   if mine.tide and highTide() then amount = amount * (1 + mine.tide) end
   if mine.bigfish and full > GetUnitState(source, UNIT_STATE_MAX_LIFE) then amount = amount * (1 + mine.bigfish) end
   if mine.tiger then
@@ -225,6 +269,7 @@ function afterStrike(source, target, amount, mine, id)
   local building = IsUnitType(target, UNIT_TYPE_STRUCTURE)
   if mine.crush then soaked[target] = { till = racialClock + NUMB_TIME, value = mine.crush } end
   if mine.numb then numbed[target] = { till = racialClock + NUMB_TIME, value = mine.numb } end
+  if mine.bleed and not building then wound(source, target, mine.bleed * amount) end
   if mine.leech and not building and isAlive(source) then
     heal(source, mine.leech * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE)))
   end
@@ -311,6 +356,7 @@ end
 
 function racialDeath(u, killer)
   soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
+  lastAttack[u], galloping[u], wounds[u] = nil, nil, nil
   avenging[u], struck[u], rampage[u], focus[u], stored[u] = nil, nil, nil, nil, nil
   if gameOver then return end
   local slayer = killer and IsUnitEnemy(u, GetOwningPlayer(killer)) and powersOf(killer)
