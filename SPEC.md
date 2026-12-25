@@ -16,6 +16,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).
 - One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
 - Heroes never share a model with a normal unit (Chubes).
+- Reviving a hero at the altar takes longer with every level (Chubes): 1.5 seconds a level, 90 at most (numbers proposed). Prices are the game's own.
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall (Matt). Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
   - Weapon and armor items grow with the shop level (Matt): claws +6 / +12 / +20, ring +3 / +6 / +10. (numbers proposed)
   - Level 2 adds potions and one orb per race (Matt): 10 damage and an effect of its own. Human fire splash, Orc purge, Night Elf poison, Undead less armor, Blood Orc life steal, Naga chill, Murloc slow, Draenei stun, Pandaren critical hits. (effects and 600 gold proposed)
