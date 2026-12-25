@@ -8,7 +8,7 @@ No two heroes share a spell, titans included. The kits of the custom heroes and 
 
 ## Rock legends
 
-For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey, Neil Peart and Abe Lincoln in the Legendary Shop beside it, José in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Abe Lincoln in the Legendary Shop beside it, José and Neil Peart in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|

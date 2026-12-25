@@ -76,6 +76,10 @@ if (fs.existsSync(objectsFile)) {
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
+    // Every hero in the middle of the map has the same total of attributes, and Rosa's Cantina sells José and Neil Peart.
+    const { LEGENDS } = require('../maps/endless-gold/legends'), total = (h, keys) => Math.round(sum(keys.map((k) => h.stats[k])) * 10) / 10
+    for (const h of LEGENDS) assert.deepEqual([total(h, ['ustr', 'uagi', 'uint']), total(h, ['ustp', 'uagp', 'uinp'])], [72, 8.3], h.name)
+    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O0JC', 'O0NP'])
     // Auras and passives: every level adds the same, all the way to the last one (Matt, Chubes).
     const EVEN = { AEev: ['Eev1'], AHbh: ['Hbh1'], AOcr: ['Ocr2'], ANdb: ['Ocr2', 'Ocr4'], AUts: ['Uts1', 'Uts3'], ANca: ['nca1'], AHad: ['Had1'], AHab: ['Hab1'], AOae: ['Oae1', 'Oae2'], AUau: ['Uau1', 'Uau2'], AUav: ['Uav1'], AEar: ['Ear1'], AEah: ['Eah1'],
       Aakb: ['Akb1'], ACac: ['Cac1'], AIsx: ['Isx1'], AIva: ['Ivam'], AIsr: ['isr2'], Aasl: ['Slo1'], Adef: ['Def1', 'Def3'], Aspo: ['Spo2'], Awar: ['War1'], Assk: ['Ssk2'], AId1: ['Idef'], ACnr: ['Oar1'], ANre: ['Arm1'], Aabr: ['Oar1'] }

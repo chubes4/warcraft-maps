@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish, Neil Peart and Abe Lincoln are guests, sold in the shop next door. Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Abe Lincoln are guests, sold in the shop next door. José and Neil Peart are in Rosa's Cantina. Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -15,7 +15,7 @@ const LEGEND_GOLD = 1000
 const LEGENDS = [
   { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
     stats: { ustr: 31, uagi: 11, uint: 30, ustp: 3.3, uagp: 0.9, uinp: 4.1, uhpm: 500 }, tip: 'Slow, tough caster with a guitar.' },
-  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 3, y: 0, guest: true, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
+  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 1, y: 0, cantina: true, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
     stats: { ustr: 24, uagi: 31, uint: 17, ustp: 2.7, uagp: 3.5, uinp: 2.1, uhpm: 300 }, tip: 'Fast melee drummer.' },
   { id: 'O0BB', base: 'Ofar', name: 'Bobby', proper: 'Bob Weir', key: 'B', x: 1, y: 0, file: 'bobby', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 2, primary: 'AGI',
     stats: { ustr: 23, uagi: 30, uint: 19, ustp: 2.6, uagp: 3.4, uinp: 2.3, uhpm: 250 }, tip: 'Quick cowboy with a guitar.' },
