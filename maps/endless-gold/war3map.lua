@@ -12,7 +12,7 @@ PICK_TIME = 30.0
 LOOK_TIME = 4.0 -- how long you see a base before the question comes back
 CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times, and 10% more (Matt)
 SUMMON_XP = 1.2 -- twice, and 10% more
-ARMY_INCOME = 0.10 -- a trained unit adds this part of its price to the income
+ARMY_INCOME = 5 -- a trained unit adds this percentage of its price to the income (Chubes)
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
 TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
@@ -886,8 +886,23 @@ function march(a)
   local spot = a.road and a.road[a.step]
   local x, y
   if not spot and a.target == "king" then spot = KING_SPOT end
-  if spot then x, y = spot[1], spot[2] else x, y = home(a.target) end
+  if spot then x, y = spot[1], spot[2] else x, y = home(a.goal or a.target) end
   IssuePointOrder(a.unit, "attack", x, y)
+end
+
+-- Flyers keep to the roads as well (Chubes). When a base has fallen, they leave it by its road to the middle of the
+-- map and take the next player's road from there. The game finds such a way for ground units by itself.
+function flyOn(a, id)
+  local old = site[a.goal or a.target]
+  a.goal, a.road, a.step = id, nil, 1
+  if old == site[id] then return end
+  local back, lane = old.lanes[1], takeTurn(nextRoad, id, site[id].lanes)
+  a.road = {}
+  for n = #back, 1, -1 do a.road[#a.road + 1] = back[n] end
+  for n = 2, #lane do a.road[#a.road + 1] = lane[n] end
+  for n = 2, #back do -- join it at the closest spot
+    if distanceTo(a.unit, a.road[n]) < distanceTo(a.unit, a.road[a.step]) then a.step = n end
+  end
 end
 
 function distanceTo(u, spot)
@@ -904,6 +919,7 @@ function followRoads()
       local last = #a.road
       local away = distanceTo(a.unit, a.road[a.step])
       local close = GetUnitCurrentOrder(a.unit) == 0 and 900.0 or a.step == last and 300.0 or 450.0 -- a crowd can stop short
+      if close < 900.0 and IsUnitType(a.unit, UNIT_TYPE_FLYING) then close = 250.0 end -- or they cut corners over trees and cliffs
       if away < close then
         a.step = a.step + 1
         if a.step > last then a.road = nil end
@@ -934,7 +950,11 @@ function pushAttackers()
       if idle or a.still >= 3 then
         local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and nearestWall(a.unit)
         local id = a.target ~= "king" and targetFor(a.target)
-        if id ~= a.target then a.road = nil end -- that base has fallen
+        if id and id ~= (a.goal or a.target) and IsUnitType(a.unit, UNIT_TYPE_FLYING) then
+          flyOn(a, id)
+        elseif id ~= a.target and not a.goal then
+          a.road = nil -- that base has fallen
+        end
         local building = idle and id and not a.road and findBuilding(id)
         if wall then
           IssueTargetOrder(a.unit, "attack", wall)
@@ -1194,7 +1214,7 @@ function onTrained(id)
   local type = GetUnitTypeId(u)
   local price = armyUnits[type]
   if not price or gameOver then return end
-  local more = math.ceil(price * ARMY_INCOME)
+  local more = (price * ARMY_INCOME + 99) // 100 -- rounded up
   floatText(Player(id), GetUnitX(u), GetUnitY(u), "+" .. more .. " income")
   local food = GetUnitFoodUsed(u)
   RemoveUnit(u)

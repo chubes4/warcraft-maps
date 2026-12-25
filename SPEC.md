@@ -23,6 +23,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - Every shop is full at every level, with the same mix for every race (Matt): 11 items and the upgrade at levels 1 and 2, 12 items at level 3. Level 1 adds common items (+3 to one attribute, a Ring of Regeneration) and, for every race, Boots of Speed that give a hero the game's top speed (Matt), for 1000 gold (price proposed). Level 2 has one strong hero item per race, 500 gold each. Levels 1 and 2 have a Sobi Mask instead of clarity potions (Matt). Every level has an item that heals and one that helps the army or the hero, which differs by race at level 3. (items proposed)
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Every hero has 10% more attributes, growth and starting health than in the normal game (Chubes). Spells are unchanged.
+- Every hero, titan and rock legend gains 5% less of each attribute per level than that (Chubes).
 - Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.
 - Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
 - Every town hall, of every race, has a Devotion Aura that gives units and heroes within 1000 extra armor: 3 at tier 1, 5 at tier 2, 7 at tier 3 (Matt). Adds up with hero auras (proposed).
@@ -58,6 +59,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line.
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Armies
+- Flyers follow the same roads and entrances as ground units (Chubes). Walls still do not stop them.
 - Every unit a player trains, apart from workers and heroes, marches on the enemy by itself and cannot be controlled (Chubes). There is no Summoning House.
 - They appear right outside the base entrances. Two players in a base get one entrance each, the one closest to their own hall. A player alone gets every unit twice, one at each of two entrances (Chubes). With enemies inside the base, they appear at the town hall instead and fight those first (Chubes).
 - Units nobody controls, armies and creeps, cast their spells by themselves (Matt). Left out: Invisibility, Dispel Magic, shape changes, scouting spells and Defend.
@@ -65,7 +67,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
 - Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 24 tiles apart. In versus the creeps go through the middle of the map too.
 - Trained units wait and march together with the next round. While an enemy is inside the base, they appear at the town hall at once and fight (Chubes).
-- (proposed) Each trained unit adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for a later round with room.
+- (proposed) Each trained unit adds 5% of its price to the income per minute, so 5 for a unit of 100 gold (Chubes; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for a later round with room.
 ### Legendary Shop
 - The Kush Palace in the middle of the map (Chubes) sells the rock legends. The Legendary Shop beside it sells the legendary items. It is a giant lit bud on a palace base, and its smoke trails off toward the enemy fortress.
 - Rock legends (Matt, Chubes): heroes for every race, sold in the Kush Palace. Stronger than a normal hero, weaker than a titan. (numbers proposed) 1000 gold each, also as a first hero. They count toward the three heroes, one of each per player.

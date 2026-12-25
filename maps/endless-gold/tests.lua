@@ -383,6 +383,21 @@ return {
     end
   end,
 
+  ["flyers keep to the roads, also when a base has fallen"] = function()
+    start(3, "Versus, last one standing", { "Human" }, { 2, 5, 8 })
+    advance(211)
+    local a = attackers[1]; a.unit.type = "ugar"
+    local id, spot = a.target, a.road[1]
+    a.unit.x, a.unit.y = spot[1] + 400, spot[2]; a.unit.order = 1; a.step = 1; followRoads(); assert(a.step == 1, "cuts no corners")
+    a.unit.x = spot[1] + 200; followRoads(); assert(a.step == 2)
+    a.road = nil; a.unit.x, a.unit.y = home(id); razeBase(id); a.unit.order = 0; pushAttackers()
+    local lane = a.road; assert(a.goal ~= id and lane and a.step <= 3, "leaves by the road")
+    local ends = false; for _, l in ipairs(site[a.goal].lanes) do ends = ends or l[#l] == lane[#lane] end
+    assert(ends, "to the next base's entrance")
+    for step = a.step, #lane do a.unit.x, a.unit.y = lane[step][1], lane[step][2]; a.unit.order = 1; followRoads() end
+    assert(not a.road, "through the entrance"); a.unit.order = 0; pushAttackers(); assert(not a.road and a.unit.order == 1, "then its buildings")
+  end,
+
   ["attackers follow their road, and break a wall that closes it"] = function()
     start(1, "Co-op against waves", { "Human" }, { 2 })
     advance(211)
@@ -464,7 +479,7 @@ return {
     start(2, "1v1", { "Undead", "Night Elf" }, { 9, 2 })
     local price = UNIT_GOLD.uabo
     train(0, "uabo"); train(0, "uaco"); train(0, "Udea")
-    assert(income[0] == BASE_INCOME + math.ceil(price * ARMY_INCOME) and income[1] == BASE_INCOME, "only the trainer earns, at once")
+    assert(income[0] == BASE_INCOME + math.ceil(price / 20) and income[1] == BASE_INCOME, "only the trainer earns, at once")
     assert(#owned(9) == 0 and count(0, "uabo") == 0 and count(0, "Udea") == 1, "armies wait for round 1, heroes stay")
     advance(211); assert(#owned(9) == 2, "alone, every unit comes twice")
     train(0, "uabo"); advance(30); assert(#owned(9) == 2 and #queued[0] == 1, "waits for the next round")

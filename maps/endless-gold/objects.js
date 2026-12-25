@@ -651,6 +651,13 @@ for (const id of [...HEROES, ...CUSTOM_HEROES]) {
   }
 }
 
+// Heroes grow 5% slower (Chubes): every hero, titan and rock legend gains 5% less of each attribute per level.
+const HERO_GROWTH = 0.95
+for (const table of [units.original, units.custom]) for (const [key, mods] of Object.entries(table)) {
+  if (key.startsWith('U00K:')) continue // the enemy king
+  for (const m of mods) if (['ustp', 'uagp', 'uinp'].includes(m.id)) m.value = Math.round(m.value * HERO_GROWTH * 100) / 100
+}
+
 // Hero spells leave trees alone (Matt): Flame Strike and Earthquake, at every level, and every copy of them.
 // Force of Nature has to use up trees. The script stands those up again.
 const TREE_KILLERS = { AHfs: 30, AOeq: 10 }
