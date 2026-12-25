@@ -55,6 +55,8 @@ spawnMarks = {} -- circles and names where armies appear
 armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
 toldToWait = {} -- players who know that their army waits for the next round
+titanSold = {} -- the titan behind each stand-in that altars sell
+titansBought = {} -- how many titans each player has bought
 queued = {} -- units each player has trained that still wait for the next round or for room
 bounty = {} -- gold for killing a unit
 meals = {} -- the food an army unit holds
@@ -440,14 +442,7 @@ function heroLimit(id)
   return tier
 end
 
--- Titans need a tier 3 hall. They do not count as one of the three heroes.
 function limitHeroes(id)
-  for _, titan in ipairs(TITANS) do
-    if GetTrainedUnitType() == FourCC(titan) then
-      if heroLimit(id) < 3 then cancelHero(id, "A titan needs a tier 3 town hall.") end
-      return
-    end
-  end
   local isHero, heroes = false, 0
   for _, hero in ipairs(ALL_HEROES) do
     if GetTrainedUnitType() == FourCC(hero) then isHero = true end
@@ -517,23 +512,12 @@ function startBears()
   end))
 end
 
--- Titans level twice as fast (Matt): whatever experience one earned since the last look, it gets again.
 function watchHero(u)
-  if not IsUnitType(u, UNIT_TYPE_HERO) then return end
-  local isTitan = false
-  for _, titan in ipairs(TITANS) do isTitan = isTitan or GetUnitTypeId(u) == FourCC(titan) end
-  watched[#watched + 1] = { unit = u, xp = GetHeroXP(u), titan = isTitan }
+  if IsUnitType(u, UNIT_TYPE_HERO) then watched[#watched + 1] = u end
 end
 
 function teachHeroes()
-  for _, h in ipairs(watched) do
-    if h.titan then
-      local gained = GetHeroXP(h.unit) - h.xp
-      if gained > 0 then AddHeroXP(h.unit, gained, false) end
-      h.xp = GetHeroXP(h.unit)
-    end
-    growAura(h.unit)
-  end
+  for _, u in ipairs(watched) do growAura(u) end
 end
 
 -- An aura nobody learned gains a rank every ten hero levels, the last at level 50 (Matt).
@@ -772,19 +756,23 @@ function levelKing()
   if not isAlive(king) then return end
   local level = math.min(1 + wave, 100)
   if GetHeroLevel(king) < level then SetHeroLevel(king, level, wave > 0) end
-  -- One point at a time into his weakest spell that can be learned at this level.
+  learnSpells(king, KING_SPELLS)
+end
+
+-- One point at a time into the hero's weakest spell that can be learned at this level.
+function learnSpells(u, spells)
   local learned = true
-  while learned and GetHeroSkillPoints(king) > 0 do
-    local points, order = GetHeroSkillPoints(king), {}
-    for i, spell in ipairs(KING_SPELLS) do
-      order[i] = { id = FourCC(spell), rank = GetUnitAbilityLevel(king, FourCC(spell)) * 10 + i }
+  while learned and GetHeroSkillPoints(u) > 0 do
+    local points, order = GetHeroSkillPoints(u), {}
+    for i, spell in ipairs(spells) do
+      order[i] = { id = FourCC(spell), rank = GetUnitAbilityLevel(u, FourCC(spell)) * 10 + i }
     end
     table.sort(order, function(a, b) return a.rank < b.rank end)
     learned = false
     for _, spell in ipairs(order) do
       if not learned then
-        SelectHeroSkill(king, spell.id)
-        learned = GetHeroSkillPoints(king) < points
+        SelectHeroSkill(u, spell.id)
+        learned = GetHeroSkillPoints(u) < points
       end
     end
   end
@@ -1256,6 +1244,33 @@ function markCreepSpawns()
   end
 end
 
+-- Every titan costs more than the last (Chubes). The altar shows only the stand-in with the next price, one at a
+-- time, so that two in a row cannot have the same price. The last price stays.
+function priceTitans(id)
+  for _, titan in ipairs(TITANS) do
+    local sales = TITAN_SALES[titan]
+    local next = math.min(titansBought[id] + 1, #sales)
+    for n, sale in ipairs(sales) do SetPlayerTechMaxAllowed(Player(id), FourCC(sale), n == next and 1 or 0) end
+  end
+end
+
+-- Titans start at the level of the round and gain two levels every round they live through.
+function raiseTitan(u, titan, level)
+  if GetHeroLevel(u) < level then SetHeroLevel(u, math.min(level, 100), false) end
+  learnSpells(u, TITAN_KITS[titan])
+  growAura(u)
+end
+
+function raiseTitans()
+  for _, a in ipairs(attackers) do
+    if a.titan and isAlive(a.unit) then
+      raiseTitan(a.unit, a.titan, GetHeroLevel(a.unit) + 2)
+      a.spells = spellsOf(a.unit)
+      autocast(a.unit)
+    end
+  end
+end
+
 function onTrained(id)
   local u = GetTrainedUnit()
   local type = GetUnitTypeId(u)
@@ -1268,7 +1283,12 @@ function onTrained(id)
   useFood(id, food)
   income[id] = income[id] + more
   showIncome()
-  queued[id][#queued[id] + 1] = { type = type, food = food }
+  local titan = titanSold[type]
+  if titan then
+    titansBought[id] = titansBought[id] + 1
+    priceTitans(id)
+  end
+  queued[id][#queued[id] + 1] = { type = titan and FourCC(titan) or type, food = food, price = price, titan = titan }
   releaseArmy(id)
   if #queued[id] > 0 and not toldToWait[id] then
     toldToWait[id] = true
@@ -1367,8 +1387,10 @@ function releaseArmy(id, newRound)
   local muster = enemy and musterSpot(id)
   while #queued[id] > 0 and room >= #entrances do
     local order = table.remove(queued[id], 1)
-    local type, meal = order.type, { id = id, food = order.food, left = #entrances }
-    for _, entrance in ipairs(entrances) do
+    -- Units come out at every entrance, a titan at one of them in turn.
+    local ways = order.titan and { entrances[titansBought[id] % #entrances + 1] } or entrances
+    local type, meal = order.type, { id = id, food = order.food, left = #ways }
+    for _, entrance in ipairs(ways) do
       local road = armyRoad(id, entrance, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
@@ -1376,14 +1398,17 @@ function releaseArmy(id, newRound)
       SetUnitColor(u, GetPlayerColor(Player(id)))
       SetUnitUseFood(u, false) -- not from the army's own slot
       meals[u] = meal
-      bounty[u] = armyBounty(wave, armyUnits[type])
+      bounty[u] = armyBounty(wave, order.price)
+      if order.titan then raiseTitan(u, order.titan, math.max(1, wave)) end
       addAttacker(u, target, road, id)
+      attackers[#attackers].titan = order.titan
       room = room - 1
     end
   end
 end
 
 function releaseArmies(newRound)
+  if newRound then raiseTitans() end
   for _, id in ipairs(standing()) do
     releaseArmy(id, newRound)
     if newRound and #queued[id] > 0 then tell(id, "Your army is at its limit. " .. #queued[id] .. " trainings wait for a later round.") end
@@ -1393,7 +1418,8 @@ end
 -- Nobody controls armies and creeps, so they use their spells by themselves (Matt). Spells the game can
 -- repeat are switched to automatic. Units without the spell ignore the order.
 AUTOCASTS = { "healon", "slowon", "innerfireon", "bloodluston", "curseon", "raisedeadon", "faeriefireon", "autodispelon", "frostarmoron",
-  "webon", "spellstealon", "parasiteon", "unstableconcoctionon", "replenishlifeon", "replenishmanaon", "phaseshifton" }
+  "webon", "spellstealon", "parasiteon", "unstableconcoctionon", "replenishlifeon", "replenishmanaon", "phaseshifton",
+  "blackarrowon", "poisonarrows", "coldarrows" }
 
 -- The script casts the rest. at: foe, friend, hurt (a wounded friend), self (no target), spot (the ground at
 -- a foe), ward (the ground at the caster, for wounded friends). wait: seconds before the same unit gets it again.
@@ -1530,7 +1556,10 @@ function startArmies()
   for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end
   for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
   for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end
-  for _, titan in ipairs(TITANS) do armyUnits[FourCC(titan)] = nil end
+  for _, titan in ipairs(TITANS) do
+    for _, sale in ipairs(TITAN_SALES[titan]) do titanSold[FourCC(sale)] = titan end
+  end
+  for _, spell in ipairs(TITAN_SPELLS) do SPELLS[#SPELLS + 1] = spell end
   for _, id in ipairs(playing()) do
     local trained, researched = CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
@@ -1617,8 +1646,8 @@ function beginMatch()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
-    for _, titan in ipairs(TITANS) do SetPlayerTechMaxAllowed(Player(id), FourCC(titan), 1) end
-    SetPlayerTechMaxAllowed(Player(id), FourCC("HERO"), 4) -- three heroes and a titan, in case the game counts it
+    titansBought[id] = 0
+    priceTitans(id)
   end
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
   for _, id in ipairs(playing()) do createBase(id) end

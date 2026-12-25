@@ -432,7 +432,7 @@ const abilities = {
   },
 }
 
-// Titans join their race's altar. They stay out of the lists of normal heroes, so they take none of the three places.
+// Titans are sold at their race's altar. They stay out of the lists of normal heroes, so they take none of the three places.
 const giants = titans.build({ str, int, real, unreal, label, button, kits })
 Object.assign(units.custom, giants.units)
 Object.assign(units.custom, rockers.build({ str, int, real, unreal, label, button, HERO_TIERS, kits }))
@@ -442,8 +442,8 @@ units.custom['n0DB:ngz1'] = [ // Jerry's bears
 Object.assign(abilities.custom, heroKits.abilities)
 const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }
 for (const t of titans.TITANS) {
-  if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${titans.titanId(t)}`))
-  else units.custom[`${t.altar}:oalt`].find((m) => m.id === 'utra').value += ',' + titans.titanId(t)
+  if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${titans.sales(t)}`))
+  else units.custom[`${t.altar}:oalt`].find((m) => m.id === 'utra').value += ',' + titans.sales(t)
 }
 
 // Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
@@ -470,6 +470,7 @@ const lua = [
   `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS])}`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
+  titans.lua(kits, require('./kits').KITS),
   `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
 ].join('\n') + '\n'
 
@@ -606,7 +607,11 @@ for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
     const mods = own ? units.custom[own] : (units.original[id] ||= [])
     if (mods.some((m) => m.id === 'uabi')) throw new Error(id + ' has a list of abilities already')
     mods.push(str('uabi', `${BODY_ABILITIES[id] || 'AInv'},${copy}`))
-    if (own) mods.find((m) => m.id === 'utub').value += ` Has ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} that grows by itself up to level 50.`
+    if (own) {
+      const titan = titans.TITANS.find((t) => id === titans.titanId(t)) // its text is on the stand-ins the altar sells
+      const shown = titan ? titans.sales(titan).map((sale) => units.custom[`${sale}:hfoo`]) : [mods]
+      for (const list of shown) list.find((m) => m.id === 'utub').value += ` Has ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} that grows by itself up to level 50.`
+    }
     // The Demon Hunter's demon form is a unit of its own.
     if (id === 'Edem') units.original.Edmm = [str('uabi', `${BODY_ABILITIES.Edem},${copy}`)]
   }
