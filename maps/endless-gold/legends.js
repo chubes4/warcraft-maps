@@ -319,7 +319,13 @@ person('EgMickey', player(131, [48, 36, 32], [120, 50, 130], [44, 44, 52], { ...
 // Four keyboard players.
 person('EgKeith', player(141, [92, 62, 40], [226, 214, 190], [70, 88, 126]), { head: (m) => { locks(m, 44, 6.5, () => true, [13, 13, 15]); curtain(m, 92, 5.5); chin(m, 4.6, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) }, play: keyboard })
 person('EgTc', player(151, [150, 110, 66], [96, 40, 110], [40, 40, 50]), { head: (m) => { locks(m, 44, 6.5, () => true, [13, 13, 15]); curtain(m, 86, 5.5); lip(m, 6, 0); glasses(m, 5) }, play: keyboard })
-person('EgBrent', player(161, [150, 108, 62], [52, 66, 92], [60, 76, 116]), { wide: 1.1, head: (m) => { locks(m, 48, 7, () => true, [14, 14, 15]); curtain(m, 82); chin(m, 7, [[0, 92], [-7, 95], [7, 95], [-11, 101], [11, 101], [0, 86]]); lip(m, 5, 0) }, play: keyboard })
+// Brent as in his last summers, 1989 and 1990 (Chubes): short hair combed back from a high forehead, ears free, a big full beard and tired eyes.
+person('EgBrent', player(161, [122, 86, 52], [52, 66, 92], [60, 76, 116], { bags: plain([164, 112, 104], [184, 132, 118], 0.4, 170) }), { wide: 1.1, play: keyboard, head: (m) => {
+  locks(m, 62, 5.4, (p) => p[2] > -0.3 && p[0] < 0.42 && !(Math.abs(p[1]) > 0.8 && p[2] < 0.1), [13, 12.5, 14])
+  m.tube('hair', [[[-9, 0, 110], 9], [[-10, 0, 101], 8], [[-9, 0, 95], 5]], 9) // down to the collar, no further
+  for (const k of [-1, 1]) m.ball('skin', [3, k * 13.6, 107], [2.6, 2, 4], 7, 5).ball('bags', [16.4, k * 5.4, 107.8], [1.5, 2.8, 1.1], 7, 4).tube('beard', [[[6, k * 12.4, 108], 2.6], [[8, k * 11.5, 100], 4.5]], 6)
+  chin(m, 7.4, [[0, 92], [-7, 94.5], [7, 94.5], [-11, 100], [11, 100], [0, 85.5], [-5, 88], [5, 88]]); lip(m, 5, 0)
+} })
 person('EgVince', player(171, [214, 180, 112], [220, 90, 60], [40, 44, 60]), { head: (m) => { locks(m, 40, 6.5, (p) => p[2] > -0.35, [13, 13, 15]); chin(m, 3.2, [[0, 91]]) }, play: keyboard })
 // Donna Jean: long brown hair, a long dress and a microphone.
 person('EgDonna', player(181, [112, 68, 40], [186, 60, 90], [186, 60, 90], { steel: plain([170, 174, 184], [230, 234, 242], 0.4, 190) }), {
@@ -487,7 +493,10 @@ simple('Billy', [40, 80, 150], [84, 58, 44], [40, 100, 72], { lips: 7 })
 simple('Mickey', [180, 90, 30], [62, 48, 42], [130, 60, 140], { lips: 5, band: [240, 190, 60], bush: 3 })
 simple('Keith', [90, 110, 60], [108, 74, 50], [226, 214, 190], { long: 48, beard: 10, lips: 5 })
 simple('Tc', [40, 30, 90], [164, 122, 74], [110, 50, 124], { long: 52, lips: 8, round: true })
-simple('Brent', [50, 90, 110], [164, 120, 70], [60, 76, 104], { long: 56, beard: 13, lips: 6, bush: 1 })
+portrait('Brent', [50, 90, 110], (x, y) =>
+  eyes(x, y) ? INK : pair(x, y, 6, 34.4, 3.4, 1.2) ? [176, 124, 112] : nose(x, y) ? NOSE : pair(x, y, 6, 27.4, 3.6, 1) ? [96, 68, 44] : oval(x, y, 32, 45.4, 4, 1.1) ? [150, 80, 74]
+    : pair(x, y, 4.5, 42, 6, 2.2) || oval(x, y, 32, 47, 14, 10.5) && y > 39 || (pair(x, y, 12.5, 38, 2.4, 7) && y > 33) ? strands([124, 88, 54], x, y, 21) : face(x, y) && y > 19 + Math.abs(x - 32) * 0.12 ? TAN : pair(x, y, 14, 34, 2.4, 4) ? NOSE
+      : oval(x, y, 32, 25, 15.5, 13.5) ? strands([134, 96, 58], x, y >> 1, 22) : y > 50 && oval(x, y, 32, 66, 28, 16) ? [60, 76, 104] : null)
 simple('Vince', [150, 40, 80], [220, 186, 116], [220, 90, 60], {})
 simple('Donna', [210, 130, 160], [124, 78, 46], [186, 60, 90], { long: 62 })
 portrait('Bond', [60, 70, 90], (x, y) => pair(x, y, 5, 57, 4.5, 3) ? INK : y > 53 && Math.abs(x - 32) < 9 - (y - 53) * 0.5 ? [240, 240, 236] : eyes(x, y) ? [60, 80, 110] : pair(x, y, 6, 27, 4, 1.1) ? [44, 32, 28] : nose(x, y) ? NOSE
