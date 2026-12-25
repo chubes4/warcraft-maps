@@ -1,14 +1,14 @@
 -- Armies. Every unit a player trains, apart from workers and heroes, marches on the enemy by itself.
 
 -- From just outside the player's entrance to the enemy: through the middle of the map to the king's gate in co-op,
--- through the middle of the map to one of the enemy's entrances in versus.
+-- in versus to the middle, and on to an enemy's entrance unless the target is "center".
 function armyRoad(id, target)
   local way, road = lanesOf(site[id])[1], {}
   for i = #way - 1, 1, -1 do road[#road + 1] = way[i] end
   if target == "king" then
     local lane = kingLanes()[1]
     for i = #lane - 1, 1, -1 do road[#road + 1] = lane[i] end
-  else
+  elseif target ~= "center" then
     local there = takeTurn(armyTurn, id, lanesOf(site[target]))
     for i = 2, #there do road[#road + 1] = there[i] end
   end

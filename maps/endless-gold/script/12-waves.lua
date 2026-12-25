@@ -54,8 +54,19 @@ function targetFor(id)
   return nextFoe(id)
 end
 
--- The next player in line who is still standing.
+-- The next player who is still standing: in line, and in Free for all counterclockwise around the middle (Chubes).
 function nextFoe(id)
+  if mode ~= "co-op" and site[id] then
+    local function angle(other) return math.atan(site[other].middle[2] - CENTER[2], site[other].middle[1] - CENTER[1]) end
+    local best, least
+    for other = 0, SLOTS - 1 do
+      if other ~= id and isPlaying(other) and not out[other] and site[other] then
+        local turn = (angle(other) - angle(id)) % (2 * math.pi)
+        if not best or turn < least then best, least = other, turn end
+      end
+    end
+    return best
+  end
   for step = 1, SLOTS - 1 do
     local other = (id + step) % SLOTS
     if isPlaying(other) and not out[other] then return other end

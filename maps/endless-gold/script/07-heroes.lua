@@ -145,9 +145,11 @@ function enlist(u, summoner)
     SetUnitOwner(u, Player(FOE + 1 + id), false)
     SetUnitColor(u, GetPlayerColor(Player(id)))
   end
-  local target = mode == "co-op" and "king" or nextFoe(id)
+  local target = mode == "co-op" and "king" or nextFoe(id) and "center"
   if not target or GetUnitDefaultMoveSpeed(u) <= 0 then return end -- wards stand where they are
-  addAttacker(u, target, roadFrom(u, armyRoad(id, target)), id)
+  local road
+  if target == "center" then target, road = closestGoal(u, id) else road = roadFrom(u, armyRoad(id, target)) end
+  addAttacker(u, target, road, id)
   attackers[#attackers].risen = true
 end
 

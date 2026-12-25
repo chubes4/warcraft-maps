@@ -79,7 +79,7 @@ function releaseArmy(id, newRound)
   if gameOver or #queued[id] == 0 then return end
   local enemy = invader(id)
   if not newRound and not enemy then return end
-  local target = mode == "co-op" and "king" or nextFoe(id)
+  local target = mode == "co-op" and "king" or nextFoe(id) and "center"
   if not target then return end
   local most, alive = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing())), 0
   for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then alive = alive + 1 end end

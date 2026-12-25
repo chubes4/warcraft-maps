@@ -37,11 +37,67 @@ function addAttacker(u, target, road, from)
   march(a)
 end
 
+-- Free for all is a battle for the middle (Chubes). Every army marches there and fights for the fountain. Only while its
+-- player controls it, whoever stands there goes on to the next base. Those already past the middle do not turn back.
+function toMiddle(a)
+  local back = lanesOf(site[a.target])[1]
+  a.target, a.road, a.step, a.breaking = "center", {}, 1, nil
+  for n = #back, 1, -1 do a.road[#a.road + 1] = back[n] end
+  a.road = roadFrom(a.unit, a.road)
+end
+
+function fromMiddle(a, foe)
+  a.target, a.road, a.step, a.breaking = foe, {}, 1, nil
+  local lane = takeTurn(nextRoad, foe, lanesOf(site[foe]))
+  for n = 2, #lane do a.road[#a.road + 1] = lane[n] end
+end
+
+-- True when the unit got a new goal.
+function battleForMiddle(a)
+  if a.target == "center" then
+    local foe = controls(a.from) and (not a.road or distanceTo(a.unit, CENTER) < MIDDLE_RANGE) and nextFoe(a.from)
+    if foe then fromMiddle(a, foe) end
+    return foe
+  elseif a.from and a.target ~= "king" and out[a.target] then
+    toMiddle(a)
+    return true
+  end
+end
+
+-- Every 5 seconds, for those waiting in the middle. Enemies first, then the fountain.
+function fightForMiddle(a, idle)
+  if #around(a.unit, 700.0) > 0 then
+    if idle then march(a) end
+  elseif fountain and holder ~= a.from then
+    IssueTargetOrder(a.unit, "attack", fountain)
+  elseif idle and distanceTo(a.unit, CENTER) > MIDDLE_RANGE then
+    march(a)
+  end
+end
+
+-- What a unit summoned out there fights for in Free for all, and the road there: the base it is closest to, or the middle.
+function closestGoal(u, id)
+  local goal, away = "center", distanceTo(u, CENTER)
+  for _, other in ipairs(standing()) do
+    for _, lane in ipairs(lanesOf(site[other])) do
+      for n = 2, #lane do
+        local d = distanceTo(u, lane[n])
+        if d < away then goal, away = other, d end
+      end
+    end
+  end
+  if goal == "center" or goal == id then return "center", roadFrom(u, armyRoad(id, "center")) end
+  local road = {}
+  for n = 2, #lanesOf(site[goal])[1] do road[#road + 1] = lanesOf(site[goal])[1][n] end
+  return goal, roadFrom(u, road)
+end
+
 -- Attack along the road to an entrance, and to the closest building once inside.
 function march(a)
   local spot = a.road and a.road[a.step]
   local x, y
   if not spot and a.target == "king" then spot = KING_SPOT end
+  if not spot and a.target == "center" then spot = CENTER end
   if spot then
     x, y = spot[1], spot[2]
   else
@@ -77,8 +133,11 @@ end
 function followRoads()
   if gameOver then return end
   for _, a in ipairs(attackers) do
-    local id = a.target ~= "king" and isAlive(a.unit) and targetFor(a.target)
-    if id and id ~= (a.goal or a.target) then
+    local moved = mode ~= "co-op" and isAlive(a.unit) and battleForMiddle(a)
+    local id = not moved and a.target ~= "king" and a.target ~= "center" and isAlive(a.unit) and targetFor(a.target)
+    if moved then
+      march(a)
+    elseif id and id ~= (a.goal or a.target) then
       moveOn(a, id)
       march(a)
     elseif a.road and isAlive(a.unit) then
@@ -113,7 +172,9 @@ function pushAttackers()
       a.still = dx * dx + dy * dy < 64.0 * 64.0 and a.still + 1 or 0
       a.x, a.y = x, y
       local idle = GetUnitCurrentOrder(a.unit) == 0
-      if idle or a.still >= 3 then
+      if a.target == "center" and not a.road then
+        if idle or a.still >= 1 then fightForMiddle(a, idle) end
+      elseif idle or a.still >= 3 then
         local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and nearestWall(a.unit)
         local building = idle and a.target ~= "king" and not a.road and nearestBuilding(a.goal or a.target, a.unit)
         if wall then

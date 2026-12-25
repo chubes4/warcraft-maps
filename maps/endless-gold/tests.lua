@@ -205,7 +205,7 @@ return {
     assert(#mines == 1 * 2, 'one mine each')
     advance(209); assert(#owned(FOE) == 0, "three and a half minutes to set up")
     train(0, "hfoo"); local before = income[1]
-    advance(2); assert(wave == 1 and #attackers == 2 and attackers[1].from == 0 and attackers[1].target == 1, "only armies march")
+    advance(2); assert(wave == 1 and #attackers == 2 and attackers[1].from == 0 and attackers[1].target == "center", "only armies march, and to the middle first")
     assert(not king and income[1] == before + WAVE_INCOME, "no king, and income grows")
     advance(60 * 12); assert(wave == 13 and #owned(FOE) == 0, "one round a minute, never a creep")
     razeBase(1)
@@ -467,7 +467,7 @@ return {
     train(0, "hfoo"); train(7, "hfoo"); advance(211)
     local aims = {}
     for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > 8 then aims[o] = a.target end end
-    assert(aims[9] == 2 and aims[16] == 0, "armies go to the next player in line")
+    assert(aims[9] == "center" and aims[16] == "center", "armies go to the middle first")
     for id = 2, 7 do razeBase(id) end
     assert(results[0] == "win" and results[7] == "loss", "last one wins")
   end,
@@ -539,12 +539,16 @@ return {
     start(3, "Free for all", { "Human" }, { 2, 5, 8 })
     train(2, "hgry"); advance(211)
     local a = attackers[1]; a.unit.type = "ugar"
-    local id, spot = a.target, a.road[1]
+    local id, spot = nextFoe(2), a.road[1]
     a.unit.x, a.unit.y = spot[1] + 400, spot[2]; a.unit.order = 1; a.step = 1; followRoads(); assert(a.step == 1, "cuts no corners")
     a.unit.x = spot[1] + 200; followRoads(); assert(a.step == 2)
-    a.road = nil; a.unit.x, a.unit.y = home(id); razeBase(id); a.unit.order = 0; followRoads()
-    local lane = a.road; assert(a.goal ~= id and lane and a.step <= 3, "leaves by the road")
-    local ends = false; for _, l in ipairs(site[a.goal].lanes) do ends = ends or l[#l] == lane[#lane] end
+    a.target, a.road = id, nil; a.unit.x, a.unit.y = home(id); razeBase(id); a.unit.order = 0; followRoads()
+    local back = a.road; assert(a.target == "center" and back and #back >= 3, "leaves by the road, back to the middle")
+    for step = a.step, #back do a.unit.x, a.unit.y = back[step][1], back[step][2]; a.unit.order = 1; followRoads() end
+    assert(not a.road and a.target == "center", "waits in the middle")
+    holder, heldSince = 2, racialClock - HOLD_TIME; followRoads()
+    local lane = a.road; assert(a.target == nextFoe(2) and lane, "goes on once its player controls it")
+    local ends = false; for _, l in ipairs(site[a.target].lanes) do ends = ends or l[#l] == lane[#lane] end
     assert(ends, "to the next base's entrance")
     for step = a.step, #lane do a.unit.x, a.unit.y = lane[step][1], lane[step][2]; a.unit.order = 1; followRoads() end
     assert(not a.road, "through the entrance"); a.unit.order = 0; pushAttackers(); assert(not a.road and a.unit.order == 1, "then its buildings")
@@ -557,7 +561,7 @@ return {
     local x, y = home(1)
     local far = CreateUnit(Player(1), "htow", x + 900.0, y + 900.0, 0)
     local worker = CreateUnit(Player(1), "hpea", x, y, 0)
-    a.road = nil; a.unit.x, a.unit.y = x, y
+    a.target, a.road = 1, nil; a.unit.x, a.unit.y = x, y
     for _, u in ipairs(owned(1)) do if STRUCTURES[u.type] and u ~= far then u.life = 0 end end
     for _, other in ipairs(attackers) do if other ~= a then other.unit.x, other.unit.y = 9000.0, 9000.0 end end
     a.unit.order = 0; pushAttackers(); assert(a.unit.sent[1] == "attack" and a.unit.sent[2] == far.x and a.unit.victim ~= far, "fights its way there")
@@ -565,7 +569,7 @@ return {
     local theirs = CreateUnit(Player(10), "hfoo", 0, 0, 0)
     a.unit.sent = nil; kill(far); advance(2)
     assert(out[1] and worker.life == 0 and theirs.life == 0, "nothing of theirs stays")
-    assert(a.goal == 2 and a.road and a.unit.sent[1] == "attack", "on to the next player at once")
+    assert(a.target == "center" and a.road and a.unit.sent[1] == "attack", "back to the middle at once")
     for _, other in ipairs(attackers) do assert(not isAlive(other.unit) or (other.goal or other.target) ~= 1, "nobody goes there") end
   end,
 
@@ -669,9 +673,9 @@ return {
     advance(30); assert(wave == 2 and #owned(9) == 4 and #queued[0] == 0, "marches with round 2")
     for _, a in ipairs(attackers) do
       if a.from then
-        assert(a.from == 0 and a.target == 1 and a.unit.owner.id == 9 and a.unit.order == 1, "attacks the enemy on its own")
+        assert(a.from == 0 and a.target == "center" and a.unit.owner.id == 9 and a.unit.order == 1, "marches on its own")
         local goal = a.road[#a.road]
-        assert(math.abs(goal[1] - BASES[2].halls[1][1]) < 6000 and math.abs(goal[2] - BASES[2].halls[1][2]) < 6000, "ends at the enemy")
+        assert(goal[1] == CENTER[1] and goal[2] == CENTER[2], "ends in the middle")
       end
     end
     assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-8"] == bj_ALLIANCE_UNALLIED)
@@ -784,7 +788,7 @@ return {
     advance(0.1)
     assert(wolf.owner == Player(9) and not followers[wolf], "the army's")
     local a = attackers[#attackers]
-    assert(a.unit == wolf and a.target == 1 and a.from == 0 and a.risen, "marches, on top of the limit")
+    assert(a.unit == wolf and a.target == "center" and a.from == 0 and a.risen, "marches, on top of the limit")
     assert(wolf.sent[1] == "attack" and wolf.sent[2] == road[3][1] and wolf.sent[3] == road[3][2], "onwards, not back")
     assert(not bounty[wolf], "pays no gold")
     local own = summon(9, "uske", wolf); advance(0.1)
@@ -946,6 +950,42 @@ return {
     assert(target.life == 5000 and living.life == 5000 and far.life == 5000 and own.life == 5000, "nobody else, and the game itself hurts the target")
     cast(paladin, "AHhb", own)
     assert(near.life == 5000 - HOLY_LIGHT.damage, "not when it heals")
+  end,
+
+  ["who controls the middle earns more and marches on, counterclockwise"] = function()
+    start(4, "Free for all", { "Human" }); advance(1)
+    local function angle(id) return math.atan(site[id].middle[2] - CENTER[2], site[id].middle[1] - CENTER[1]) end
+    local seen, id = {}, 0
+    for _ = 1, 4 do
+      local foe = nextFoe(id)
+      for other = 0, 3 do if other ~= id then assert((angle(foe) - angle(id)) % (2 * math.pi) <= (angle(other) - angle(id)) % (2 * math.pi), "the closest one counterclockwise") end end
+      assert(not seen[foe], "everyone has one enemy behind and one ahead"); seen[foe] = true; id = foe
+    end
+    train(0, "hfoo"); advance(211)
+    local mine = {}; for _, a in ipairs(attackers) do if a.from == 0 then mine[#mine + 1] = a end end
+    local a, b, foe = mine[1], mine[2], nextFoe(0)
+    local last = a.road[#a.road]; assert(a.target == "center" and last[1] == CENTER[1] and last[2] == CENTER[2], "the road ends in the middle")
+    a.unit.x, a.unit.y = CENTER[1] + 200, CENTER[2]; a.step = #a.road; advance(1.1)
+    assert(a.target == "center" and not a.road, "nobody controls it, so it stays")
+    a.unit.order = 0; a.unit.victim = nil; pushAttackers(); assert(a.unit.victim == fountain, "takes the fountain")
+    local enemy = CreateUnit(Player(10), "hfoo", CENTER[1] + 300, CENTER[2], 0)
+    a.unit.order = 0; a.unit.victim = nil; pushAttackers(); assert(a.unit.victim ~= fountain and a.unit.sent[1] == "attack", "enemies first"); enemy.life = 0
+    local gold, lumber = goldIncome(0), lumberIncome(0)
+    kill(fountain, a.unit); advance(5)
+    assert(holder == 0 and not controls(0) and a.target == "center" and goldIncome(0) == gold, "not yet")
+    advance(8)
+    assert(controls(0) and a.target == foe and a.road, "on to the next base")
+    assert(goldIncome(0) == income[0] * 90 * 120 // 10000 and goldIncome(0) > gold and lumberIncome(0) > lumber, "and more income")
+    assert(goldIncome(1) == income[1] * 90 // 100, "nobody else")
+    assert(b.target == "center", "the one still on its way goes to the middle first")
+    kill(fountain, CreateUnit(Player(10), "hfoo", 0, 0, 0)); advance(1)
+    assert(holder == 1 and goldIncome(0) == income[0] * 90 // 100, "lost again")
+    b.unit.x, b.unit.y = CENTER[1] + 200, CENTER[2]; b.step = #b.road; advance(2)
+    assert(b.target == "center" and a.target == foe, "new ones stop there, and those past it go on")
+    a.unit.x, a.unit.y = home(foe); a.road = nil
+    local risen = CreateUnit(Player(9), "hfoo", a.unit.x, a.unit.y, 0); enlist(risen); assert(attackers[#attackers].target == foe, "a summon fights where it appears")
+    knockOut(foe); advance(1.1)
+    assert(a.target == "center" and a.road, "back to the middle")
   end,
 
   ["who destroys the fountain in the middle holds it"] = function()

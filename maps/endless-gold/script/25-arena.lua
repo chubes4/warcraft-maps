@@ -6,6 +6,25 @@ ARENA_PILLARS = 1920.0 -- from the fountain to the fires around the arena
 -- Who holds it: a player number, FOE for the enemy king, or nil for nobody.
 holder = nil
 fountain = nil
+HOLD_TIME = 10.0 -- seconds to hold it before the army marches on (Free for all)
+MIDDLE_INCOME = 20 -- percent more income for who controls the middle (Free for all)
+MIDDLE_RANGE = 900.0 -- who is this close has arrived
+heldSince, controlTold = 0.0, false
+
+-- Who controls the middle in Free for all: whoever has held the fountain for a moment.
+function controls(id)
+  return id and holder == id and racialClock - heldSince >= HOLD_TIME
+end
+
+-- Every second.
+function tellControl()
+  if gameOver or mode == "co-op" or controlTold or not controls(holder) then return end
+  showIncome()
+  local foe = nextFoe(holder)
+  if not foe then return end
+  controlTold = true
+  say(GetPlayerName(Player(holder)) .. " controls the middle, earns " .. MIDDLE_INCOME .. "% more income and marches on " .. GetPlayerName(Player(foe)) .. "!")
+end
 
 -- owner: as holder. The fountain never belongs to the player itself but to
 -- the army's slot, or it would count as a building that keeps the player in the game.
@@ -13,6 +32,7 @@ function placeFountain(owner)
   local slot = not owner and PLAYER_NEUTRAL_AGGRESSIVE or owner == FOE and FOE or FOE + 1 + owner
   local look = owner or PLAYER_NEUTRAL_AGGRESSIVE
   fountain, holder = CreateUnit(Player(slot), FourCC("n0FR"), CENTER[1], CENTER[2], 270.0), owner
+  heldSince, controlTold = racialClock, false
   SetUnitColor(fountain, GetPlayerColor(Player(look)))
   strengthen(fountain, waveHealth(math.max(1, wave)), 1.0) -- armies grow, so it does too
   for _, pillar in ipairs(pillars) do BlzSetSpecialEffectColorByPlayer(pillar, Player(look)) end
@@ -33,6 +53,7 @@ function takeFountain(killer)
     if owner and owner ~= FOE and out[owner] then owner = nil end
     DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", CENTER[1], CENTER[2]))
     placeFountain(owner)
+    showIncome()
     if owner then
       say((owner == FOE and "The enemy king" or GetPlayerName(Player(owner))) .. " holds the fountain in the middle!")
       for _, id in ipairs(playing()) do PingMinimapForPlayer(Player(id), CENTER[1], CENTER[2], 3.0) end
@@ -70,4 +91,5 @@ function startArena()
   end
   placeFountain(nil)
   every(1.0, healArena, 0.8)
+  every(1.0, tellControl, 0.9)
 end

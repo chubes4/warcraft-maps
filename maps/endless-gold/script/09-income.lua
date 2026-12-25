@@ -13,8 +13,10 @@ function floatText(p, x, y, text)
 end
 
 -- What a player's income pays in gold and in lumber, rounded down.
-function goldIncome(id) return income[id] * GOLD_INCOME // 100 end
-function lumberIncome(id) return income[id] * LUMBER_INCOME // 100 end
+-- In Free for all, whoever controls the middle gets more (Chubes).
+function middleShare(id) return mode ~= "co-op" and controls(id) and 100 + MIDDLE_INCOME or 100 end
+function goldIncome(id) return income[id] * GOLD_INCOME * middleShare(id) // 10000 end
+function lumberIncome(id) return income[id] * LUMBER_INCOME * middleShare(id) // 10000 end
 
 -- Everyone sees their own income in the title of the round timer.
 function showIncome()
