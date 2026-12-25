@@ -278,7 +278,7 @@ return {
         return true
       end
       local lowest = math.huge -- gold in the last five minutes
-      for minute = 1, 25 do
+      for minute = 1, 28 do
         for _ = 1, 6 do
           advance(10)
           SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 150)
@@ -290,7 +290,7 @@ return {
         for _, a in ipairs(attackers) do marching[#marching + 1] = a.unit end
         for i, u in ipairs(marching) do if i % 9 == 0 and isAlive(u) then kill(u) end end -- the war goes on
         if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' food ' .. state(1, PLAYER_STATE_RESOURCE_FOOD_USED) .. '/' .. state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
-        if minute > 20 then lowest = math.min(lowest, purse(1)) end
+        if minute > 23 then lowest = math.min(lowest, purse(1)) end
         if minute == 4 then assert(made.units >= 2 and wave > 0, "an army for the first rounds: " .. made.units) end
       end
       local who, count = RACES[n].name, {}
@@ -300,6 +300,9 @@ return {
       for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
       assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
       for _, id in ipairs({ "R0TD", "R0TH", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
+      local single = 0
+      for _, r in ipairs(plan.research) do if r.kind == "units" and made.types[r.id] then single = single + 1 end end
+      assert(single >= 4, who .. " researches for single units: " .. single)
       local kinds, elite = 0, false
       for _, a in ipairs(plan.army) do for _, type in ipairs(a.units) do
         if made.types[type] then kinds = kinds + 1; elite = elite or COMPUTER_TIERS[type] == 3 end
@@ -311,6 +314,28 @@ return {
     end
     IssueImmediateOrderById, GetRandomInt = order, dice
     SEATED = {}
+  end,
+
+  ["research for a unit reaches its army, and those marching switch the new spell on"] = function()
+    start(1, "Co-op against waves", { "Draenei" })
+    train(0, "nD04")
+    local function marching() for _, a in ipairs(attackers) do if a.unit.type == "nD04" and isAlive(a.unit) then return true end end end
+    for _ = 1, 400 do if marching() then break end advance(1) end
+    assert(marching(), "a Disciple marches")
+    local army, ordered, order = Player(FOE + 1), {}, IssueImmediateOrder
+    IssueImmediateOrder = function(u, o) ordered[u.type .. o] = true return order(u, o) end
+    research(0, "R2D5", 1); advance(0.5)
+    IssueImmediateOrder = order
+    assert(GetPlayerTechCount(army, "R2D5", true) == 1, "the army knows it")
+    assert(ordered["nD04innerfireon"], "switched on")
+    techCount["0R2D9"] = 1; advance(1.5) -- one the game did not report
+    assert(GetPlayerTechCount(army, "R2D9", true) == 1, "caught later")
+    local seen = {}
+    for _, s in ipairs(SPELLS) do assert(not seen[s.id], s.id .. " twice"); seen[s.id] = s end
+    assert(seen.A3D5.order == "rejuvination" and seen.A3D5.at == "hurt" and seen.A3M5.order == "cripple" and seen.A3D6.order == "lightningshield")
+    local known = {}
+    for _, s in ipairs(UNIT_SPELLS) do known[s.like] = true end
+    for _, like in ipairs({ "Arej", "Acri", "Alsh" }) do assert(known[like] and seen[like], like) end
   end,
 
   ["armies fight each other only in Free for all, and creeps in co-op"] = function()

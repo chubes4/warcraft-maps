@@ -12,10 +12,10 @@ THINK_EVERY = 3.0
 BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
 BOT_MINERS = 6 -- of those, on gold
 BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
-BOT_UPGRADES = 150 -- gold a round for upgrades, before new buildings, the third hero and titans
+BOT_UPGRADES = 175 -- gold a round for upgrades, before new buildings, the third hero and titans
 
 function newComputer()
-  return { clock = 0.0, debt = 0, pot = 0, had = 0, spent = { army = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+  return { clock = 0.0, debt = 0, pot = 0, had = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -125,7 +125,7 @@ function nextGoal(id, own, tier)
     local u = has(plan.halls[n - 1])
     if tier < n and u then offer("tier", COMPUTER_PRICES[plan.halls[n]][1], COMPUTER_PRICES[plan.halls[n]][2], order(u, plan.halls[n])) end
   end
-  -- Research for the army, better towers, research for towers and buildings, and gathering, whichever it has spent the least
+  -- Research for the army, for single units, better towers, research for towers and buildings, and gathering, whichever it has spent the least
   -- on so far (Chubes: it bought no upgrades for its base). Of those the cheapest one.
   local function upgrade()
     local best = {}
@@ -136,14 +136,15 @@ function nextGoal(id, own, tier)
     for _, r in ipairs(plan.research) do
       local at, cost, level = has(r.at), COMPUTER_TECHS[r.id], GetPlayerTechCount(p, FourCC(r.id), true)
       if r.at == plan.halls[1] then at = has(plan.halls[tier]) end
-      if at and level < cost[5] then weigh(r.kind, r.id, cost[1] + cost[2] * level, cost[3] + cost[4] * level, at, r.id) end
+      local halls = COMPUTER_TECH_TIERS[r.id]
+      if at and level < cost[5] and tier >= (halls and halls[level + 1] or 1) then weigh(r.kind, r.id, cost[1] + cost[2] * level, cost[3] + cost[4] * level, at, r.id) end
     end
     for n = 1, math.min(tier, #plan.towers) - 1 do
       local u, next = has(plan.towers[n]), plan.towers[n + 1]
       if u then weigh("towers", next, COMPUTER_PRICES[next][1], COMPUTER_PRICES[next][2], u, next) end
     end
     local kind
-    for _, k in ipairs({ "army", "towers", "base", "gather" }) do
+    for _, k in ipairs({ "army", "units", "towers", "base", "gather" }) do
       if best[k] and (not kind or b.spent[k] < b.spent[kind]) then kind = k end
     end
     if kind and not goal then
@@ -169,7 +170,7 @@ function nextGoal(id, own, tier)
       end
     end
     -- Some upgrades every round, before it saves for the expensive things.
-    if b.spent.army + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * wave then upgrade() end
+    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * wave then upgrade() end
     for i = 2, #plan.army - 1 do building(plan.army[i].id) end
     tower(2)
     if wave >= 5 then hall(3) end

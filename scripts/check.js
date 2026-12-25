@@ -176,6 +176,29 @@ if (fs.existsSync(objectsFile)) {
       assert.equal(new Set(spots).size, sold.length, `${forge} has two upgrades on one button: ${spots}`)
     }
     for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
+    // Every race has as much research for single units as the races of the normal game (Chubes), all of it on its own button and
+    // key, for units trained there, with a picture that exists. A spell that is not tied to its research would work without it.
+    const depth = require('../maps/endless-gold/unit-research')
+    const stockLists = require('../maps/endless-gold/stock-upgrades.json'), pictureNames = new Set(Object.values(require('../maps/endless-gold/stock-icons.json')).flatMap((t) => Object.values(t).map((v) => String(v[1]).toLowerCase())))
+    const soldAt = (at) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(at + ':')), own = (k ? t.custom[k] : t.original[at] || []).filter((m) => m.id === 'ures').pop(); return (own ? own.value : stockLists[at].researches).split(',').filter(Boolean) }
+    const counts = {}
+    for (const e of require('../maps/endless-gold/elites').ELITES) { const code = /^o[A-Z]/.test(e.at) ? e.at[1] : e.at[0].toUpperCase(); counts[code] = (counts[code] || 0) + soldAt(e.at).length }
+    const least = Math.min(...['H', 'O', 'E', 'U'].map((c) => counts[c]))
+    console.log('unit research: ' + Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(', '))
+    for (const [code, n] of Object.entries(counts)) assert(n >= least, `${code} has ${n} upgrades for single units, the normal races at least ${least}`)
+    for (const r of depth.all()) {
+      const mods = upgradeOf(r.id), sold = soldAt(r.at), place = (id) => { const m = upgradeOf(id) || [], at = (f) => m.find((x) => x.id === f)?.value; return at('gbpx') === undefined ? depth.STOCK[id].place : `${at('gbpx')},${at('gbpy')}` }
+      assert.equal(new Set(sold.map(place)).size, sold.length, `${r.at} has two upgrades on one button`)
+      for (const id of r.for) {
+        assert(listOf(r.at, 'utra').includes(id) && listOf(id, 'upgr').includes(r.id), `${r.name} and ${id}`)
+        for (const s of r.teaches) assert(listOf(id, 'uabi').includes(s.id), `${id} does not learn ${s.name}`)
+      }
+      for (const s of r.teaches) { const own = objects.abilities.custom[`${s.id}:${s.spell}`], at = (f) => own.find((m) => m.id === f).value; assert.deepEqual([at('areq'), at('arqa'), at('achd')], [r.id, String(s.level), 1], s.name) }
+      for (const icon of [r.icon, ...r.teaches.map((s) => s.icon)]) assert(pictureNames.has(`btn${icon}`.toLowerCase()), `no picture ${icon}`)
+      for (const m of mods.filter((x) => x.id === 'gub1')) assert(m.value.length > 20, r.name)
+    }
+    // The nets of Huntsmen and the disease of Plaguebearers worked without their research.
+    for (const [id, spell] of [['nM03', 'Aens'], ['nM06', 'Aap1']]) assert(listOf(id, 'uabi').includes(spell), id)
     // Towers use every tower research, and summoned units the weapon and armor research of every race.
     for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
     // A copy keeps the class of its original, and the game shows an upgrade of class melee or ranged in a unit's attack box

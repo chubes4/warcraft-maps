@@ -132,7 +132,11 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Heroes: Fel Warlord, Blood Warlock, Wolf Rider. Spells are in `maps/endless-gold/HEROES.md`.
-- Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
+- Spiked Barricades and most upgrades that unlock unit abilities are still the Orc ones. Four are their own: Fel Strength, Blood Regeneration, Long Spears and Scarred Hide (proposed).
+### Research for single units
+- Every custom race has as many upgrades as the normal races (Chubes): 13 or 14 for single units, sold in the building that trains the unit. The normal races have 12 to 14. They add health, range or speed, or unlock a spell such as a critical strike, poison or dodging. Casters have training in two levels, each with more mana and health and a new spell. (upgrades, values and prices proposed) All are in `maps/endless-gold/unit-research.js`.
+- They work for the army at once, also for units already on the road. Computer players buy them.
+- Murloc Huntsmen need Ensnare and Plaguebearers need Disease Cloud researched first, as in the normal game (proposed).
 ### Naga, Murloc, Draenei, Pandaren
 - All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, and the game's own models. (numbers proposed)
 - Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.

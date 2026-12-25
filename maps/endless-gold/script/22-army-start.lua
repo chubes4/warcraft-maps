@@ -17,12 +17,20 @@ function freeFood(u)
   meals[u] = nil
 end
 
+-- A spell learned just now is switched on for the units already marching.
+function switchOn(id)
+  for _, a in ipairs(attackers) do
+    if isAlive(a.unit) and GetOwningPlayer(a.unit) == Player(FOE + 1 + id) then autocast(a.unit) end
+  end
+end
+
 -- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
 -- Research reaches the army when it finishes (shareResearch). This catches any the game did not report, every second.
 function checkResearch(id)
   local pair, missed = SCORE_RESEARCH[RACES[race[id]].name], false
   local techs = { pair[1], pair[2], "R0US" }
   for _, u in ipairs(RACIAL) do techs[#techs + 1] = u.id end
+  for _, tech in ipairs(UNIT_RESEARCH[pair[1]:match("^R0(%u)W$")] or {}) do techs[#techs + 1] = tech end
   for _, name in ipairs(techs) do
     local tech, army = FourCC(name), Player(FOE + 1 + id)
     local level = GetPlayerTechCount(Player(id), tech, true)
@@ -31,7 +39,7 @@ function checkResearch(id)
       missed = true
     end
   end
-  if missed then updatePowers(id) end
+  if missed then updatePowers(id); switchOn(id) end
 end
 
 function shareResearch(id)
@@ -39,6 +47,7 @@ function shareResearch(id)
   after(0.1, function()
     SetPlayerTechResearched(Player(FOE + 1 + id), tech, GetPlayerTechCount(Player(id), tech, true))
     updatePowers(id)
+    switchOn(id)
   end)
 end
 
@@ -51,6 +60,7 @@ function startArmies()
     for _, sale in ipairs(TITAN_SALES[titan]) do titanSold[FourCC(sale)] = titan end
   end
   for _, spell in ipairs(TITAN_SPELLS) do SPELLS[#SPELLS + 1] = spell end
+  learnUnitSpells()
   for _, id in ipairs(playing()) do
     local trained, researched = CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)

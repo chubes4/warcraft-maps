@@ -35,3 +35,20 @@ for f in glob.glob(ref + '/ap/gamedata/2_0/enus-strings/units/*unitstrings.txt')
         tip = re.search(r'(?m)^Ubertip=(.*)', m[2])
         if tip and m[1] in ids: tips[m[1]] = tip[1].strip().strip('"')
 json.dump(tips, open(f'maps/{name}/stock-tips.json', 'w'), indent=1)
+# What those buildings research: price, levels, place, key and the town hall tier of each level, for the computer players and unit-research.js.
+text = open(ref + '/w3x2lni/template/Custom/upgrade.ini', encoding='utf-8-sig', errors='replace').read()
+upgrades = dict(re.findall(r'(?ms)^\[(\w{4})\]\n(.*?)(?=^\[\w{4}\]\n|\Z)', text))
+HALLS = {'hkee': 2, 'hcas': 3, 'ostr': 2, 'ofrt': 3, 'etoa': 2, 'etoe': 3, 'unp1': 2, 'unp2': 3}
+def number(body, field):
+    found = re.search(rf'(?m)^{field} = (\d+)', body)
+    return int(found[1]) if found else 0
+def values(body, field):
+    found = re.search(rf'(?m)^{field} = (?:"(.*)"|(\{{[^}}]*\}}))', body)
+    return [] if not found else [found[1]] if found[1] is not None else re.findall(r'"([^"]*)"', found[2])
+research = {}
+for i in sorted({u for i in ids for u in words(i, 'Researches').split(',') if u} | {'Rnen', 'Rnsw', 'Rnsi'}):
+    body, needs = upgrades[i], values(upgrades[i], 'Requires')
+    research[i] = {'price': [number(body, f) for f in ('goldbase', 'goldmod', 'lumberbase', 'lumbermod', 'maxlevel')],
+        'place': f"{number(body, 'Buttonpos_1')},{number(body, 'Buttonpos_2')}", 'key': (values(body, 'Hotkey') or [''])[0],
+        'tiers': [max([1] + [HALLS.get(n, 1) for n in (needs[k] if k < len(needs) else '').split(',')]) for k in range(number(body, 'maxlevel'))]}
+json.dump(research, open(f'maps/{name}/stock-research.json', 'w'), indent=1)

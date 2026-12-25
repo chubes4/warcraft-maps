@@ -13,7 +13,7 @@ const ARMY_SPEED = 'R0US' // Unit Agility
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
-const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends'), racial = require('./racial')
+const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends'), racial = require('./racial'), unitResearch = require('./unit-research')
 const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
   int('ugol', 50), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 242), int('uhpm', 240),
@@ -471,6 +471,7 @@ for (const e of elites.ELITES) {
 // Demolishers have the Grunt's button place in the game's data. Theirs is set, so that they cannot push another button away.
 ;(units.original.ocat ||= []).push(...button(2, 0))
 units.custom[Object.keys(units.custom).find((key) => key.startsWith('oB03:'))].push(...button(2, 0))
+unitResearch.build({ str, int, unreal, art, units, abilities, upgrades })
 
 // Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
 const modelFile = (model) => model.split('\\').pop().replace(/\.md[lx]$/i, '').toLowerCase() + '.mdx'
@@ -1068,4 +1069,4 @@ require('./icons').apply({ units, abilities, upgrades, items, str })
 
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS])
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

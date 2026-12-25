@@ -34,6 +34,19 @@ CAST_TURNS = 10 -- the units take turns in this many groups. All of them in one 
 CAST_SEEN = 16 -- a caster looks at no more foes, and no more friends, than this
 castTurn = 0
 
+-- Spells that a unit learns by research (unit-research.js) are copies, and are cast like the one they were copied from.
+function learnUnitSpells()
+  for _, new in ipairs(UNIT_SPELLS) do
+    for i = 1, #SPELLS do
+      local old = SPELLS[i]
+      if old.id == new.like then
+        SPELLS[#SPELLS + 1] = { id = new.id, order = old.order, at = old.at, wait = old.wait, near = old.near, nonhero = old.nonhero }
+        break
+      end
+    end
+  end
+end
+
 function autocast(u)
   for _, order in ipairs(AUTOCASTS) do IssueImmediateOrder(u, order) end
 end
