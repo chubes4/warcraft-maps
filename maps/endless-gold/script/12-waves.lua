@@ -76,6 +76,23 @@ function findBuilding(id)
   return found
 end
 
+-- The same, but the closest one to a unit.
+function nearestBuilding(id, u)
+  local g, best, away = CreateGroup(), nil, 0.0
+  GroupEnumUnitsOfPlayer(g, Player(id), nil)
+  local b = FirstOfGroup(g)
+  while b do
+    if IsUnitType(b, UNIT_TYPE_STRUCTURE) and isAlive(b) and not isWall[GetUnitTypeId(b)] then
+      local d = distanceTo(u, { GetUnitX(b), GetUnitY(b) })
+      if not best or d < away then best, away = b, d end
+    end
+    GroupRemoveUnit(g, b)
+    b = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return best
+end
+
 -- Spreads a group out around a spot, six to a row.
 function spread(spot, n)
   return spot[1] + ((n - 1) % 6 - 2.5) * 112.0, spot[2] + (2.5 - math.floor((n - 1) / 6) % 6) * 112.0

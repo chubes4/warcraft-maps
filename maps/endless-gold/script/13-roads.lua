@@ -33,20 +33,26 @@ function addAttacker(u, target, road, from)
   march(a)
 end
 
--- Attack along the road to an entrance, and to the player's hall once inside.
+-- Attack along the road to an entrance, and to the closest building once inside.
 function march(a)
   local spot = a.road and a.road[a.step]
   local x, y
   if not spot and a.target == "king" then spot = KING_SPOT end
-  if spot then x, y = spot[1], spot[2] else x, y = home(a.goal or a.target) end
+  if spot then
+    x, y = spot[1], spot[2]
+  else
+    local id = a.goal or a.target
+    local building = nearestBuilding(id, a.unit)
+    if building then x, y = GetUnitX(building), GetUnitY(building) else x, y = home(id) end
+  end
   if not IssuePointOrder(a.unit, "attack", x, y) then IssuePointOrder(a.unit, "move", x, y) end -- some summons cannot attack
 end
 
--- Flyers keep to the roads as well (Chubes). When a base has fallen, they leave it by its road to the middle of the
--- map and take the next player's road from there. The game finds such a way for ground units by itself.
-function flyOn(a, id)
+-- When a base has fallen, everyone on the way there or inside turns to the next player at once (Chubes): by its road to the
+-- middle of the map, and from there by the next player's road. Flyers keep to the roads as well (Chubes).
+function moveOn(a, id)
   local old = site[a.goal or a.target]
-  a.goal, a.road, a.step = id, nil, 1
+  a.goal, a.road, a.step, a.breaking = id, nil, 1, nil
   if old == site[id] then return end
   local back, lane = lanesOf(old)[1], takeTurn(nextRoad, id, lanesOf(site[id]))
   a.road = {}
@@ -67,7 +73,11 @@ end
 function followRoads()
   if gameOver then return end
   for _, a in ipairs(attackers) do
-    if a.road and isAlive(a.unit) then
+    local id = a.target ~= "king" and isAlive(a.unit) and targetFor(a.target)
+    if id and id ~= (a.goal or a.target) then
+      moveOn(a, id)
+      march(a)
+    elseif a.road and isAlive(a.unit) then
       local last = #a.road
       local away = distanceTo(a.unit, a.road[a.step])
       local close = GetUnitCurrentOrder(a.unit) == 0 and 900.0 or a.step == last and 300.0 or 450.0 -- a crowd can stop short
@@ -101,17 +111,17 @@ function pushAttackers()
       local idle = GetUnitCurrentOrder(a.unit) == 0
       if idle or a.still >= 3 then
         local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and nearestWall(a.unit)
-        local id = a.target ~= "king" and targetFor(a.target)
-        if id and id ~= (a.goal or a.target) and IsUnitType(a.unit, UNIT_TYPE_FLYING) then
-          flyOn(a, id)
-        elseif id and id ~= a.target and not a.goal then
-          a.road = nil -- that base has fallen
-        end
-        local building = idle and id and not a.road and findBuilding(id)
+        local building = idle and a.target ~= "king" and not a.road and nearestBuilding(a.goal or a.target, a.unit)
         if wall then
           IssueTargetOrder(a.unit, "attack", wall)
         elseif building then
-          IssuePointOrder(a.unit, "attack", GetUnitX(building), GetUnitY(building))
+          -- Straight at it, so that no building in a corner is left (Chubes). With enemies near it first fights
+          -- those on the way, but only once, or one it cannot hit would keep it walking up and down.
+          local fight = a.prey ~= building and #around(a.unit, 700.0) > 0
+          a.prey = building
+          if fight or not IssueTargetOrder(a.unit, "attack", building) then
+            IssuePointOrder(a.unit, "attack", GetUnitX(building), GetUnitY(building))
+          end
         elseif idle and a.road then
           a.breaking = nil
           march(a)

@@ -70,6 +70,7 @@ function impl.BlzSetUnitBaseDamage(u, v, i) assert(math.type(v) == "integer", "d
 function impl.BlzGetUnitDiceSides(u, i) return i == 0 and 3 or 0 end
 function impl.GetUnitTypeId(u) return u.type end
 function impl.SetUnitOwner(u, p) u.owner = p end
+function impl.KillUnit(u) kill(u) end
 function impl.SetUnitPosition(u, x, y) u.x, u.y = x, y end
 function impl.TriggerRegisterPlayerUnitEvent(t, p, e) trainers[p.id .. e] = t end
 function impl.GetResearched() return researched end

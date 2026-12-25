@@ -90,6 +90,7 @@ end
 function knockOut(id)
   if not started or gameOver or out[id] then return end
   out[id] = true
+  if mode == "versus" then clearPlayer(id) end
   local left, person = standing(), false
   for _, other in ipairs(left) do person = person or not bots[other] end
   if not person then -- computer players do not play on by themselves
@@ -98,6 +99,23 @@ function knockOut(id)
     finish({ [left[1]] = true })
   else
     say(GetPlayerName(Player(id)) .. " has fallen!")
+  end
+end
+
+-- In Free for all nothing stays behind of a player who is out (Chubes): walls, gates, workers, heroes and army go too.
+function clearPlayer(id)
+  queued[id], powers[id] = {}, nil
+  for _, owner in ipairs({ id, FOE + 1 + id }) do
+    local g, all = CreateGroup(), {}
+    GroupEnumUnitsOfPlayer(g, Player(owner), nil)
+    local u = FirstOfGroup(g)
+    while u do
+      if isAlive(u) then all[#all + 1] = u end
+      GroupRemoveUnit(g, u)
+      u = FirstOfGroup(g)
+    end
+    DestroyGroup(g)
+    for _, dead in ipairs(all) do KillUnit(dead) end
   end
 end
 
