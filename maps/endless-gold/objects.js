@@ -570,22 +570,27 @@ const COMMON = [
 ].map((g, i) => gear(`I0G${i + 1}`, g)).concat('rlif') // and a Ring of Regeneration (Matt)
 // More than the game allows, so every hero moves at its limit (Matt). That limit is MaxUnitSpeed, 400 by default.
 gear(BOOTS, ['Boots of Speed', 'V', 'BTNBootsOfSpeed', 1000, [3, 2], 'The hero moves at the highest speed in the game.', [['AIms', [['int', 'Imvb', 1, 522]]]]])
-// One orb per race: 40 damage and an effect of its own.
-const fire = (type, field, more = []) => [[type, field, 1, 40], ...more]
-const ORBS = {
+// One orb per race with an effect of its own: 40 damage at shop level 2, and 80 with a stronger effect at level 3.
+const orbs = (best) => {
+const hit = best ? 80 : 40
+const fire = (type, field, more = []) => [[type, field, 1, hit], ...more]
+return {
   H: ['Orb of Fire', 'BTNOrbOfFire', 'Attacks also burn enemies next to the target.', [['AIfb', fire('unreal', 'Idam')]]],
   O: ['Orb of Lightning', 'BTNOrbOfLightning', 'Attacks have a chance to purge the target, which slows it and removes magic.', [['AIll', fire('unreal', 'Idam')]]],
   E: ['Orb of Venom', 'BTNOrbOfVenom', 'Attacks poison the target for 8 seconds.', [['AIpb', fire('int', 'Idic')], ['Apo2', []]]],
-  U: ['Orb of Corruption', 'BTNOrbOfCorruption', 'Attacks lower the armor of the target by 15.', [['AIcb', fire('int', 'Idic', [['int', 'Iarp', 2, 15]])]]],
-  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for 40% of their damage.', [damage(40), ['AIva', [['unreal', 'Ivam', 1, 0.4]]]]],
+  U: ['Orb of Corruption', 'BTNOrbOfCorruption', 'Attacks lower the armor of the target by ' + (best ? 30 : 15) + '.', [['AIcb', fire('int', 'Idic', [['int', 'Iarp', 2, best ? 30 : 15]])]]],
+  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for ' + (best ? 60 : 40) + '% of their damage.', [damage(hit), ['AIva', [['unreal', 'Ivam', 1, best ? 0.6 : 0.4]]]]],
   N: ['Orb of Frost', 'BTNOrbOfFrost', 'Attacks chill the target, which slows its movement and attacks.', [['AIob', fire('unreal', 'Idam')]]],
   M: ['Orb of the Tides', 'BTNOrbofSlowness', 'Attacks have a chance to slow the target.', [['AIsb', fire('unreal', 'Idam')]]],
-  D: ['Orb of Crystal', 'BTNOrbOfDeathOff', 'Attacks have a 15% chance to stun the target for 1 second and deal 100 more damage.',
-    [damage(40), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
-  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 20% chance to deal triple damage.', [damage(40), ['AIcs', [['unreal', 'Ocr1', 1, 20], ['unreal', 'Ocr2', 2, 3]]]]],
+  D: ['Orb of Crystal', 'BTNOrbOfDeathOff', 'Attacks have a 15% chance to stun the target for 1 second and deal ' + (best ? 200 : 100) + ' more damage.',
+    [damage(hit), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, best ? 200 : 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
+  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 20% chance to deal ' + (best ? 'four times the' : 'triple') + ' damage.', [damage(hit), ['AIcs', [['unreal', 'Ocr1', 1, 20], ['unreal', 'Ocr2', 2, best ? 4 : 3]]]]],
 }
-const orbId = (code) => `I0O${code}`
-for (const [code, [name, icon, effect, gives]] of Object.entries(ORBS)) gear(orbId(code), [name, 'O', icon, 600, [3, 1], `+40 attack damage. ${effect}`, gives])
+}
+const orbId = (code, level) => `I0${level === 3 ? 'Q' : 'O'}${code}`
+for (const level of [2, 3]) for (const [code, [name, icon, effect, gives]] of Object.entries(orbs(level === 3))) {
+  gear(orbId(code, level), [level === 3 ? `${name} 2` : name, 'O', icon, level === 3 ? 1200 : 600, [3, 1], `+${level === 3 ? 80 : 40} attack damage. ${effect}`, gives])
+}
 const shopId = (code, level) => `hV${code}${level}`
 const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
 for (const [id, [x, y]] of Object.entries({ ...POTIONS, ...EXTRAS })) place(id, x, y)
@@ -636,17 +641,40 @@ units.custom['n0TV:ngme'] = [
 ]
 // Their own hotkeys are taken by other items here.
 for (const [id, name, key] of [['rwiz', 'Sobi Mask', 'Q'], ['rlif', 'Ring of Regeneration', 'L']]) items.original[id].push(str('uhot', key), str('utip', `Buy ${name} [|cffffcc00${key}|r]`))
+// These grow with the shop as well (Matt), at the same price: copies of the item and its ability for each higher level.
+// Copies start from the game's own item, so they get our changes to it again.
+const amount = (type, field) => (value) => [data(type, field, value, 1, 1)]
+const GROWING = {
+  hslv: ['hs', 'Healing Salve', 'H', 'AIrl', { 2: 5000, 3: 10000 }, amount('unreal', 'irl1'), (n) => `Heals a friend for ${n} health over 45 seconds. An attack on the target ends it.`],
+  sreg: ['sr', 'Scroll of Regeneration', 'R', 'AIsl', { 2: 3000, 3: 6000 }, amount('unreal', 'irl1'), (n) => `Heals friends around the hero for ${n} health over 45 seconds. An attack on a target ends it for that one.`],
+  shea: ['sh', 'Scroll of Healing', 'H', 'AIha', { 3: 4000 }, amount('int', 'Ihpg'), (n) => `Heals friends around the hero for ${n} health at once.`],
+  shas: ['ss', 'Scroll of Speed', 'S', 'AIsa', { 2: 20 }, (n) => [unreal('adur', n, 1), unreal('ahdu', n, 1)], (n) => `The hero and nearby friends move at top speed for ${n} seconds.`],
+  phea: ['ph', 'Potion of Healing', 'P', 'AIh1', { 3: 3000 }, amount('int', 'Ihpg'), (n) => `Heals the hero for ${n} health.`],
+  pman: ['pm', 'Potion of Mana', 'M', 'AIm1', { 3: 2000 }, amount('int', 'Impg'), (n) => `Gives the hero ${n} mana.`],
+  rnec: ['rn', 'Rod of Necromancy', 'R', 'AIrd', { 2: 4, 3: 6 }, amount('int', 'Rai1'), (n) => `Raises ${n} skeleton warriors from a corpse.`],
+  rwiz: ['rw', 'Sobi Mask', 'Q', 'AIrm', { 2: 4 }, amount('unreal', 'Imrp'), (n) => `The hero gets mana back ${n * 100}% faster.`],
+}
+const grown = (id, level) => (GROWING[id]?.[4][level] ? `I${level}${GROWING[id][0]}` : id)
+for (const [id, [code, name, key, spell, values, change, tip]] of Object.entries(GROWING)) for (const [level, value] of Object.entries(values)) {
+  const copy = `A${level}${code}`
+  if (Object.keys(abilities.custom).some((k) => k.startsWith(copy + ':'))) throw new Error(copy + ' is taken')
+  abilities.custom[`${copy}:${spell}`] = change(value)
+  const changed = ['iabi', 'unam', 'utip', 'uhot', 'utub', 'ides', 'isst', 'isto', 'istr']
+  items.custom[`${grown(id, level)}:${id}`] = [...items.original[id].filter((m) => !changed.includes(m.id)),
+    ...label('Buy', `${name} ${level}`, key, tip(value)), str('ides', tip(value)), str('iabi', copy), int('isst', 0), int('isto', 3), int('istr', 30)]
+}
+const itemMods = (id) => items.original[id] || items.custom[Object.keys(items.custom).find((k) => k.startsWith(id + ':'))]
 for (const [id, code, name, ...extrasByLevel] of SHOPS) {
   const own = Object.keys(units.custom).find((key) => key.split(':')[0] === id)
   const base = own ? own.split(':')[1] : id
   const shop = own ? units.custom[own] : (units.original[id] ||= [])
   const scale = shop.filter((m) => m.id === 'usca').pop()?.value ?? 1
   const looks = [...shop]
-  const stock = extrasByLevel.map((extras, i) => [...extras, WEAPONS[i], ARMORS[i], ...(i ? [...Object.keys(POTIONS), orbId(code)] : COMMON), ...(i === 2 ? FINEST : [])])
+  const stock = extrasByLevel.map((extras, i) => [...extras, WEAPONS[i], ARMORS[i], ...(i ? [...Object.keys(POTIONS), orbId(code, i + 1)] : COMMON), ...(i === 2 ? FINEST : [])].map((item) => grown(item, i + 1)))
   // Levels 1 and 2 keep one button for the upgrade.
   stock.forEach((sold, i) => {
     const spots = sold.map((item) => {
-      const mods = items.original[item] || items.custom[`${item}:ckng`]
+      const mods = itemMods(item)
       return ['ubpx', 'ubpy'].map((field) => mods.find((m) => m.id === field).value).join()
     })
     if (i < 2) spots.push('2,2')
@@ -655,7 +683,7 @@ for (const [id, code, name, ...extrasByLevel] of SHOPS) {
   const level = (n) => [str('umki', stock[n - 1].join(',')), str('uupt', n < 3 ? shopId(code, n + 1) : '')]
   shop.push(...level(1), str('udep', [2, 3].map((n) => shopId(code, n)).join(',')))
   for (const n of [2, 3]) units.custom[`${shopId(code, n)}:${base}`] = [
-    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Better weapon and armor items, potions and an orb. Needs a tier 2 town hall.' : 'The best weapon and armor items, a crown and three attribute items. Needs a tier 3 town hall.'),
+    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Stronger items, potions and an orb. Needs a tier 2 town hall.' : 'The strongest items, a better orb, a crown and three attribute items. Needs a tier 3 town hall.'),
     ...button(2, 2), str('ureq', `TWN${n}`), real('usca', Math.round(scale * (1 + 0.08 * (n - 1)) * 100) / 100), ...level(n), str('udep', n === 2 ? shopId(code, 3) : ''),
     int('ugol', n === 2 ? 230 : 480), int('ulum', n === 2 ? 80 : 230),
   ]
