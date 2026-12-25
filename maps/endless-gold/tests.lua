@@ -641,6 +641,31 @@ return {
     kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 44, "none for towers")
   end,
 
+  ["a random hero is one of the race's, or rarely a rock legend, with boots"] = function()
+    start(2, "Co-op against waves", { "Naga", "Human" })
+    assert(#RACE_HEROES == #RACES and #PALACE_HEROES == 11, "every race has a pool")
+    local random, add, items = impl.GetRandomInt, impl.UnitAddItemById, {}
+    impl.UnitAddItemById = function(u, item) items[u] = item end
+    local roll, pick
+    impl.GetRandomInt = function(a, b) if b == 1000 then return roll end return pick == "last" and b or a end
+    local function draw(id)
+      train(id, RANDOM_HERO)
+      assert(count(id, RANDOM_HERO) == 0, "the stand-in is gone")
+      local u = watched[#watched]
+      assert(items[u] == BOOTS and u.owner == Player(id), "has boots")
+      return u.type
+    end
+    HEROES.Hamg, HEROES.Hblm, HEROES.O0NC = true, true, true
+    roll = 76
+    assert(draw(1) == RACE_HEROES[1][1] and draw(0) == "O0NS", "from the race")
+    techCount["0O0NS"] = 1
+    assert(draw(0) == "O0NC", "not one the player has")
+    pick = "last"; assert(draw(1) == RACE_HEROES[1][4], "all four can come")
+    pick, roll = nil, 75
+    assert(draw(0) == PALACE_HEROES[1], "7.5% for the Kush Palace")
+    impl.GetRandomInt, impl.UnitAddItemById = random, add
+  end,
+
   ["titans march on their own and each costs more"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     local sales = TITAN_SALES.O0TN

@@ -226,6 +226,9 @@ const ORC_HALLS = Object.fromEntries(['ogre', 'ostr', 'ofrt'].map((id, n, all) =
 // Without this it never counts a custom hero, and all three could be trained at tier 1.
 const CUSTOM_HEROES = [...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes)].map((h) => h.id)
 const ROCKERS = rockers.LEGENDS.map((h) => h.id)
+const RANDOM_HERO = 'O0RH'
+const BOOTS = 'I0G5'
+const RANDOM_LEGEND = 75 // out of 1000
 const HEROES = 'Hamg,Hblm,Hmkg,Hpal,Obla,Ofar,Oshd,Otch,Edem,Ekee,Emoo,Ewar,Ucrl,Udea,Udre,Ulic,Npbm,Nbrn,Nngs,Nplh,Nbst,Nalc,Ntin,Nfir'.split(',')
 const TIER_HALLS = [1, 2].map((n) => [['hkee', 'hcas'], ['ostr', 'ofrt'], ['etoa', 'etoe'], ['unp1', 'unp2'], ...OTHER_HALLS.map((h) => h.slice(1))]
   .flatMap((halls) => halls.slice(n - 1)))
@@ -237,7 +240,7 @@ const misc = [
   'ReviveTimeFactor=0.75', 'ReviveMaxTimeFactor=45', 'HeroMaxReviveTime=90',
   // No food cap (the script raises it further) and no upkeep.
   'FoodCeiling=999', 'UpkeepUsage=100000', 'UpkeepGoldTax=0', 'UpkeepLumberTax=0',
-  '[HERO]', `DependencyOr=${[...HEROES, ...CUSTOM_HEROES, ...ROCKERS].join(',')}`,
+  '[HERO]', `DependencyOr=${[...HEROES, ...CUSTOM_HEROES, ...ROCKERS, RANDOM_HERO].join(',')}`,
   '[TWN2]', `DependencyOr=${TIER_HALLS[0].join(',')}`, '[TWN3]', `DependencyOr=${TIER_HALLS[1].join(',')}`,
 ].join('\r\n') + '\r\n'
 
@@ -450,10 +453,16 @@ units.custom['n0DB:ngz1'] = [ // Jerry's bears
   str('unam', 'Dancing Bear'), str('umdl', 'war3mapImported\\eg-bear.mdx'), real('usca', 0.95), int('uhpm', 900), int('ua1b', 34), unreal('udef', 3), int('umvs', 320),
 ]
 Object.assign(abilities.custom, heroKits.abilities)
+// Random Hero (Matt), sold at every altar. The script swaps it for a real hero, with boots. It has to be a hero itself, so that
+// the free first hero, the three places and the town hall tiers work for it. No altar hero uses G or this place.
+units.custom[`${RANDOM_HERO}:Hpal`] = [
+  ...label('Summon', 'Random Hero', 'G', `One of your race's heroes, picked by chance. It starts with Boots of Speed. There is a ${RANDOM_LEGEND / 10}% chance that someone from the Kush Palace shows up instead.`),
+  ...button(1, 1), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp'), ...HERO_TIERS, str('uhab', ''), str('usnd', ''),
+]
 const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }
 for (const t of titans.TITANS) {
-  if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${titans.sales(t)}`))
-  else units.custom[`${t.altar}:oalt`].find((m) => m.id === 'utra').value += ',' + titans.sales(t)
+  if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${RANDOM_HERO},${titans.sales(t)}`))
+  else units.custom[`${t.altar}:oalt`].find((m) => m.id === 'utra').value += `,${RANDOM_HERO},${titans.sales(t)}`
 }
 
 // Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
@@ -478,7 +487,13 @@ const lua = [
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
   `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
-  `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS])}`,
+  `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS, RANDOM_HERO])}`,
+  `RANDOM_HERO = "${RANDOM_HERO}"`,
+  `RANDOM_LEGEND = ${RANDOM_LEGEND}`,
+  `BOOTS = "${BOOTS}"`,
+  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest).map((h) => h.id))}`,
+  // By race, in the order of RACES in war3map.lua.
+  `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
   titans.lua(kits, require('./kits').KITS),
   `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
@@ -493,7 +508,6 @@ const EXTRAS = { sreg: [0, 0], hslv: [0, 0], shea: [0, 0], shas: [1, 0], ssan: [
 // Strong hero items at level 2. All cost the same, so that no race gets a better deal.
 const STRONG = ['hval', 'evtl', 'hcun', 'pmna', 'spsh']
 // Every race gets the same mix (Matt: balanced): something that heals, something for the army, mana, a tool and a hero item. Level 3 keeps the first two.
-const BOOTS = 'I0G5'
 const SHOPS = [
   ['hvlt', 'H', 'Arcane Vault', ['sreg', 'shas', 'rwiz', 'mcri', BOOTS], ['sreg', 'shas', 'rwiz', 'mcri', 'hval'], ['sreg', 'ssan']],
   ['ovln', 'O', 'Voodoo Lounge', ['hslv', 'shas', 'rwiz', 'dust', BOOTS], ['hslv', 'shas', 'rwiz', 'dust', 'evtl'], ['hslv', 'ajen']],

@@ -16,6 +16,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).
 - One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
 - Heroes never share a model with a normal unit (Chubes).
+- Random Hero at every altar (Matt), key G: one of the race's own heroes, equal chances, wearing Boots of Speed. There is a 7.5% chance of a Grateful Dead member from the Kush Palace instead, at no extra cost. Never a hero the player already has. (proposed) Costs the same as a normal hero, can be the free first hero, and can be chosen for all three.
 - Reviving a hero at the altar takes longer with every level (Chubes): 1.5 seconds a level, 90 at most (numbers proposed). Prices are the game's own.
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall (Matt). Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
   - Weapon and armor items grow with the shop level (Matt): claws +6 / +12 / +20, ring +3 / +6 / +10. (numbers proposed)

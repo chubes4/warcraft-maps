@@ -456,6 +456,21 @@ function limitHeroes(id)
   cancelHero(id, heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall.")
 end
 
+-- A Random Hero turns into a hero this player does not have yet, wearing Boots of Speed (Matt).
+function drawHero(id)
+  local p, stand = Player(id), GetTrainedUnit()
+  local x, y, facing = GetUnitX(stand), GetUnitY(stand), GetUnitFacing(stand)
+  RemoveUnit(stand)
+  local pool = {}
+  for _, hero in ipairs(GetRandomInt(1, 1000) <= RANDOM_LEGEND and PALACE_HEROES or RACE_HEROES[race[id]]) do
+    if GetPlayerTechCount(p, FourCC(hero), false) == 0 then pool[#pool + 1] = hero end
+  end
+  local u = CreateUnit(p, FourCC(pool[GetRandomInt(1, #pool)]), x, y, facing)
+  UnitAddItemById(u, FourCC(BOOTS))
+  watchHero(u)
+  tell(id, "Your random hero: " .. GetUnitName(u) .. ", with Boots of Speed.")
+end
+
 function cancelHero(id, reason)
   local altar = GetTriggerUnit()
   after(0.0, function()
@@ -1681,6 +1696,7 @@ function startArmies()
     local trained, researched = CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
     TriggerAddAction(trained, safe(function()
+      if GetUnitTypeId(GetTrainedUnit()) == FourCC(RANDOM_HERO) then return drawHero(id) end
       watchHero(GetTrainedUnit())
       onTrained(id)
     end))

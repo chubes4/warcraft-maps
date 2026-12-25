@@ -96,7 +96,9 @@ if (fs.existsSync(objectsFile)) {
     }
     for (const id of ['hfoo', 'ogru', 'nH0T']) assert(valueOf(id, 'utub').includes(`+${Math.ceil(valueOf(id, 'ugol') / 20)} income`), id)
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
-    for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
+    // The Random Hero has no spells. The script swaps it for a real hero, so it has to be sold at every altar.
+    for (const altar of ['halt', 'oalt', 'eate', 'uaod', 'oBal', 'oNal', 'oMal', 'oDal', 'oPal']) assert(listOf(altar, 'utra').includes('O0RH'), `${altar} has no Random Hero`)
+    for (const id of made) assert(KITS[id] || id === 'O0RH' || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }
   for (const [type, name] of [['units', 'war3map.w3u'], ['upgrades', 'war3map.w3q'], ['abilities', 'war3map.w3a'], ['items', 'war3map.w3t'], ['destructables', 'war3map.w3b']]) {
     if (!objects[type]) continue
