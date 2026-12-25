@@ -188,6 +188,7 @@ function main()
   safe(createForests)()
   safe(startSnow)()
   safe(watchLeavers)()
+  safe(loadHeroes)()
   after(1.0, chooseMode)
 end
 

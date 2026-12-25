@@ -369,6 +369,19 @@ return {
     advance(10); assert(#trees == planned, "and none after that")
   end,
 
+  ["spells and models of every hero load before the game starts"] = function()
+    local added, removed, shown, gone = {}, {}, 0, 0
+    impl.UnitAddAbility = function(_, a) added[a] = true; return true end
+    impl.UnitRemoveAbility = function(_, a) removed[a] = added[a]; return true end
+    impl.AddSpecialEffect = function(path) if path:find("[Hh]ero") or path:find("eg%-") then shown = shown + 1 end; return { path = path } end
+    impl.DestroyEffect = function() gone = gone + 1 end
+    config(); main()
+    assert(#LOAD_SPELLS > 200 and #LOAD_MODELS > 50, #LOAD_SPELLS .. " spells, " .. #LOAD_MODELS .. " models")
+    for _, spell in ipairs(LOAD_SPELLS) do assert(removed[FourCC(spell)], spell .. " loaded and taken away") end
+    assert(shown > 16 and gone >= #LOAD_MODELS, "models loaded and taken away")
+    for _, u in ipairs(units) do assert(u.type ~= FourCC("hpea"), "the reader is gone") end
+  end,
+
   ["trees never fall, and mines refill"] = function()
     start(1, "Co-op against waves", { "Human" })
     local t = trees[1]
