@@ -12,6 +12,7 @@ const CELL = 58 // for telling north from south, and so on
 const RING = 6 // thickness of the wall. The outer tiles are cliff, the four between are the walkway.
 const ROAD = 6 // half the width of a road
 const BLOCK = 7 // size of a letter on the board
+const MINE = [6, 6.5] // from hall to mine, middle to middle. The game's own melee maps use 6.0 to 6.5.
 const CENTER = [0, -2] // the playable area is 2 tiles off center
 
 // puzzle.json has the board, a drawing of the map with one letter per block, top row first. Change a shape by
@@ -271,7 +272,7 @@ for (const b of BASES) {
     const options = []
     for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) {
       const p = [h[0] + i, h[1] + j], d = Math.hypot(i, j)
-      if (d < 7.5 || d > 9 || !fits(...p, 2)) continue
+      if (d < MINE[0] || d > MINE[1] || !fits(...p, 2)) continue
       options.push([toGates(p) - Math.min(Math.abs(i), Math.abs(j)) + Math.min(...halls.filter((o) => o !== h).map((o) => far(o, p)), 14), p])
     }
     assert(options.length, b.name + ' has no place for a mine')
@@ -516,7 +517,7 @@ for (const b of [...BASES, KING]) {
   b.halls.forEach((hall, n) => {
     for (const mine of b.mines[n]) {
       const d = Math.hypot(hall[0] - mine[0], hall[1] - mine[1])
-      check(d >= 7 && d <= 9, 'mine ' + mine + ' is ' + d.toFixed(1) + ' tiles from its hall')
+      check(d >= MINE[0] && d <= MINE[1], 'mine ' + mine + ' is ' + d.toFixed(1) + ' tiles from its hall')
       check([[0, 2], [0, -3], [2, 0], [-3, 0]].some(([x, y]) => reach.has(key(cx + mine[0] + x, cy + mine[1] + y))), 'mine ' + mine + ' is out of reach')
     }
     const trees = [...grid].filter(([k, v]) => {
