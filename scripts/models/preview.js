@@ -38,8 +38,9 @@ function read(b, time) {
     if (tag === 'TEXS') for (let t = from; t < end; t += 268) textures.push({ team: b.readUInt32LE(t), path: b.toString('latin1', t + 4, t + 264).replace(/\0.*/s, '') })
     if (tag === 'MTLS') {
       for (let m = from; m < end; m += b.readUInt32LE(m)) {
-        const layer = b.indexOf('LAYS', m) + 8
-        materials.push({ filter: b.readUInt32LE(layer + 4), flags: b.readUInt32LE(layer + 8), texture: b.readInt32LE(layer + 12) })
+        const lays = b.indexOf('LAYS', m), layers = []
+        for (let n = 0, at = lays + 8; n < b.readUInt32LE(lays + 4); n++, at += b.readUInt32LE(at)) layers.push({ filter: b.readUInt32LE(at + 4), flags: b.readUInt32LE(at + 8), texture: b.readInt32LE(at + (version >= 1100 ? 60 : 12)) }) // newer versions list the textures at the end
+        materials.push(layers)
       }
     }
     if (tag === 'GEOS') {
@@ -69,7 +70,13 @@ function read(b, time) {
       p.normals = move(p.normals, true)
     })
   }
-  return parts.filter((p) => !p.hidden).map((p) => ({ ...p, look: materials[p.material], texture: textures[materials[p.material].texture] }))
+  return parts.filter((p) => !p.hidden).map((p) => ({ ...p, ...painted(materials[p.material], textures) }))
+}
+
+// Many of the game's models lay a texture with holes over the player's color. over: true for those.
+function painted(layers, textures) {
+  const over = layers.length > 1 && textures[layers[0].texture].team === 1 && !!textures[layers[1].texture].path
+  return { look: over ? { ...layers[1], filter: layers[0].filter } : layers[0], texture: textures[layers[over ? 1 : 0].texture], over }
 }
 
 // Where the bones of a model are at a time, and which parts have faded out. Curves are drawn as straight lines.
@@ -138,14 +145,16 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
-async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6, team = [200, 20, 20], ground = [70, 84, 48], grid = true }) {
+async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6, team = [200, 20, 20], ground = [70, 84, 48], grid = true, back = null }) {
   const S = 2, W = width * S, H = height * S // drawn twice as large, then averaged
   const color = new Float32Array(W * H * 3), depth = new Float32Array(W * H).fill(1e9)
   const front = unit(look.map((v, i) => v - eye[i])), right = unit(cross(front, [0, 0, 1])), up = cross(right, front)
   const project = (p) => { const d = p.map((v, i) => v - eye[i]), z = dot(d, front); return [W / 2 + (dot(d, right) / z) * W * zoom / 2, H / 2 - (dot(d, up) / z) * W * zoom / 2, z] }
   const sun = unit([-0.45, -0.55, 0.75])
   // The ground, with a line every build square and a stronger one every tile.
-  for (let y = 0; y < H; y++) {
+  // Or a plain backdrop, lighter in the middle, without any ground.
+  if (back) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) color.set(back.map((v) => v * (1.35 - 0.95 * Math.hypot(x / W - 0.5, y / H - 0.5) * 1.41)), (y * W + x) * 3)
+  for (let y = back ? H : 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const ray = front.map((v, i) => v + right[i] * ((x - W / 2) / (W * zoom / 2)) - up[i] * ((y - H / 2) / (W * zoom / 2))), n = (y * W + x) * 3
       const t = -eye[2] / ray[2]
@@ -158,7 +167,7 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
   }
   const later = []
   let backwards = 0, faces = 0
-  for (const { model, time, textures = {}, at, yaw = 270, scale = 1 } of things) {
+  for (const { model, time, textures = {}, at, yaw = 270, scale = 1, tint = [255, 255, 255] } of things) {
     const c = Math.cos(yaw * Math.PI / 180) * scale, s = Math.sin(yaw * Math.PI / 180) * scale
     const turn = ([x, y, z]) => [x * c - y * s, x * s + y * c, z * scale]
     for (const part of read(model, time)) {
@@ -190,7 +199,9 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
                 const i = wrap(share.reduce((q, r, k) => q + r * uv[k][1], 0), picture.height) * picture.width + wrap(share.reduce((q, r, k) => q + r * uv[k][0], 0), picture.width)
                 if (part.look.filter && !glow && picture.alpha(i) < 128) continue
                 paint = picture.at(i)
+                if (part.over) { const a = picture.alpha(i) / 255; paint = paint.map((v, k) => v * a + team[k] * (1 - a)) }
               }
+              paint = paint.map((v, k) => v * tint[k] / 255)
               const l = share.reduce((q, r, k) => q + r * light[k], 0)
               for (let k = 0; k < 3; k++) color[n * 3 + k] = glow ? color[n * 3 + k] + paint[k] : paint[k] * l
               if (!glow) depth[n] = z
@@ -212,4 +223,20 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
   return { image: png(width, height, out), rgb: out, backwards, faces }
 }
 
-module.exports = { scene, game, png }
+// The size of a model at a time, without its glows: [least x, y, z, most x, y, z].
+function bounds(model, time) {
+  const box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]
+  for (const part of read(model, time)) {
+    if (part.look.filter >= 3) continue
+    part.points.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v) })
+  }
+  return box
+}
+// When the first standing animation of a model starts.
+function standing(b) {
+  const from = b.indexOf('SEQS') + 8, end = from + b.readUInt32LE(from - 4)
+  for (let p = from; p < end; p += 132) if (/^stand/i.test(b.toString('latin1', p, p + 80))) return b.readUInt32LE(p + 80)
+  return 0
+}
+
+module.exports = { scene, game, png, bounds, standing }

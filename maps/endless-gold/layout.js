@@ -176,20 +176,21 @@ const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
 
 const ramps = new Set() // map points that belong to a ramp
 const fortTile = (side, along, out) => { const [x, y] = { s: [along, -KING.h - 1 - out], w: [-KING.w - 1 - out, along] }[side]; return [x + KING.center[0], y + KING.center[1]] }
-const DOOR = [0, 8, 10, 12] // width of an entrance by level
+const DOOR = [0, 7, 8, 10] // width of an entrance by level (Chubes: about 15% less than 8, 10 and 12)
+const SITE = [0, 8, 10, 12] // room looked for to place one: the widths before that, so that every entrance stays where it was
 const RAMP = 8 // length of straight wall for a ramp
-const doorMiddle = (g) => tileAt(g.side, g.edge, g.start + g.width / 2, 0)
+const doorMiddle = (g) => tileAt(g.side, g.edge, g.start + Math.floor(g.width / 2), 0)
 const foot = (s) => tileAt(s.side, s.edge, s.start + 4, 0)
 // One main entrance per base (Chubes), on the side of the middle of the map. In front of it the road opens into a square, where
 // the armies of the base appear. The land for it comes from whoever is across the road.
 const SQUARE = { along: 24, deep: 16 }, SQUARES_APART = 34
-const doorsFor = (b) => straights(b, DOOR[b.level] + 4, 2, true).map((d) => ({ ...d, start: d.start + 2, width: DOOR[b.level] }))
+const doorsFor = (b) => straights(b, SITE[b.level] + 4, 2, true).map((d) => ({ ...d, start: d.start + 2 + Math.floor((SITE[b.level] - DOOR[b.level]) / 2), width: DOOR[b.level] }))
   .filter((d) => KING.gates.every(([side, start, w]) => far(doorMiddle(d), fortTile(side, start + w / 2, 0)) > 55)) // not on the enemy's doorstep
 const squareOf = (d) => Array.from({ length: SQUARE.along * SQUARE.deep }, (_, i) =>
   tileAt(d.side, d.edge, d.start + Math.floor((d.width - SQUARE.along) / 2) + (i % SQUARE.along), RING + Math.floor(i / SQUARE.along)))
 // The straight piece of room behind a door. The square of another base must not cut into it.
 const behind = (d) => Array.from({ length: (d.width + 4) * 7 }, (_, i) => key(...tileAt(d.side, d.edge, d.start - 2 + (i % (d.width + 4)), -1 - Math.floor(i / (d.width + 4)))))
-const squareMiddle = (d) => tileAt(d.side, d.edge, d.start + d.width / 2, RING + SQUARE.deep / 2)
+const squareMiddle = (d) => tileAt(d.side, d.edge, d.start + Math.floor(d.width / 2), RING + SQUARE.deep / 2)
 const onMap = ([x, y]) => x >= LEFT && x < RIGHT && y >= BOTTOM && y < TOP && !inFort(x, y)
 {
   // The bases with the fewest places choose first.

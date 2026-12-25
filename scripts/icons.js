@@ -1,21 +1,36 @@
-// Usage: node scripts/icons.js [picture.png]. Draws the build menu icons of walls, gates and base towers from their own
-// models into maps/endless-gold/icons, so an icon shows what gets built and which way it runs. Run it after changing
-// defense-skins.js. With a file name it also saves a sheet of all icons.
+// Usage: node scripts/icons.js [folder]. Draws icons into maps/endless-gold/icons from the models themselves:
+// walls, gates and all towers (so an icon shows what gets built), and units and buildings that would share an icon
+// with another of their race (Chubes). Run it after changing defense-skins.js or DRAWN. Needs the internet the first
+// time, for the game's models. With a folder it also saves sheets of all icons there.
 const fs = require('fs'), path = require('path')
-const { scene, png } = require('./models/preview')
+const { scene, png, game, bounds, standing } = require('./models/preview')
 const { texture } = require('./models/textures')
 const { OPEN } = require('./models/kit')
-const { files, fileOf, TEXTURES, RACES } = require('../maps/endless-gold/defense-skins')
+const { files, fileOf, TEXTURES, RACES, KIND_NAMES } = require('../maps/endless-gold/defense-skins')
 const SIZE = 64, OUT = path.join(__dirname, '../maps/endless-gold/icons')
 // Shape letter of the building: model, angle and how far away the camera is. The camera looks north, as in the game.
 const SHAPES = { H: ['wall', 270, 560], V: ['side', 270, 560], S: ['stub', 270, 420], G: ['gate', 270, 560], T: ['gate', 0, 560] }
 
-// Gates are drawn open, which tells them from walls.
-async function icon(name, yaw, far, race) {
-  const eye = [0, -far * 0.62, far * 0.88], look = [0, 0, far > 500 ? 30 : 58]
-  const { rgb } = await scene([{ model: files[fileOf(race, name)], textures: TEXTURES, at: [0, 0], yaw, time: name.startsWith('gate') ? OPEN[1] : 0 }],
-    { eye, look, width: SIZE, height: SIZE, zoom: 3.1, ground: [34, 42, 58], grid: false, team: [200, 30, 30] })
-  // The raised edge of the game's own buttons.
+// Units and buildings: model, color in the game, backdrop, for units the angle, and whether to show all of a wide one. Ids as in races.js.
+const NAGA = 'buildings/naga/', OTHER = 'buildings/other/', CREEP = 'units/creeps/', DRANAI = 'units/other/'
+const PLAIN = [255, 255, 255], SEA = [30, 70, 100], MOSS = [44, 78, 44], RUST = [100, 52, 30], DUSK = [74, 40, 100], NIGHT = [34, 44, 66], SAND = [112, 88, 40], WINE = [96, 28, 38], STEEL = [70, 78, 88]
+const DRAWN = {
+  oNto: [NAGA + 'spawninggrounds/spawninggrounds', [150, 170, 255], DUSK], oNfo: [NAGA + 'coralbed/coralbed', [255, 170, 120], RUST],
+  oMh1: [OTHER + 'murlochut1/murlochut1', PLAIN, SEA], oMba: [OTHER + 'murlochut0/murlochut0', PLAIN, WINE], oMfo: [OTHER + 'murlochut1/murlochut1', [255, 160, 120], RUST],
+  oMtb: [OTHER + 'murlochut0/murlochut0', PLAIN, SAND], oMsl: [OTHER + 'murlochut1/murlochut1', [150, 255, 130], MOSS], oMto: [OTHER + 'murlochut0/murlochut0', [210, 140, 255], DUSK],
+  nM01: [CREEP + 'murloc/murloc', [200, 255, 200], WINE, 235], nM03: [CREEP + 'murlocwarrior/murlocwarrior', PLAIN, SAND, 300],
+  nME1: [CREEP + 'giantseaturtle/giantseaturtle', PLAIN, SEA, 310, true], nM06: [CREEP + 'murlocmutant/murlocmutant', [255, 120, 255], MOSS, 300],
+  nD01: [DRANAI + 'dranai/dranai', [255, 165, 165], STEEL, 300], nD06: [DRANAI + 'dranai/dranai', [150, 200, 160], MOSS, 235], nD07: [DRANAI + 'dranai/dranai', [255, 215, 130], SAND, 270],
+  nD08: [DRANAI + 'dranai/dranai', [150, 110, 190], WINE, 310], O0DX: [DRANAI + 'dranaiwhite/dranaiwhite', PLAIN, SEA, 290],
+  nD02: [DRANAI + 'dranaimage/dranaimage', [140, 255, 255], RUST, 300], nD04: [DRANAI + 'dranaimage/dranaimage', [255, 235, 150], SAND, 240], nD05: [DRANAI + 'dranaimage/dranaimage', [130, 170, 255], DUSK, 270],
+  oBsh: [OTHER + 'centaurtent2/centaurtent2', [255, 150, 150], SAND], oBsl: [OTHER + 'centaurtent1/centaurtent1', [255, 150, 150], DUSK], oBal: [OTHER + 'sacrificialaltar/sacrificialaltar', [255, 150, 150], STEEL],
+  oNsh: [OTHER + 'fountainofmana/fountainofmana', [150, 190, 255], SAND], oMsh: [OTHER + 'elvenfishvillagebuilding2/elvenfishvillagebuilding2', PLAIN, STEEL], oPtb: [OTHER + 'grainwarehouse/grainwarehouse', PLAIN, MOSS],
+  O0TM: [CREEP + 'lobstrokkgreen/lobstrokkgreen', PLAIN, SEA, 300], nP05: [CREEP + 'furbolgpanda/furbolgpanda', [150, 255, 180], DUSK, 270],
+  nP01: [CREEP + 'furbolgpanda/furbolgpanda', PLAIN, MOSS, 300], nP02: [CREEP + 'furbolgpanda/furbolgpanda', [255, 195, 130], RUST, 235],
+}
+
+// The raised edge of the game's own buttons.
+function framed(rgb) {
   for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
     const edge = Math.min(x, y, SIZE - 1 - x, SIZE - 1 - y), lit = Math.min(x, y) < Math.min(SIZE - 1 - x, SIZE - 1 - y)
     if (edge > 3) continue
@@ -25,24 +40,64 @@ async function icon(name, yaw, far, race) {
   return rgb
 }
 
+// Gates are drawn open, which tells them from walls.
+async function icon(name, yaw, far, race) {
+  const eye = [0, -far * 0.62, far * 0.88], look = [0, 0, far > 500 ? 30 : 58]
+  const { rgb } = await scene([{ model: files[fileOf(race, name)], textures: TEXTURES, at: [0, 0], yaw, time: name.startsWith('gate') ? OPEN[1] : 0 }],
+    { eye, look, width: SIZE, height: SIZE, zoom: 3.1, ground: [34, 42, 58], grid: false, team: [200, 30, 30] })
+  return framed(rgb)
+}
+
+// A thing in front of a backdrop. from and to are the part of its height to show, tilt how far the camera looks down.
+async function portrait(model, { textures, tint, back, yaw = 270, from = 0, to = 1, tilt = 0.45, room = 1.08 }) {
+  const time = standing(model), box = bounds(model, time), high = box[5] - Math.max(0, box[2]), low = Math.max(0, box[2])
+  const wide = Math.max(box[3] - box[0], box[4] - box[1])
+  const middle = low + high * (from + to) / 2, half = Math.max(high * (to - from), from ? 0 : wide * 0.85) / 2 * room, zoom = 4, far = half * zoom
+  const N = 4, big = SIZE * N // drawn large and averaged, or fine textures turn into noise
+  const { rgb } = await scene([{ model, textures, tint, at: [0, 0], yaw, time }],
+    { eye: [0, -far * Math.cos(tilt), middle + far * Math.sin(tilt)], look: [0, 0, middle], width: big, height: big, zoom, back, team: [200, 30, 30] })
+  const small = Buffer.alloc(SIZE * SIZE * 3)
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) for (let k = 0; k < 3; k++) {
+    let sum = 0
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) sum += rgb[((y * N + j) * big + x * N + i) * 3 + k]
+    small[(y * SIZE + x) * 3 + k] = Math.min(255, sum / N / N * 1.15)
+  }
+  return framed(small)
+}
+const TOWER_BACK = { shot: STEEL, siege: SAND, splash: WINE, slow: SEA, air: DUSK }
+
 async function main() {
-  const sheet = process.argv[2], rows = []
+  const folder = process.argv[2], rows = [], walls = []
+  const save = (name, rgb) => { fs.writeFileSync(path.join(OUT, `BTNEg${name}.blp`), texture(SIZE, (x, y) => [...rgb.subarray((y * SIZE + x) * 3, (y * SIZE + x) * 3 + 3)]).blp); return rgb }
+  const things = []
+  for (const [id, [file, tint, back, yaw, whole]] of Object.entries(DRAWN)) {
+    const model = await game(file + '.mdx')
+    if (!model) throw new Error('no model ' + file)
+    things.push([id, await portrait(model, whole ? { tint, back, yaw } : yaw ? { tint, back, yaw, from: 0.12, to: 1.02, tilt: 0.2, room: 1.1 } : { tint, back })])
+  }
   fs.rmSync(OUT, { recursive: true, force: true })
   fs.mkdirSync(OUT, { recursive: true })
+  things.forEach(([id, rgb]) => save('-' + id, rgb))
   for (const race of RACES) {
-    const jobs = ['base', ...[1, 2, 3].flatMap((n) => Object.keys(SHAPES).map((s) => s + n))]
     const row = []
-    for (const id of jobs) {
+    for (const id of ['base', ...[1, 2, 3].flatMap((n) => Object.keys(SHAPES).map((s) => s + n))]) {
       const shape = SHAPES[id[0]]
-      const rgb = await (id === 'base' ? icon('base', 270, 500, race) : icon(shape[0] + id[1], shape[1], shape[2], race))
-      fs.writeFileSync(path.join(OUT, `BTNEg${race}${id}.blp`), texture(SIZE, (x, y) => [...rgb.subarray((y * SIZE + x) * 3, (y * SIZE + x) * 3 + 3)]).blp)
-      row.push(rgb)
+      row.push(save(race + id, await (id === 'base' ? icon('base', 270, 500, race) : icon(shape[0] + id[1], shape[1], shape[2], race))))
     }
-    rows.push(row)
+    walls.push(row)
+    const towers = []
+    for (const kind of KIND_NAMES) for (const n of [1, 2, 3]) {
+      towers.push(save(race + kind + n, await portrait(files[fileOf(race, kind + n)], { textures: TEXTURES, back: TOWER_BACK[kind], from: 0.3, to: 1, tilt: 0.42, yaw: 290, room: 1.12 })))
+    }
+    rows.push(towers)
   }
-  if (!sheet) return
-  const W = rows[0].length * SIZE, all = Buffer.alloc(W * rows.length * SIZE * 3)
-  rows.forEach((row, r) => row.forEach((rgb, c) => { for (let y = 0; y < SIZE; y++) rgb.copy(all, ((r * SIZE + y) * W + c * SIZE) * 3, y * SIZE * 3, (y + 1) * SIZE * 3) }))
-  fs.writeFileSync(sheet, png(W, rows.length * SIZE, all))
+  if (!folder) return
+  const sheet = (name, rows, big = 1) => {
+    const s = SIZE * big, W = Math.max(...rows.map((r) => r.length)) * s, all = Buffer.alloc(W * rows.length * s * 3)
+    rows.forEach((row, r) => row.forEach((rgb, c) => { for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const i = (Math.floor(y / big) * SIZE + Math.floor(x / big)) * 3; rgb.copy(all, ((r * s + y) * W + c * s + x) * 3, i, i + 3) } }))
+    fs.writeFileSync(path.join(folder, name), png(W, rows.length * s, all))
+  }
+  sheet('towers.png', rows); sheet('walls.png', walls)
+  sheet('units.png', Array.from({ length: Math.ceil(things.length / 8) }, (_, i) => things.slice(i * 8, i * 8 + 8).map((t) => t[1])), 2)
 }
 main()

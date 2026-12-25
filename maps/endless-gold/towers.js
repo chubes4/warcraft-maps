@@ -236,7 +236,7 @@ function build({ str, int, real, unreal, label, button }) {
         const tip = typeof k.tip === 'function' ? k.tip(n) : k.tip
         units[`${towerId(r, line, n)}:hgtw`] = [
           ...label('Upgrade to', n === 3 ? r.final : name + NUMERAL[n], n ? 'U' : k.key, `|cffffcc00${n === 3 ? 'Final tower' : k.kind}.|r ${tip}|n${dps} damage per second${k.splash || k.bounces ? ' to each target' : ''}, ${range} range.`),
-          ...(n ? button(0, 1) : button(line % 4, line > 7 ? 0 : 1 + Math.floor(line / 4))), str('uico', icon(k.icon)), ...(skins.KIND_NAMES[line] ? own(r, skins.KIND_NAMES[line] + (n + 1)) : skin(model, tint, n)),
+          ...(n ? button(0, 1) : button(line % 4, line > 7 ? 0 : 1 + Math.floor(line / 4))), str('uico', icon(skins.KIND_NAMES[line] ? `BTNEg${r.code}${skins.KIND_NAMES[line]}${n + 1}` : k.icon)), ...(skins.KIND_NAMES[line] ? own(r, skins.KIND_NAMES[line] + (n + 1)) : skin(model, tint, n)),
           str('ureq', ['', 'TWN2', 'TWN3', 'TWN3'][n]), str('upgr', [...RESEARCH, 'Rhac', 'Rgfo'].join(',')), str('uupt', n < top ? towerId(r, line, n + 1) : ''),
           int('ugol', BASE.gold + price(k.gold)), int('ulum', BASE.lumber + price(k.lumber)), int('uhpm', Math.round(HEALTH[n] * r.health * (k.health || 1) / 10) * 10),
           str('uabi', ['Abds', ...learned].join(',')), unreal('udup', 1), int('uaen', 1), unreal('uacq', range), int('uamn', k.minRange || 0),

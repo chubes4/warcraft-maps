@@ -114,9 +114,12 @@ class Model {
 
   // A round thing along a path of [point, radius]. The last radius may be 0 for a tip. Bends make horns.
   tube(material, path, sides = 6) {
+    // The side is measured from one line for the whole path, or a ring would twist where it runs along that line.
+    const ways = path.map((_, i) => unit(sub(path[Math.min(path.length - 1, i + 1)][0], path[Math.max(0, i - 1)][0])))
+    const line = [[0, 1, 0], [1, 0, 0], [0, 0, 1]].find((l) => ways.every((w) => Math.abs(w.reduce((q, v, c) => q + v * l[c], 0)) < 0.9))
     const rings = path.map(([p, r], i) => {
       const a = path[Math.max(0, i - 1)][0], b = path[Math.min(path.length - 1, i + 1)][0], along = unit(sub(b, a))
-      const side = unit(cross(along, Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), up = cross(along, side)
+      const side = unit(cross(along, line || (Math.abs(along[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]))), up = cross(along, side)
       return r ? Array.from({ length: sides }, (_, n) => { const t = (n / sides) * 2 * Math.PI; return p.map((v, c) => v + (side[c] * Math.cos(t) + up[c] * Math.sin(t)) * r) }) : [p]
     })
     for (let i = 0; i + 1 < rings.length; i++) this.solid(material, rings[i], rings[i + 1], [i === 0, i + 2 === rings.length])

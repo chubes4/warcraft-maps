@@ -105,6 +105,13 @@ if (fs.existsSync(objectsFile)) {
     const heroIds = [...LEGENDS, ...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes)].map((h) => h.id)
     for (const id of [...'Hamg,Hmkg,Hpal,Hblm,Obla,Ofar,Otch,Oshd,Edem,Edmm,Ekee,Emoo,Udea,Ulic,Udre,Ucrl,O0FW,O0BW,O0WR'.split(','), ...heroIds, ...TOWERS.flatMap((r) => [r.worker, `w${r.code}00`])]) assert.equal(blinks(id), 1, `${id} and Blink`)
     assert.equal(blinks('Ewar'), 0)
+    // Every tower and drawn unit shows its own icon, and no two icons are the same picture (Chubes).
+    const { RACES: letters, KIND_NAMES } = require('../maps/endless-gold/defense-skins')
+    const shown = Object.values(objects.units.custom).flat().filter((m) => m.id === 'uico').map((m) => m.value)
+    const pictures = Object.entries(objects.imports).filter(([file]) => /CommandButtons\\BTNEg/.test(file))
+    for (const [file] of pictures) if (/BTNEg(-|[A-Z][A-Z]\d|[A-Z][a-z]+\d\.)/.test(file)) assert(shown.includes(file), `${file} is not used`)
+    for (const r of letters) for (const k of KIND_NAMES) for (const n of [1, 2, 3]) assert(shown.some((v) => v.endsWith(`BTNEg${r}${k}${n}.blp`)), `no icon for tower ${r} ${k} ${n}`)
+    assert.equal(new Set(pictures.map(([, data]) => data.toString('latin1'))).size, pictures.length, 'two icons are the same picture')
     // Two upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
     const stockSpots = { Rosp: '2,0', Reuv: '2,0' }

@@ -983,4 +983,17 @@ units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.guest).map((h) => h.id).join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
+// Icons drawn from the unit's own model by scripts/icons.js, for units that shared one with another of their race or showed
+// something else (Chubes). Later levels of a building look the same as the first, so they get its icon.
+const LATER = { oMtb: ['oM02', 'oM03', 'oM04', 'oM05'], oPtb: ['oP02', 'oP03', 'oP04', 'oP05'], oMh1: ['oMh2', 'oMh3'], oBsh: ['hVB2', 'hVB3'], oNsh: ['hVN2', 'hVN3'], oMsh: ['hVM2', 'hVM3'], O0TM: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nM.T$/.test(id)) }
+for (const file of fs.readdirSync(ICONS)) {
+  const id = (file.match(/^BTNEg-(\w{4})\.blp$/) || [])[1]
+  if (!id) continue
+  for (const unit of [id, ...(LATER[id] || [])]) {
+    const key = Object.keys(units.custom).find((k) => k.startsWith(unit + ':'))
+    if (!key) throw new Error('an icon for ' + unit + ', which is not in the map')
+    units.custom[key] = [...units.custom[key].filter((m) => m.id !== 'uico'), str('uico', iconOf('-' + id))]
+  }
+}
+
 module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

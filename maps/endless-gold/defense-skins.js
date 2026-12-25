@@ -1,8 +1,7 @@
 // Our own models for walls, stubs, gates and towers, one style per race (Matt, Chubes). Built by scripts/models/kit.js.
 // Look at them with: node scripts/preview-defenses.js <folder> [race letters]
 // Every race has a post, a stretch of wall, a beam over the gate, a door and a tower. What stands on a tower tells its
-// kind and is the same idea for every race: a ballista shoots, a barrel lobs, a fire bowl splashes, ice slows and
-// upright lances hit flyers.
+// kind, and every race has its own five: see tower-weapons.js.
 const { Model } = require('../../scripts/models/kit')
 const { surfaces, texture, noise, rough, hash, mix, shade } = require('../../scripts/models/textures')
 const { blocks, wood, ridges, scales, plain, veins, halo } = surfaces
@@ -449,33 +448,10 @@ const SKINS = {
   },
 }
 
-// Weapons on top of a tower, by the kinds in towers.js. They stand at the origin and look towards +x, where the camera is.
-const WEAPONS = [
-  (m) => { // single shot: a ballista
-    m.box('door', [-10, -10, 0], [10, 10, 16], [0.7, 0.7]).solid('door', [[-34, -5, 16], [-34, 5, 16], [-34, 5, 26], [-34, -5, 26]], [[34, -5, 24], [34, 5, 24], [34, 5, 34], [34, -5, 34]])
-    for (const s of [-1, 1]) m.tube('metal', [[[26, 0, 30], 5], [[22, s * 22, 32], 4], [[4, s * 42, 32], 2.5], [[0, s * 44, 32], 0]], 5).tube('door', [[[4, s * 42, 32], 1], [[-24, 0, 29], 1]], 3)
-    m.tube('metal', [[[-26, 0, 30], 2.5], [[44, 0, 37], 2.5]], 4).tube('metal', [[[42, 0, 37], 6], [[60, 0, 39], 0]], 4)
-  },
-  (m) => { // siege: a fat barrel
-    for (const s of [-1, 1]) m.solid('door', [[-22, s * 17, 0], [22, s * 17, 0], [22, s * 25, 0], [-22, s * 25, 0]], [[-6, s * 17, 32], [8, s * 17, 32], [8, s * 23, 32], [-6, s * 23, 32]])
-    m.tube('metal', [[[-30, 0, 10], 12], [[-22, 0, 14], 19], [[22, 0, 38], 16], [[30, 0, 43], 21], [[37, 0, 47], 20]], 9).tube('fire', [[[34, 0, 45.5], 13], [[38.5, 0, 48], 12]], 8).halo('glow', [42, 0, 50], 20)
-  },
-  (m) => { // splash: a bowl of fire
-    m.tube('metal', [[[0, 0, 0], 13], [[0, 0, 12], 9], [[0, 0, 20], 26], [[0, 0, 32], 32]], 9)
-    quarters(m, (i) => m.tube('fire', [[[13, 0, 26], 11], [[15, 4, 44], 8], [[9, 0, 62 + (i % 2) * 10], 0]], 5), 5)
-    m.tube('fire', [[[0, 0, 28], 15], [[2, 0, 56], 10], [[-2, 2, 86], 0]], 6).halo('glow', [0, 0, 52], 58)
-  },
-  (m) => { // slowing: ice
-    m.tube('metal', [[[0, 0, 0], 22], [[0, 0, 10], 26]], 7).crystal('ice', [0, 0, 8], 17, 78, [0, 0], 6)
-    quarters(m, (i) => m.crystal('ice', [15, 0, 4], 8, 40 + (i % 2) * 10, [17, 0]), 5)
-    m.halo('cold', [0, 0, 42], 58)
-  },
-  (m) => { // anti-air: lances that point at the sky
-    m.box('door', [-20, -20, 0], [20, 20, 14], [0.8, 0.8]).tube('metal', [[[0, 0, 14], 16], [[0, 0, 24], 20]], 8)
-    quarters(m, () => m.tube('metal', [[[11, 0, 16], 4.5], [[24, 0, 66], 4]], 5).tube('metal', [[[23, 0, 62], 7.5], [[29, 0, 90], 0]], 4), 6)
-    m.tube('metal', [[[0, 0, 20], 5], [[0, 0, 80], 5]], 5).tube('metal', [[[0, 0, 76], 9], [[0, 0, 108], 0]], 4)
-  },
-]
+const WEAPONS = require('./tower-weapons')
+// The body of a tower by kind (Chubes: they must differ): [width, height] of the race's own tower. Slim for arrows, low
+// and broad under a siege engine, tall against flyers.
+const BODY = [[0.84, 1.1], [1.06, 0.68], [0.98, 0.88], [0.88, 0.98], [0.74, 1.24]]
 const KIND_NAMES = ['shot', 'siege', 'splash', 'slow', 'air']
 
 // Player color for races whose own style has none: a pennant on towers and a small banner on walls.
@@ -537,11 +513,11 @@ for (const [race, skin] of Object.entries(SKINS)) {
     keep('gatewide' + tier, wide); keep('gatedeep' + tier, deep)
     keep('wall' + tier, wall); keep('side' + tier, side); keep('stub' + tier, stub); keep('gate' + tier, gate)
   }
-  const tower = (name, tier, high, kind) => {
-    const m = start(name)
-    skin.shaft(m, high, tier)
+  const tower = (name, tier, tall, kind) => {
+    const m = start(name), [wide, up] = BODY[kind] || [1, 1], high = Math.round(tall * up)
+    m.place(([x, y, z]) => [x * wide, y * wide, z], () => skin.shaft(m, high, tier))
     if (PLAIN.includes(race) || race === 'B') pennant(m, high)
-    if (kind !== undefined) at(m, [0, 0, high], 0.85 + tier * 0.15, () => WEAPONS[kind](m))
+    if (kind !== undefined) at(m, [0, 0, high], 0.85 + tier * 0.15, () => WEAPONS[race][kind](m, tier))
     launch[`${race}-${name}`] = high + 40
     keep(name, m)
   }
