@@ -80,15 +80,14 @@ if (fs.existsSync(objectsFile)) {
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 21)
-    // Every hero in the middle of the map has the same total of attributes, and Rosa's Cantina sells everyone who was not in the Grateful Dead (Chubes).
-    const { LEGENDS } = require('../maps/endless-gold/legends'), total = (h, keys) => Math.round(sum(keys.map((k) => h.stats[k])) * 10) / 10
-    for (const h of LEGENDS) assert.deepEqual([total(h, ['ustr', 'uagi', 'uint']), total(h, ['ustp', 'uagp', 'uinp'])], [72, 8.3], h.name)
-    // And 10% on top of it in the game (Matt).
-    for (const h of LEGENDS) {
-      const mods = objects.units.custom[`${h.id}:${h.base}`], given = (id) => mods.find((m) => m.id === id).value
-      assert.equal(given('ustr'), Math.round(h.stats.ustr * 1.1), h.name)
-      assert(Math.abs(given('uinp') - h.stats.uinp * 1.1 * 0.95) < 0.011, h.name)
+    // Every hero in the middle of the map is 12.5-15% stronger than a race hero of the same kind, and weaker than any titan (Matt).
+    const { LEGENDS } = require('../maps/endless-gold/legends'), strength = require('./hero-power')
+    assert.equal(strength.titans.length, objects.lua.match(/^RACE_HEROES = .*/m)[0].split('}, {').length)
+    for (const level of strength.LEVELS) {
+      const titan = Math.min(...strength.titans.map((t) => strength.against(t, level)))
+      for (const h of LEGENDS) { const x = strength.against(h.id, level); assert(x >= 1.125 && x <= 1.15 && x < titan, `${h.name}, level ${level}: ${x}. Run node scripts/fit-legends.js`) }
     }
+    // Rosa's Cantina sells everyone who was not in the Grateful Dead (Chubes).
     assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JC', 'O0LX', 'O0NP', 'O0TR'])
     assert.equal(objects.units.custom['n0LI:ngme'].find((m) => m.id === 'useu').value, '', 'the Legendary Shop sells only items (Chubes)')
     // Geddy Lee's aura has half the regeneration of the two it comes from (Matt), and no speed.

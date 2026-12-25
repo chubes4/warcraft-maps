@@ -12,25 +12,25 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
-| Jerry's Ghost (Jerry Garcia) | INT ranged | 34 (+3.45) | 12 (+0.94) | 33 (+4.28) | 550 | 240 | Ripple, Touch of Grey, Dancing Bears, Morning Dew | Brilliance |
-| Bobby (Bob Weir) | AGI ranged | 25 (+2.72) | 33 (+3.55) | 21 (+2.4) | 275 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Throwing Stones | Trueshot |
-| Phil (Phil Lesh) | STR ranged | 35 (+3.87) | 17 (+1.46) | 28 (+3.34) | 385 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
-| Pigpen (Ron McKernan) | STR melee | 39 (+4.18) | 20 (+1.99) | 21 (+2.51) | 495 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Turn On Your Lovelight | Vampiric |
-| Billy (Bill Kreutzmann) | STR melee | 36 (+3.97) | 24 (+2.51) | 19 (+2.19) | 440 | 290 | The Other One, Slipknot!, Not Fade Away, The Eleven | Devotion |
-| Mickey (Mickey Hart) | AGI melee | 28 (+2.93) | 33 (+3.55) | 19 (+2.19) | 330 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
-| TC (Tom Constanten) | INT ranged | 20 (+2.19) | 21 (+2.09) | 39 (+4.39) | 220 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
-| Keith (Keith Godchaux) | INT ranged | 23 (+2.51) | 20 (+1.99) | 36 (+4.18) | 220 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
-| Donna Jean (Donna Jean Godchaux) | INT ranged | 21 (+2.3) | 25 (+2.72) | 33 (+3.66) | 220 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
-| Brent (Brent Mydland) | INT ranged | 26 (+2.82) | 20 (+2.09) | 33 (+3.76) | 275 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
-| Vince (Vince Welnick) | INT ranged | 23 (+2.51) | 23 (+2.4) | 33 (+3.76) | 242 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
-| Trey (Trey Anastasio) | INT ranged | 22 (+2.4) | 21 (+2.09) | 36 (+4.18) | 220 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, You Enjoy Myself | Brilliance |
-| The Professor (Neil Peart) | AGI melee | 26 (+2.82) | 34 (+3.66) | 19 (+2.19) | 330 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
-| Honest Abe (Abraham Lincoln) | STR melee | 35 (+3.87) | 19 (+1.88) | 25 (+2.93) | 440 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
-| José | AGI melee | 30 (+3.14) | 35 (+3.66, +8.66 after level 50) | 14 (+1.88) | 1320 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
-| Geddy (Geddy Lee) | INT ranged | 21 (+2.3) | 20 (+1.99) | 39 (+4.39) | 220 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
-| Alex (Alex Lifeson) | STR ranged | 32 (+3.7) | 19 (+2.1) | 21 (+2.5) | 350 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
-| 007 (James Bond) | AGI ranged | 21 (+2.19) | 41 (+4.6) | 18 (+1.88) | 220 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
-| The Big Fella | STR melee | 40 (+4.28) | 23 (+2.61) | 17 (+1.78) | 495 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
+| Jerry's Ghost (Jerry Garcia) | INT ranged | 21 (+2.6) | 11 (+1.25) | 22 (+2.7) | 230 | 240 | Ripple, Touch of Grey, Dancing Bears, Morning Dew | Brilliance |
+| Bobby (Bob Weir) | AGI ranged | 28 (+1.75) | 30 (+2.65) | 16 (+1.8) | 90 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Throwing Stones | Trueshot |
+| Phil (Phil Lesh) | STR ranged | 31 (+3.05) | 16 (+1.8) | 21 (+2.45) | 150 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
+| Pigpen (Ron McKernan) | STR melee | 27 (+2.9) | 15 (+1.8) | 16 (+1.85) | 180 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Turn On Your Lovelight | Vampiric |
+| Billy (Bill Kreutzmann) | STR melee | 27 (+2.85) | 17 (+1.85) | 14 (+1.6) | 170 | 290 | The Other One, Slipknot!, Not Fade Away, The Eleven | Devotion |
+| Mickey (Mickey Hart) | AGI melee | 21 (+1.7) | 24 (+2.45) | 14 (+1.6) | 160 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
+| TC (Tom Constanten) | INT ranged | 20 (+1.8) | 19 (+1.4) | 24 (+3.15) | 120 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
+| Keith (Keith Godchaux) | INT ranged | 22 (+1.85) | 18 (+1.4) | 23 (+3.1) | 110 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
+| Donna Jean (Donna Jean Godchaux) | INT ranged | 20 (+1.7) | 21 (+1.5) | 22 (+3) | 130 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
+| Brent (Brent Mydland) | INT ranged | 21 (+1.85) | 16 (+1.4) | 22 (+3.1) | 160 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
+| Vince (Vince Welnick) | INT ranged | 20 (+1.85) | 18 (+1.4) | 25 (+3.1) | 120 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
+| Trey (Trey Anastasio) | INT ranged | 20 (+1.95) | 19 (+1.4) | 24 (+2.95) | 120 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, You Enjoy Myself | Brilliance |
+| The Professor (Neil Peart) | AGI melee | 20 (+1.6) | 25 (+2.5) | 14 (+1.6) | 150 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+| Honest Abe (Abraham Lincoln) | STR melee | 28 (+2.9) | 14 (+1.8) | 19 (+2.15) | 170 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
+| José | AGI melee | 16 (+1.85) | 25 (+2.5, +7.5 after level 50) | 11 (+1.4) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
+| Geddy (Geddy Lee) | INT ranged | 20 (+1.8) | 18 (+1.4) | 25 (+3.2) | 120 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
+| Alex (Alex Lifeson) | STR ranged | 30 (+2.9) | 19 (+1.9) | 17 (+1.95) | 130 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
+| 007 (James Bond) | AGI ranged | 18 (+1.2) | 29 (+2.65) | 14 (+1.4) | 140 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
+| The Big Fella | STR melee | 27 (+2.9) | 14 (+1.8) | 13 (+1.3) | 210 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
 
 ## Spring Lounge
 

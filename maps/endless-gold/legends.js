@@ -10,52 +10,52 @@ const FOLDER = 'war3mapImported\\'
 const files = {}, TEXTURES = {}
 const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path] = t; files[path] = t.blp; return path }
 
-// Everyone sold in the middle of the map gets 10% more attributes, growth and extra health than the list says (Matt), and
-// deals 1% more damage per level, up to 10% (Matt; the script does it, attacks and spells).
-const LEGEND_POWER = 1.1, LEGEND_DAMAGE = { each: 0.01, most: 0.1 }
-// Before that bonus. A normal hero starts with 58 attributes and gains 6.6 per level, a titan has 95 and 11.
+// Everyone sold in the middle of the map is 12.5-15% stronger than the average race hero with the same main attribute, at every
+// level, and far below a titan (Matt). `node scripts/hero-power.js` measures it, and the checks fail outside of it. Part of it is
+// 1% more damage per level, up to 10% (Matt; the script does it, attacks and spells).
+const LEGEND_DAMAGE = { each: 0.01, most: 0.1 }
 const LEGEND_GOLD = 1000
 const LEGENDS = [
-  { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
-    stats: { ustr: 31, uagi: 11, uint: 30, ustp: 3.3, uagp: 0.9, uinp: 4.1, uhpm: 500 }, tip: 'Slow, tough caster with a guitar.' },
-  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 1, y: 0, cantina: true, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
-    stats: { ustr: 24, uagi: 31, uint: 17, ustp: 2.7, uagp: 3.5, uinp: 2.1, uhpm: 300 }, tip: 'Fast melee drummer.' },
-  { id: 'O0BB', base: 'Ofar', name: 'Bobby', proper: 'Bob Weir', key: 'B', x: 1, y: 0, file: 'bobby', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 2, primary: 'AGI',
-    stats: { ustr: 23, uagi: 30, uint: 19, ustp: 2.6, uagp: 3.4, uinp: 2.3, uhpm: 250 }, tip: 'Quick cowboy with a guitar.' },
-  { id: 'O0PL', base: 'Ofar', name: 'Phil', proper: 'Phil Lesh', key: 'P', x: 2, y: 0, file: 'phil', scale: 1.2, sound: 'HeroArchMage', speed: 280, range: 450, armor: 3, primary: 'STR',
-    stats: { ustr: 32, uagi: 15, uint: 25, ustp: 3.7, uagp: 1.4, uinp: 3.2, uhpm: 350 }, tip: 'Sturdy bass player who drops bombs.' },
-  { id: 'O0PP', base: 'Otch', name: 'Pigpen', proper: 'Ron McKernan', key: 'G', x: 3, y: 0, file: 'pigpen', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 4, primary: 'STR',
-    stats: { ustr: 35, uagi: 18, uint: 19, ustp: 4, uagp: 1.9, uinp: 2.4, uhpm: 450 }, tip: 'Tough blues singer who swings his microphone stand.' },
-  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 1, y: 1, cantina: true, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
-    stats: { ustr: 20, uagi: 19, uint: 33, ustp: 2.3, uagp: 2, uinp: 4, uhpm: 200 }, tip: 'Caster with a fast guitar.' },
-  { id: 'O0BK', base: 'Otch', name: 'Billy', proper: 'Bill Kreutzmann', key: 'K', x: 0, y: 1, file: 'billy', scale: 1.2, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 3, primary: 'STR',
-    stats: { ustr: 33, uagi: 22, uint: 17, ustp: 3.8, uagp: 2.4, uinp: 2.1, uhpm: 400 }, tip: 'Steady drummer who holds the front line.' },
-  { id: 'O0MH', base: 'Obla', name: 'Mickey', proper: 'Mickey Hart', key: 'M', x: 1, y: 1, file: 'mickey', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2, primary: 'AGI',
-    stats: { ustr: 25, uagi: 30, uint: 17, ustp: 2.8, uagp: 3.4, uinp: 2.1, uhpm: 300 }, tip: 'Wild drummer who wakes the dead and shakes buildings.' },
-  { id: 'O0KG', base: 'Ofar', name: 'Keith', proper: 'Keith Godchaux', key: 'H', x: 2, y: 1, file: 'keith', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
-    stats: { ustr: 21, uagi: 18, uint: 33, ustp: 2.4, uagp: 1.9, uinp: 4, uhpm: 200 }, tip: 'Piano player who heals and burns.' },
-  { id: 'O0DJ', base: 'Ofar', name: 'Donna Jean', proper: 'Donna Jean Godchaux', key: 'D', x: 3, y: 1, file: 'donna', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 2, primary: 'INT',
-    stats: { ustr: 19, uagi: 23, uint: 30, ustp: 2.2, uagp: 2.6, uinp: 3.5, uhpm: 200 }, tip: 'Singer who makes everyone around her better.' },
-  { id: 'O0TC', base: 'Ofar', name: 'TC', proper: 'Tom Constanten', key: 'C', x: 0, y: 2, file: 'tc', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
-    stats: { ustr: 18, uagi: 19, uint: 35, ustp: 2.1, uagp: 2, uinp: 4.2, uhpm: 200 }, tip: 'Strange organist who bends magic.' },
-  { id: 'O0BM', base: 'Ofar', name: 'Brent', proper: 'Brent Mydland', key: 'R', x: 1, y: 2, file: 'brent', scale: 1.2, sound: 'HeroArchMage', speed: 300, range: 600, armor: 3, primary: 'INT',
-    stats: { ustr: 24, uagi: 18, uint: 30, ustp: 2.7, uagp: 2, uinp: 3.6, uhpm: 250 }, tip: 'Hard-hitting organist, good against buildings.' },
-  { id: 'O0VW', base: 'Ofar', name: 'Vince', proper: 'Vince Welnick', key: 'V', x: 2, y: 2, file: 'vince', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
-    stats: { ustr: 21, uagi: 21, uint: 30, ustp: 2.4, uagp: 2.3, uinp: 3.6, uhpm: 220 }, tip: 'Keyboard player with poison and fire.' },
-  { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 1, cantina: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
-    stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
-  { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 3, primary: 'AGI',
-    stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },
-  { id: 'O0GL', base: 'Ofar', name: 'Geddy', proper: 'Geddy Lee', key: 'G', x: 2, y: 0, cantina: true, file: 'geddy', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
-    stats: { ustr: 19, uagi: 18, uint: 35, ustp: 2.2, uagp: 1.9, uinp: 4.2, uhpm: 200 }, tip: 'Caster with a bass, whose four spells all deal damage.' },
-  { id: 'O007', base: 'Ofar', name: '007', proper: 'James Bond', key: 'B', x: 3, y: 0, cantina: true, file: 'bond', scale: 1.15, sound: 'Rifleman', speed: 320, range: 700, armor: 2, primary: 'AGI',
+  { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 3,
+    stats: { ustr: 21, uagi: 11, uint: 22, ustp: 2.74, uagp: 1.32, uinp: 2.84, uhpm: 230 }, tip: 'Slow, tough caster with a guitar.' },
+  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 1, y: 0, cantina: true, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 1,
+    stats: { ustr: 20, uagi: 25, uint: 14, ustp: 1.68, uagp: 2.63, uinp: 1.68, uhpm: 150 }, tip: 'Fast melee drummer.' },
+  { id: 'O0BB', base: 'Ofar', name: 'Bobby', proper: 'Bob Weir', key: 'B', x: 1, y: 0, file: 'bobby', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 1, primary: 'AGI',
+    stats: { ustr: 28, uagi: 30, uint: 16, ustp: 1.84, uagp: 2.79, uinp: 1.89, uhpm: 90 }, tip: 'Quick cowboy with a guitar.' },
+  { id: 'O0PL', base: 'Ofar', name: 'Phil', proper: 'Phil Lesh', key: 'P', x: 2, y: 0, file: 'phil', scale: 1.2, sound: 'HeroArchMage', speed: 280, range: 450, armor: 2, primary: 'STR',
+    stats: { ustr: 31, uagi: 16, uint: 21, ustp: 3.21, uagp: 1.89, uinp: 2.58, uhpm: 150 }, tip: 'Sturdy bass player who drops bombs.' },
+  { id: 'O0PP', base: 'Otch', name: 'Pigpen', proper: 'Ron McKernan', key: 'G', x: 3, y: 0, file: 'pigpen', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 3, primary: 'STR',
+    stats: { ustr: 27, uagi: 15, uint: 16, ustp: 3.05, uagp: 1.89, uinp: 1.95, uhpm: 180 }, tip: 'Tough blues singer who swings his microphone stand.' },
+  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 1, y: 1, cantina: true, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
+    stats: { ustr: 20, uagi: 19, uint: 24, ustp: 2.05, uagp: 1.47, uinp: 3.11, uhpm: 120 }, tip: 'Caster with a fast guitar.' },
+  { id: 'O0BK', base: 'Otch', name: 'Billy', proper: 'Bill Kreutzmann', key: 'K', x: 0, y: 1, file: 'billy', scale: 1.2, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 2, primary: 'STR',
+    stats: { ustr: 27, uagi: 17, uint: 14, ustp: 3, uagp: 1.95, uinp: 1.68, uhpm: 170 }, tip: 'Steady drummer who holds the front line.' },
+  { id: 'O0MH', base: 'Obla', name: 'Mickey', proper: 'Mickey Hart', key: 'M', x: 1, y: 1, file: 'mickey', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 1, primary: 'AGI',
+    stats: { ustr: 21, uagi: 24, uint: 14, ustp: 1.79, uagp: 2.58, uinp: 1.68, uhpm: 160 }, tip: 'Wild drummer who wakes the dead and shakes buildings.' },
+  { id: 'O0KG', base: 'Ofar', name: 'Keith', proper: 'Keith Godchaux', key: 'H', x: 2, y: 1, file: 'keith', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
+    stats: { ustr: 22, uagi: 18, uint: 23, ustp: 1.95, uagp: 1.47, uinp: 3.26, uhpm: 110 }, tip: 'Piano player who heals and burns.' },
+  { id: 'O0DJ', base: 'Ofar', name: 'Donna Jean', proper: 'Donna Jean Godchaux', key: 'D', x: 3, y: 1, file: 'donna', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 1, primary: 'INT',
+    stats: { ustr: 20, uagi: 21, uint: 22, ustp: 1.79, uagp: 1.58, uinp: 3.16, uhpm: 130 }, tip: 'Singer who makes everyone around her better.' },
+  { id: 'O0TC', base: 'Ofar', name: 'TC', proper: 'Tom Constanten', key: 'C', x: 0, y: 2, file: 'tc', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
+    stats: { ustr: 20, uagi: 19, uint: 24, ustp: 1.89, uagp: 1.47, uinp: 3.32, uhpm: 120 }, tip: 'Strange organist who bends magic.' },
+  { id: 'O0BM', base: 'Ofar', name: 'Brent', proper: 'Brent Mydland', key: 'R', x: 1, y: 2, file: 'brent', scale: 1.2, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 21, uagi: 16, uint: 22, ustp: 1.95, uagp: 1.47, uinp: 3.26, uhpm: 160 }, tip: 'Hard-hitting organist, good against buildings.' },
+  { id: 'O0VW', base: 'Ofar', name: 'Vince', proper: 'Vince Welnick', key: 'V', x: 2, y: 2, file: 'vince', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
+    stats: { ustr: 20, uagi: 18, uint: 25, ustp: 1.95, uagp: 1.47, uinp: 3.26, uhpm: 120 }, tip: 'Keyboard player with poison and fire.' },
+  { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 1, cantina: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 3, primary: 'STR',
+    stats: { ustr: 28, uagi: 14, uint: 19, ustp: 3.05, uagp: 1.89, uinp: 2.26, uhpm: 170 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
+  { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 2, primary: 'AGI',
+    stats: { ustr: 16, uagi: 25, uint: 11, ustp: 1.95, uagp: 2.63, uinp: 1.47, uhpm: 445 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },
+  { id: 'O0GL', base: 'Ofar', name: 'Geddy', proper: 'Geddy Lee', key: 'G', x: 2, y: 0, cantina: true, file: 'geddy', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
+    stats: { ustr: 20, uagi: 18, uint: 25, ustp: 1.89, uagp: 1.47, uinp: 3.37, uhpm: 120 }, tip: 'Caster with a bass, whose four spells all deal damage.' },
+  { id: 'O007', base: 'Ofar', name: '007', proper: 'James Bond', key: 'B', x: 3, y: 0, cantina: true, file: 'bond', scale: 1.15, sound: 'Rifleman', speed: 320, range: 700, armor: 1, primary: 'AGI',
     // A pistol instead of the Far Seer's lightning: the bullet is there at once.
     weapon: { ua1w: 'instant', ua1m: 'Abilities\\Weapons\\Rifle\\RifleImpact.mdl', ua1c: 1.6, udp1: 0.2 },
-    stats: { ustr: 19, uagi: 37, uint: 16, ustp: 2.1, uagp: 4.4, uinp: 1.8, uhpm: 200 }, tip: 'Assassin with a pistol. Shoots far and fast, kills one enemy or a whole crowd.' },
-  { id: 'O0BF', base: 'Otch', name: 'The Big Fella', proper: 'The Big Fella', key: 'F', x: 0, y: 1, cantina: true, file: 'fella', scale: 1.35, sound: 'PandarenBrewmaster', speed: 340, range: 100, armor: 4, primary: 'STR',
-    stats: { ustr: 36, uagi: 21, uint: 15, ustp: 4.1, uagp: 2.5, uinp: 1.7, uhpm: 450 }, tip: 'Big, brawny, thirsty and surprisingly light on his feet.' },
-  { id: 'O0LX', base: 'Ofar', name: 'Alex', proper: 'Alex Lifeson', key: 'X', x: 3, y: 1, cantina: true, file: 'alex', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 500, armor: 3, primary: 'STR',
-    stats: { ustr: 32, uagi: 19, uint: 21, ustp: 3.7, uagp: 2.1, uinp: 2.5, uhpm: 350 }, tip: 'Sturdy guitarist who keeps the band alive.' },
+    stats: { ustr: 18, uagi: 29, uint: 14, ustp: 1.26, uagp: 2.79, uinp: 1.47, uhpm: 140 }, tip: 'Assassin with a pistol. Shoots far and fast, kills one enemy or a whole crowd.' },
+  { id: 'O0BF', base: 'Otch', name: 'The Big Fella', proper: 'The Big Fella', key: 'F', x: 0, y: 1, cantina: true, file: 'fella', scale: 1.35, sound: 'PandarenBrewmaster', speed: 340, range: 100, armor: 3, primary: 'STR',
+    stats: { ustr: 27, uagi: 14, uint: 13, ustp: 3.05, uagp: 1.89, uinp: 1.37, uhpm: 210 }, tip: 'Big, brawny, thirsty and surprisingly light on his feet.' },
+  { id: 'O0LX', base: 'Ofar', name: 'Alex', proper: 'Alex Lifeson', key: 'X', x: 3, y: 1, cantina: true, file: 'alex', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 500, armor: 2, primary: 'STR',
+    stats: { ustr: 30, uagi: 19, uint: 17, ustp: 3.05, uagp: 2, uinp: 2.05, uhpm: 130 }, tip: 'Sturdy guitarist who keeps the band alive.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -494,7 +494,7 @@ function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
     ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Deals ${LEGEND_DAMAGE.each * 100}% more damage per level, up to ${LEGEND_DAMAGE.most * 100}%. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
     str('umdl', `${FOLDER}eg-${h.file}.mdx`), str('uico', `ReplaceableTextures\\CommandButtons\\BTNEg${h.file[0].toUpperCase()}${h.file.slice(1)}.blp`), real('usca', h.scale), str('usnd', h.sound), int('umvs', h.speed), int('ua1r', h.range),
     ...Object.entries(h.weapon || {}).map(([f, v]) => (typeof v === 'string' ? str(f, v) : unreal(f, v))),
-    ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, Math.round(v * LEGEND_POWER * 100) / 100) : int(f, Math.round(v * LEGEND_POWER)))),
+    ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, v) : int(f, v))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))
 }
-module.exports = { LEGENDS, LEGEND_GOLD, LEGEND_POWER, LEGEND_DAMAGE, files, TEXTURES, FOLDER, CLIPS, build }
+module.exports = { LEGENDS, LEGEND_GOLD, LEGEND_DAMAGE, files, TEXTURES, FOLDER, CLIPS, build }
