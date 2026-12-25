@@ -73,12 +73,12 @@ function beginMatch()
   every(INCOME_EVERY, payIncome)
   every(5.0, pushAttackers)
   every(1.0, followRoads)
-  every(CAST_EVERY, castSpells)
+  every(CAST_EVERY / CAST_TURNS, castSpells)
   every(1.0, checkBases)
   isHall = {}
   for _, r in ipairs(RACES) do isHall[FourCC(r.hall)] = true end
   for _, tier in ipairs(TIER_HALLS) do for _, hall in ipairs(tier) do isHall[FourCC(hall)] = true end end
-  every(1.0, restUnits)
+  every(1.0, restUnits, 0.3)
 end
 
 function chooseRaces()

@@ -29,7 +29,10 @@ SPELLS = {
   { id = "Atau", order = "taunt", at = "self", wait = 15 }, { id = "ANta", order = "taunt", at = "self", wait = 15 },
   { id = "ANth", order = "Thornyshield", at = "self", wait = 30 }, { id = "ACim", order = "immolation", at = "self", wait = 60 },
 }
-CAST_EVERY = 2.0
+CAST_EVERY = 2.0 -- how often each unit gets a turn
+CAST_TURNS = 10 -- the units take turns in this many groups. All of them in one frame made the game stutter (Matt)
+CAST_SEEN = 16 -- a caster looks at no more foes, and no more friends, than this
+castTurn = 0
 
 function autocast(u)
   for _, order in ipairs(AUTOCASTS) do IssueImmediateOrder(u, order) end
@@ -43,20 +46,18 @@ function spellsOf(u)
   return #known > 0 and known or nil
 end
 
--- Living foes and friends within reach of a caster. Buildings and units immune to magic are left out.
+-- Some living foes and friends within reach of a caster. Buildings and units immune to magic are left out.
+-- In a big fight every caster has a hundred units around it, so this asks the game as little as it can.
 function around(u, range)
   local foes, friends, g = {}, {}, CreateGroup()
   local p = GetOwningPlayer(u)
   GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), range, nil)
   local other = FirstOfGroup(g)
-  while other do
-    if isAlive(other) and not IsUnitType(other, UNIT_TYPE_STRUCTURE) and not IsUnitType(other, UNIT_TYPE_MAGIC_IMMUNE) then
-      if IsUnitEnemy(other, p) then
-        if IsUnitVisible(other, p) then foes[#foes + 1] = other end
-      elseif GetOwningPlayer(other) == p then
-        friends[#friends + 1] = other
-      end
-    end
+  while other and (#foes < CAST_SEEN or #friends < CAST_SEEN) do
+    local list
+    if GetOwningPlayer(other) == p then list = friends elseif IsUnitEnemy(other, p) then list = foes end
+    if list and #list < CAST_SEEN and isAlive(other) and not IsUnitType(other, UNIT_TYPE_STRUCTURE)
+      and not IsUnitType(other, UNIT_TYPE_MAGIC_IMMUNE) and (list == friends or IsUnitVisible(other, p)) then list[#list + 1] = other end
     GroupRemoveUnit(g, other)
     other = FirstOfGroup(g)
   end
@@ -92,15 +93,17 @@ function tryCast(u, spell, foes, friends)
   return false
 end
 
--- One spell per caster at a time, only with enemies near. Afterwards the unit marches on.
+-- One spell per caster at a time, only with enemies near. Afterwards the unit marches on. Runs CAST_TURNS times in
+-- CAST_EVERY seconds, each time for another group of units.
 function castSpells()
   if gameOver then return end
-  castClock = castClock + CAST_EVERY
-  if castClock % 60.0 == 0 then -- forget units that are gone
+  castTurn = castTurn % CAST_TURNS + 1
+  if castTurn == 1 then castClock = castClock + CAST_EVERY end
+  if castTurn == 1 and castClock % 60.0 == 0 then -- forget units that are gone
     for u in pairs(spelled) do if not isAlive(u) then spelled[u] = nil end end
   end
   for _, a in ipairs(attackers) do
-    if a.spells and isAlive(a.unit) then
+    if a.spells and a.turn == castTurn and isAlive(a.unit) then
       if a.casting and GetUnitCurrentOrder(a.unit) == 0 then march(a) end
       a.casting = nil
       local foes, friends = around(a.unit, 700.0)
@@ -111,9 +114,9 @@ function castSpells()
       end
     end
   end
-  for _, u in ipairs(following) do
+  for n, u in ipairs(following) do
     local f = followers[u]
-    if f and f.spells and isAlive(u) then
+    if n % CAST_TURNS + 1 == castTurn and f and f.spells and isAlive(u) then
       local foes, friends = around(u, 700.0)
       if #foes > 0 then
         command(function()

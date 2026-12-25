@@ -66,6 +66,27 @@ local function razeBase(id)
 end
 
 return {
+  ["a big fight does not do all its work in one frame"] = function()
+    start(4, "Free for all", { "Human", "Undead", "Orc", "Night Elf" }); advance(1)
+    local level = impl.GetUnitAbilityLevel
+    impl.GetUnitAbilityLevel = function(u, a) if u.caster and (a == "Aply" or a == "ACfn") then return 1 end return level(u, a) end
+    for i = 1, 240 do
+      local id = i % 4
+      local u = CreateUnit(Player(9 + id), "hfoo", CENTER[1] + i % 20 * 60, CENTER[2] + i // 20 * 60, 0.0)
+      u.life, u.maxLife, u.caster = 100000, 100000, i // 4 % 3 == 0
+      addAttacker(u, (id + 1) % 4, nil, id)
+    end
+    local function total() local n = 0; for _, c in pairs(calls) do n = n + c end return n end
+    local worst = 0
+    for _ = 1, 500 do local before = total(); advance(0.02); worst = math.max(worst, total() - before) end
+    impl.GetUnitAbilityLevel = level
+    local cast = 0
+    for _, a in ipairs(attackers) do if a.unit.spell then cast = cast + 1 end end
+    note("calls to the game in the worst frame: " .. worst)
+    assert(cast > 0, "still casts")
+    assert(worst < 10000, "too much in one frame: " .. worst) -- 126000 in v0.83
+  end,
+
   ["every race starts with a hall, 6 workers and the right resources"] = function()
     for i, r in ipairs(RACES) do
       restart()

@@ -25,7 +25,9 @@ function tell(id, text)
   DisplayTimedTextToPlayer(Player(id), 0.0, 0.0, 10.0, text)
 end
 
-function every(delay, fn)
+-- later: seconds to wait first, so that heavy work of several timers does not land in the same frame.
+function every(delay, fn, later)
+  if later then return after(later, function() every(delay, fn) end) end
   TimerStart(CreateTimer(), delay, true, safe(fn))
 end
 

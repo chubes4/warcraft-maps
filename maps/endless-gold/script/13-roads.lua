@@ -25,10 +25,14 @@ function creepRoads(id)
   return fortRoads[id]
 end
 
+lastTurn = 0 -- the group the last unit went to (castSpells)
+
 -- target is a player number, or "king" for armies in co-op. from is the player whose army it is, nil for creeps.
 function addAttacker(u, target, road, from)
   local a = { unit = u, target = target, road = road, step = 1, from = from, x = 0.0, y = 0.0, still = 0, spells = spellsOf(u) }
   attackers[#attackers + 1] = a
+  lastTurn = lastTurn % CAST_TURNS + 1
+  a.turn = lastTurn -- also without spells: titans get theirs later
   autocast(u)
   march(a)
 end

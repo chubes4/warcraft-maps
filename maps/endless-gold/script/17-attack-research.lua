@@ -79,6 +79,6 @@ function startRacial()
   for id = 0, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(damaged, Player(id), EVENT_PLAYER_UNIT_DAMAGED, nil) end
   TriggerAddAction(damaged, safe(onDamage))
   every(0.5, function() racialClock = racialClock + 0.5 end)
-  every(1.0, tendArmies)
+  every(1.0, tendArmies, 0.55)
 end
 
