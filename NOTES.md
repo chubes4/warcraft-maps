@@ -68,6 +68,7 @@
 - Defense models have a `Birth` animation (rising from the ground). Gate buildings have a full closed model (`gatewide`, `gatedeep`) for the placement preview and building; once built it turns transparent and the door destructable shows instead. Not proven in game.
 - Two spell ids can be the same spell underneath (Howl of Terror `Acht` is `ANht`). Compare the `code` column of `abilitydata.slk` before giving a hero a unit spell.
 - `ARMY_RESEARCH` in objects.js has each race's Unit Attack and Unit Defense: the game's melee weapon and armor research for the four old races, `R0?W`/`R0?A` for the others. Every trained unit gets its race's pair and `R0US` (Unit Agility) in the loop below it. `RETIRED` lists what is no longer sold. Not proven in game: melee research working on ranged units and casters, and the move speed.
+- An army's slot gets its player's research from `shareResearch`, and `checkResearch` repairs it every second. Units raised or summoned by trained units need `R0US` by hand (`uske`, `uskm`).
 - `R0US` and `R0TR` (tower range) are shared by all races. The script raises the towers' target search to match their range. Slowing abilities on towers keep their own range. Not proven in game.
 - A neutral shop has 11 places, because one goes to choosing the customer. The Kush Palace is full. Not proven in game: 11 heroes showing in one shop, and item bonuses learned as hero spells (health, mana, sight, orbs).
 - The Legendary Shop has eight items and two heroes, so one place is free.

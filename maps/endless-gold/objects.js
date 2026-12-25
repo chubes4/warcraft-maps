@@ -907,6 +907,8 @@ for (const id of SUMMONS) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
   addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED])
 }
+// Skeletons, raised by Necromancers and by Endless Legion, know the Undead attack and defense research but not agility.
+for (const id of ['uske', 'uskm']) addTo((units.original[id] ||= []), 'upgr', 'Ruar,Rume,Rusl,Rguv', [ARMY_SPEED])
 // Building health and armor research works for everything a player can build (Chubes). Ancients would gain 5 armor a level.
 for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
   const [id, base = id] = key.split(':'), mods = table[key]

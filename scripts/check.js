@@ -131,6 +131,7 @@ if (fs.existsSync(objectsFile)) {
       for (const id of (mods.filter((m) => m.id === 'utra').pop()?.value || '').split(',')) if (objects.armyTypes.includes(id))
         assert(objects.ARMY_RESEARCH[code].every((up) => listOf(id, 'upgr').includes(up)), `${id} from ${at} has another race's research`)
     }
+    for (const id of ['uske', 'uskm']) assert(only(listOf(id, 'upgr')) === 'R0US,Ruar,Rume', `${id} misses research`)
     // Two upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
     const stockSpots = { Rosp: '2,0', Reuv: '2,0' }

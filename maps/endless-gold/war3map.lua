@@ -1700,7 +1700,7 @@ function forgeArmies()
         local u = FirstOfGroup(g)
         while u do
           -- Risen units already have half the damage of the fallen one.
-          if isAlive(u) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitTypeId(u) ~= FourCC(RISEN) then
+          if isAlive(u) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not menuSwap[GetUnitTypeId(u)] and GetUnitTypeId(u) ~= FourCC(RISEN) then
             local had = known[u] or {}
             forged[u] = {}
             for weapon = 0, 1 do
@@ -1722,6 +1722,7 @@ end
 -- Every second: how large each army is, and the healing of Field Medics.
 function tendArmies()
   if gameOver then return end
+  for _, id in ipairs(standing()) do checkResearch(id) end
   forgeArmies()
   armySize = {}
   for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + 1 end end
@@ -2186,6 +2187,22 @@ function freeFood(u)
 end
 
 -- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
+-- Research reaches the army when it finishes (shareResearch). This catches any the game did not report, every second.
+function checkResearch(id)
+  local pair, missed = SCORE_RESEARCH[RACES[race[id]].name], false
+  local techs = { pair[1], pair[2], "R0US" }
+  for _, u in ipairs(RACIAL) do techs[#techs + 1] = u.id end
+  for _, name in ipairs(techs) do
+    local tech, army = FourCC(name), Player(FOE + 1 + id)
+    local level = GetPlayerTechCount(Player(id), tech, true)
+    if GetPlayerTechCount(army, tech, true) ~= level then
+      SetPlayerTechResearched(army, tech, level)
+      missed = true
+    end
+  end
+  if missed then updatePowers(id) end
+end
+
 function shareResearch(id)
   local tech = GetResearched()
   after(0.1, function()

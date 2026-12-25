@@ -484,6 +484,21 @@ return {
     local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 10, "the game does the old races")
   end,
 
+  ["all research of every race reaches its army, also when the game does not report it"] = function()
+    for _, r in ipairs(RACES) do
+      restart()
+      start(2, "1v1", { r.name, r.name == "Human" and "Orc" or "Human" }); advance(1)
+      local techs = { SCORE_RESEARCH[r.name][1], SCORE_RESEARCH[r.name][2], "R0US" }
+      for n, tech in ipairs(techs) do
+        research(0, tech, n + 1); advance(0.2); assert(techCount["9" .. tech] == n + 1, r.name .. " " .. tech)
+        techCount["0" .. tech] = n + 5; advance(1.1); assert(techCount["9" .. tech] == n + 5, r.name .. " missed " .. tech)
+        assert((techCount["10" .. tech] or 0) == 0, "not the other army")
+      end
+      local worker = CreateUnit(Player(0), r.worker, 0, 0, 0); advance(1.1)
+      assert(worker.damage[0] == 10, "workers get none")
+    end
+  end,
+
   ["every unit comes twice, in front of the entrance"] = function()
     for i, base in ipairs(BASES) do
       local function spots(id)
