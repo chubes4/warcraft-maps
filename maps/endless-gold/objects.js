@@ -554,6 +554,8 @@ const shopId = (code, level) => `hV${code}${level}`
 const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
 for (const [id, [x, y]] of Object.entries({ ...POTIONS, ...EXTRAS })) place(id, x, y)
 for (const id of STRONG) place(id, 3, 2, [int('igol', 500)])
+// Their own hotkeys are taken by other items here.
+for (const [id, name, key] of [['rwiz', 'Sobi Mask', 'Q'], ['rlif', 'Ring of Regeneration', 'L']]) items.original[id].push(str('uhot', key), str('utip', `Buy ${name} [|cffffcc00${key}|r]`))
 for (const [id, code, name, ...extrasByLevel] of SHOPS) {
   const own = Object.keys(units.custom).find((key) => key.split(':')[0] === id)
   const base = own ? own.split(':')[1] : id
