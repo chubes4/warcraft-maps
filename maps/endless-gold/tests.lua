@@ -230,7 +230,7 @@ return {
       click(0, "Free for all"); click(0, "Human")
       assert(race[1] == n)
       GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
-      local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0 }
+      local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
       techCount["1" .. plan.halls[1]] = 1
       for _, hero in ipairs(ALL_HEROES) do HEROES[hero] = true end
       -- What the game does with an order: takes the money, and finishes two seconds later.
@@ -241,6 +241,8 @@ return {
         local cost = tech and { tech[1] + tech[2] * level, tech[3] + tech[4] * level } or COMPUTER_PRICES[id] or { armyUnits[id], 0 }
         if HEROES[id] and made.heroes == 0 then cost = { 0, 0 } end
         if cost[1] > gold or cost[2] > lumber then return false end
+        if not tech and not structures[id] and (state(1, PLAYER_STATE_RESOURCE_FOOD_USED) or 0) + 2 > (state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) or 0) then return false end
+        if made.types then made.types[id] = (made.types[id] or 0) + 1 end
         SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, gold - cost[1]); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, lumber - cost[2])
         spent = spent + cost[1]
         if tech then techCount["1" .. id] = level + 1; made.research = made.research + 1
@@ -260,21 +262,28 @@ return {
           advance(10)
           SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 150)
           SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, select(2, purse(1)) + 80)
-          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_CAP, 400)
-          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_USED, 0)
+          local cap = 12; for _, u in ipairs(owned(1)) do for i, f in ipairs(plan.farms) do if u.type == f then cap = cap + 10 * i end end end
+          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_CAP, cap)
         end
         local marching = {}
         for _, a in ipairs(attackers) do marching[#marching + 1] = a.unit end
-        for i, u in ipairs(marching) do if i % 3 > 0 and isAlive(u) then kill(u) end end -- the war goes on
-        if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
+        for i, u in ipairs(marching) do if i % 9 == 0 and isAlive(u) then kill(u) end end -- the war goes on
+        if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' food ' .. state(1, PLAYER_STATE_RESOURCE_FOOD_USED) .. '/' .. state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
         if minute > 20 then lowest = math.min(lowest, purse(1)) end
-        if minute == 4 then assert(made.units >= 2, "an army for the first rounds: " .. made.units) end
+        if minute == 4 then assert(made.units >= 2 and wave > 0, "an army for the first rounds: " .. made.units) end
       end
       local who, count = RACES[n].name, {}
+      if DEBUG then local l = {}; for k, v in pairs(made.types) do l[#l+1] = k .. '=' .. v end table.sort(l); note(table.concat(l, ' ')) end
       for _, u in ipairs(owned(1)) do count[u.type] = (count[u.type] or 0) + 1 end
       assert(count[plan.halls[3]] == 1 and count[plan.altar] == 1 and count[plan.forge] == 1, who .. " grows its base")
       for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
       assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
+      for _, id in ipairs({ "R0TD", "R0TH", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
+      local kinds, elite = 0, false
+      for _, a in ipairs(plan.army) do for _, type in ipairs(a.units) do
+        if made.types[type] then kinds = kinds + 1; elite = elite or COMPUTER_TIERS[type] == 3 end
+      end end
+      assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
       assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
       assert(lowest < 4000, who .. " does not hoard, though it may save up for a moment: " .. lowest)
       note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
@@ -474,12 +483,31 @@ return {
     local id, spot = a.target, a.road[1]
     a.unit.x, a.unit.y = spot[1] + 400, spot[2]; a.unit.order = 1; a.step = 1; followRoads(); assert(a.step == 1, "cuts no corners")
     a.unit.x = spot[1] + 200; followRoads(); assert(a.step == 2)
-    a.road = nil; a.unit.x, a.unit.y = home(id); razeBase(id); a.unit.order = 0; pushAttackers()
+    a.road = nil; a.unit.x, a.unit.y = home(id); razeBase(id); a.unit.order = 0; followRoads()
     local lane = a.road; assert(a.goal ~= id and lane and a.step <= 3, "leaves by the road")
     local ends = false; for _, l in ipairs(site[a.goal].lanes) do ends = ends or l[#l] == lane[#lane] end
     assert(ends, "to the next base's entrance")
     for step = a.step, #lane do a.unit.x, a.unit.y = lane[step][1], lane[step][2]; a.unit.order = 1; followRoads() end
     assert(not a.road, "through the entrance"); a.unit.order = 0; pushAttackers(); assert(not a.road and a.unit.order == 1, "then its buildings")
+  end,
+
+  ["in Free for all a base is destroyed to the last building, and then nobody goes there"] = function()
+    start(3, "Free for all", { "Human" }); advance(1)
+    train(0, "hfoo"); advance(211)
+    local a; for _, other in ipairs(attackers) do if other.from == 0 then a = other end end
+    local x, y = home(1)
+    local far = CreateUnit(Player(1), "htow", x + 900.0, y + 900.0, 0)
+    local worker = CreateUnit(Player(1), "hpea", x, y, 0)
+    a.road = nil; a.unit.x, a.unit.y = x, y
+    for _, u in ipairs(owned(1)) do if STRUCTURES[u.type] and u ~= far then u.life = 0 end end
+    for _, other in ipairs(attackers) do if other ~= a then other.unit.x, other.unit.y = 9000.0, 9000.0 end end
+    a.unit.order = 0; pushAttackers(); assert(a.unit.sent[1] == "attack" and a.unit.sent[2] == far.x and a.unit.victim ~= far, "fights its way there")
+    a.unit.order = 0; pushAttackers(); assert(a.unit.victim == far, "then goes straight for the last building")
+    local theirs = CreateUnit(Player(10), "hfoo", 0, 0, 0)
+    a.unit.sent = nil; kill(far); advance(2)
+    assert(out[1] and worker.life == 0 and theirs.life == 0, "nothing of theirs stays")
+    assert(a.goal == 2 and a.road and a.unit.sent[1] == "attack", "on to the next player at once")
+    for _, other in ipairs(attackers) do assert(not isAlive(other.unit) or (other.goal or other.target) ~= 1, "nobody goes there") end
   end,
 
   ["attackers follow their road, and break a wall that closes it"] = function()
@@ -969,6 +997,13 @@ return {
     for _, spell in ipairs(TITAN_KITS.O0TN) do learned = learned + (a.unit.skills[spell] or 0) end
     assert(learned == level + 4 and a.spells[1].order == "spiritwolf", "spends its points and can cast its ultimate")
     advance(3); assert(techMax["0" .. sales[2]] == 0, "none while it lives")
+    a.unit.level = 99; advance(2); assert(techMax["0" .. sales[2]] == 0, "not at level 99")
+    a.unit.level = 100; advance(2); assert(techMax["0" .. sales[2]] == 1, "a second one beside level 100")
+    train(0, sales[2]); advance(2); assert(techMax["0" .. sales[3]] == 0, "no third"); releaseArmies(true)
+    assert(count(9, "O0TN") == 2, "two titans")
+    local second = attackers[#attackers].unit
+    second.level = 100; advance(2); assert(techMax["0" .. sales[3]] == 0, "no third beside two of level 100")
+    titansBought[0] = 1; kill(second); a.unit.level = 5
     kill(a.unit); advance(TITAN_REST - 5); assert(techMax["0" .. sales[2]] == 0, "none right after it died")
     advance(10); assert(techMax["0" .. sales[1]] == 0 and techMax["0" .. sales[2]] == 1, "the next one costs more")
     titansBought[0] = 25; priceTitans(0)
@@ -1046,6 +1081,7 @@ return {
     advance(5.5); assert(near.life > 60 and near.mana > 20, "health and mana"); assert(footman.life > 60 and soldier.life > 60, "units and armies too")
     assert(far.life == 50 and foe.life == 50, "not far away, and not for enemies")
     advance(60); assert(near.life == 100 and near.mana == 200, "never above full")
+    CreateUnit(Player(0), "uzg1", hall.x + 900, hall.y, 0) -- or the player is out
     kill(hall); near.life = 50; advance(3); assert(near.life == 50, "not without a town hall")
   end,
 

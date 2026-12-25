@@ -12,9 +12,10 @@ THINK_EVERY = 3.0
 BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
 BOT_MINERS = 6 -- of those, on gold
 BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
+BOT_UPGRADES = 150 -- gold a round for upgrades, before new buildings, the third hero and titans
 
 function newComputer()
-  return { clock = 0.0, debt = 0, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+  return { clock = 0.0, debt = 0, pot = 0, had = 0, spent = { army = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -124,6 +125,33 @@ function nextGoal(id, own, tier)
     local u = has(plan.halls[n - 1])
     if tier < n and u then offer("tier", COMPUTER_PRICES[plan.halls[n]][1], COMPUTER_PRICES[plan.halls[n]][2], order(u, plan.halls[n])) end
   end
+  -- Research for the army, better towers, research for towers and buildings, and gathering, whichever it has spent the least
+  -- on so far (Chubes: it bought no upgrades for its base). Of those the cheapest one.
+  local function upgrade()
+    local best = {}
+    local function weigh(kind, name, gold, lumber, u, type)
+      local other = best[kind]
+      if (b.rest[name] or 0.0) <= b.clock and (not other or gold + lumber < other.gold + other.lumber) then best[kind] = { name = name, gold = gold, lumber = lumber, u = u, type = type } end
+    end
+    for _, r in ipairs(plan.research) do
+      local at, cost, level = has(r.at), COMPUTER_TECHS[r.id], GetPlayerTechCount(p, FourCC(r.id), true)
+      if r.at == plan.halls[1] then at = has(plan.halls[tier]) end
+      if at and level < cost[5] then weigh(r.kind, r.id, cost[1] + cost[2] * level, cost[3] + cost[4] * level, at, r.id) end
+    end
+    for n = 1, math.min(tier, #plan.towers) - 1 do
+      local u, next = has(plan.towers[n]), plan.towers[n + 1]
+      if u then weigh("towers", next, COMPUTER_PRICES[next][1], COMPUTER_PRICES[next][2], u, next) end
+    end
+    local kind
+    for _, k in ipairs({ "army", "towers", "base", "gather" }) do
+      if best[k] and (not kind or b.spent[k] < b.spent[kind]) then kind = k end
+    end
+    if kind and not goal then
+      local pick = best[kind]
+      offer(pick.name, pick.gold, pick.lumber, order(pick.u, pick.type))
+      if goal then goal.kind = kind end
+    end
+  end
   building(plan.altar)
   building(plan.army[1].id)
   tower(1)
@@ -140,6 +168,8 @@ function nextGoal(id, own, tier)
         offer("hero", COMPUTER_PRICES[hero][1], COMPUTER_PRICES[hero][2], order(altar, hero))
       end
     end
+    -- Some upgrades every round, before it saves for the expensive things.
+    if b.spent.army + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * wave then upgrade() end
     for i = 2, #plan.army - 1 do building(plan.army[i].id) end
     tower(2)
     if wave >= 5 then hall(3) end
@@ -163,22 +193,20 @@ function nextGoal(id, own, tier)
       end
     end
   end
-  -- Then whatever costs least: the next level of a research or of a tower.
-  local best
-  local function weigh(name, gold, lumber, u, type)
-    if (b.rest[name] or 0.0) <= b.clock and (not best or gold + lumber < best.gold + best.lumber) then best = { name = name, gold = gold, lumber = lumber, u = u, type = type } end
-  end
-  for _, r in ipairs(plan.research) do
-    local at, cost, level = has(r.at), COMPUTER_TECHS[r.id], GetPlayerTechCount(p, FourCC(r.id), true)
-    if r.at == plan.halls[1] then at = has(plan.halls[tier]) end
-    if at and level < cost[5] then weigh(r.id, cost[1] + cost[2] * level, cost[3] + cost[4] * level, at, r.id) end
-  end
-  for n = 1, math.min(tier, #plan.towers - 1) do
-    local u, next = has(plan.towers[n]), plan.towers[n + 1]
-    if u then weigh(next, COMPUTER_PRICES[next][1], COMPUTER_PRICES[next][2], u, next) end
-  end
-  if best then offer(best.name, best.gold, best.lumber, order(best.u, best.type)) end
+  upgrade()
   return goal
+end
+
+-- A unit its buildings can train now, by chance, so that it uses everything its race has, elite units too.
+function pickUnit(id, own, tier)
+  local b, choices = bots[id], {}
+  for _, a in ipairs(COMPUTER_PLANS[race[id]].army) do
+    local at = (own.buildings[FourCC(a.id)] or {})[1]
+    for _, type in ipairs(at and a.units or {}) do
+      if (b.rest[type] or 0.0) <= b.clock and (COMPUTER_TIERS[type] or 1) <= tier then choices[#choices + 1] = { type = type, at = at } end
+    end
+  end
+  return #choices > 0 and choices[GetRandomInt(1, #choices)] or nil
 end
 
 function think(id)
@@ -194,6 +222,8 @@ function think(id)
   local hall
   for n = 1, 3 do hall = hall or (own.buildings[FourCC(plan.halls[n])] or {})[1] end
   local gold, lumber = purse(id)
+  b.pot = b.pot + math.max(0, gold - b.had) // 2
+  b.had = gold
   if not hall then
     if gold >= COMPUTER_PRICES[plan.halls[1]][1] then placeBuilding(id, plan.halls[1], "hall", { site[id].halls[1] }) end
     return
@@ -226,42 +256,56 @@ function think(id)
     end
   end
   -- Its base and its army take turns. An army that has no room for more owes nothing.
-  if #queued[id] >= 40 then b.debt = 0 end
+  if #queued[id] >= 40 or room < 4 then b.debt = 0 end
   local goal, keep = nextGoal(id, own, tier), 0
   if goal and (goal.army or b.debt <= BOT_DEBT) then
     if gold >= goal.gold and lumber >= goal.lumber then
       if goal.run() then
         b.debt = goal.army and math.max(0, b.debt - goal.gold) or b.debt + goal.gold
+        b.pot = math.max(0, b.pot - goal.gold)
+        if goal.kind then b.spent[goal.kind] = b.spent[goal.kind] + goal.gold end
         gold, lumber = purse(id)
       else
         leave(goal.name, 9.0)
       end
     elseif lumber >= goal.lumber then
-      keep = goal.gold -- saves
+      -- Saves half of what comes in, and the army gets the rest. For a better town hall it saves everything.
+      keep = goal.name == "tier" and goal.gold or math.min(goal.gold, b.pot)
     end
   end
-  for _, a in ipairs(plan.army) do
-    for _, u in ipairs(own.buildings[FourCC(a.id)] or {}) do
-      local type = a.units[GetRandomInt(1, #a.units)]
-      local cost = COMPUTER_PRICES[type]
-      if #queued[id] < 40 and rested(type) and gold - keep >= cost[1] and lumber >= cost[2] then
-        if IssueImmediateOrderById(u, FourCC(type)) then
-          gold, lumber, b.debt = gold - cost[1], lumber - cost[2], math.max(0, b.debt - cost[1])
-        else
-          leave(type, 15.0) -- needs a higher town hall, or room
-        end
-      end
+  -- It waits until it can pay for the unit it picked, or it would only ever train cheap ones.
+  for _ = 1, 6 do
+    b.want = b.want or pickUnit(id, own, tier)
+    if not b.want or #queued[id] >= 40 then break end
+    local type, at = b.want.type, b.want.at
+    local cost = COMPUTER_PRICES[type]
+    if gold - keep < cost[1] and isAlive(at) then break end
+    if isAlive(at) and lumber >= cost[2] and IssueImmediateOrderById(at, FourCC(type)) then
+      gold, lumber, b.debt = gold - cost[1], lumber - cost[2], math.max(0, b.debt - cost[1])
+    else
+      leave(type, 15.0) -- needs lumber, room or another building
     end
+    b.want = nil
   end
+  b.had = purse(id)
+  b.pot = math.min(b.pot, b.had)
 end
 
 -- Its heroes defend the base, go home when they are hurt, and otherwise walk with the army. Dead ones come back at the altar
 -- after the usual wait, for a part of their price.
 function leadHeroes(id)
   local b, x, y = bots[id], home(id)
-  local threat, front = invader(id), nil
-  for _, a in ipairs(attackers) do
-    if not front and a.from == id and isAlive(a.unit) then front = a.unit end
+  local threat = invader(id)
+  -- The army unit closest to a hero, so that he does not run after the one that is furthest ahead.
+  local function company(u)
+    local front, away
+    for _, a in ipairs(attackers) do
+      if a.from == id and not a.risen and isAlive(a.unit) then
+        local d = distanceTo(u, { GetUnitX(a.unit), GetUnitY(a.unit) })
+        if not front or d < away then front, away = a.unit, d end
+      end
+    end
+    return front
   end
   for _, u in ipairs(watched) do
     if GetUnitTypeId(u) ~= 0 and GetPlayerId(GetOwningPlayer(u)) == id then
@@ -300,8 +344,8 @@ function leadHeroes(id)
               if h.busy <= 0.0 and tryCast(u, spell, foes, friends) then h.busy = 4.0 end
             end
           end
-          local goal = threat or front
           if h.busy <= 0.0 and (#foes == 0 or GetUnitCurrentOrder(u) == 0) then
+            local goal = threat or company(u)
             if goal then
               IssuePointOrder(u, "attack", GetUnitX(goal), GetUnitY(goal))
             elseif distanceTo(u, { x, y }) > 900.0 then

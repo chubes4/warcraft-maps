@@ -11,7 +11,7 @@ const RACES = [
   { worker: 'uaco', halls: ['unpl', 'unp1', 'unp2'], altar: 'uaod', farm: 'uzig', forge: 'ugrv', army: ['usep', 'utod', 'uslh', 'ubon'] },
   ...['B', 'N', 'M', 'D', 'P'].map((c) => ({ worker: `o${c}00`, halls: [1, 2, 3].map((n) => `o${c}h${n}`), altar: `o${c}al`, farm: `o${c}tb`, forge: `o${c}fo`, army: [`o${c}ba`, ...(c === 'B' ? ['oBbe'] : []), `o${c}sl`, `o${c}to`] })),
 ]
-const GATHERING = ['R00G', 'Rhlh']
+const HALL_RESEARCH = { R00G: 'gather', Rhlh: 'gather', R0TD: 'base', R0TR: 'base', R0TH: 'base', R0TA: 'base' } // repair is left out: workers of computers do not repair
 
 // How the script casts the spells of the normal heroes: order, target and seconds before the same one again.
 const CASTS = {
@@ -36,19 +36,19 @@ module.exports = ({ units, abilities, upgrades }, heroes) => {
   const prices = {}
   const price = (id) => { prices[id] = [need(field(unit[id], 'ugol'), 'the price of ' + id), field(unit[id], 'ulum') || 0]; return id }
   const chain = (id) => { const next = parts(id, 'uupt')[0]; return [price(id), ...(next ? chain(next) : [])] } // the first way to upgrade
-  const techs = {}
+  const techs = {}, tiers = {}
   const plans = RACES.map((r) => {
     const heroIds = parts(r.altar, 'utra').filter((id) => heroes.includes(id))
-    const research = [...parts(r.forge, 'ures').map((id) => [r.forge, id]), ...parts(r.halls[0], 'ures').filter((id) => GATHERING.includes(id)).map((id) => [r.halls[0], id])]
+    const research = [...parts(r.forge, 'ures').map((id) => [r.forge, id, 'army']), ...Object.entries(HALL_RESEARCH).map(([id, kind]) => [need(parts(r.halls[0], 'ures').includes(id) ? r.halls[0] : undefined, id), id, kind])]
     for (const [, id] of research) {
       const get = (name) => field(upgrade[id], name)
       techs[id] = ['gglb', 'gglm', 'glmb', 'glmm'].map((name, i) => get(name) ?? [150, 150, 100, 100][i]).concat(get('glvl') ?? 1)
     }
     const other = need(parts(r.worker, 'ubui').length ? 'w' + (r.worker[0] === 'o' && /^o[A-Z]/.test(r.worker) ? r.worker[1] : { h: 'H', o: 'O', e: 'E', u: 'U' }[r.worker[0]]) + '00' : undefined, 'a builder for ' + r.worker)
     const tower = need(parts(other, 'ubui').find((id) => id.startsWith('t')), 'a tower for ' + r.worker)
-    const army = r.army.map((b) => { const trains = parts(b, 'utra'); need(trains[0], 'units of ' + b); return `{ id = "${price(b)}", units = ${q(trains.map(price))} }` })
+    const army = r.army.map((b) => { const trains = parts(b, 'utra'); need(trains[0], 'units of ' + b); trains.forEach((id) => { const req = parts(id, 'ureq'); if (req.includes('TWN3')) tiers[id] = 3; else if (req.includes('TWN2')) tiers[id] = 2 }); return `{ id = "${price(b)}", units = ${q(trains.map(price))} }` })
     ;[r.worker, r.altar, r.forge, ...r.halls, ...heroIds].forEach(price)
-    return `  { halls = ${q(r.halls)}, altar = "${r.altar}", forge = "${r.forge}", farms = ${q(chain(r.farm))}, towers = ${q(chain(tower))}, heroes = ${q(heroIds)},\n    army = { ${army.join(', ')} },\n    research = { ${research.map(([at, id]) => `{ at = "${at}", id = "${id}" }`).join(', ')} } },`
+    return `  { halls = ${q(r.halls)}, altar = "${r.altar}", forge = "${r.forge}", farms = ${q(chain(r.farm))}, towers = ${q(chain(tower))}, heroes = ${q(heroIds)},\n    army = { ${army.join(', ')} },\n    research = { ${research.map(([at, id, kind]) => `{ at = "${at}", id = "${id}", kind = "${kind}" }`).join(', ')} } },`
   })
   const casts = {}, kits = []
   for (const id of heroes) {
@@ -59,6 +59,7 @@ module.exports = ({ units, abilities, upgrades }, heroes) => {
   }
   return ['COMPUTER_PLANS = {', ...plans, '}',
     `COMPUTER_PRICES = { ${Object.entries(prices).map(([id, p]) => `${id} = { ${p.join(', ')} }`).join(', ')} }`,
+    `COMPUTER_TIERS = { ${Object.entries(tiers).map(([id, n]) => `${id} = ${n}`).join(', ')} } -- the town hall a unit asks for\n` +
     `COMPUTER_TECHS = { ${Object.entries(techs).map(([id, p]) => `${id} = { ${p.join(', ')} }`).join(', ')} } -- gold, more gold each level, lumber, more lumber, levels`,
     `HERO_KITS = { ${kits.join(', ')} }`,
     `HERO_CASTS = { ${Object.entries(casts).map(([id, [order, at, wait, near]]) => `{ id = "${id}", order = "${order}", at = "${at}", wait = ${wait}${near ? ', near = ' + near + '.0' : ''} }`).join(', ')} }`, ''].join('\n')
