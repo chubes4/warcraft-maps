@@ -53,7 +53,7 @@ const LEGENDS = [
     weapon: { ua1w: 'instant', ua1m: 'Abilities\\Weapons\\Rifle\\RifleImpact.mdl', ua1c: 1.6, udp1: 0.2 },
     stats: { ustr: 19, uagi: 37, uint: 16, ustp: 2.1, uagp: 4.4, uinp: 1.8, uhpm: 200 }, tip: 'Assassin with a pistol. Shoots far and fast, kills one enemy or a whole crowd.' },
   { id: 'O0BF', base: 'Otch', name: 'The Big Fella', proper: 'The Big Fella', key: 'F', x: 0, y: 1, cantina: true, file: 'fella', scale: 1.35, sound: 'PandarenBrewmaster', speed: 340, range: 100, armor: 4, primary: 'STR',
-    stats: { ustr: 36, uagi: 21, uint: 15, ustp: 4.1, uagp: 2.5, uinp: 1.7, uhpm: 450 }, tip: 'Huge, thirsty and surprisingly light on his feet.' },
+    stats: { ustr: 36, uagi: 21, uint: 15, ustp: 4.1, uagp: 2.5, uinp: 1.7, uhpm: 450 }, tip: 'Big, brawny, thirsty and surprisingly light on his feet.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -317,11 +317,11 @@ person('EgBond', player(281, [44, 32, 26], [24, 24, 30], [22, 22, 28], { steel: 
   },
 })
 
-// The Big Fella: a mountain of belly in a shirt that is too short, red beard, cap on backwards, a full mug and dainty shoes.
+// The Big Fella: a brawler, 25-30% body fat (Matt): thick arms, big chest and shoulders, and some beer belly in a tight shirt, red beard, cap on backwards, a full mug and dainty shoes.
 person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { beer: plain([226, 150, 34], [255, 200, 80], 0.5, 310), rosy: plain([226, 130, 110], [244, 160, 140], 0.4, 313), foam: plain([244, 240, 226], [255, 255, 255], 0.3, 311), cap: plain([32, 60, 120], [60, 92, 160], 0.4, 312) }), {
-  shorts: true, wide: 1.5,
+  shorts: true, wide: 1.3,
   head: (m) => {
-    m.ball('skin', [3, 0, 102], [16, 18, 14], 12, 8) // cheeks and chins
+    m.ball('skin', [3, 0, 102], [14.5, 15.5, 13], 12, 8) // a heavy jaw
     chin(m, 7.5, [[0, 92], [-8, 94], [8, 94], [-13, 100], [13, 100], [0, 85], [-5, 88], [5, 88]]); lip(m, 5, -0.5)
     m.ball('rosy', [19.2, 0, 106], [4.4, 4, 4.2], 8, 6)
     m.ball('cap', [1, 0, 116], [16.5, 16.5, 12.5], 14, 8).tube('cap', [[[-12, 0, 115.5], 13], [[-25, 0, 113], 9]], 10).tube('team', [[[1, 0, 114], 17], [[1, 0, 117.5], 16.8]], 16)
@@ -329,13 +329,15 @@ person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { bee
   },
   play: (m) => {
     m.joint([0, 0, 62], { turns: beat(X, -3, 3, { stand: 2, walk: 2, big: 2 }) }, () => { // it wobbles
-      m.ball('skin', [9, 0, 57], [33, 36, 21], 18, 11).ball('shirt', [7, 0, 69], [33.5, 37, 25], 18, 11)
-      m.ball('dark', [41, 0, 53], [1.6, 2, 2], 7, 5)
-      for (const z of [66, 75]) m.ball('ivory', [40 - (z - 66) * 0.25, 0, z], [1.8, 2, 2], 7, 5)
+      m.ball('shirt', [5, 0, 62], [24.5, 27, 20], 18, 11)
+      m.tube('dark', [[[2, 0, 46], 22], [[2, 0, 50], 23]], 16).box('brass', [23, -4, 45.5], [26.5, 4, 50.5]) // belt
     })
-    m.joint([0, 30, 88], { turns: beat(Y, -16, 12, { stand: 2, walk: 2, big: 3 }) }, () => m.tube('shirt', [[[0, 27, 90], 13], [[4, 45, 78], 13]], 9).tube('skin', [[[4, 45, 78], 9.5], [[20, 52, 62], 8]], 9).ball('skin', [24, 52, 58], [8, 8, 8], 9, 6))
+    // Chest, shoulders and a neck like a bull.
+    for (const k of [-1, 1]) m.ball('shirt', [11, k * 12, 80], [14, 15, 11.5], 12, 8).ball('shirt', [0, k * 31, 87], [14, 13, 13], 12, 8).tube('shirt', [[[-3, k * 26, 90], 9], [[-1, k * 7, 97], 7]], 8)
+    m.ball('shirt', [-6, 0, 78], [17, 33, 17], 14, 9).tube('skin', [[[0, 0, 88], 11], [[1, 0, 98], 10]], 10)
+    m.joint([0, 30, 88], { turns: beat(Y, -16, 12, { stand: 2, walk: 2, big: 3 }) }, () => m.tube('shirt', [[[0, 30, 88], 13], [[3, 41, 77], 12]], 9).ball('skin', [5, 44, 73], [10.5, 10.5, 12], 10, 7).tube('skin', [[[6, 46, 70], 8.5], [[13, 49, 65], 9.5], [[23, 52, 58], 6.5]], 9).ball('skin', [24, 52, 58], [8, 8, 8], 9, 6))
     m.joint([0, -30, 88], { turns: beat(Y, -14, 5, { stand: 2, walk: 2, big: 3 }) }, () => {
-      m.tube('shirt', [[[0, -27, 90], 13], [[8, -45, 80], 13]], 9).tube('skin', [[[8, -45, 80], 9.5], [[34, -46, 82], 8]], 9).ball('skin', [39, -45, 84], [7.5, 8, 8], 9, 6)
+      m.tube('shirt', [[[0, -30, 88], 13], [[5, -41, 81], 12]], 9).ball('skin', [9, -44, 79], [11.5, 10.5, 10.5], 10, 7).tube('skin', [[[11, -45, 79], 8.5], [[21, -46, 80], 9.5], [[36, -46, 83], 6.5]], 9).ball('skin', [39, -45, 84], [7.5, 8, 8], 9, 6)
       m.tube('beer', [[[47, -44, 73], 9.5], [[47, -44, 94], 10]], 12).tube('foam', [[[47, -44, 94], 10.5], [[47, -44, 98], 10.5]], 12)
       for (const [x, y] of [[43, -48], [51, -47], [47, -39]]) m.ball('foam', [x, y, 98], [5, 5, 4], 8, 5)
       for (const z of [74, 91]) m.tube('brass', [[[47, -44, z], 10.6], [[47, -44, z + 2], 10.6]], 12)
