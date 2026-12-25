@@ -63,7 +63,7 @@ function build({ str, int, real, unreal, label, button, kits }) {
     ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)
     sales(t).forEach((id, n) => {
       units[`${id}:hfoo`] = [
-        ...label('Summon', `${t.name} (Titan)`, t.key, `Marches with your army and fights on its own. Chaos damage. It starts at the level of the round and gains two levels every round. ${kit.tip} The next one costs more. Needs a tier 3 town hall.`), ...button(0, 1),
+        ...label('Summon', `${t.name} (Titan)`, t.key, `Marches with your army and fights on its own. Chaos damage. It starts at the level of the round and gains two levels every round. ${kit.tip} One at a time: when it dies, the next can be summoned after 2 minutes and costs more. Needs a tier 3 town hall.`), ...button(0, 1),
         str('unam', t.name), str('uico', `ReplaceableTextures\\CommandButtons\\BTN${t.icon}.blp`), str('ureq', 'TWN3'), int('ugol', TITAN_GOLD + TITAN_MORE * n), int('ulum', 0), int('ufoo', 0), // no food (Chubes)
       ]
     })

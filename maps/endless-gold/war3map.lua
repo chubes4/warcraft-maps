@@ -54,7 +54,10 @@ armyUnits = {} -- price of every unit that marches on its own, by type
 toldToWait = {} -- players who know that their army waits for the next round
 titanSold = {} -- the titan behind each stand-in that altars sell
 titansBought = {} -- how many titans each player has bought
-titansOpen = {} -- whether each player has the tier 3 town hall that titans need
+titansOpen = {} -- whether each player can buy a titan now
+titanOut = {} -- whether each player has a titan, waiting or marching
+titanRest = {} -- seconds until each player can buy one again
+TITAN_REST = 120 -- after a titan dies
 queued = {} -- units each player has trained that still wait for the next round or for room
 bounty = {} -- gold for killing a unit
 meals = {} -- the food an army unit holds
@@ -1826,11 +1829,22 @@ function markCreepSpawns()
   for _, lane in ipairs(kingLanes()) do markSpawn(lane[1], "Enemy spawn", FOE) end
 end
 
+-- One titan at a time (Chubes): bought and waiting for the round, or alive.
+function hasTitan(id)
+  for _, order in ipairs(queued[id]) do if order.titan then return true end end
+  for _, a in ipairs(attackers) do if a.titan and a.from == id and isAlive(a.unit) then return true end end
+  return false
+end
+
+function canBuyTitan(id)
+  return heroLimit(id) >= 3 and titanRest[id] <= 0 and not hasTitan(id)
+end
+
 -- Every titan costs more than the last (Chubes). The altar shows only the stand-in with the next price, one at a
 -- time, so that two in a row cannot have the same price. The last price stays. Without a tier 3 town hall it shows none
 -- (Chubes): the stand-ins ask for one in the object data too, but that was not enough in a playtest.
 function priceTitans(id)
-  titansOpen[id] = heroLimit(id) >= 3
+  titansOpen[id] = canBuyTitan(id)
   for _, titan in ipairs(TITANS) do
     local sales = TITAN_SALES[titan]
     local next = math.min(titansBought[id] + 1, #sales)
@@ -1838,10 +1852,20 @@ function priceTitans(id)
   end
 end
 
--- Every second: a tier 3 town hall was finished or lost.
+-- Every second: a tier 3 town hall was finished or lost, a titan died, or the wait after that is over.
 function checkTitans()
+  if gameOver then return end
   for _, id in ipairs(playing()) do
-    if titansOpen[id] ~= (heroLimit(id) >= 3) then priceTitans(id) end
+    local out = hasTitan(id)
+    if titanOut[id] and not out then
+      titanRest[id] = TITAN_REST
+      tell(id, "Your titan has fallen. You can summon another in " .. TITAN_REST // 60 .. " minutes.")
+    elseif titanRest[id] > 0 then
+      titanRest[id] = titanRest[id] - 1
+      if titanRest[id] == 0 and heroLimit(id) >= 3 then tell(id, "You can summon a titan again.") end
+    end
+    titanOut[id] = out
+    if titansOpen[id] ~= canBuyTitan(id) then priceTitans(id) end
   end
 end
 
@@ -1877,9 +1901,10 @@ function onTrained(id)
   local titan = titanSold[type]
   if titan then
     titansBought[id] = titansBought[id] + 1
-    priceTitans(id)
+    titanOut[id] = true
   end
   queued[id][#queued[id] + 1] = { type = titan and FourCC(titan) or type, food = food, price = price, titan = titan }
+  if titan then priceTitans(id) end
   if not titan and chance(power(id, "eggs")) then
     queued[id][#queued[id] + 1] = { type = type, food = 0, price = price, free = true }
     floatText(Player(id), GetUnitX(u), GetUnitY(u) + 60.0, "Hatched twice!")
@@ -2269,7 +2294,7 @@ function beginMatch()
   for _, id in ipairs(playing()) do
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
     SetPlayerTechMaxAllowed(Player(id), FourCC(RANDOM_HERO), 1)
-    titansBought[id] = 0
+    titansBought[id], titanOut[id], titanRest[id] = 0, false, 0
     priceTitans(id)
   end
   every(1.0, checkTitans)

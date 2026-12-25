@@ -675,7 +675,7 @@ return {
     local before = income[0]
     train(0, sales[1])
     assert(count(0, sales[1]) == 0 and count(0, "O0TN") == 0, "not the player's own")
-    assert(techMax["0" .. sales[1]] == 0 and techMax["0" .. sales[2]] == 1 and techMax["1" .. TITAN_SALES.O0TH[1]] == 1, "the next one costs more, for this player")
+    assert(techMax["0" .. sales[1]] == 0 and techMax["0" .. sales[2]] == 0 and techMax["1" .. TITAN_SALES.O0TH[1]] == 1, "no second one while the first waits, for this player")
     assert(income[0] == before + 125, "income like any unit")
     releaseArmies(true)
     assert(count(9, "O0TN") == 1 and count(0, "O0TN") == 0, "one titan, in the army")
@@ -688,7 +688,10 @@ return {
     local learned = 0
     for _, spell in ipairs(TITAN_KITS.O0TN) do learned = learned + (a.unit.skills[spell] or 0) end
     assert(learned == level + 4 and a.spells[1].order == "spiritwolf", "spends its points and can cast its ultimate")
-    for _ = 1, 25 do train(0, sales[math.min(titansBought[0] + 1, 20)]) end
+    advance(3); assert(techMax["0" .. sales[2]] == 0, "none while it lives")
+    kill(a.unit); advance(TITAN_REST - 5); assert(techMax["0" .. sales[2]] == 0, "none right after it died")
+    advance(10); assert(techMax["0" .. sales[1]] == 0 and techMax["0" .. sales[2]] == 1, "the next one costs more")
+    titansBought[0] = 25; priceTitans(0)
     assert(techMax["0" .. sales[20]] == 1, "the last price stays")
     techCount = {}
   end,
