@@ -34,30 +34,16 @@ function limitHeroes(id)
   cancelHero(id, heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall.")
 end
 
--- A Random Hero turns into a hero of any race, or one from the middle, that this player does not have yet, wearing Boots of Speed (Matt). Once per player: then it leaves
+-- A Random Hero turns into one of the race's heroes, or one from the middle, that this player does not have yet, wearing Boots of Speed (Matt). Once per player: then it leaves
 -- the altar (Chubes). The limit of one from the start hides it while it is in training, and canceling brings it back.
 function drawHero(id)
   local p, stand = Player(id), GetTrainedUnit()
   local x, y, facing = GetUnitX(stand), GetUnitY(stand), GetUnitFacing(stand)
   RemoveUnit(stand)
   SetPlayerTechMaxAllowed(p, FourCC(RANDOM_HERO), 0)
-  local function free(heroes)
-    local left = {}
-    for _, hero in ipairs(heroes) do
-      if GetPlayerTechCount(p, FourCC(hero), false) == 0 then left[#left + 1] = hero end
-    end
-    return left
-  end
-  local pool
-  if GetRandomInt(1, 100) <= RANDOM_LEGEND then
-    pool = free(ROCKERS)
-  else -- first the race, then the hero, so a race with more heroes is not more likely
-    local pools = {}
-    for _, heroes in ipairs(RACE_HEROES) do
-      local left = free(heroes)
-      if #left > 0 then pools[#pools + 1] = left end
-    end
-    pool = pools[GetRandomInt(1, #pools)]
+  local pool = {}
+  for _, hero in ipairs(GetRandomInt(1, 100) <= RANDOM_LEGEND and ROCKERS or RACE_HEROES[race[id]]) do
+    if GetPlayerTechCount(p, FourCC(hero), false) == 0 then pool[#pool + 1] = hero end
   end
   local u = CreateUnit(p, FourCC(pool[GetRandomInt(1, #pool)]), x, y, facing)
   UnitAddItemById(u, FourCC(BOOTS))

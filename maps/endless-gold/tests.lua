@@ -1228,7 +1228,7 @@ return {
     kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 44, "none for towers")
   end,
 
-  ["a random hero is of any race, or one time in ten from the middle, with boots"] = function()
+  ["a random hero is one of the race's, or one time in ten from the middle, with boots"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     assert(#RACE_HEROES == #RACES and #ROCKERS > 11, "every race has a pool")
     local random, add, items = impl.GetRandomInt, impl.UnitAddItemById, {}
@@ -1248,12 +1248,16 @@ return {
     end
     for _, heroes in ipairs(RACE_HEROES) do for _, hero in ipairs(heroes) do HEROES[hero] = true end end
     assert(techMax["0" .. RANDOM_HERO] == 1 and techMax["1" .. RANDOM_HERO] == 1, "one each")
+    local mine = race[1]
     for n, heroes in ipairs(RACE_HEROES) do
-      assert(draw(1, RANDOM_LEGEND + 1, n, 1) == heroes[1] and draw(1, 100, n, "last") == heroes[#heroes], "all heroes of all races")
+      race[1] = n
+      for i, hero in ipairs(heroes) do assert(draw(1, i == 1 and RANDOM_LEGEND + 1 or 100, i) == hero, "every hero of the race") end
     end
+    race[1] = mine
     assert(techMax["1" .. RANDOM_HERO] == 0 and techMax["0" .. RANDOM_HERO] == 1, "gone, but only for who used it")
-    techCount["0" .. RACE_HEROES[1][1]] = 1
-    assert(draw(0, 100, 1, 1) == RACE_HEROES[1][2], "not one the player has")
+    local own = RACE_HEROES[race[0]]
+    techCount["0" .. own[1]] = 1
+    assert(draw(0, 100, 1) == own[2], "not one the player has")
     assert(RANDOM_LEGEND == 10 and draw(0, 10, 1) == ROCKERS[1] and draw(0, 1, "last") == ROCKERS[#ROCKERS], "10% for the middle")
     impl.GetRandomInt, impl.UnitAddItemById = random, add
   end,
