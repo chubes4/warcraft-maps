@@ -26,6 +26,8 @@ const DRAWN = {
   oBsh: [OTHER + 'centaurtent2/centaurtent2', [255, 150, 150], SAND], oBsl: [OTHER + 'centaurtent1/centaurtent1', [255, 150, 150], DUSK], oBal: [OTHER + 'sacrificialaltar/sacrificialaltar', [255, 150, 150], STEEL],
   oNsh: [OTHER + 'fountainofmana/fountainofmana', [150, 190, 255], SAND], oMsh: [OTHER + 'elvenfishvillagebuilding2/elvenfishvillagebuilding2', PLAIN, STEEL], oPtb: [OTHER + 'grainwarehouse/grainwarehouse', PLAIN, MOSS],
   O0TM: [CREEP + 'lobstrokkgreen/lobstrokkgreen', PLAIN, SEA, 300], nP05: [CREEP + 'furbolgpanda/furbolgpanda', [150, 255, 180], DUSK, 270],
+  O0TH: ['units/human/uther/uther', PLAIN, SEA, 290], nEE2: [CREEP + 'medivh/medivh', PLAIN, DUSK, 300, true], nHE2: ['units/human/warwagon/warwagon', [190, 200, 220], RUST, 300, true],
+  nOE4: ['units/orc/tauren/tauren', [170, 135, 120], WINE, 290], nUE4: ['units/undead/frostwyrm/frostwyrm', [170, 235, 190], MOSS, 300, true],
   nP01: [CREEP + 'furbolgpanda/furbolgpanda', PLAIN, MOSS, 300], nP02: [CREEP + 'furbolgpanda/furbolgpanda', [255, 195, 130], RUST, 235],
 }
 

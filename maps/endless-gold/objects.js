@@ -1004,7 +1004,7 @@ units.custom['n0LI:ngme'] = [
 
 // Icons drawn from the unit's own model by scripts/icons.js, for units that shared one with another of their race or showed
 // something else (Chubes). Later levels of a building look the same as the first, so they get its icon.
-const LATER = { oMtb: ['oM02', 'oM03', 'oM04', 'oM05'], oPtb: ['oP02', 'oP03', 'oP04', 'oP05'], oMh1: ['oMh2', 'oMh3'], oBsh: ['hVB2', 'hVB3'], oNsh: ['hVN2', 'hVN3'], oMsh: ['hVM2', 'hVM3'], O0TM: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nM.T$/.test(id)) }
+const LATER = { oMtb: ['oM02', 'oM03', 'oM04', 'oM05'], oPtb: ['oP02', 'oP03', 'oP04', 'oP05'], oMh1: ['oMh2', 'oMh3'], oBsh: ['hVB2', 'hVB3'], oNsh: ['hVN2', 'hVN3'], oMsh: ['hVM2', 'hVM3'], O0TM: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nM.T$/.test(id)), O0TH: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nH.T$/.test(id)) }
 for (const file of fs.readdirSync(ICONS)) {
   const id = (file.match(/^BTNEg-(\w{4})\.blp$/) || [])[1]
   if (!id) continue
@@ -1028,5 +1028,7 @@ for (const key of Object.keys(units.custom)) {
   if (stock) units.custom[key] = smaller(units.custom[key], stock)
 }
 for (const [id, stock] of Object.entries(SIZES)) units.original[id] = smaller(units.original[id] || [], stock)
+
+require('./icons').apply({ units, abilities, upgrades, items, str })
 
 module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT'])}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
