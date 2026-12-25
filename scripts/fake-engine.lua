@@ -122,7 +122,7 @@ function buyHero(id, type) techCount[id .. type] = (techCount[id .. type] or 0) 
   sold = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[PLAYER_NEUTRAL_PASSIVE .. EVENT_PLAYER_UNIT_SELL]); return sold end
 function impl.GetSummonedUnit() return summoned end
 function summon(id, type) summoned = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_SUMMON]); return summoned end
-function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
+function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end if t == UNIT_TYPE_RANGED_ATTACKER then return u.ranged or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 
 function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }
@@ -188,6 +188,27 @@ function fireDeath(w)
   dying = w
   if deathTriggers[w] then run(deathTriggers[w]) end
   for _, t in ipairs(anyDeath) do run(t) end
+end
+function impl.GetEventDamageSource() return blow.source end
+function impl.BlzGetEventDamageTarget() return blow.target end
+function impl.GetEventDamage() return blow.amount end
+function impl.BlzSetEventDamage(v) blow.amount = v end
+function impl.BlzGetEventIsAttack() return blow.attack end
+function impl.UnitDamageTarget(source, target, amount) hit(source, target, amount, false); return true end
+function impl.BlzGetEventAttackType() return 0 end
+blow = {}
+-- Damage after armor. Returns what was left of it.
+function hit(source, target, amount, attack)
+  local outer = blow
+  blow = { source = source, target = target, amount = amount, attack = attack ~= false }
+  local mine, t = blow, trainers[target.owner.id .. EVENT_PLAYER_UNIT_DAMAGED]
+  if t then run(t) end
+  blow = outer
+  if target.life > 0 then
+    target.life = target.life - mine.amount
+    if target.life <= 0.405 then kill(target, source) end
+  end
+  return mine.amount
 end
 function impl.GetKillingUnit() return killer end
 function kill(u, by)

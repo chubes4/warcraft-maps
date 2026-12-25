@@ -80,6 +80,19 @@ if (fs.existsSync(objectsFile)) {
       for (const id of objects.forges) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
       for (const id of objects.armyTypes) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
     }
+    // Three upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
+    const racial = require('../maps/endless-gold/racial')
+    const stockSpots = { Rosp: '2,0', Reuv: '2,0' }
+    const upgradeOf = (id) => { const t = objects.upgrades, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return k ? t.custom[k] : t.original[id] }
+    assert.equal(Object.values(racial.RACIAL).flat().length, 27)
+    assert.equal(new Set(Object.values(racial.RACIAL).flat().map((u) => u.power)).size, 27)
+    for (const [code, forge] of Object.entries(racial.FORGE_OF)) {
+      const sold = listOf(forge, 'ures')
+      assert.deepEqual(sold.filter((id) => id.startsWith('R1')), [0, 1, 2].map((n) => racial.racialId(code, n)), forge)
+      const spots = sold.map((id) => { const at = (f) => upgradeOf(id)?.find((m) => m.id === f)?.value; return at('gbpx') === undefined ? stockSpots[id] || id : `${at('gbpx')},${at('gbpy')}` })
+      assert.equal(new Set(spots).size, sold.length, `${forge} has two upgrades on one button: ${spots}`)
+    }
+    for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
     // Towers use every tower research, and summoned units the weapon and armor research of every race.
     for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
     assert(['R0TD', 'R0TH', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))

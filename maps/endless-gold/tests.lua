@@ -860,4 +860,85 @@ return {
     assert(not mine.road, "at the king's gate"); u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
     assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
   end,
+
+  ["race upgrades change damage"] = function()
+    start(2, "1v1", { "Human", "Orc" })
+    advance(1)
+    local a, b = CreateUnit(Player(9), "hfoo", 0, 0, 0), CreateUnit(Player(1), "ogru", 0, 0, 0)
+    a.maxLife, a.life, b.maxLife, b.life = 1000, 1000, 1000, 1000
+    local random = 1.0
+    impl.GetRandomReal = function() return random end
+    local function has(id, name, level)
+      for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end
+    end
+    local function reads(amount, want, name) assert(math.abs(amount - want) < 0.01, name .. ": " .. amount) end
+    local function clean() techCount = {}; updatePowers(0); updatePowers(1); a.life, b.life = 1000, 1000; advance(5) end
+    reads(hit(a, b, 100), 100, "nothing yet")
+    has(1, "shield", 3); a.ranged = true; reads(hit(a, b, 100), 70, "shield"); a.ranged = false; reads(hit(a, b, 100), 100, "melee"); clean()
+    has(0, "brutal", 1); reads(hit(a, b, 100), 100, "no luck"); random = 0.0; reads(hit(a, b, 100), 200, "brutal"); reads(hit(a, b, 100, false), 100, "spell"); random = 1.0; clean()
+    has(0, "rage", 1); reads(hit(a, b, 100), 100, "healthy"); a.life = 400; reads(hit(a, b, 100), 115, "rage"); clean()
+    impl.GetFloatGameState = function() return 12.0 end
+    has(0, "elune", 1); reads(hit(a, b, 100), 108, "day"); impl.GetFloatGameState = function() return 23.0 end; reads(hit(a, b, 100), 116, "night"); clean()
+    has(1, "dodge", 1); random = 0.0; reads(hit(a, b, 100), 0, "dodge"); random = 1.0; reads(hit(a, b, 100), 100, "no dodge"); clean()
+    has(0, "leech", 1); a.life = 500; hit(a, b, 100); reads(a.life, 510, "leech"); clean()
+    has(0, "frenzy", 1); reads(hit(a, b, 100), 112, "frenzy"); reads(hit(b, a, 100), 104, "its price"); clean()
+    local c = CreateUnit(Player(1), "ogru", 50, 0, 0); c.life = 500
+    has(0, "splash", 1); hit(a, b, 100); reads(c.life, 490, "splash"); c.x = 9000; clean()
+    has(0, "crush", 1); reads(hit(a, b, 100), 100, "first"); reads(hit(a, b, 100), 108, "crush"); clean(); reads(hit(a, b, 100), 100, "over"); clean()
+    has(0, "numb", 1); hit(a, b, 100); reads(hit(b, a, 100), 92, "numb"); clean()
+    has(1, "thorns", 1); hit(a, b, 100); reads(a.life, 985, "thorns"); clean()
+    has(0, "swarm", 3); armySize[0] = 20; reads(hit(a, b, 100), 120, "swarm"); armySize[0] = 90; reads(hit(a, b, 100), 140, "most"); clean()
+    has(1, "barrier", 3); reads(hit(a, b, 100), 0, "barrier"); reads(hit(a, b, 100), 100, "down"); advance(7); reads(hit(a, b, 100), 0, "back"); clean()
+    has(0, "light", 1); random = 0.0; a.life = 500; hit(a, b, 100); reads(a.life, 600, "light"); random = 1.0; clean()
+    has(1, "unbroken", 1); b.life = 50; hit(a, b, 100); reads(b.life, 200, "unbroken"); hit(a, b, 300); assert(b.life <= 0, "only once"); b.life = 1000; clean()
+    has(0, "flow", 1); for _ = 1, 3 do reads(hit(a, b, 100), 100, "flow") end reads(hit(a, b, 100), 140, "fourth"); clean()
+    has(1, "brew", 1); reads(hit(a, b, 100), 90, "brew"); b.life = 400; reads(hit(a, b, 100), 100, "low"); clean()
+    has(0, "bloodbath", 1); a.life = 500; b.life = 10; hit(a, b, 100); reads(a.life, 650, "bloodbath"); b.life = 1000; clean()
+    has(0, "medics", 2); a.life = 500; advance(1); assert(a.life >= 510 and a.life <= 520, "medics"); clean()
+    local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); has(0, "frenzy", 3); reads(hit(hero, b, 100), 100, "not heroes")
+  end,
+
+  ["race upgrades at a death"] = function()
+    start(2, "1v1", { "Human", "Orc" })
+    impl.GetRandomReal = function() return 0.0 end
+    local function has(id, name, level)
+      for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end
+    end
+    local function gold() return state(0, PLAYER_STATE_RESOURCE_GOLD) end
+    train(0, "hfoo"); advance(211)
+    local u, friend = owned(9)[1], owned(9)[2]
+    friend.x, friend.y, friend.life = u.x, u.y, 50
+    has(0, "gift", 1); has(0, "burst", 1); has(0, "refund", 1)
+    local foe = CreateUnit(Player(1), "ogru", u.x, u.y, 0)
+    local before = gold()
+    kill(u); assert(friend.life == 60 and foe.life == 90, "heals friends, hurts foes")
+    assert(gold() == before + math.floor(UNIT_GOLD.hfoo / 2 * 0.1 + 0.5), "a pair shares the price")
+    techCount = {}; has(0, "legion", 1); friend.maxLife = 600
+    local entry; for _, e in ipairs(attackers) do if e.unit == friend then entry = e end end
+    kill(friend); advance(0.1)
+    local risen; for _, s in ipairs(owned(9)) do if s.type == "uske" then risen = s end end
+    assert(risen and risen.life == 300 and risen.damage[0] == 5, "half as strong")
+    assert(attackers[#attackers].unit == risen and attackers[#attackers].target == entry.target, "marches on")
+    kill(risen); advance(0.1); assert(count(9, "uske") == 0, "only once")
+  end,
+
+  ["race upgrades for gold, eggs and experience"] = function()
+    start(2, "Co-op against waves", { "Human", "Orc" })
+    local function has(id, name, level)
+      for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end
+    end
+    has(0, "treasury", 2); assert(goldIncome(0) == 110 and goldIncome(1) == 100 and lumberIncome(0) == 22, "ten percent more")
+    impl.GetRandomReal = function() return 0.0 end
+    has(0, "eggs", 1); local before, food = income[0], state(0, PLAYER_STATE_RESOURCE_FOOD_USED) or 0
+    train(0, "hfoo"); assert(#queued[0] == 2 and queued[0][2].free, "one free")
+    assert(income[0] == before + (UNIT_GOLD.hfoo * 5 + 99) // 100 and state(0, PLAYER_STATE_RESOURCE_FOOD_USED) == food + 2, "no income or food")
+    advance(211)
+    has(1, "spoils", 3); has(1, "teaching", 1)
+    local creep, hero = CreateUnit(Player(FOE), "ugho", 0, 0, 0), CreateUnit(Player(1), "Obla", 0, 0, 0) -- the first one is the king
+    creep.x, creep.y = 0, 0; creep.level = 1
+    local gold = state(1, PLAYER_STATE_RESOURCE_GOLD); local base = 10; bounty[creep] = base
+    kill(creep, hero)
+    assert(state(1, PLAYER_STATE_RESOURCE_GOLD) == gold + base + math.ceil(base * 0.75), "spoils")
+    assert(hero.xp == math.floor(25 * (1.65 * 1.1 - 1) + 0.5), "teaching")
+  end,
 }

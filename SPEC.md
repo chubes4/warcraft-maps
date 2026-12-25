@@ -98,6 +98,16 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Gates stay open until a ground enemy is within 700, open again when none is within 900, and can be locked. A closing gate waits up to 2 seconds for friends in the doorway. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
 - Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. Units summoned by heroes also get their owner's weapon, armor, health and attack speed research (Chubes). It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
+- Three upgrades that only one race has (Chubes), in its forge, to push what the race is good at. Three levels each, for a tier 1, 2 and 3 town hall. They work for trained units and for units heroes summon, not for heroes, workers or towers. (upgrades, values and prices proposed) 500 gold and 200 lumber, then 1250 and 400, then 2000 and 600. All values are in `maps/endless-gold/racial.js`.
+  - Human: Shield Wall (less damage from ranged attackers), Field Medics (healing everywhere), Royal Treasury (more income).
+  - Orc: Brutal Strikes (double damage hits), Berserker Rage (more damage when hurt), Spoils of War (more gold per kill).
+  - Night Elf: Blessing of Elune (more damage, twice as much at night), Elusive Grace (dodging), Gift of the Forest (the fallen heal those around them).
+  - Undead: Vampiric Hunger (life steal), Endless Legion (the fallen rise as skeletons), Corpse Burst (the fallen explode).
+  - Blood Orc: Fel Frenzy (more damage dealt, a little more taken), Bloodbath (kills heal), Demonfire (attacks burn enemies nearby).
+  - Naga: Crushing Depths (enemies hit take more damage), Numbing Cold (enemies hit deal less), Coral Thorns (melee attackers are hurt).
+  - Murloc: Overflowing Eggs (a second unit for free), Strength in Numbers (more damage the bigger the army), Back to the Tide (gold back for the fallen).
+  - Draenei: Crystal Barrier (stops an attack every few seconds), Light of the Naaru (attacks heal friends), Unbroken (each unit survives one killing blow).
+  - Pandaren: Flowing Strikes (every fourth attack hits harder), Iron Brew (less damage above half health), Master's Teachings (more hero experience).
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. Every unit armor upgrade, of every race, also adds 3% health a level (Matt; number proposed), on top of the separate Unit Health research. The normal price step continues.
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.

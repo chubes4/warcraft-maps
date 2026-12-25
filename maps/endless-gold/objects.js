@@ -13,7 +13,7 @@ const ARMY_HEALTH = 'R0UH', ARMY_SPEED = 'R0US'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
-const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends')
+const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends'), racial = require('./racial')
 const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
@@ -379,6 +379,7 @@ const upgrades = {
   custom: {
     ...more.upgrades,
     ...defenses.upgrades,
+    ...racial.build({ str, int, unreal, art }),
     // Blood Orc army research. One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
     'R0BW:Rome': [...endless(['Fel Weapons', 'W'], art('OrcMeleeUpThree'), 1), int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)],
     'R0BA:Roar': [...endless(['Demonhide', 'A'], art('LeatherUpgradeThree'), 1), int('gbpx', 1), int('gbpy', 0)],
@@ -811,7 +812,7 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   const [id, base = id] = key.split(':'), mods = table[key]
   if (FORGES.includes(id)) {
     if (!mods.some((m) => m.id === 'ures')) mods.push(str('ures', STOCK_UPGRADES[id].researches))
-    addTo(mods, 'ures', '', [ARMY_SPEED, ARMY_HEALTH])
+    addTo(mods, 'ures', '', [ARMY_SPEED, ARMY_HEALTH, ...racial.idsOf(id)])
   }
   if (isBuilding(base) || !(trainable.has(id) || FORMS.includes(id)) || WORKERS.includes(id) || /^[A-Z]/.test(base)) continue
   if (!(base in STOCK_UPGRADES) && !mods.some((m) => m.id === 'upgr')) throw new Error('no upgrades known for ' + key)
@@ -883,4 +884,4 @@ units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.guest).map((h) => h.id).join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

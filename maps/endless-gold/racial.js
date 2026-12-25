@@ -1,0 +1,86 @@
+// Three upgrades that only one race has, sold in its forge (Chubes). Three levels each, one per town hall tier.
+// The game has no upgrade fields for most of this, so the objects are only buttons with a price. The script does the
+// work (see "Race upgrades" in war3map.lua), with the values from here. Shares are fractions: 0.1 is 10%.
+const PRICE = { gold: [500, 750], lumber: [200, 200] } // first level, and more for each next one
+const pct = (v) => `${Math.round(v * 1000) / 10}%`
+
+const RACIAL = {
+  // Discipline, healing and money.
+  H: [
+    { power: 'shield', name: 'Shield Wall', icon: 'Defend', values: [0.1, 0.2, 0.3], tip: (v) => `Your units take ${pct(v)} less damage from ranged attackers.` },
+    { power: 'medics', name: 'Field Medics', icon: 'Heal', values: [0.005, 0.01, 0.015], tip: (v) => `Your units recover ${pct(v)} of their health every second, everywhere, also in a fight.` },
+    { power: 'treasury', name: 'Royal Treasury', icon: 'ChestOfGold', values: [0.05, 0.1, 0.15], tip: (v) => `Your income is ${pct(v)} higher.` },
+  ],
+  // Brute force and plunder.
+  O: [
+    { power: 'brutal', name: 'Brutal Strikes', icon: 'CriticalStrike', values: [0.08, 0.14, 0.2], tip: (v) => `Attacks of your units have a ${pct(v)} chance to deal double damage.` },
+    { power: 'rage', name: 'Berserker Rage', icon: 'BerserkForTrolls', values: [0.15, 0.3, 0.45], tip: (v) => `Your units deal ${pct(v)} more damage while they have less than half of their health.` },
+    { power: 'spoils', name: 'Spoils of War', icon: 'Pillage', values: [0.25, 0.5, 0.75], tip: (v) => `Every kill pays you ${pct(v)} more gold.` },
+  ],
+  // The moon, speed and nature.
+  E: [
+    { power: 'elune', name: 'Blessing of Elune', icon: 'ElunesBlessing', values: [0.08, 0.16, 0.24], tip: (v) => `Attacks of your units deal ${pct(v)} more damage, and ${pct(v * 2)} more at night.` },
+    { power: 'dodge', name: 'Elusive Grace', icon: 'Evasion', values: [0.06, 0.12, 0.18], tip: (v) => `Your units have a ${pct(v)} chance to dodge an attack.` },
+    { power: 'gift', name: 'Gift of the Forest', icon: 'Rejuvenation', values: [0.1, 0.2, 0.3], tip: (v) => `When one of your units dies, your units around it heal ${pct(v)} of its health.` },
+  ],
+  // The dead keep fighting.
+  U: [
+    { power: 'leech', name: 'Vampiric Hunger', icon: 'VampiricAura', values: [0.1, 0.2, 0.3], tip: (v) => `Your units heal ${pct(v)} of the damage their attacks deal. Not from buildings.` },
+    { power: 'legion', name: 'Endless Legion', icon: 'SkeletonWarrior', values: [0.15, 0.3, 0.45], tip: (v) => `Your fallen ground units have a ${pct(v)} chance to rise as a skeleton with half of their health and damage. It fights on for 40 seconds.` },
+    { power: 'burst', name: 'Corpse Burst', icon: 'CorpseExplode', values: [0.1, 0.2, 0.3], tip: (v) => `Your units explode when they die and hurt every enemy around them for ${pct(v)} of their health.` },
+  ],
+  // Power paid for in blood.
+  B: [
+    { power: 'frenzy', name: 'Fel Frenzy', icon: 'UnholyFrenzy', values: [0.12, 0.24, 0.36], tip: (v) => `Attacks of your units deal ${pct(v)} more damage, but your units take ${pct(v / 3)} more.` },
+    { power: 'bloodbath', name: 'Bloodbath', icon: 'DarkRitual', values: [0.15, 0.3, 0.45], tip: (v) => `Your units recover ${pct(v)} of their health with every kill.` },
+    { power: 'splash', name: 'Demonfire', icon: 'Incinerate', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units also burn the enemies around the target for ${pct(v)} of the damage.` },
+  ],
+  // The sea wears enemies down.
+  N: [
+    { power: 'crush', name: 'Crushing Depths', icon: 'CrushingWave', values: [0.08, 0.16, 0.24], tip: (v) => `Enemies your units hit take ${pct(v)} more damage from everyone for 4 seconds.` },
+    { power: 'numb', name: 'Numbing Cold', icon: 'FrostArmor', values: [0.08, 0.16, 0.24], tip: (v) => `Enemies your units hit deal ${pct(v)} less damage for 4 seconds.` },
+    { power: 'thorns', name: 'Coral Thorns', icon: 'Thorns', values: [0.15, 0.3, 0.45], tip: (v) => `Melee attackers take ${pct(v)} of the damage they deal to your units.` },
+  ],
+  // There is always another murloc.
+  M: [
+    { power: 'eggs', name: 'Overflowing Eggs', icon: 'ThunderLizardEgg', values: [0.1, 0.2, 0.3], tip: (v) => `Every training has a ${pct(v)} chance to hatch the same again for free. Free ones use no food and add no income.` },
+    { power: 'swarm', name: 'Strength in Numbers', icon: 'MurlocMutant', values: [0.004, 0.007, 0.01], tip: (v) => `Attacks of your units deal ${pct(v)} more damage for every unit in your army, up to 40%.` },
+    { power: 'refund', name: 'Back to the Tide', icon: 'Transmute', values: [0.1, 0.2, 0.3], tip: (v) => `You get ${pct(v)} of a unit's price back when it dies.` },
+  ],
+  // Light and crystal keep them standing.
+  D: [
+    { power: 'barrier', name: 'Crystal Barrier', icon: 'NeutralManaShield', values: [12, 9, 6], tip: (v) => `A crystal barrier stops one attack on each of your units, and is back after ${v} seconds.` },
+    { power: 'light', name: 'Light of the Naaru', icon: 'HolyBolt', values: [0.1, 0.15, 0.2], tip: (v) => `Attacks of your units have a ${pct(v)} chance to heal your units around them for the damage dealt.` },
+    { power: 'unbroken', name: 'Unbroken', icon: 'Resurrection', values: [0.2, 0.4, 0.6], tip: (v) => `Once in its life, each of your units survives a killing blow and has ${pct(v)} of its health again.` },
+  ],
+  // Balance, brew and good teachers.
+  P: [
+    { power: 'flow', name: 'Flowing Strikes', icon: 'DrunkenDodge', values: [0.4, 0.8, 1.2], tip: (v) => `Every fourth attack of each of your units deals ${pct(v)} more damage.` },
+    { power: 'brew', name: 'Iron Brew', icon: 'StrongDrink', values: [0.1, 0.2, 0.3], tip: (v) => `Your units take ${pct(v)} less damage while they have more than half of their health.` },
+    { power: 'teaching', name: "Master's Teachings", icon: 'TomeOfRetraining', values: [0.1, 0.2, 0.3], tip: (v) => `Your heroes get ${pct(v)} more experience.` },
+  ],
+}
+const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo' }
+const SPOTS = [['Q', 2, 1], ['X', 3, 0], ['Z', 3, 1]] // free in every forge
+const racialId = (code, n) => `R1${code}${n + 1}`
+
+function build({ str, int, unreal, art }) {
+  const upgrades = {}
+  for (const [code, list] of Object.entries(RACIAL)) list.forEach((u, n) => {
+    const [key, x, y] = SPOTS[n]
+    upgrades[`${racialId(code, n)}:Rhlh`] = [
+      int('glvl', 3), int('gbpx', x), int('gbpy', y), unreal('gba1', 0), unreal('gmo1', 0),
+      int('gglb', PRICE.gold[0]), int('gglm', PRICE.gold[1]), int('glmb', PRICE.lumber[0]), int('glmm', PRICE.lumber[1]),
+      ...u.values.flatMap((v, i) => [
+        str('gnam', `${u.name} ${i + 1}`, i + 1), str('gtp1', `Research ${u.name} ${i + 1} [|cffffcc00${key}|r]`, i + 1), str('ghk1', key, i + 1),
+        str('gub1', u.tip(v), i + 1), str('greq', ['', 'TWN2', 'TWN3'][i], i + 1), str('gar1', art(u.icon), i + 1),
+      ]),
+    ]
+  })
+  return upgrades
+}
+const idsOf = (forge) => Object.entries(FORGE_OF).filter(([, id]) => id === forge).flatMap(([code]) => RACIAL[code].map((_, n) => racialId(code, n)))
+const lua = `RACIAL = { ${Object.entries(RACIAL).flatMap(([code, list]) => list.map((u, n) =>
+  `{ id = "${racialId(code, n)}", power = "${u.power}", values = { ${u.values.join(', ')} } }`)).join(', ')} }\n`
+
+module.exports = { RACIAL, FORGE_OF, racialId, build, idsOf, lua }
