@@ -1,6 +1,6 @@
 {
   "name": "endless-gold",
-  "version": "0.38.1",
+  "version": "0.38.2",
   "private": true,
   "scripts": {
     "test": "node ../../scripts/test-map.js endless-gold",
