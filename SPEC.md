@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
-- 1 to 8 players (Matt). Host picks co-op or versus, called 1v1 with two players. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
+- 1 to 8 players (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei or Pandaren.
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines, kept for now (Matt); Chubes raised an income-only model. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
@@ -52,7 +52,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Rounds, both modes
 - Every player gets the same number of units each round, a mix of types (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
 - Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 3:30 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus army income. It also pays lumber, 20% of the gold (Matt).
-- A scoreboard shows the round and, for every player, income, food, attack, defense and agility research, and hero levels. It can be minimized (Matt). In versus, everyone sees everyone's (proposed). Not confirmed in the game.
+- A scoreboard shows the round and, for every player, income, food, attack, defense and agility research, and hero levels. It can be minimized (Matt). In Free for all, everyone sees everyone's (proposed). Not confirmed in the game.
 - Units per player 6 / 15 / 20 (max, so late rounds are less crowded: Chubes) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding. From round 16 each creep also counts for more, up to one and a half at round 25, in health, damage, gold and experience (proposed): as strong as the 30 there were before.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
 - Creeps pay 3 gold, +1 every three rounds. Army units also pay a tenth of their price.
@@ -65,7 +65,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - His base is a hornet's nest (Chubes): breaking a part of it sends a big wave at once and makes him, his towers and his guards stronger for good. It should be really hard to win. (triggers and numbers proposed) Five things do it, once each: two towers down at the gates, on the terrace or on the keep, the Black Citadel destroyed, and the king below half health. Each gives 25% health, 20% damage and 3 armor, five levels for the king, and 10% health and damage for all later creeps. The wave is half again as many units as a normal round, up to 120 in all, with 50% more health and 25% more damage.
 - With players' units or armies inside his base, up to the ramps outside, new creeps appear in front of the king and fight them before they march, as the players' armies do at home (Chubes). Otherwise they appear at the enemy spawn mark.
 - Against flyers (Chubes: his base was weak there): six Citadel Spires from the start, two beside the king and four around the terrace, which hit only flyers. (numbers proposed: 120 splash damage, 1200 range, they grow like his other towers, and losing them does not anger him). All Crypt Fiends of the enemy throw webs that pull flyers down (Chubes). The king himself hits flyers too (Chubes), with 250 range instead of 100 (proposed).
-### Versus
+### Free for all (`versus` in the code)
 - Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line.
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Armies
@@ -78,8 +78,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The goal of co-op (Matt): the king can be beaten when allies coordinate.
 - Co-op has one central lane (Matt): creeps and armies all pass one waypoint between the king and the bases, from which the lanes spread out like a starburst, and one road leads from there to a single gate of the fortress. It is about halfway from the middle to the fortress, beside a tavern (spot proposed). Armies walk straight on: the meeting ground, where they waited for allies, is gone (Chubes).
 - Six taverns stand beside the lanes (Matt) with potions of healing, greater healing, mana and invulnerability, and scrolls of healing, speed, protection and town portal. (places and the list proposed) Two are between the middle and the fortress.
-- In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
-- Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small rings of flat stones with a little flame on each (Chubes), at most 24 tiles apart. In versus the creeps go through the middle of the map too.
+- In co-op they march on the king, in Free for all on the next living player in line, through the middle of the map.
+- Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small rings of flat stones with a little flame on each (Chubes), at most 24 tiles apart. In Free for all the creeps go through the middle of the map too.
 - Elite units (Matt): every building that trains an army has one extra unit, unlocked by a tier 3 town hall. There are 32, each different, in `maps/endless-gold/elites.js`. They use their race's weapon and armor research and march with the army like any other unit. Most deal chaos damage. 550 to 1000 gold (Matt: about 500 to 1000; units, numbers and abilities proposed).
 - Trained units wait and march together with the next round. While an enemy is inside the base, they appear at the town hall at once and fight (Chubes). Up to 40 of them come out even when the army is at its limit (number proposed).
 - (proposed) Each trained unit adds 5% of its price to the income per minute, so 5 for a unit of 100 gold (Chubes; shown in the unit's tooltip (Matt), above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. An army above half of that comes out as fewer, stronger units: each stands for several of its type, with their health, damage, gold and food, so nobody waits and the map stays readable (Chubes; how proposed). At least 10 come out each round until the limit is full.
@@ -139,4 +139,4 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ## Open
 - Are the three Blood Orc heroes right?
 - Hero balance and customization, race by race (Matt), in its own Discord thread. The roster is in `maps/endless-gold/HEROES.md`; keep it current when heroes change.
-- Does "solo has 1 gold mine" mean 1v1? (assumed)
+- Does "solo has 1 gold mine" mean Free for all with two players? (assumed)

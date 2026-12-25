@@ -166,29 +166,29 @@ return {
     assert(results[0] == "loss" and results[1] == "loss")
   end,
 
-  ["solo co-op works and offers no 1v1"] = function()
+  ["solo co-op works and offers no Free for all"] = function()
     HUMANS = 1
     config(); main(); advance(1)
-    assert(not hasButton("1v1"), "1v1 hidden")
+    assert(not hasButton("Free for all"), "Free for all hidden")
     click(0, "Co-op against waves"); click(0, "Undead")
     advance(250); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
   end,
 
-  ["1v1 has rounds for both players and ends when a base falls"] = function()
-    start(2, "1v1", { "Orc", "Human" })
+  ["Free for all has rounds for both players and ends when a base falls"] = function()
+    start(2, "Free for all", { "Orc", "Human" })
     assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED, "enemies")
     assert(#mines == 1 * 2, 'one mine each')
     advance(209); assert(#owned(FOE) == 0, "three and a half minutes to set up")
     advance(2); assert(wave == 1 and #owned(FOE) == 2 * waveSize(1), "creeps for both")
-    assert(not king and attackers[1].target == 0 and attackers[#attackers].target == 1, "no king in 1v1")
+    assert(not king and attackers[1].target == 0 and attackers[#attackers].target == 1, "no king in Free for all")
     advance(60); assert(wave == 2, "one round a minute")
     razeBase(1)
     assert(results[0] == "win" and results[1] == "loss")
   end,
 
-  ["1v1 is won when the opponent leaves"] = function()
-    start(2, "1v1", { "Orc", "Human" })
+  ["Free for all is won when the opponent leaves"] = function()
+    start(2, "Free for all", { "Orc", "Human" })
     leave(1); assert(results[0] == "win")
   end,
 
@@ -277,8 +277,8 @@ return {
     kill(king); for id = 0, 7 do assert(results[id] == "win") end
   end,
 
-  ["eight players in versus, last one standing"] = function()
-    start(8, "Versus, last one standing", { "Human", "Orc" })
+  ["eight players in Free for all"] = function()
+    start(8, "Free for all", { "Human", "Orc" })
     assert(alliance["0-7"] == bj_ALLIANCE_UNALLIED and alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
     razeBase(1); assert(not next(results), "the others play on")
     train(0, "hfoo"); train(7, "hfoo"); advance(211)
@@ -292,7 +292,7 @@ return {
   ["everyone gets a random base of their own, without a menu"] = function()
     local plain = GetRandomInt
     local fine, problem = pcall(function()
-      for _, modeName in ipairs({ "Co-op against waves", "Versus, last one standing" }) do
+      for _, modeName in ipairs({ "Co-op against waves", "Free for all" }) do
         for pick = 1, #BASES do
           restart(); HUMANS = 8
           GetRandomInt = function(a, b) return math.max(a, math.min(b, pick)) end
@@ -353,7 +353,7 @@ return {
   end,
 
   ["flyers keep to the roads, also when a base has fallen"] = function()
-    start(3, "Versus, last one standing", { "Human" }, { 2, 5, 8 })
+    start(3, "Free for all", { "Human" }, { 2, 5, 8 })
     advance(211)
     local a = attackers[1]; a.unit.type = "ugar"
     local id, spot = a.target, a.road[1]
@@ -457,7 +457,7 @@ return {
   end,
 
   ["trained units spawn outside the entrances and march on the enemy alone"] = function()
-    start(2, "1v1", { "Undead", "Night Elf" }, { 9, 2 })
+    start(2, "Free for all", { "Undead", "Night Elf" }, { 9, 2 })
     local price = UNIT_GOLD.uabo
     train(0, "uabo"); train(0, "uaco"); train(0, "Udea")
     assert(income[0] == BASE_INCOME + math.ceil(price / 20) and income[1] == BASE_INCOME, "only the trainer earns, at once")
@@ -478,7 +478,7 @@ return {
 
   ["weapon research of the new races reaches their units"] = function()
     for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc" }) do
-      start(2, "1v1", { name, "Human" }); advance(1)
+      start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
       local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
       local foe, hero = CreateUnit(Player(10), "hfoo", 0, 0, 0), CreateUnit(Player(0), "Hpal", 0, 0, 0)
@@ -489,7 +489,7 @@ return {
       local late = CreateUnit(Player(9), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 19, "new units too")
       assert(foe.damage[0] == 10 and hero.damage[0] == 10, "nobody else")
     end
-    start(2, "1v1", { "Human", "Orc" }); advance(1)
+    start(2, "Free for all", { "Human", "Orc" }); advance(1)
     local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 19, "the old races too")
     a.damage[0] = 40; advance(2); assert(a.damage[0] == 49, "a new form starts over")
     advance(3); assert(a.damage[0] == 49, "and stays")
@@ -500,7 +500,7 @@ return {
   ["all research of every race reaches its army, also when the game does not report it"] = function()
     for _, r in ipairs(RACES) do
       restart()
-      start(2, "1v1", { r.name, r.name == "Human" and "Orc" or "Human" }); advance(1)
+      start(2, "Free for all", { r.name, r.name == "Human" and "Orc" or "Human" }); advance(1)
       local techs = { SCORE_RESEARCH[r.name][1], SCORE_RESEARCH[r.name][2], "R0US" }
       for n, tech in ipairs(techs) do
         research(0, tech, n + 1); advance(0.2); assert(techCount["9" .. tech] == n + 1, r.name .. " " .. tech)
@@ -575,7 +575,7 @@ return {
   end,
 
   ["nobody controls what heroes summon"] = function()
-    start(2, "1v1", { "Human", "Orc" }); advance(1)
+    start(2, "Free for all", { "Human", "Orc" }); advance(1)
     local hero = train(0, "Ofar")
     hero.x, hero.y = 1000.0, 1000.0
     local wolf = summon(0, "osw1", hero); wolf.x, wolf.y = 1000.0, 1000.0
@@ -594,7 +594,7 @@ return {
   end,
 
   ["jose's agility takes off after level 50"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     local cat, other = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(0), "Obla", 0, 0, 0)
     watchHero(cat); watchHero(other)
     cat.agility, other.agility, cat.level, other.level = 30, 30, 50, 80
@@ -605,7 +605,7 @@ return {
   end,
 
   ["jose's cheese stick hurts, slows and heals"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     local cat, foe, far, own = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0), CreateUnit(Player(1), "hfoo", 900, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0)
     foe.life, foe.maxLife, cat.maxLife, cat.life = 5000, 5000, 1000, 100
     local before, mine = far.life, own.life
@@ -632,7 +632,7 @@ return {
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     train(0, "hgry"); advance(211)
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
     local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(9)[1]
@@ -656,7 +656,7 @@ return {
   end,
 
   ["heroes get 65% more experience for creeps and 120% more for summons"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     train(0, "hgry"); advance(211)
     local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], 0.0, 0.0
     for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
@@ -747,11 +747,11 @@ return {
         assert(math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) > 25 * 128, base.name .. " and " .. BASES[j].name)
       end
     end
-    start(2, "1v1", { "Human", "Orc" }, { 9, 2 }); assert(#creepRoads(0) == 2, "both fortress gates in versus")
+    start(2, "Free for all", { "Human", "Orc" }, { 9, 2 }); assert(#creepRoads(0) == 2, "both fortress gates in versus")
   end,
 
   ["creeps and armies use the same checkpoints"] = function()
-    for _, modeName in ipairs({ "Co-op against waves", "1v1" }) do
+    for _, modeName in ipairs({ "Co-op against waves", "Free for all" }) do
       restart(); start(2, modeName, { "Human", "Orc" }, { 9, 2 })
       train(0, "hfoo"); advance(211)
       local creeps, shared, armies = {}, 0, 0
@@ -792,7 +792,7 @@ return {
   end,
 
   ["units and heroes recover near a town hall"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     local hall = owned(0)[1]
     local near, far = CreateUnit(Player(0), "Obla", hall.x + 500, hall.y, 0), CreateUnit(Player(0), "Obla", hall.x + 3000, hall.y, 0)
     local foe = CreateUnit(Player(1), "Obla", hall.x + 500, hall.y, 0)
@@ -892,7 +892,7 @@ return {
   end,
 
   ["race upgrades change damage"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     advance(1)
     local a, b = CreateUnit(Player(9), "hfoo", 0, 0, 0), CreateUnit(Player(1), "ogru", 0, 0, 0)
     a.maxLife, a.life, b.maxLife, b.life = 1000, 1000, 1000, 1000
@@ -929,7 +929,7 @@ return {
   end,
 
   ["race upgrades at a death"] = function()
-    start(2, "1v1", { "Human", "Orc" })
+    start(2, "Free for all", { "Human", "Orc" })
     impl.GetRandomReal = function() return 0.0 end
     local function has(id, name, level)
       for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end

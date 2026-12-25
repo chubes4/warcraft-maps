@@ -2328,7 +2328,7 @@ function startArmies()
   SetPlayerTechResearched(Player(FOE), FourCC("Ruwb"), 1) -- his Crypt Fiends throw webs (Chubes)
 end
 
--- 1v1
+-- Free for all, with any number of players
 
 function startVersus()
   say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door.")
@@ -2457,7 +2457,7 @@ function chooseMode()
   if #ids == 0 then return end
   chooser = ids[1]
   local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" } }
-  if #ids >= 2 then modes[2] = { name = #ids == 2 and "1v1" or "Versus, last one standing", key = "V", mode = "versus" } end
+  if #ids >= 2 then modes[2] = { name = "Free for all", key = "F", mode = "versus" } end
   if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
   ask(ids[1], "Choose a mode", modes, function(choice)
     mode = modes[choice].mode
