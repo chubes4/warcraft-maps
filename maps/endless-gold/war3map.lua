@@ -230,14 +230,10 @@ function createForests()
       if GetDestructableLife(tree) < 1.0 then DestructableRestoreLife(tree, TREE_LIFE, false) end
     end)
   end))
-  -- A few rows at a time, so the game does not freeze.
-  for first = 1, #TREES, 40 do
-    after(first * 0.002, function()
-      for i = first, math.min(first + 39, #TREES) do
-        local row = TREES[i]
-        for n = 0, row[3] - 1 do growTree(row[1] + n * 128.0, row[2], row[4], row[5]) end
-      end
-    end)
+  -- All at once, because main runs while the loading screen is up. Spread over the first seconds, the thousands of trees
+  -- made the mode menu lag (Chubes).
+  for _, row in ipairs(TREES) do
+    for n = 0, row[3] - 1 do growTree(row[1] + n * 128.0, row[2], row[4], row[5]) end
   end
 end
 

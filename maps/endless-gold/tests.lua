@@ -304,6 +304,14 @@ return {
     assert(site[0] and site[1] and site[0] ~= site[1], "a base each")
   end,
 
+  ["the forests stand before the game starts"] = function()
+    config(); main()
+    local planned = 0
+    for _, row in ipairs(TREES) do planned = planned + row[3] end
+    assert(#trees == planned, "planted while the map loads: " .. #trees .. " of " .. planned)
+    advance(10); assert(#trees == planned, "and none after that")
+  end,
+
   ["trees never fall, and mines refill"] = function()
     start(1, "Co-op against waves", { "Human" })
     local t = trees[1]
