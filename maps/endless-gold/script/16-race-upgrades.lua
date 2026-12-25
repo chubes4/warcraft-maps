@@ -25,6 +25,12 @@ HASTE_REASONS = { "quick", "rush", "spell", "drums" }
 RUSH_TIME = 5.0
 CUTS_MOST, CUTS_TIME = 15, 4.0
 hasty, cuts = {}, {} -- by unit
+SHOVE_STEPS = 6 -- of 0.04 seconds
+SIGHT_FROM, SIGHT_MOST = 300.0, 8 -- hundreds of distance that count
+REPEL_FAR, REPEL_REST = 150.0, 2.0
+PIERCE_FAR = 350.0
+FADE_FAR, FADE_REST = 300.0, 6.0
+repelled, faded = {}, {} -- by unit, until when
 titanTypes = {}
 
 function chance(share) return share > 0 and GetRandomReal(0.0, 1.0) < share end
@@ -184,6 +190,48 @@ function hasten(u, reason, share, seconds)
   end
 end
 
+-- Throws a unit away from a spot. Walls, trees and cliffs stop it, unless it flies.
+function shove(u, x, y, far)
+  if IsUnitType(u, UNIT_TYPE_STRUCTURE) then return end
+  local dx, dy = GetUnitX(u) - x, GetUnitY(u) - y
+  local long = math.sqrt(dx * dx + dy * dy)
+  if long < 1.0 then dx, dy, long = 1.0, 0.0, 1.0 end
+  dx, dy = dx / long * far / SHOVE_STEPS, dy / long * far / SHOVE_STEPS
+  local stopped = false
+  for step = 1, SHOVE_STEPS do
+    after(step * 0.04, function()
+      if stopped or gameOver or not isAlive(u) then return end
+      local toX, toY = GetUnitX(u) + dx, GetUnitY(u) + dy
+      -- true means blocked. Half way too, so that nobody skips over a thin wall.
+      if IsTerrainPathable(toX, toY, PATHING_TYPE_FLYABILITY) or not IsUnitType(u, UNIT_TYPE_FLYING)
+        and (IsTerrainPathable(toX, toY, PATHING_TYPE_WALKABILITY) or IsTerrainPathable(toX - dx / 2, toY - dy / 2, PATHING_TYPE_WALKABILITY)) then
+        stopped = true
+        return
+      end
+      SetUnitX(u, toX)
+      SetUnitY(u, toY)
+    end)
+  end
+end
+
+-- Threading Shots: the nearest enemy behind the target, seen from the attacker.
+function pierce(source, target, amount)
+  local x, y, p = GetUnitX(target), GetUnitY(target), GetOwningPlayer(source)
+  local dx, dy = x - GetUnitX(source), y - GetUnitY(source)
+  local long = math.sqrt(dx * dx + dy * dy)
+  if long < 1.0 then return end
+  after(0.0, function() -- not inside this damage event
+    if gameOver then return end
+    local best, far = nil, nil
+    for _, foe in ipairs(foesAround(p, x, y, PIERCE_FAR)) do
+      local fx, fy = GetUnitX(foe) - x, GetUnitY(foe) - y
+      local along, beside = (fx * dx + fy * dy) / long, math.abs(fx * dy - fy * dx) / long
+      if foe ~= target and along > 0 and beside < 100.0 and (not far or along < far) then best, far = foe, along end
+    end
+    if best then burn(source, best, amount) end
+  end)
+end
+
 function highTide() return racialClock >= TIDE_EVERY and racialClock % TIDE_EVERY < TIDE_TIME end
 
 function tideComesIn()
@@ -232,6 +280,10 @@ function strike(source, target, amount, mine, id)
   if mine.farsight then
     local dx, dy = GetUnitX(source) - GetUnitX(target), GetUnitY(source) - GetUnitY(target)
     if dx * dx + dy * dy > FAR_SHOT * FAR_SHOT then amount = amount * (1 + mine.farsight) end
+  end
+  if mine.distance then
+    local dx, dy = GetUnitX(source) - GetUnitX(target), GetUnitY(source) - GetUnitY(target)
+    amount = amount * (1 + mine.distance * math.max(0, math.min(SIGHT_MOST, (math.sqrt(dx * dx + dy * dy) - SIGHT_FROM) / 100.0)))
   end
   if mine.rampage then amount = amount * (1 + mine.rampage * (rampage[source] or 0)) end
   if mine.charge then
@@ -287,6 +339,11 @@ function defend(target, source, amount, theirs, attack)
     flash("Objects\\Spawnmodels\\Orc\\OrcSmallDeathExplode\\OrcSmallDeathExplode.mdl", target)
     after(0.0, function() if not gameOver then burn(target, source, back) end end) -- not inside this damage event
   end
+  if attack and theirs.fade and (faded[target] or 0) <= racialClock and not IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and chance(theirs.fade) then
+    faded[target] = racialClock + FADE_REST
+    flash("Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl", target)
+    shove(target, GetUnitX(source), GetUnitY(source), FADE_FAR)
+  end
   local deadly = life - amount <= 0.405
   if deadly and theirs.playdead and chance(theirs.playdead) then
     SetUnitState(target, UNIT_STATE_LIFE, math.max(1, full / 4))
@@ -308,6 +365,11 @@ function afterStrike(source, target, amount, mine, id)
   if mine.crush then soaked[target] = { till = racialClock + NUMB_TIME, value = mine.crush } end
   if mine.numb then numbed[target] = { till = racialClock + NUMB_TIME, value = mine.numb } end
   if mine.bleed and not building then wound(source, target, mine.bleed * amount) end
+  if mine.repel and common(target) and (repelled[target] or 0) <= racialClock and chance(mine.repel) then
+    repelled[target] = racialClock + REPEL_REST
+    shove(target, GetUnitX(source), GetUnitY(source), REPEL_FAR)
+  end
+  if mine.pierce and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then pierce(source, target, mine.pierce * amount) end
   if mine.echo and chance(mine.echo) then
     after(0.1, function() if not gameOver and isAlive(source) and isAlive(target) then burn(source, target, amount) end end) -- not inside this damage event
   end
@@ -398,7 +460,7 @@ end
 function racialDeath(u, killer)
   soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
   lastAttack[u], galloping[u], wounds[u] = nil, nil, nil
-  hasty[u], cuts[u] = nil, nil
+  hasty[u], cuts[u], repelled[u], faded[u] = nil, nil, nil, nil
   avenging[u], struck[u], rampage[u], focus[u], stored[u] = nil, nil, nil, nil, nil
   if gameOver then return end
   local slayer = killer and IsUnitEnemy(u, GetOwningPlayer(killer)) and powersOf(killer)

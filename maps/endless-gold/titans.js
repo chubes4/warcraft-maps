@@ -21,6 +21,8 @@ const TITANS = [
   { code: 'D', altar: 'oDal', kind: 'strength', name: 'Crystal Colossus', proper: 'Heart of Argus', key: 'T', model: 'units\\creeps\\GolemStatue\\GolemStatue', icon: 'ArmorGolem', scale: 1.6, sound: 'RockGolem', tint: [190, 150, 255] },
   { code: 'P', altar: 'oPal', kind: 'strength', name: 'Great White Bear', proper: 'Shan Bu', key: 'T', model: 'units\\creeps\\PolarBear\\PolarBear', icon: 'FrostBear', scale: 2, sound: 'GrizzlyBear' },
   { code: 'S', altar: 'oSal', kind: 'agility', name: 'Nightmare Satyr', proper: 'Zhar the Thousandfold', key: 'T', model: 'Units\\Creeps\\satyrhellcaller\\satyrhellcaller', icon: 'Satyr', scale: 3, tint: [190, 130, 255], sound: 'Satyr', speed: 320 },
+  { code: 'Y', altar: 'oYal', kind: 'intelligence', name: 'Sun Phoenix', proper: 'Belanor the First Dawn', key: 'T', model: 'units\\human\\phoenix\\phoenix', icon: 'MarkOfFire', scale: 1.7, sound: 'Phoenix', range: 1000,
+    missile: 'PhoenixMissile\\Phoenix_Missile' },
   { code: 'Q', altar: 'oQal', kind: 'strength', name: 'Great Boar', proper: 'Gorrhak the First', key: 'T', model: 'units\\critters\\Felboar\\Felboar', icon: 'FelBoar', scale: 4, sound: 'QuillBeast', speed: 340 },
 ]
 const { SPELLS } = require('./race-spells') // scripted spells: aim 0 self, 1 enemy, 3 spot
@@ -62,7 +64,7 @@ function build({ str, int, real, unreal, label, button, kits }) {
       str('umdl', t.model), str('uico', `ReplaceableTextures\\CommandButtons\\BTN${t.icon}.blp`), real('usca', t.scale), real('ussc', 2), str('usnd', t.sound),
       int('uclr', r), int('uclg', g), int('uclb', b), int('umvs', t.speed || 300), int('ugol', TITAN_GOLD), int('ulum', 0), str('uhab', kit.ids),
       ...['ustr', 'uagi', 'uint', 'uhpm'].map((f) => int(f, k[f])), ...['ustp', 'uagp', 'uinp'].map((f) => unreal(f, k[f])),
-      unreal('udef', 8), str('ua1t', 'chaos'), int('ua1b', 40), int('ua1r', k.range),
+      unreal('udef', 8), str('ua1t', 'chaos'), int('ua1b', 40), int('ua1r', t.range || k.range), ...(t.range ? [unreal('uacq', t.range)] : []),
       ...(t.missile ? [str('ua1m', `Abilities\\Weapons\\${t.missile}.mdl`)] : []),
     ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)
     sales(t).forEach((id, n) => {

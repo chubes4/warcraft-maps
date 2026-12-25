@@ -447,6 +447,49 @@ const SKINS = {
       this.eaves(m, 0, 50, high - 12, 12, 0.8)
     },
   },
+  // Pale stone under violet roofs, gold that sweeps up like wings, and light of the Sunwell in the windows.
+  Y: {
+    textures: { fire: veins([255, 176, 50], [255, 250, 200], 402), glow: halo([255, 190, 80]) },
+    // A flaring roof that ends in a gold needle.
+    cap(m, y, z, r, h) {
+      m.tube('gold', [[[0, y, z - 4], r * 1.02], [[0, y, z + 2], r * 1.25]], 10).tube('roof', [[[0, y, z + 2], r * 1.28], [[0, y, z + h * 0.2], r * 0.9], [[0, y, z + h * 0.55], r * 0.42], [[0, y, z + h], 2]], 10)
+      m.tube('gold', [[[0, y, z + h - 3], 3.5], [[0, y, z + h + 16], 0]], 5)
+    },
+    window(m, x, y, z, w, h) {
+      for (const [look, k, out] of [['gold', 1.45, 0], ['fire', 1, 1.5]]) m.solid(look, [[x + out, y - w * k, z], [x + out + 2, y - w * k, z], [x + out + 2, y + w * k, z], [x + out, y + w * k, z]], [[x + out, y - w * k, z + h * 0.6 * k], [x + out + 2, y - w * k, z + h * 0.6 * k], [x + out + 2, y + w * k, z + h * 0.6 * k], [x + out, y + w * k, z + h * 0.6 * k]])
+        .solid(look, [[x + out, y - w * k, z + h * 0.6 * k], [x + out + 2, y - w * k, z + h * 0.6 * k], [x + out + 2, y + w * k, z + h * 0.6 * k], [x + out, y + w * k, z + h * 0.6 * k]], [[x + out + 1, y, z + h * k]])
+    },
+    wing(m, x, y, z, s, k) { m.tube('gold', [[[x, y, z], 4 * k], [[x + 3, y + s * 14 * k, z + 12 * k], 4 * k], [[x + 2, y + s * 20 * k, z + 34 * k], 2.5 * k], [[x, y + s * 14 * k, z + 54 * k], 0]], 6) },
+    post(m, y, w, high, tier) {
+      m.tube('base', [[[0, y, 0], w + 1], [[0, y, 14], w - 2]], 10).tube('stone', [[[0, y, 14], w - 5], [[0, y, high - 22], w - 8]], 10).tube('gold', [[[0, y, high - 24], w - 5], [[0, y, high - 18], w - 5]], 10).tube('fret', [[[0, y, high - 18], w - 8], [[0, y, high], w - 6]], 10)
+      this.cap(m, y, high, w - 5, 34 + tier * 11)
+      both(m, () => { this.window(m, w - 7, y, high * 0.38, 3.5, 24); if (tier > 2) for (const s of [-1, 1]) this.wing(m, w - 8, y + s * 8, high - 20, s, 0.6) })
+    },
+    wall(m, inner, high, tier) {
+      m.box('base', [-20, -inner, 0], [20, inner, 14], [0.92, 1]).box('stone', [-12, -inner, 14], [12, inner, high - 16]).box('gold', [-15, -inner, high - 16], [15, inner, high - 11]).box('stone', [-14, -inner, high - 11], [14, inner, high - 4])
+      const teeth = 3 + tier
+      for (const y of spread(teeth, -inner, inner)) m.solid('stone', [[-6, y - 9, high - 4], [6, y - 9, high - 4], [6, y + 9, high - 4], [-6, y + 9, high - 4]], [[-3, y - 5, high + 9], [3, y - 5, high + 9], [3, y + 5, high + 9], [-3, y + 5, high + 9]]).solid('gold', [[-3, y - 5, high + 9], [3, y - 5, high + 9], [3, y + 5, high + 9], [-3, y + 5, high + 9]], [[0, y, high + 20 + tier * 3]])
+      both(m, () => {
+        m.box('arch', [11, -inner, 16], [15, inner, high - 26])
+        for (const y of spread(tier + 1, -inner, inner)) m.tube('stone', [[[15, y, 10], 6], [[13, y, high - 18], 4]], 8)
+        if (tier > 1) for (const y of spread(tier, -inner, inner)) this.window(m, 15, y, high * 0.34, 4, 28)
+      })
+    },
+    beam(m, inner, z, tier) {
+      m.box('stone', [-13, -inner, z], [13, inner, z + 16]).box('gold', [-16, -inner, z + 16], [16, inner, z + 21])
+      both(m, () => { m.ball('fire', [15, 0, z + 12], [4, 9, 9], 10, 6); m.halo('glow', [19, 0, z + 12], 18); for (const s of [-1, 1]) this.wing(m, 12, s * 8, z + 12, s, 0.8 + tier * 0.12) })
+      if (tier > 1) this.cap(m, 0, z + 21, 14, 24 + tier * 8)
+    },
+    shaft(m, high, tier) {
+      m.tube('base', [[[0, 0, 0], 54], [[0, 0, 14], 48]], 12).tube('gold', [[[0, 0, 14], 45], [[0, 0, 18], 44]], 12).tube('stone', [[[0, 0, 18], 40], [[0, 0, high * 0.3], 32], [[0, 0, high * 0.68], 29]], 12)
+      m.tube('gold', [[[0, 0, high * 0.68], 33], [[0, 0, high * 0.68 + 5], 33]], 12).tube('fret', [[[0, 0, high * 0.68 + 5], 29], [[0, 0, high - 12], 36]], 12).tube('gold', [[[0, 0, high - 12], 42], [[0, 0, high - 6], 47]], 12).tube('base', [[[0, 0, high - 6], 46], [[0, 0, high], 46]], 12)
+      quarters(m, () => {
+        this.window(m, 31, 0, high * 0.28, 5, 40)
+        if (tier > 1) for (const s of [-1, 1]) this.wing(m, 30, s * 14, high * 0.62, s, 0.62)
+        if (tier > 2) m.tube('stone', [[[40, 0, 12], 11], [[36, 0, high * 0.24], 7]], 8).tube('gold', [[[36, 0, high * 0.24], 8], [[34, 0, high * 0.24 + 18], 0]], 8)
+      })
+    },
+  },
   // A grove gone bad: bent trunks, ram horns and violet mushrooms on old stones.
   S: {
     textures: { fire: veins([30, 130, 40], [200, 255, 130], 311), cap: plain([112, 58, 148], [176, 110, 200], 0.5, 312), glow: halo([120, 255, 90]) },
@@ -534,7 +577,7 @@ const BODY = [[0.84, 1.1], [1.06, 0.68], [0.98, 0.88], [0.88, 0.98], [0.74, 1.24
 const KIND_NAMES = ['shot', 'siege', 'splash', 'slow', 'air']
 
 // Player color for races whose own style has none: a pennant on towers and a small banner on walls.
-const PLAIN = 'EUNMDPQS'
+const PLAIN = 'EUNMDPQSY'
 const pennant = (m, z) => {
   m.tube('door', [[[-38, 34, z - 6], 2.5], [[-38, 34, z + 62], 2]], 4)
   m.solid('team', [[-38, 34, z + 60], [-38, 34, z + 34], [-32, 74, z + 47]], [[-36, 34, z + 60], [-36, 34, z + 34], [-30, 74, z + 47]])
@@ -547,6 +590,7 @@ const PAINTED = {
   M: { drift: GAME.bamboo, thatch: GAME.reed, fish: GAME.scales, door: GAME.driftwood, net: GAME.moss, metal: GAME.bone },
   D: { stone: GAME.crag, trim: GAME.bronze, door: GAME.post, metal: GAME.bronze },
   P: { red: GAME.redwood, plaster: GAME.plaster, tile: GAME.jade, stone: GAME.cobble, door: GAME.planks, metal: GAME.gold },
+  Y: { stone: GAME.ivory, roof: GAME.violet, fret: GAME.lattice, arch: GAME.arcade, base: GAME.marbled, gold: GAME.gold, door: GAME.planks, metal: GAME.steel },
   S: { trunk: GAME.bark, moss: GAME.moss, horn: GAME.bone, stone: GAME.boulder, door: GAME.planks, metal: GAME.steel },
   Q: { bramble: GAME.bark, thorn: GAME.bone, mud: GAME.cliff, bone: GAME.bone, hide: GAME.leather, stone: GAME.masonry, door: GAME.planks, metal: GAME.iron },
 }

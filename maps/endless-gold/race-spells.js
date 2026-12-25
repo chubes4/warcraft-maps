@@ -12,6 +12,9 @@
 //   (slow: enemies hit move that much slower for `slowFor`, or else `seconds`)
 //   quicken  for `seconds` the hero (army: also friends in the area) attacks `quick` percent faster
 //   step     the hero appears behind the target and hits it
+//   snipe    hits the target, for up to twice the damage from the end of `range`
+//   away     the hero leaps `away` back from the nearest enemy
+//   (push: enemies hit are thrown that far away from the hero, heroes half as far)
 //   rally    for `seconds` the hero (army: also friends in the area) moves `haste` faster and hits `more` harder
 // slow (a share) and bleed (a share of the damage) work with every step that does damage. fx and at are what it looks like.
 const NORMAL = 30, ULTIMATE = 10
@@ -20,7 +23,8 @@ const ability = (s) => ({ count: NORMAL, range: 0, area: () => 0, damage: () => 
 const FX = {
   stomp: 'Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl', blood: 'Objects\\Spawnmodels\\Orc\\OrcLargeDeathExplode\\OrcLargeDeathExplode.mdl', quill: 'Abilities\\Weapons\\BristleBackMissile\\BristleBackMissile.mdl',
   roots: 'Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl', roar: 'Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl', heal: 'Abilities\\Spells\\Human\\Heal\\HealTarget.mdl',
-  dust: 'Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageDeathCaster.mdl', spirit: 'Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl', shadow: 'Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl', dream: 'Abilities\\Spells\\Undead\\Sleep\\SleepSpecialArt.mdl', knife: 'Abilities\\Spells\\NightElf\\FanOfKnives\\FanOfKnivesMissile.mdl', hex: 'Abilities\\Spells\\Undead\\Curse\\CurseTarget.mdl',
+  dust: 'Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageDeathCaster.mdl', spirit: 'Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl', arrow: 'Abilities\\Weapons\\SearingArrow\\SearingArrowMissile.mdl', gust: 'Abilities\\Spells\\NightElf\\Cyclone\\CycloneTarget.mdl', flame: 'Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl',
+  arcane: 'Abilities\\Spells\\Human\\Feedback\\ArcaneTowerAttack.mdl', star: 'Abilities\\Spells\\NightElf\\Starfall\\StarfallTarget.mdl', light: 'Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl', shadow: 'Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl', dream: 'Abilities\\Spells\\Undead\\Sleep\\SleepSpecialArt.mdl', knife: 'Abilities\\Spells\\NightElf\\FanOfKnives\\FanOfKnivesMissile.mdl', hex: 'Abilities\\Spells\\Undead\\Curse\\CurseTarget.mdl',
   rot: 'Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudCaster.mdl', spikes: 'Abilities\\Spells\\Undead\\Impale\\ImpaleMissTarget.mdl',
 }
 
@@ -100,16 +104,55 @@ const SATYR = {
   nevertowake: ability({ name: 'Never to Wake', icon: 'BTNDevourMagic', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 800, damage: (n) => 60 + 45 * n, does: ['quicken', 'volley'], army: true, quick: (n) => 40 + 5 * n, seconds: 12, waves: 48, each: 0.25, fx: 'dream',
     text: (n) => `Friends within 800 attack ${40 + 5 * n}% faster for 12 seconds. All that time a nightmare strikes a random enemy within 800 four times a second for ${60 + 45 * n} damage.` }),
 }
+const HIGHELF = {
+  // Farstrider Captain
+  farshot: ability({ name: 'Farshot', icon: 'BTNTheBlackArrow', aim: 1, order: 'thunderbolt', cool: () => 9, cost: 85, range: 1400, damage: (n) => 80 + 55 * n, does: ['snipe'], fx: 'arrow',
+    text: (n) => `One perfect arrow, up to 1400 far: ${80 + 55 * n} damage, and up to twice that the further away the enemy is.` }),
+  vault: ability({ name: 'Vault', icon: 'BTNEvasion', aim: 0, order: 'stomp', cool: () => 11, cost: 60, area: () => 300, damage: (n) => 40 + 28 * n, does: ['hit', 'away'], push: 150, away: 450, slow: 0.4, seconds: 3, fx: 'gust',
+    text: (n) => `Leaps 450 back from the nearest enemy. Everyone within 300 takes ${40 + 28 * n} damage, is thrown 150 back and moves 40% slower for 3 seconds.` }),
+  volleyline: ability({ name: 'Volley Line', icon: 'BTNSearingArrowsOn', aim: 3, order: 'shockwave', cool: () => 11, cost: 95, range: 1200, area: () => 180, damage: (n) => 65 + 45 * n, does: ['herd'], bleed: 0.3, fx: 'arrow',
+    text: (n) => `Burning arrows comb the ground 1200 far: ${65 + 45 * n} damage to every enemy in the way, and 30% more as they burn.` }),
+  arrowsky: ability({ name: 'A Sky Full of Arrows', icon: 'BTNStarfall', aim: 3, order: 'blizzard', count: ULTIMATE, cool: last, cost: 150, range: 1400, area: () => 550, damage: (n) => 30 + 22 * n, does: ['zone'], waves: 20, each: 0.4, slow: 0.3, slowFor: 0.6, fx: 'arrow', ring: 8,
+    text: (n) => `For 8 seconds arrows rain on an area of 550, up to 1400 away: ${30 + 22 * n} damage 20 times, and enemies there move 30% slower.` }),
+  // Magister
+  sunlance: ability({ name: 'Sunlance', icon: 'BTNOrbOfFire', aim: 3, order: 'flamestrike', cool: () => 9, cost: 100, range: 1300, area: () => 150, damage: (n) => 80 + 55 * n, does: ['herd'], bleed: 0.4, fx: 'flame',
+    text: (n) => `A lance of sunlight runs 1300 far: ${80 + 55 * n} damage to every enemy it touches, and 40% more as they burn.` }),
+  repulse: ability({ name: 'Arcane Repulsion', icon: 'BTNManaFlare', aim: 0, order: 'stomp', cool: () => 12, cost: 90, area: () => 400, damage: (n) => 50 + 35 * n, does: ['hit'], push: 350, fx: 'arcane', ring: 8,
+    text: (n) => `Throws every enemy within 400 far away from him, 350 for units and half as far for heroes, and deals ${50 + 35 * n} damage.` }),
+  fallingstars: ability({ name: 'Falling Stars', icon: 'BTNMoonStone', aim: 0, order: 'roar', cool: () => 14, cost: 110, area: () => 1000, damage: (n) => 40 + 24 * n, does: ['volley'], waves: 12, each: 0.25, fx: 'star',
+    text: (n) => `12 stars fall on random enemies within 1000, ${40 + 24 * n} damage each.` }),
+  secondsun: ability({ name: 'Second Sunrise', icon: 'BTNSunKey', aim: 3, order: 'rainoffire', count: ULTIMATE, cool: last, cost: 150, range: 1200, area: () => 500, damage: (n) => 50 + 38 * n, does: ['heal', 'zone'], heal: (n) => 250 + 100 * n, waves: 10, each: 0.8, fx: 'flame', ring: 8,
+    text: (n) => `A small sun rises up to 1200 away. Friends within 500 of it heal ${250 + 100 * n} health at once, and every enemy there takes ${50 + 38 * n} damage 10 times over 8 seconds.` }),
+  // Dawn Warden
+  dawnward: ability({ name: 'Ward of Dawn', icon: 'BTNHolyBolt', aim: 0, order: 'roar', cool: () => 15, cost: 100, area: () => 400, does: ['heal'], heal: (n) => 75 + 42 * n, fx: 'light', ring: 6,
+    text: (n) => `He and every friend within 400 heal ${75 + 42 * n} health.` }),
+  galewall: ability({ name: 'Gale Wall', icon: 'BTNTornado', aim: 3, order: 'shockwave', cool: () => 12, cost: 90, range: 800, area: () => 250, damage: (n) => 45 + 35 * n, does: ['herd'], push: 300, slow: 0.3, seconds: 3, fx: 'gust',
+    text: (n) => `A wall of wind 500 wide rolls 800 far: ${45 + 35 * n} damage, and enemies are thrown 300 back, heroes half as far, and move 30% slower for 3 seconds.` }),
+  sunbreak: ability({ name: 'Sunbreak', icon: 'BTNResurrection', aim: 0, order: 'stomp', cool: () => 11, cost: 90, area: () => 350, damage: (n) => 55 + 38 * n, does: ['hit'], stun: 1.2, heroStun: 0.6, fx: 'light', ring: 7,
+    text: (n) => `A flash of light: ${55 + 38 * n} damage to every enemy within 350, who cannot do anything for 1.2 seconds, heroes for 0.6.` }),
+  untouchable: ability({ name: 'None Shall Come Near', icon: 'BTNDivineIntervention', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 450, damage: (n) => 45 + 32 * n, does: ['zone', 'mend'], follow: true, push: 200, heal: (n) => 400 + 200 * n, waves: 10, each: 1, seconds: 10, fx: 'light', ring: 8,
+    text: (n) => `For 10 seconds light bursts out of him every second: ${45 + 32 * n} damage to every enemy within 450, who are thrown 200 back, heroes half as far. He heals ${400 + 200 * n} health meanwhile.` }),
+  // Titan
+  solarflare: ability({ name: 'Solar Flare', icon: 'BTNVolcano', aim: 0, order: 'stomp', cool: () => 12, cost: 100, area: () => 600, damage: (n) => 60 + 42 * n, does: ['hit'], push: 250, fx: 'flame', ring: 9,
+    text: (n) => `${60 + 42 * n} damage to every enemy within 600, who are thrown 250 back, heroes half as far.` }),
+  burningtrail: ability({ name: 'Trail of Fire', icon: 'BTNWallOfFire', aim: 3, order: 'shockwave', cool: () => 11, cost: 100, range: 1400, area: () => 220, damage: (n) => 75 + 48 * n, does: ['herd'], bleed: 0.5, fx: 'flame',
+    text: (n) => `Fire runs 1400 far: ${75 + 48 * n} damage to every enemy in the way, and half as much again as they burn.` }),
+  rekindle: ability({ name: 'Rekindle', icon: 'BTNPhoenixEgg', aim: 0, order: 'roar', cool: () => 20, cost: 110, area: () => 600, does: ['heal', 'rally'], army: true, heal: (n) => 100 + 45 * n, haste: 0.1, more: (n) => 14 + n, seconds: 8, fx: 'light', ring: 6,
+    text: (n) => `Friends within 600 heal ${100 + 45 * n} health, and for 8 seconds move 10% faster and deal ${14 + n}% more damage with attacks.` }),
+  firstdawn: ability({ name: 'The First Dawn', icon: 'BTNFireForTheCannon', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 1000, damage: (n) => 55 + 42 * n, does: ['volley', 'zone'], follow: true, slow: 0.3, slowFor: 1.2, waves: 12, each: 1, fx: 'flame', ring: 10,
+    text: (n) => `The sun comes down for 12 seconds. Every second all enemies within 1000 of the phoenix take ${55 + 42 * n} damage and move 30% slower, and one of them is hit twice.` }),
+}
 const KITS = { O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'],
-  O0SK: ['flurry', 'shadowstep', 'hamstring', 'thousandknives'], O0SH: ['packfrenzy', 'nightmare', 'feast', 'longnight'], O0SW: ['hexbolt', 'mirebog', 'madden', 'unravel'], O0TS: ['thousandfold', 'rakingclaws', 'terror', 'nevertowake'] }
-const SPELLS = { ...QUILBOAR, ...SATYR }
+  O0SK: ['flurry', 'shadowstep', 'hamstring', 'thousandknives'], O0SH: ['packfrenzy', 'nightmare', 'feast', 'longnight'], O0SW: ['hexbolt', 'mirebog', 'madden', 'unravel'], O0TS: ['thousandfold', 'rakingclaws', 'terror', 'nevertowake'],
+  O0YF: ['farshot', 'vault', 'volleyline', 'arrowsky'], O0YM: ['sunlance', 'repulse', 'fallingstars', 'secondsun'], O0YW: ['dawnward', 'galewall', 'sunbreak', 'untouchable'], O0TY: ['solarflare', 'burningtrail', 'rekindle', 'firstdawn'] }
+const SPELLS = { ...QUILBOAR, ...SATYR, ...HIGHELF }
 
 // The same numbers for the script. idOf gives the id that a spell got in kits.js.
-const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally', 'quicken', 'step']
+const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally', 'quicken', 'step', 'snipe', 'away']
 const lua = (idOf) => `RACE_SPELLS = {\n${Object.entries(SPELLS).map(([key, s]) => {
   if (!s.does.length || s.does.some((d) => !STEPS.includes(d)) || !FX[s.fx]) throw new Error(key + ' has a step or effect that does not exist')
   const list = (f) => `${f} = { ${Array.from({ length: s.count }, (_, i) => s[f](i + 1).toFixed(1)).join(', ')} }`
   return `  { id = "${idOf(key)}", key = "${key}", does = { ${s.does.map((d) => `"${d}"`).join(', ')} }, ${['area', 'damage', 'heal', 'more', 'quick'].filter((f) => s[f]).map(list).join(', ')}, range = ${s.range}.0, fx = "${FX[s.fx].replace(/\\/g, '\\\\')}"${
-    ['ring', 'stun', 'heroStun', 'slow', 'slowFor', 'bleed', 'seconds', 'waves', 'each', 'jumps', 'keep', 'haste'].filter((f) => s[f] !== undefined).map((f) => `, ${f} = ${s[f]}`).join('')}${['army', 'follow'].filter((f) => s[f]).map((f) => `, ${f} = true`).join('')} },`
+    ['ring', 'stun', 'heroStun', 'slow', 'slowFor', 'bleed', 'seconds', 'waves', 'each', 'jumps', 'keep', 'haste', 'push', 'away'].filter((f) => s[f] !== undefined).map((f) => `, ${f} = ${s[f]}`).join('')}${['army', 'follow'].filter((f) => s[f]).map((f) => `, ${f} = true`).join('')} },`
 }).join('\n')}\n}\n`
 module.exports = { SPELLS, KITS, lua }

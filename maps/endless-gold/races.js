@@ -1,4 +1,4 @@
-// Naga, Murloc, Draenei and Pandaren, and the Quilboar and Satyrs from files of their own. Units keep their own game model, sound and missile through `base`.
+// Naga, Murloc, Draenei and Pandaren, and the Quilboar, Satyrs and High Elves from files of their own. Units keep their own game model, sound and missile through `base`.
 // Every number that matters is set here, because the originals are creeps and campaign units.
 // Buildings are copies of Orc ones (so halls, altars and footprints work) wearing each race's own models.
 const icon = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
@@ -149,6 +149,7 @@ const RACES = [
   },
   require('./quilboar'),
   require('./satyr'),
+  require('./highelf'),
 ]
 
 const buildingId = (r, part) => `o${r.code}${part}`
@@ -195,7 +196,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, HERO
           int('ugol', u.gold), int('ulum', u.lumber), int('ufoo', u.food), int('ubld', u.time),
           int('uhpm', u.hp), unreal('udef', u.armor), unreal('udup', 2), ...(u.speed ? [int('umvs', u.speed)] : []),
           int('ua1b', u.plus), int('ua1d', 1), int('ua1s', u.sides), ...(u.attack ? [str('ua1t', u.attack)] : u.base === 'nnrg' ? [str('ua1t', 'normal')] : []),
-          ...(u.range ? [int('ua1r', u.range), unreal('uacq', u.range + 150)] : []), ...(u.cooldown ? [unreal('ua1c', u.cooldown)] : []),
+          ...(u.range ? [int('ua1r', u.range), unreal('uacq', u.range + 150)] : []), ...(u.weapon ? [str('ua1w', u.weapon), int('ua1z', 1100)] : []), ...(u.cooldown ? [unreal('ua1c', u.cooldown)] : []),
           ...(u.scale ? [real('usca', u.scale)] : []), ...(u.abilities === undefined ? [str('uabi', '')] : [str('uabi', u.abilities)]),
           ...(u.model ? [str('umdl', u.model)] : []), ...(u.icon ? [str('uico', icon(u.icon))] : []), ...(u.sound ? [str('usnd', u.sound)] : []),
           ...(u.missile ? [str('ua1m', `Abilities\\Weapons\\${u.missile}.mdl`)] : []), ...(u.defense ? [str('udty', u.defense)] : []),
@@ -224,7 +225,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, HERO
     r.heroes.forEach((h, x) => {
       units[`${h.id}:${h.base}`] = [
         ...label('Summon', h.name, h.key, `${h.tip} ${kits[h.id].tip}`), ...button(x, 0), str('umdl', h.model), str('uico', icon(h.icon)), real('usca', h.scale),
-        str('upro', h.proper), int('upru', 1), ...HERO_TIERS, str('uhab', kits[h.id].ids), int('umvs', h.speed), str('usnd', h.sound || r.sound),
+        str('upro', h.proper), int('upru', 1), ...HERO_TIERS, str('uhab', kits[h.id].ids), int('umvs', h.speed), ...(h.range ? [int('ua1r', h.range), unreal('uacq', h.range + 50)] : []), ...(h.primary ? [str('upra', h.primary)] : []), str('usnd', h.sound || r.sound),
         ...(h.missile ? [str('ua1m', `Abilities\\Weapons\\${h.missile}.mdl`)] : []),
       ]
     })

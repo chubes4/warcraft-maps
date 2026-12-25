@@ -59,6 +59,11 @@ const ELITES = [
   { at: 'oSsl', base: 'nfel', name: 'Dream Eater', key: 'E', gold: 650, hp: 1450, armor: 3, plus: 25, sides: 7, cooldown: 0.65, scale: 1.6, tint: [170, 255, 160], speed: 330, up: own('S'), abilities: 'ACvp', tip: 'Beast that bites without pause. It and nearby allies heal with every melee attack.' },
   { at: 'oSto', base: 'nenp', name: 'Father of Rot', key: 'F', gold: 900, hp: 2700, armor: 5, plus: 40, sides: 10, cooldown: 0.85, scale: 2.3, tint: [200, 150, 230], speed: 270, up: own('S'), abilities: 'Aap3', tip: 'Giant treant that spreads disease and swings fast for its size.' },
 
+  { at: 'oYba', base: 'nhea', name: 'Dawnstring', key: 'D', gold: 700, hp: 950, armor: 2, plus: 60, sides: 16, cooldown: 1.5, range: 1000, scale: 1.6, tint: [255, 220, 150], speed: 290, up: own('Y'), abilities: 'ACct', targets: AIR,
+    missile: 'SearingArrow\\SearingArrowMissile', tip: 'Master archer. Shoots from 1000 away, sometimes for double damage. Hits ground and air.' },
+  { at: 'oYsl', base: 'nchp', name: 'High Astromancer', key: 'A', gold: 700, hp: 1000, armor: 2, plus: 50, sides: 14, cooldown: 1.6, range: 900, scale: 1.4, tint: [255, 200, 140], speed: 280, up: own('Y'), abilities: 'ACcl', mana: 500, targets: AIR, tip: 'Caster. Chain Lightning. Hits ground and air.' },
+  { at: 'oYto', base: 'ebal', name: 'Long Arm of the Sun', key: 'L', gold: 900, hp: 1300, armor: 5, plus: 130, sides: 30, cooldown: 3, range: 1400, scale: 1.7, tint: [255, 190, 110], speed: 220, up: own('Y'), abilities: '', tip: 'A siege engine that hits from 1400 away, further than anything else you can train. Helpless against whoever reaches it. Ground only.' },
+
   { at: 'oQba', base: 'nmdr', name: 'Dire Boar', key: 'D', gold: 700, hp: 1750, armor: 3, plus: 52, sides: 14, cooldown: 1.2, scale: 3.2, speed: 380, up: own('Q'), abilities: 'ACpv',
     model: 'units\\critters\\Felboar\\Felboar', sound: 'QuillBeast', tip: 'Huge and very fast melee beast. Attacks can shake everyone around it.' },
   { at: 'oQsl', base: 'nqb3', name: 'Elder Spinehide', key: 'E', icon: 'MonsterLure', gold: 650, hp: 1150, armor: 2, plus: 44, sides: 12, cooldown: 1.2, range: 600, scale: 1.8, tint: [200, 120, 110], speed: 340, up: own('Q'), abilities: 'Aroa', mana: 400, targets: AIR, tip: 'Fast ranged beast with splash damage. Its roar makes friends hit harder. Hits ground and air.' },

@@ -79,7 +79,7 @@ function startRacial()
   soaked, numbed, barrier, strikes = {}, {}, {}, {}
   avenging, struck, rampage, focus, stored, staggered, staggering = {}, {}, {}, {}, {}, {}, {}
   lastAttack, galloping, wounds, bleeding = {}, {}, {}, {}
-  hasty, cuts = {}, {}
+  hasty, cuts, repelled, faded = {}, {}, {}, {}
   titanTypes = {}
   for _, titan in ipairs(TITANS) do titanTypes[FourCC(titan)] = true end
   local damaged = CreateTrigger()

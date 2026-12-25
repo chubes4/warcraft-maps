@@ -699,7 +699,7 @@ local TESTS = {
   end,
 
   ["weapon research of the new races reaches their units"] = function()
-    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar", "Satyr" }) do
+    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar", "Satyr", "High Elf" }) do
       start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
       local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
@@ -963,6 +963,36 @@ local TESTS = {
       assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
       assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0 and not bent[foe], key .. " lets everyone go")
     end end
+    impl.UnitDamageTarget = plain
+  end,
+
+  ["the spells of the high elf heroes and their titan"] = function()
+    start(2, "Free for all", { "High Elf", "Orc" })
+    local by = {}
+    for _, spell in ipairs(RACE_SPELLS) do by[spell.key] = spell end
+    local dealt, plain, casts = {}, impl.UnitDamageTarget, 0
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
+    local hero, titan = unit(0, "O0YF", 0), unit(9, "O0TY", 0)
+    local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
+    local kits = { [hero] = { "farshot", "vault", "volleyline", "arrowsky", "sunlance", "repulse", "fallingstars", "secondsun", "dawnward", "galewall", "sunbreak", "untouchable" }, [titan] = { "solarflare", "burningtrail", "rekindle", "firstdawn" } }
+    for _, caster in ipairs({ hero, titan }) do for _, key in ipairs(kits[caster]) do
+      local spell = by[key]
+      casts = casts + 1
+      for _, u in ipairs({ hero, titan, own }) do u.x, u.y, u.life = 0, 0, 50000 end
+      foe.x, foe.y, big.x, big.y, foe.life, big.life, dealt = 150, 0, 170, 0, 50000, 50000, {}
+      cast(caster, spell.id, foe); advance(16)
+      if spell.damage[1] > 0 then assert((dealt[foe] or 0) + (dealt[big] or 0) >= spell.damage[1], key .. " deals damage") end
+      if spell.heal then assert(caster.life > 50000, key .. " heals") end
+      if spell.push then assert(foe.x > 150 + spell.push * 0.9 and big.x > 170 + spell.push * 0.45, key .. " throws back") end
+      if spell.away then assert(caster.x < -300, key .. " leaps away") end
+      assert(tower.x == 160 and own.x == 0, key .. " moves nobody else")
+      assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
+      assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0 and not bent[foe], key .. " lets everyone go")
+    end end
+    assert(casts == 16, "all sixteen")
+    foe.x, foe.y, hero.x, hero.y, dealt = 1400, 0, 0, 0, {}
+    cast(hero, by.farshot.id, foe); advance(1); assert(math.abs(dealt[foe] - 2 * by.farshot.damage[1]) < 1, "twice from the end of its range")
     impl.UnitDamageTarget = plain
   end,
 
@@ -1325,7 +1355,7 @@ local TESTS = {
   ["titans march on their own and each costs more"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     local sales = TITAN_SALES.O0TN
-    assert(#TITANS == 11 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
+    assert(#TITANS == 12 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
     assert(techMax["0" .. sales[1]] == 0, "none at tier 1")
     techCount["0oNh2"] = 1; advance(2); assert(techMax["0" .. sales[1]] == 0, "none at tier 2")
     techCount["0oNh3"] = 1; advance(2)
@@ -1600,6 +1630,12 @@ local TESTS = {
     set(0, "gallop", 3); advance(1.1); reads(a.speed, 354, "stampede"); assert(not b.speed, "nobody else is faster")
     set(0, "rundown", 1); a.speed, b.speed = 300, 300; reads(hit(a, b, 100), 100, "as fast"); b.speed = 260; reads(hit(a, b, 100), 110, "run down"); b.speed = 380; reads(hit(a, b, 100), 100, "got away")
     set(0, "quick", 1); advance(1.1); reads(a.cooldown * 100, 150 / 1.12, "restless claws"); assert(not b.cooldown, "nobody else attacks faster")
+    set(0, "distance", 1); reads(hit(a, b, 100), 100, "close by"); b.x = a.x + 700; reads(hit(a, b, 100), 112, "from 700"); b.x = a.x + 3000; reads(hit(a, b, 100), 124, "at most")
+    set(0, "repel", 1); b.x = a.x + 200; random = 0.0; hit(a, b, 1); advance(0.5); reads(b.x, a.x + 350, "thrown back"); hit(a, b, 1); advance(0.5); reads(b.x, a.x + 350, "not again at once"); advance(2.5)
+    blocked = function() return true end; hit(a, b, 1); advance(0.5); reads(b.x, a.x + 350, "a wall stops it"); blocked = false
+    set(1, "fade", 1); random = 0.0; b.x = a.x + 100; hit(a, b, 1); advance(0.5); reads(b.x, a.x + 400, "never there"); hit(a, b, 1); advance(0.5); reads(b.x, a.x + 400, "once in 6 seconds")
+    advance(7); a.ranged = true; hit(a, b, 1); advance(0.5); reads(b.x, a.x + 400, "not from arrows")
+    set(0, "pierce", 2); a.ranged = true; b.x, c.x = a.x + 400, a.x + 600; hit(a, b, 100); advance(0.1); reads(c.life, 950, "the next one too"); c.x = a.x + 300; hit(a, b, 100); advance(0.1); reads(c.life, 950, "only behind")
     set(0, "cuts", 2); b.life = 1000; reads(hit(a, b, 100), 100, "first cut"); reads(hit(a, b, 100), 102, "second cut"); reads(hit(a, b, 100), 104, "third cut"); advance(4.5); reads(hit(a, b, 100), 100, "cuts close")
     b.life = 1000
     set(0, "bleed", 1); hit(a, b, 100); reads(b.life, 900, "a wound"); advance(2); assert(b.life < 900 and b.life > 888, "bleeds: " .. b.life); advance(4); reads(b.life, 888, "12 in all"); assert(#bleeding == 0, "closed")

@@ -12,25 +12,25 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
-| Jerry's Ghost (Jerry Garcia) | INT ranged | 15 (+2.5) | 10 (+1.2) | 26 (+3.05) | 300 | 240 | Ripple, Touch of Grey, Dancing Bears, Morning Dew | Brilliance |
-| Bobby (Bob Weir) | AGI ranged | 24 (+1.7) | 29 (+2.5) | 20 (+2) | 95 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Throwing Stones | Trueshot |
-| Phil (Phil Lesh) | STR ranged | 32 (+3.25) | 13 (+1.7) | 23 (+2.2) | 170 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
-| Pigpen (Ron McKernan) | STR melee | 28 (+3.1) | 16 (+1.75) | 15 (+1.5) | 200 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Turn On Your Lovelight | Vampiric |
-| Billy (Bill Kreutzmann) | STR melee | 26 (+2.75) | 17 (+1.85) | 12 (+1.2) | 160 | 290 | The Other One, Slipknot!, Not Fade Away, The Eleven | Devotion |
-| Mickey (Mickey Hart) | AGI melee | 20 (+2) | 25 (+2.4) | 12 (+1.1) | 205 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
-| TC (Tom Constanten) | INT ranged | 21 (+1.2) | 18 (+1.5) | 27 (+4.45) | 70 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
-| Keith (Keith Godchaux) | INT ranged | 17 (+1.66) | 17 (+1.28) | 30 (+3.8) | 90 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
+| Jerry's Ghost (Jerry Garcia) | INT ranged | 14 (+2.35) | 10 (+1.25) | 27 (+3.1) | 305 | 240 | Ripple, Touch of Grey, Dancing Bears, Morning Dew | Brilliance |
+| Bobby (Bob Weir) | AGI ranged | 22 (+1.65) | 30 (+2.55) | 20 (+2) | 90 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Throwing Stones | Trueshot |
+| Phil (Phil Lesh) | STR ranged | 31 (+3.2) | 14 (+1.7) | 23 (+2.2) | 170 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
+| Pigpen (Ron McKernan) | STR melee | 28 (+3) | 16 (+1.8) | 15 (+1.5) | 185 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Turn On Your Lovelight | Vampiric |
+| Billy (Bill Kreutzmann) | STR melee | 25 (+2.65) | 18 (+1.9) | 12 (+1.2) | 170 | 290 | The Other One, Slipknot!, Not Fade Away, The Eleven | Devotion |
+| Mickey (Mickey Hart) | AGI melee | 20 (+1.96) | 25 (+2.45) | 12 (+1.1) | 185 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
+| TC (Tom Constanten) | INT ranged | 21 (+1.15) | 18 (+1.55) | 27 (+4.45) | 65 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
+| Keith (Keith Godchaux) | INT ranged | 17 (+1.56) | 17 (+1.33) | 30 (+3.85) | 90 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
 | Donna Jean (Donna Jean Godchaux) | INT ranged | 14 (+1.55) | 23 (+1.5) | 29 (+3.05) | 90 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
 | Brent (Brent Mydland) | INT ranged | 17 (+2.47) | 8 (+1.19) | 28 (+3.04) | 230 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
 | Vince (Vince Welnick) | INT ranged | 19 (+2.1) | 17 (+1.4) | 26 (+2.8) | 140 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
 | Trey (Trey Anastasio) | INT ranged | 15 (+1.6) | 14 (+1.3) | 28 (+3.2) | 105 | 300 | It's Ice, Down With Disease, Divided Sky, You Enjoy Myself | Brilliance |
-| The Professor (Neil Peart) | AGI melee | 16 (+1.25) | 26 (+2.65) | 15 (+1.6) | 155 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
-| Honest Abe (Abraham Lincoln) | STR melee | 28 (+3.05) | 8 (+1.7) | 20 (+2) | 245 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
-| José | AGI melee | 16 (+1.95) | 25 (+2.45) | 9 (+1) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
+| The Professor (Neil Peart) | AGI melee | 18 (+1.3) | 24 (+2.65) | 15 (+1.6) | 150 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+| Honest Abe (Abraham Lincoln) | STR melee | 27 (+3) | 9 (+1.7) | 20 (+2) | 245 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
+| José | AGI melee | 15 (+1.91) | 25 (+2.5) | 9 (+1) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 | Geddy (Geddy Lee) | INT ranged | 13 (+1.35) | 19 (+1.4) | 31 (+3.8) | 125 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
-| Alex (Alex Lifeson) | STR ranged | 29 (+2.75) | 18 (+1.95) | 18 (+1.9) | 135 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
-| 007 (James Bond) | AGI ranged | 14 (+1) | 33 (+2.85) | 14 (+1.5) | 125 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
-| The Big Fella | STR melee | 27 (+3.1) | 14 (+1.7) | 8 (+0.8) | 265 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
+| Alex (Alex Lifeson) | STR ranged | 29 (+2.75) | 18 (+1.9) | 18 (+1.9) | 120 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
+| 007 (James Bond) | AGI ranged | 12 (+0.85) | 35 (+3.05) | 14 (+1.5) | 120 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
+| The Big Fella | STR melee | 28 (+3.1) | 12 (+1.7) | 8 (+0.8) | 255 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
 
 ## Spring Lounge
 
@@ -64,6 +64,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 | Pandaren | Great White Bear (Shan Bu) | STR melee | Summon Bear, Cold Arrows, Acid Bomb, Mammoth Charge | Devotion |
 | Quilboar | Great Boar (Gorrhak the First) | STR melee | Ground to Dust, Tusk Furrow, Rain of Spines, The Old Boar Remembers | Unholy |
 | Satyr | Nightmare Satyr (Zhar the Thousandfold) | AGI melee | Thousandfold, Raking Claws, Night Terror, Never to Wake | Vampiric |
+| High Elf | Sun Phoenix (Belanor the First Dawn) | INT ranged, 1000 | Solar Flare, Trail of Fire, Rekindle, The First Dawn | Trueshot |
 
 - STR: 45 (+5.7), AGI 22 (+2.38), INT 28 (+2.38), 1500 health before strength.
 - AGI: STR 36 (+4.28), AGI 45 (+3.8), INT 25 (+2.38), 1500 health before strength.
@@ -244,8 +245,24 @@ The script does all of their spells (`race-spells.js`).
 - Spells: Leaping Hex, Rotting Ground, Madden. Ultimate: Unravel. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 13 (+1.4), AGI 18 (+1.5), INT 22 (+3.1).
 
+## High Elf
+
+The script does all of their spells (`race-spells.js`).
+
+**Farstrider Captain (Ilyssa Farshot)**: Archer with the longest shot of any hero.
+- Spells: Farshot, Vault, Volley Line. Ultimate: A Sky Full of Arrows. Self-growing aura: Trueshot Aura.
+- AGI hero, ranged 900, speed 310. STR 14 (+1.6), AGI 26 (+2.9), INT 13 (+1.5).
+
+**Magister (Valorian Dawnquill)**: Ranged caster who burns and pushes.
+- Spells: Sunlance, Arcane Repulsion, Falling Stars. Ultimate: Second Sunrise. Self-growing aura: Brilliance Aura.
+- INT hero, ranged 750, speed 300. STR 13 (+1.3), AGI 16 (+1.5), INT 24 (+3.2).
+
+**Dawn Warden (Aurelen Lightward)**: Tank who keeps enemies off the archers.
+- Spells: Ward of Dawn, Gale Wall, Sunbreak. Ultimate: None Shall Come Near. Self-growing aura: Devotion Aura.
+- STR hero, ranged 450, speed 300. STR 23 (+2.6), AGI 14 (+1.4), INT 16 (+2).
+
 ## Worth deciding
 
-- **Attributes:** the 21 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
+- **Attributes:** the 24 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
 - **Numbers of heroes:** the four original races have four heroes to pick from, the custom races three.
 - **Blood Orcs:** their heroes deal chaos damage, but hit about 13% weaker and walk 10% slower.

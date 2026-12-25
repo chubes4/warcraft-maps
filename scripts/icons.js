@@ -7,7 +7,7 @@ const { scene, png, game, bounds, standing } = require('./models/preview')
 const { texture } = require('./models/textures')
 const { OPEN } = require('./models/kit')
 const { files, fileOf, TEXTURES, RACES, KIND_NAMES } = require('../maps/endless-gold/defense-skins')
-const OWN = ['murloc', 'quilboar', 'satyr'].map((race) => require(`../maps/endless-gold/${race}-buildings`)) // models of our own: 0/hall1 is a Murloc one, 1/hall1 a Quilboar one
+const OWN = ['murloc', 'quilboar', 'satyr', 'highelf'].map((race) => require(`../maps/endless-gold/${race}-buildings`)) // models of our own: 0/hall1 is a Murloc one, 1/hall1 a Quilboar one
 const SIZE = 64, OUT = path.join(__dirname, '../maps/endless-gold/icons')
 // Shape letter of the building: model, angle and how far away the camera is. The camera looks north, as in the game.
 const SHAPES = { H: ['wall', 270, 560], V: ['side', 270, 560], S: ['stub', 270, 420], G: ['gate', 270, 560], T: ['gate', 0, 560] }
@@ -34,6 +34,10 @@ const DRAWN = {
   nS02: [CREEP + 'satyrtrickster/satyrtrickster', PLAIN, SAND, 300], nS04: [CREEP + 'satyrtrickster/satyrtrickster', [170, 150, 255], SEA, 240], O0SW: [CREEP + 'satyrtrickster/satyrtrickster', PLAIN, DUSK, 285],
   nS07: [CREEP + 'satyrhellcaller/satyrhellcaller', PLAIN, RUST, 300], O0SH: [CREEP + 'satyrhellcaller/satyrhellcaller', PLAIN, NIGHT, 270], O0TS: [CREEP + 'satyrhellcaller/satyrhellcaller', [190, 130, 255], WINE, 285],
   nS03: [CREEP + 'corruptedent/corruptedent', PLAIN, SAND, 300], nS08: [CREEP + 'corruptedent/corruptedent', PLAIN, DUSK, 240], nSE3: [CREEP + 'corruptedent/corruptedent', [200, 150, 230], MOSS, 270],
+  oYh1: ['3/hall1', PLAIN, SEA], oYba: ['3/barracks', PLAIN, MOSS], oYfo: ['3/forge', PLAIN, STEEL], oYal: ['3/altar', PLAIN, NIGHT], oYtb: ['3/farm', PLAIN, SAND], oYsl: ['3/lodge', PLAIN, DUSK], oYto: ['3/elite', PLAIN, WINE], oYsh: ['3/shop', PLAIN, RUST],
+  nY02: ['units/human/bloodelfspellthief/bloodelfspellthief', PLAIN, STEEL, 300], nY03: ['units/nightelf/ballista/ballista', [255, 225, 160], SAND, 300, true], nY06: [CREEP + 'humanmage/humanmage', [205, 175, 255], NIGHT, 300],
+  nY08: [DRANAI + 'bloodelflieutenant/bloodelflieutenant', PLAIN, WINE, 300], O0YW: [DRANAI + 'bloodelflieutenant/bloodelflieutenant', PLAIN, SEA, 255], O0TY: ['units/human/phoenix/phoenix', PLAIN, RUST, 300, true],
+  nYE1: [CREEP + 'highelfarcher/highelfarcher', [255, 220, 150], RUST, 300], nYE2: [CREEP + 'humanmage/humanmage', [255, 200, 140], WINE, 240], nYE3: ['units/nightelf/ballista/ballista', [255, 190, 110], DUSK, 330, true],
   oSh1: ['2/hall1', PLAIN, MOSS], oSba: ['2/barracks', PLAIN, WINE], oSfo: ['2/forge', PLAIN, STEEL], oSal: ['2/altar', PLAIN, NIGHT], oStb: ['2/farm', PLAIN, SEA], oSsl: ['2/lodge', PLAIN, DUSK], oSto: ['2/elite', PLAIN, RUST], oSsh: ['2/shop', PLAIN, SAND],
   oQh1: ['1/hall1', PLAIN, SEA], oQba: ['1/barracks', PLAIN, WINE], oQfo: ['1/forge', PLAIN, STEEL], oQal: ['1/altar', PLAIN, NIGHT], oQtb: ['1/farm', PLAIN, SAND], oQsl: ['1/lodge', PLAIN, DUSK], oQto: ['1/elite', PLAIN, MOSS], oQsh: ['1/shop', PLAIN, RUST],
 }

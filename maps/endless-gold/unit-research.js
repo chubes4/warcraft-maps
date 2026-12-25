@@ -83,6 +83,24 @@ const RESEARCH = {
     { at: 'oPto', name: 'Jade Scales', icon: 'MoonStone', tier: 3, for: ['nP08'], stats: [HP(200)], tip: 'Jade Dragons have 200 more health.' },
     { at: 'oPto', name: 'Jade Fury', icon: 'GhoulFrenzy', tier: 3, for: ['nP08'], stats: [HASTE(0.25)], tip: 'Jade Dragons attack 25% faster.' },
   ],
+  Y: [
+    { at: 'oYba', name: 'Longer Limbs', icon: 'SteelRanged', tier: 1, for: ['nY01'], stats: [RANGE(75)], tip: 'Farstriders shoot 75 further.' },
+    { at: 'oYba', name: 'Tempered Glaives', icon: 'UpgradeMoonGlaive', tier: 1, for: ['nY02'], stats: [HP(100)], tip: 'Glaive Guards have 100 more health.' },
+    { at: 'oYba', name: "Hawk's Eye", icon: 'Marksmanship', tier: 2, for: ['nY01'], stats: [RANGE(75), HASTE(0.1)], tip: 'Farstriders shoot 75 further and 10% faster.' },
+    { at: 'oYba', name: 'Long Throw', icon: 'SpellSteal', tier: 2, for: ['nY02'], stats: [RANGE(100)], tip: 'Glaive Guards throw 100 further.' },
+    { at: 'oYba', name: 'Ground Lenses', icon: 'ScatterRockets', tier: 3, for: ['nY03'], stats: [RANGE(150)], tip: 'Sunpiercers shoot 150 further.' },
+    { at: 'oYsl', name: 'Sunpriest Training', icon: 'PriestAdept', for: ['nY04'], unit: 'Sunpriests', spells: [
+      { name: 'Blessing of the Sun', icon: 'InnerFireOn', spell: 'ACif', tip: 'can bless a friend, who then has more armor and hits harder' },
+      { name: 'Cleansing Light', icon: 'DispelMagic', spell: 'ACdm', tip: 'can wash bad magic off friends and good magic off enemies' }] },
+    { at: 'oYsl', name: 'Windcaller Training', icon: 'SorceressAdept', for: ['nY05'], unit: 'Windcallers', spells: [
+      { name: 'Updraft', icon: 'Cyclone', spell: 'ACcy', tip: 'can lift an enemy off the ground, where it can do nothing' },
+      { name: 'Harmless Shape', icon: 'Polymorph', spell: 'ACpy', tip: 'can turn an enemy into a sheep. Not heroes' }] },
+    { at: 'oYsl', name: 'Star Charts', icon: 'StarWand', tier: 3, for: ['nY06'], stats: [RANGE(150)], tip: 'Stargazers strike from 150 further away.' },
+    { at: 'oYto', name: 'Long Lances', icon: 'DwarvenLongRifle', tier: 3, for: ['nY07'], stats: [RANGE(100)], tip: 'Dragonhawk Lancers strike from 100 further away.' },
+    { at: 'oYto', name: 'Silver Barding', icon: 'AnimalWarTraining', tier: 3, for: ['nY07'], stats: [HP(150)], tip: 'Dragonhawk Lancers have 150 more health.' },
+    { at: 'oYto', name: 'Royal Plate', icon: 'ArcaniteArmor', tier: 3, for: ['nY08'], stats: [HP(250)], tip: 'Royal Sunguards have 250 more health.' },
+    { at: 'oYto', name: 'Blades of Light', icon: 'ControlMagic', tier: 3, for: ['nY08'], stats: [RANGE(100), HASTE(0.1)], tip: 'Royal Sunguards throw 100 further and 10% faster.' },
+  ],
   S: [
     { at: 'oSba', name: 'Honed Knives', icon: 'SteelMelee', tier: 1, for: ['nS01'], stats: [HASTE(0.2)], tip: 'Knifehooves attack 20% faster.' },
     { at: 'oSba', name: 'Thick Pelts', icon: 'LeatherUpgradeOne', tier: 2, for: ['nS01'], stats: [HP(100)], tip: 'Knifehooves have 100 more health.' },

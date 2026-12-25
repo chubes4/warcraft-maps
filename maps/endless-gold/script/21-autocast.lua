@@ -8,6 +8,7 @@ AUTOCASTS = { "healon", "slowon", "innerfireon", "bloodluston", "curseon", "rais
 -- a foe), ward (the ground at the caster, for wounded friends). wait: seconds before the same unit gets it again.
 SPELLS = {
   { id = "Aply", order = "polymorph", at = "foe", wait = 30, nonhero = true },
+  { id = "ACcy", order = "cyclone", at = "foe", wait = 20, nonhero = true }, { id = "ACpy", order = "polymorph", at = "foe", wait = 30, nonhero = true },
   { id = "Aps2", order = "possession", at = "foe", wait = 10, nonhero = true },
   { id = "Acyc", order = "cyclone", at = "foe", wait = 20 }, { id = "Acny", order = "cyclone", at = "foe", wait = 20 },
   { id = "Acri", order = "cripple", at = "foe", wait = 30 }, { id = "ACcr", order = "cripple", at = "foe", wait = 30 },

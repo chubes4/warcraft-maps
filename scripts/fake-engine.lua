@@ -4,7 +4,7 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { EnumDestructablesInRect = true, GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, oPh1 = true, oQh1 = true, oSh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, }
+STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, oPh1 = true, oQh1 = true, oSh1 = true, oYh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, }
 for r in ("HOEUBNMDP"):gmatch(".") do for s in ("HVSGT"):gmatch(".") do STRUCTURES["h" .. r .. s .. "1"] = true end end
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true, ITtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
@@ -72,6 +72,8 @@ function impl.BlzGetUnitMaxHP(u) return u.maxLife end
 function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end
 function impl.BlzGetUnitBaseDamage(u, i) return u.damage[i] end
 function impl.BlzSetUnitBaseDamage(u, v, i) assert(math.type(v) == "integer", "damage must be an integer"); u.damage[i] = v end
+blocked = false -- tests set it to a function(x, y, kind)
+function impl.IsTerrainPathable(x, y, kind) return blocked and blocked(x, y, kind) or false end
 function impl.BlzGetUnitAttackCooldown(u, i) return u.cooldown or 1.5 end
 function impl.BlzSetUnitAttackCooldown(u, v, i) assert(v > 0, "cooldown"); u.cooldown = v end
 function impl.BlzGetUnitDiceSides(u, i) return i == 0 and 3 or 0 end

@@ -82,8 +82,15 @@ const RACIAL = {
     { power: 'echo', name: 'Both Hands', icon: 'BoneChimes', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units have a ${pct(v)} chance to strike a second time at once.` },
     { power: 'rush', name: 'Killing Spree', icon: 'BloodLustOn', values: [0.25, 0.5, 0.75], tip: (v) => `A unit that kills an enemy attacks ${pct(v)} faster for 5 seconds.` },
   ],
+  // Range (Martinglage): the further away the better, and nobody gets close.
+  Y: [
+    { power: 'distance', name: 'Clear Sightlines', icon: 'FarSight', values: [0.03, 0.06, 0.09], tip: (v) => `Attacks of your units deal ${pct(v)} more damage for every 100 of distance beyond the first 300, up to ${pct(v * 8)}.` },
+    { power: 'repel', name: 'Force Bolts', icon: 'WandOfCyclone', values: [0.1, 0.17, 0.24], tip: (v) => `Attacks of your units have a ${pct(v)} chance to throw the enemy 150 back. Not heroes, titans or buildings, and nobody twice within 2 seconds.` },
+    { power: 'pierce', name: 'Threading Shots', icon: 'ImprovedBows', values: [0.25, 0.5, 0.75], tip: (v) => `Ranged attacks of your units fly on and hit the next enemy behind the target for ${pct(v)} of the damage.` },
+    { power: 'fade', name: 'Never There', icon: 'Invisibility', values: [0.2, 0.35, 0.5], tip: (v) => `When a melee attack hits one of your units, it has a ${pct(v)} chance to slip 300 away from the attacker. Once every 6 seconds for each unit.` },
+  ],
 }
-const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo' }
+const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo', Y: 'oYfo' }
 const SPOTS = [['Q', 2, 1], ['X', 3, 0], ['W', 1, 1], ['E', 0, 2]] // free in every forge
 const racialId = (code, n) => `R1${code}${n + 1}`
 

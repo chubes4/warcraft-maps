@@ -24,6 +24,7 @@ function harm(c, foe, amount)
   if c.spell.bleed then wound(c.u, foe, c.spell.bleed * amount) end
   if c.spell.slow then bend(foe, 1 - c.spell.slow, c.spell.slowFor or c.spell.seconds) end
   if c.spell.stun then stun(foe, c.spell) end
+  if c.spell.push then shove(foe, GetUnitX(c.u), GetUnitY(c.u), c.spell.push * (common(foe) and 1 or 0.5)) end
 end
 
 function harmAll(c, x, y, area, hit)
@@ -217,6 +218,25 @@ function STEP.step(c)
     harm(c, c.target, c.damage)
     if isAlive(c.target) then IssueTargetOrder(c.u, "attack", c.target) end
   end)
+end
+
+function STEP.snipe(c)
+  if not c.target then return end
+  local dx, dy = c.x - GetUnitX(c.u), c.y - GetUnitY(c.u)
+  boom(c.spell.fx, c.x, c.y, 2.5)
+  harm(c, c.target, c.damage * (1 + math.min(1.0, math.sqrt(dx * dx + dy * dy) / c.spell.range)))
+end
+
+function STEP.away(c)
+  local near, best = nil, nil
+  for _, foe in ipairs(foesAround(c.p, c.x, c.y, 600.0)) do
+    local dx, dy = GetUnitX(foe) - c.x, GetUnitY(foe) - c.y
+    if not best or dx * dx + dy * dy < best then near, best = foe, dx * dx + dy * dy end
+  end
+  local angle = math.rad(GetUnitFacing(c.u)) -- with nobody near she leaps backwards
+  local x, y = c.x + math.cos(angle) * 100.0, c.y + math.sin(angle) * 100.0
+  if near then x, y = GetUnitX(near), GetUnitY(near) end
+  after(0.05, function() if isAlive(c.u) then shove(c.u, x, y, c.spell.away) end end) -- the spell has to be over first
 end
 
 function onRaceSpell()
