@@ -67,7 +67,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./dive-bar').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./dive-bar').files, require('./rosas-cantina').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -1027,7 +1027,7 @@ units.custom['n0LS:ngme'] = [
 ]
 // Rosa's Cantina (Chubes) has room for more heroes.
 units.custom['n0RC:ngme'] = [
-  str('unam', "Rosa's Cantina"), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 1.3), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.cantina).map((h) => h.id).join(',')), str('usei', ''),
+  str('unam', "Rosa's Cantina"), str('umdl', require('./rosas-cantina').FILE), real('usca', 1), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.cantina).map((h) => h.id).join(',')), str('usei', ''),
 ]
 // The fountain in the middle (Matt). Unlike the game's own it can be destroyed. script/25-arena.lua does the healing.
 units.custom['n0FR:ngme'] = [
