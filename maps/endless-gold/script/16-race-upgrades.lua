@@ -21,6 +21,10 @@ BURST_MOST = 0.25 -- of the target's full health
 SPLASH_MOST = 12 -- enemies that one blast hits, so that big fights stay smooth
 CHARGE_REST = 4.0 -- seconds without an attack
 BLEED_TURNS = 8 -- half seconds
+HASTE_REASONS = { "quick", "rush", "spell" }
+RUSH_TIME = 5.0
+CUTS_MOST, CUTS_TIME = 15, 4.0
+hasty, cuts = {}, {} -- by unit
 titanTypes = {}
 
 function chance(share) return share > 0 and GetRandomReal(0.0, 1.0) < share end
@@ -152,6 +156,34 @@ function gallop(u, id)
   SetUnitMoveSpeed(u, ownSpeed(u))
 end
 
+-- Attack speed. Each reason has its own share and they add up. What the game does itself, by research and auras, comes on top.
+function pace(u)
+  local h = hasty[u]
+  if not h then return end
+  local sum = 0
+  for _, reason in ipairs(HASTE_REASONS) do sum = sum + (h[reason] or 0) end
+  BlzSetUnitAttackCooldown(u, h.own / (1 + sum), 0)
+end
+
+-- share 0 ends it. With seconds it ends by itself, unless a newer one took its place.
+function hasten(u, reason, share, seconds)
+  local h = hasty[u]
+  if not h then
+    if share == 0 then return end
+    h = { own = BlzGetUnitAttackCooldown(u, 0), turn = {} }
+    hasty[u] = h
+  end
+  if h[reason] == share and not seconds then return end
+  h[reason], h.turn[reason] = share, (h.turn[reason] or 0) + 1
+  pace(u)
+  local turn = h.turn[reason]
+  if seconds then
+    after(seconds, function()
+      if hasty[u] == h and h.turn[reason] == turn then h[reason] = 0; if isAlive(u) then pace(u) end end
+    end)
+  end
+end
+
 function highTide() return racialClock >= TIDE_EVERY and racialClock % TIDE_EVERY < TIDE_TIME end
 
 function tideComesIn()
@@ -207,6 +239,12 @@ function strike(source, target, amount, mine, id)
     lastAttack[source] = racialClock
   end
   if mine.rundown and not IsUnitType(target, UNIT_TYPE_STRUCTURE) and GetUnitMoveSpeed(target) < GetUnitMoveSpeed(source) then amount = amount * (1 + mine.rundown) end
+  if mine.cuts then
+    local cut = cuts[target]
+    if not cut or cut.till <= racialClock then cut = { deep = 0 }; cuts[target] = cut end
+    amount = amount * (1 + mine.cuts * cut.deep)
+    cut.deep, cut.till = math.min(CUTS_MOST, cut.deep + 1), racialClock + CUTS_TIME
+  end
   if mine.tide and highTide() then amount = amount * (1 + mine.tide) end
   if mine.bigfish and full > GetUnitState(source, UNIT_STATE_MAX_LIFE) then amount = amount * (1 + mine.bigfish) end
   if mine.tiger then
@@ -270,6 +308,9 @@ function afterStrike(source, target, amount, mine, id)
   if mine.crush then soaked[target] = { till = racialClock + NUMB_TIME, value = mine.crush } end
   if mine.numb then numbed[target] = { till = racialClock + NUMB_TIME, value = mine.numb } end
   if mine.bleed and not building then wound(source, target, mine.bleed * amount) end
+  if mine.echo and chance(mine.echo) then
+    after(0.1, function() if not gameOver and isAlive(source) and isAlive(target) then burn(source, target, amount) end end) -- not inside this damage event
+  end
   if mine.leech and not building and isAlive(source) then
     heal(source, mine.leech * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE)))
   end
@@ -357,9 +398,11 @@ end
 function racialDeath(u, killer)
   soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
   lastAttack[u], galloping[u], wounds[u] = nil, nil, nil
+  hasty[u], cuts[u] = nil, nil
   avenging[u], struck[u], rampage[u], focus[u], stored[u] = nil, nil, nil, nil, nil
   if gameOver then return end
   local slayer = killer and IsUnitEnemy(u, GetOwningPlayer(killer)) and powersOf(killer)
+  if slayer and slayer.rush and isAlive(killer) then hasten(killer, "rush", slayer.rush, RUSH_TIME) end
   if slayer and slayer.bloodbath and isAlive(killer) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
     heal(killer, slayer.bloodbath * GetUnitState(killer, UNIT_STATE_MAX_LIFE))
   end

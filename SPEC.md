@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
-- 1 to 8 players (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei, Pandaren or Quilboar.
+- 1 to 8 players (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei, Pandaren, Quilboar or Satyr.
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines, kept for now (Matt); Chubes raised an income-only model. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
@@ -16,11 +16,11 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).
 - One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
 - Heroes never share a model with a normal unit (Chubes).
-- Random Hero at every altar (Matt), key G: a hero of any race, wearing Boots of Speed. Every race is equally likely, and so is every hero within it. There is a 10% chance of a hero from the Kush Palace or Rosa's Cantina instead (Matt), at no extra cost. Not the heroes of the Spring Lounge (proposed). Never a hero the player already has. (proposed) Costs the same as a normal hero, and can be the free first hero. Each player can pick it once, then it disappears from the altar (Chubes).
+- Random Hero at every altar (Matt), key G: one of the race's own heroes, equal chances, wearing Boots of Speed. There is a 7.5% chance of a Grateful Dead member from the Kush Palace instead, at no extra cost. Never a hero the player already has. (proposed) Costs the same as a normal hero, and can be the free first hero. Each player can pick it once, then it disappears from the altar (Chubes).
 - Reviving a hero at the altar takes longer with every level (Chubes): 1.5 seconds a level, 90 at most (numbers proposed). Prices are the game's own.
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall (Matt). Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
   - Weapon and armor items grow with the shop level (Matt): claws +25 / +50 / +100, ring +8 / +16 / +30. Everything in the race shops was made much stronger at the same prices, because it was useless (Matt), healing and mana items included, also at the taverns. Everything else with a number grows with the shop too (Matt), at the same price: healing doubles each level, speed scrolls last longer, the Sobi Mask gives more mana, the Rod of Necromancy raises more skeletons, and the level 3 orb has 80 damage and a stronger effect for 1200 gold. Items a hero already carries do not change. (numbers proposed)
-  - Level 2 adds potions and one orb per race (Matt): 40 damage and an effect of its own. Human fire splash, Orc purge, Night Elf poison, Undead less armor, Blood Orc life steal, Naga chill, Murloc slow, Draenei stun, Pandaren critical hits, Quilboar faster attacks. (effects and 600 gold proposed)
+  - Level 2 adds potions and one orb per race (Matt): 40 damage and an effect of its own. Human fire splash, Orc purge, Night Elf poison, Undead less armor, Blood Orc life steal, Naga chill, Murloc slow, Draenei stun, Pandaren critical hits, Quilboar faster attacks, Satyr critical hits. (effects and 600 gold proposed)
   - Level 3 adds a Crown of Kings +25, and Belt +40 strength, Boots +40 agility, Mantle +40 intelligence (Matt). (1500 and 800 gold proposed)
   - Every shop is full at every level, with the same mix for every race (Matt): 11 items and the upgrade at levels 1 and 2, 12 items at level 3. Level 1 adds common items (+12 to one attribute, a Ring of Regeneration) and, for every race, Boots of Speed that give a hero the game's top speed (Matt), for 1000 gold (price proposed). Level 2 has one strong hero item per race, 500 gold each. Levels 1 and 2 have a Sobi Mask instead of clarity potions (Matt). Every level has an item that heals and one that helps the army or the hero, which differs by race at level 3. (items proposed)
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
@@ -160,6 +160,12 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Race upgrades: Stampede (faster), Headlong Charge (a strong first attack), Run Them Down (more damage to anyone slower), Barbed Quills (wounds bleed).
 - Towers gain Splinters from tier 2 and end in Mother Bramble.
 - Our own models for the custom races' buildings, walls, gates and towers use the game's painted textures, so they look like the normal game (Matt).
+
+### Satyr
+- A full race of its own (Matt), in `satyr.js`: eight units, three elites, three heroes, a titan, and its own buildings, walls, gates, towers and upgrades. (units, names, looks and numbers proposed)
+- The race of attack speed (Matt), paid for with small hits and little health: fighters strike every 0.7 to 0.95 seconds. Knifehoof, Hexdart, Rotwood Batterer, Shadowmender, Nightstalker, Soulthief, Hellcaller and Nightmare Treant. Elites: Blade of the Nightmare, Dream Eater, Father of Rot.
+- Race upgrades: Restless Claws (attack faster), Thousand Cuts (every hit makes the next ones hurt more), Both Hands (a chance to strike twice), Killing Spree (faster after a kill).
+- Towers slow and gain critical hits from tier 2, and end in the Eye of the Nightmare.
 
 ## Planned
 - Matt will say more about walls.

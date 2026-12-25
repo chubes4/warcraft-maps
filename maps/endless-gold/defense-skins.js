@@ -447,6 +447,40 @@ const SKINS = {
       this.eaves(m, 0, 50, high - 12, 12, 0.8)
     },
   },
+  // A grove gone bad: bent trunks, ram horns and violet mushrooms on old stones.
+  S: {
+    textures: { fire: veins([30, 130, 40], [200, 255, 130], 311), cap: plain([112, 58, 148], [176, 110, 200], 0.5, 312), glow: halo([120, 255, 90]) },
+    shroom(m, x, y, z, s) { m.tube('horn', [[[x, y, z], 4 * s], [[x, y, z + 12 * s], 3 * s]], 6).tube('cap', [[[x, y, z + 10 * s], 12 * s], [[x, y, z + 15 * s], 9 * s], [[x, y, z + 21 * s], 0]], 8) },
+    eyes(m, x, y, z, s) { for (const k of [-1, 1]) m.solid('fire', [[x, y + k * 4 * s, z], [x + 3, y + k * 4 * s, z], [x + 3, y + k * 15 * s, z + 6 * s], [x, y + k * 15 * s, z + 6 * s]], [[x, y + k * 5 * s, z + 5 * s], [x + 3, y + k * 5 * s, z + 5 * s], [x + 3, y + k * 15 * s, z + 11 * s], [x, y + k * 15 * s, z + 11 * s]]) },
+    post(m, y, w, high, tier) {
+      m.tube('stone', [[[0, y, 0], w + 1], [[0, y, 16], w - 3]], 8).tube('trunk', [[[0, y, 14], w - 5], [[0, y, high * 0.5], w - 9], [[0, y, high], w - 6]], 9)
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * 2 * Math.PI + 0.78, c = Math.cos(a), s = Math.sin(a); m.tube('horn', [[[c * (w - 8), y + s * (w - 8), high - 8], 4.5], [[c * (w + 2), y + s * (w + 2), high + 8 + tier * 3], 3.5], [[c * (w - 10), y + s * (w - 10), high + 22 + tier * 6], 0]], 6) }
+      if (tier > 1) both(m, () => this.eyes(m, w - 7, y, high - 32, 0.8))
+    },
+    wall(m, inner, high, tier) {
+      m.solid('stone', [[-20, -inner, 0], [20, -inner, 0], [20, inner, 0], [-20, inner, 0]], [[-12, -inner, high * 0.55], [12, -inner, high * 0.55], [12, inner, high * 0.55], [-12, inner, high * 0.55]])
+      spread(5 + tier, -inner, inner).forEach((y, i) => m.tube('trunk', [[[0, y, high * 0.4], 11], [[wobble(i, 5) * 5, y, high - 14], 9], [[wobble(i, 6) * 10, y + wobble(i, 7) * 8, high + 12 + (i % 3) * 7], 0]], 7))
+      both(m, () => {
+        m.tube('trunk', [[[18, -inner, high * 0.42], 7], [[14, 0, high * 0.6], 8], [[16, inner, high * 0.45], 7]], 7)
+        for (const y of spread(tier, -inner, inner)) this.shroom(m, 24, y * 0.9, 0, 0.9)
+        if (tier > 1) for (const y of spread(tier, -inner, inner)) m.tube('horn', [[[12, y, high * 0.62], 6], [[32, y, high * 0.66], 5], [[36, y, high * 0.92], 0]], 6)
+      })
+    },
+    beam(m, inner, z, tier) {
+      m.tube('trunk', [[[0, -inner - 6, z], 10], [[0, 0, z + 16], 12], [[0, inner + 6, z], 10]], 8)
+      both(m, () => { this.eyes(m, 11, 0, z + 12, 1.1); for (const s of [-1, 1]) m.tube('horn', [[[4, s * 14, z + 22], 8], [[4, s * 40, z + 44], 7], [[10, s * 54, z + 22], 5], [[18, s * 44, z + 6], 0]], 7) })
+      if (tier > 1) for (const s of [-1, 1]) m.tube('trunk', [[[0, s * inner * 0.7, z + 6], 6], [[0, s * inner * 0.8, z + 34], 4], [[0, s * inner * 0.6, z + 50 + tier * 4], 0]], 6)
+    },
+    shaft(m, high, tier) {
+      m.tube('stone', [[[0, 0, 0], 54], [[0, 0, 20], 47]], 9).tube('trunk', [[[0, 0, 16], 42], [[0, 0, high * 0.35], 27], [[0, 0, high * 0.75], 25], [[0, 0, high - 8], 42]], 10).tube('door', [[[0, 0, high - 8], 45], [[0, 0, high], 45]], 10)
+      quarters(m, (i) => {
+        m.tube('trunk', [[[24, 0, high * 0.22], 12], [[44, 8, 14], 8], [[58, 14, 0], 0]], 7)
+        m.tube('horn', [[[38, 8, high - 8], 7], [[58, 10, high + 4], 6], [[54, 8, high + 26 + tier * 5], 0]], 7)
+        if (tier > 1) this.shroom(m, 46, -22, 12, 0.9)
+      })
+      if (tier === 3) this.eyes(m, 25, 0, high * 0.55, 1.4)
+    },
+  },
   // Living brambles that hold up mud, tusks and skulls.
   Q: {
     textures: { fire: veins([210, 60, 10], [255, 220, 100], 97), glow: halo([255, 90, 40]) },
@@ -500,7 +534,7 @@ const BODY = [[0.84, 1.1], [1.06, 0.68], [0.98, 0.88], [0.88, 0.98], [0.74, 1.24
 const KIND_NAMES = ['shot', 'siege', 'splash', 'slow', 'air']
 
 // Player color for races whose own style has none: a pennant on towers and a small banner on walls.
-const PLAIN = 'EUNMDPQ'
+const PLAIN = 'EUNMDPQS'
 const pennant = (m, z) => {
   m.tube('door', [[[-38, 34, z - 6], 2.5], [[-38, 34, z + 62], 2]], 4)
   m.solid('team', [[-38, 34, z + 60], [-38, 34, z + 34], [-32, 74, z + 47]], [[-36, 34, z + 60], [-36, 34, z + 34], [-30, 74, z + 47]])
@@ -513,6 +547,7 @@ const PAINTED = {
   M: { drift: GAME.bamboo, thatch: GAME.reed, fish: GAME.scales, door: GAME.driftwood, net: GAME.moss, metal: GAME.bone },
   D: { stone: GAME.crag, trim: GAME.bronze, door: GAME.post, metal: GAME.bronze },
   P: { red: GAME.redwood, plaster: GAME.plaster, tile: GAME.jade, stone: GAME.cobble, door: GAME.planks, metal: GAME.gold },
+  S: { trunk: GAME.bark, moss: GAME.moss, horn: GAME.bone, stone: GAME.boulder, door: GAME.planks, metal: GAME.steel },
   Q: { bramble: GAME.bark, thorn: GAME.bone, mud: GAME.cliff, bone: GAME.bone, hide: GAME.leather, stone: GAME.masonry, door: GAME.planks, metal: GAME.iron },
 }
 const files = {}, TEXTURES = {}

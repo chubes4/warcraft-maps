@@ -22,7 +22,7 @@ function harm(c, foe, amount)
   spellDamage(c.u, foe, amount)
   if not isAlive(foe) then return end
   if c.spell.bleed then wound(c.u, foe, c.spell.bleed * amount) end
-  if c.spell.slow then bend(foe, 1 - c.spell.slow, c.spell.seconds) end
+  if c.spell.slow then bend(foe, 1 - c.spell.slow, c.spell.slowFor or c.spell.seconds) end
   if c.spell.stun then stun(foe, c.spell) end
 end
 
@@ -200,6 +200,25 @@ function STEP.rally(c)
   end
 end
 
+function STEP.quicken(c)
+  boom(c.spell.fx, c.x, c.y, 1.5)
+  local friends = { c.u }
+  if c.spell.army then for _, friend in ipairs(friendsAround(c.p, c.x, c.y, c.area)) do if friend ~= c.u then friends[#friends + 1] = friend end end end
+  for _, friend in ipairs(friends) do hasten(friend, "spell", c.quick / 100.0, c.spell.seconds) end
+end
+
+function STEP.step(c)
+  after(0.05, function() -- the spell has to be over first
+    if not isAlive(c.u) or not c.target or not isAlive(c.target) then return end
+    local angle = math.rad(GetUnitFacing(c.target))
+    boom(c.spell.fx, GetUnitX(c.u), GetUnitY(c.u), 1.0)
+    SetUnitPosition(c.u, GetUnitX(c.target) - math.cos(angle) * 90.0, GetUnitY(c.target) - math.sin(angle) * 90.0)
+    boom(c.spell.fx, GetUnitX(c.u), GetUnitY(c.u), 1.0)
+    harm(c, c.target, c.damage)
+    if isAlive(c.target) then IssueTargetOrder(c.u, "attack", c.target) end
+  end)
+end
+
 function onRaceSpell()
   if not next(raceSpell) then for _, spell in ipairs(RACE_SPELLS) do raceSpell[FourCC(spell.id)] = spell end end
   local id, u = GetSpellAbilityId(), GetTriggerUnit()
@@ -213,6 +232,6 @@ function onRaceSpell()
     x, y = GetUnitX(u), GetUnitY(u)
   end
   local c = { u = u, p = GetOwningPlayer(u), spell = spell, target = target, x = x, y = y, area = spell.area[n], damage = spell.damage[n],
-    heal = spell.heal and spell.heal[n], more = spell.more and spell.more[n] }
+    heal = spell.heal and spell.heal[n], more = spell.more and spell.more[n], quick = spell.quick and spell.quick[n] }
   for _, step in ipairs(spell.does) do STEP[step](c) end
 end

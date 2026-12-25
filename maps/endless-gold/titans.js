@@ -20,6 +20,7 @@ const TITANS = [
   { code: 'M', altar: 'oMal', kind: 'strength', name: 'Deep Titan', proper: 'Old Clacker', key: 'T', model: 'Units\\Creeps\\Lobstrokkgreen\\Lobstrokkgreen', icon: 'LobstrokkBlue', scale: 1.3, sound: 'Lobstrokk' },
   { code: 'D', altar: 'oDal', kind: 'strength', name: 'Crystal Colossus', proper: 'Heart of Argus', key: 'T', model: 'units\\creeps\\GolemStatue\\GolemStatue', icon: 'ArmorGolem', scale: 1.6, sound: 'RockGolem', tint: [190, 150, 255] },
   { code: 'P', altar: 'oPal', kind: 'strength', name: 'Great White Bear', proper: 'Shan Bu', key: 'T', model: 'units\\creeps\\PolarBear\\PolarBear', icon: 'FrostBear', scale: 2, sound: 'GrizzlyBear' },
+  { code: 'S', altar: 'oSal', kind: 'agility', name: 'Nightmare Satyr', proper: 'Zhar the Thousandfold', key: 'T', model: 'Units\\Creeps\\satyrhellcaller\\satyrhellcaller', icon: 'Satyr', scale: 3, tint: [190, 130, 255], sound: 'Satyr', speed: 320 },
   { code: 'Q', altar: 'oQal', kind: 'strength', name: 'Great Boar', proper: 'Gorrhak the First', key: 'T', model: 'units\\critters\\Felboar\\Felboar', icon: 'FelBoar', scale: 4, sound: 'QuillBeast', speed: 340 },
 ]
 const { SPELLS } = require('./race-spells') // scripted spells: aim 0 self, 1 enemy, 3 spot

@@ -39,6 +39,7 @@ RACES = {
   { name = "Draenei", key = "D", hall = "oDh1", worker = "oD00" },
   { name = "Pandaren", key = "P", hall = "oPh1", worker = "oP00" },
   { name = "Quilboar", key = "Q", hall = "oQh1", worker = "oQ00" },
+  { name = "Satyr", key = "S", hall = "oSh1", worker = "oS00" },
 }
 
 mode = nil

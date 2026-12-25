@@ -63,6 +63,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 | Draenei | Crystal Colossus (Heart of Argus) | STR melee | Firebolt, Crystal Core, Pocket Factory, Crystal Guard | Brilliance |
 | Pandaren | Great White Bear (Shan Bu) | STR melee | Summon Bear, Cold Arrows, Acid Bomb, Mammoth Charge | Devotion |
 | Quilboar | Great Boar (Gorrhak the First) | STR melee | Ground to Dust, Tusk Furrow, Rain of Spines, The Old Boar Remembers | Unholy |
+| Satyr | Nightmare Satyr (Zhar the Thousandfold) | AGI melee | Thousandfold, Raking Claws, Night Terror, Never to Wake | Vampiric |
 
 - STR: 45 (+5.7), AGI 22 (+2.38), INT 28 (+2.38), 1500 health before strength.
 - AGI: STR 36 (+4.28), AGI 45 (+3.8), INT 25 (+2.38), 1500 health before strength.
@@ -227,8 +228,24 @@ The script does all of their spells (`race-spells.js`).
 - Spells: Bramble Patch, Boar Spirits, Healing Mud. Ultimate: Heart of the Thicket. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 310. STR 17 (+1.67), AGI 19 (+1.46), INT 23 (+3.14).
 
+## Satyr
+
+The script does all of their spells (`race-spells.js`).
+
+**Shadowdancer (Vexis Quickclaw)**: Melee, lives off attack speed.
+- Spells: Flurry, Shadowstep, Hamstring. Ultimate: Dance of a Thousand Knives. Self-growing aura: Endurance Aura.
+- AGI hero, melee, speed 320. STR 16 (+1.8), AGI 27 (+3), INT 10 (+1.2).
+
+**Nightmare Lord (Xarthos the Hollow)**: Melee tank who feeds on the hurt.
+- Spells: Frenzy of the Pack, Waking Nightmare, Feast on Fear. Ultimate: The Long Night. Self-growing aura: Vampiric Aura.
+- STR hero, melee, speed 300. STR 24 (+2.6), AGI 18 (+2.2), INT 11 (+1.2).
+
+**Hexweaver (Lady Morwhisper)**: Ranged caster of curses.
+- Spells: Leaping Hex, Rotting Ground, Madden. Ultimate: Unravel. Self-growing aura: Brilliance Aura.
+- INT hero, ranged, speed 300. STR 13 (+1.4), AGI 18 (+1.5), INT 22 (+3.1).
+
 ## Worth deciding
 
-- **Attributes:** the 18 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
+- **Attributes:** the 21 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
 - **Numbers of heroes:** the four original races have four heroes to pick from, the custom races three.
 - **Blood Orcs:** their heroes deal chaos damage, but hit about 13% weaker and walk 10% slower.

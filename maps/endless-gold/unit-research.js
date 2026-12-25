@@ -83,6 +83,22 @@ const RESEARCH = {
     { at: 'oPto', name: 'Jade Scales', icon: 'MoonStone', tier: 3, for: ['nP08'], stats: [HP(200)], tip: 'Jade Dragons have 200 more health.' },
     { at: 'oPto', name: 'Jade Fury', icon: 'GhoulFrenzy', tier: 3, for: ['nP08'], stats: [HASTE(0.25)], tip: 'Jade Dragons attack 25% faster.' },
   ],
+  S: [
+    { at: 'oSba', name: 'Honed Knives', icon: 'SteelMelee', tier: 1, for: ['nS01'], stats: [HASTE(0.2)], tip: 'Knifehooves attack 20% faster.' },
+    { at: 'oSba', name: 'Thick Pelts', icon: 'LeatherUpgradeOne', tier: 2, for: ['nS01'], stats: [HP(100)], tip: 'Knifehooves have 100 more health.' },
+    { at: 'oSba', name: 'Nimble Fingers', icon: 'ImprovedBows', tier: 2, for: ['nS02'], stats: [HASTE(0.25)], tip: 'Hexdarts throw 25% faster.' },
+    { at: 'oSba', name: 'Light Hooves', icon: 'WindWalkOn', tier: 3, for: ['nS02'], stats: [HP(75), MOVE(20)], tip: 'Hexdarts have 75 more health and move 20 faster.' },
+    { at: 'oSba', name: 'Drumming Boughs', icon: 'Drum', tier: 3, for: ['nS03'], stats: [HASTE(0.3)], tip: 'Rotwood Batterers attack 30% faster.' },
+    { at: 'oSsl', name: 'Shadowmender Training', icon: 'PriestAdept', for: ['nS04'], unit: 'Shadowmenders', spells: [
+      { name: 'Nightmare Seed', icon: 'ParasiteOn', spell: 'ACpa', tip: 'can plant a nightmare in an enemy: 5 damage a second for 30 seconds, and if the enemy dies of it, a voidwalker climbs out' },
+      { name: 'Frenzied Whispers', icon: 'UnholyFrenzy', spell: 'ACuf', tip: 'can drive a friend mad, who then attacks 75% faster but slowly loses health' }] },
+    { at: 'oSsl', name: 'Snapping Jaws', icon: 'Berserk', tier: 2, for: ['nS05'], stats: [HASTE(0.25)], tip: 'Nightstalkers bite 25% faster.' },
+    { at: 'oSsl', name: 'Night Hunters', icon: 'WandOfShadowSight', tier: 3, for: ['nS05'], stats: [HP(100), MOVE(30)], tip: 'Nightstalkers have 100 more health and move 30 faster.' },
+    { at: 'oSsl', name: 'Stolen Strength', icon: 'SpellSteal', tier: 3, for: ['nS06'], stats: [HP(125), HASTE(0.15)], tip: 'Soulthieves have 125 more health and attack 15% faster.' },
+    { at: 'oSto', name: 'Flurry', icon: 'WhirlWind', tier: 3, for: ['nS07'], stats: [HASTE(0.25)], tip: 'Hellcallers attack 25% faster.' },
+    { at: 'oSto', name: 'Hide of the Damned', icon: 'HardenedSkin', tier: 3, for: ['nS07'], stats: [HP(250)], tip: 'Hellcallers have 250 more health.' },
+    { at: 'oSto', name: 'Nightmare Roots', icon: 'ResistantSkin', tier: 3, for: ['nS08'], stats: [HP(300)], tip: 'Nightmare Treants have 300 more health.' },
+  ],
   Q: [
     { at: 'oQba', name: 'Sharpened Tusks', icon: 'SteelMelee', tier: 1, for: ['nQ01'], stats: [HASTE(0.15), MOVE(20)], tip: 'Thornrunners attack 15% faster and move 20 faster.' },
     { at: 'oQba', name: 'Hollow Quills', icon: 'EnvenomedSpear', tier: 2, for: ['nQ02'], stats: [RANGE(150)], tip: 'Quill Throwers attack from 150 further away.' },

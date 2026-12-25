@@ -75,8 +75,15 @@ const RACIAL = {
     { power: 'rundown', name: 'Run Them Down', icon: 'Raider', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to anyone slower than they are. Not to buildings.` },
     { power: 'bleed', name: 'Barbed Quills', icon: 'QuillSpray', values: [0.12, 0.24, 0.36], tip: (v) => `Attacks of your units leave wounds that bleed for ${pct(v)} of the damage over 4 seconds. Not on buildings.` },
   ],
+  // Attack speed (Martinglage): a storm of small hits.
+  S: [
+    { power: 'quick', name: 'Restless Claws', icon: 'StrengthOfTheWild', values: [0.12, 0.24, 0.36], tip: (v) => `Your units attack ${pct(v)} faster.` },
+    { power: 'cuts', name: 'Thousand Cuts', icon: 'ArcaniteMelee', values: [0.01, 0.02, 0.03], tip: (v) => `Every hit of your units makes the enemy take ${pct(v)} more damage from their next ones, up to 15 hits deep. The cuts close after 4 seconds without a hit.` },
+    { power: 'echo', name: 'Both Hands', icon: 'BoneChimes', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units have a ${pct(v)} chance to strike a second time at once.` },
+    { power: 'rush', name: 'Killing Spree', icon: 'BloodLustOn', values: [0.25, 0.5, 0.75], tip: (v) => `A unit that kills an enemy attacks ${pct(v)} faster for 5 seconds.` },
+  ],
 }
-const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo' }
+const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo' }
 const SPOTS = [['Q', 2, 1], ['X', 3, 0], ['W', 1, 1], ['E', 0, 2]] // free in every forge
 const racialId = (code, n) => `R1${code}${n + 1}`
 

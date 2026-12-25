@@ -9,6 +9,9 @@
 //   pull     drags enemy units, but not heroes, to the middle for `seconds`
 //   heal     heals the hero's side in the area for `heal`
 //   mend     heals the hero for `heal`, spread over `seconds`
+//   (slow: enemies hit move that much slower for `slowFor`, or else `seconds`)
+//   quicken  for `seconds` the hero (army: also friends in the area) attacks `quick` percent faster
+//   step     the hero appears behind the target and hits it
 //   rally    for `seconds` the hero (army: also friends in the area) moves `haste` faster and hits `more` harder
 // slow (a share) and bleed (a share of the damage) work with every step that does damage. fx and at are what it looks like.
 const NORMAL = 30, ULTIMATE = 10
@@ -17,7 +20,8 @@ const ability = (s) => ({ count: NORMAL, range: 0, area: () => 0, damage: () => 
 const FX = {
   stomp: 'Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl', blood: 'Objects\\Spawnmodels\\Orc\\OrcLargeDeathExplode\\OrcLargeDeathExplode.mdl', quill: 'Abilities\\Weapons\\BristleBackMissile\\BristleBackMissile.mdl',
   roots: 'Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl', roar: 'Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl', heal: 'Abilities\\Spells\\Human\\Heal\\HealTarget.mdl',
-  dust: 'Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageDeathCaster.mdl', spirit: 'Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl', spikes: 'Abilities\\Spells\\Undead\\Impale\\ImpaleMissTarget.mdl',
+  dust: 'Abilities\\Spells\\Orc\\MirrorImage\\MirrorImageDeathCaster.mdl', spirit: 'Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl', shadow: 'Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl', dream: 'Abilities\\Spells\\Undead\\Sleep\\SleepSpecialArt.mdl', knife: 'Abilities\\Spells\\NightElf\\FanOfKnives\\FanOfKnivesMissile.mdl', hex: 'Abilities\\Spells\\Undead\\Curse\\CurseTarget.mdl',
+  rot: 'Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudCaster.mdl', spikes: 'Abilities\\Spells\\Undead\\Impale\\ImpaleMissTarget.mdl',
 }
 
 const QUILBOAR = {
@@ -58,15 +62,54 @@ const QUILBOAR = {
   lastboar: ability({ name: 'The Old Boar Remembers', icon: 'BTNHornOfDoom', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 800, damage: (n) => 150 + 120 * n, does: ['hit', 'rally', 'heal'], army: true, haste: 0.4, more: (n) => 20 + 3 * n, heal: (n) => 200 + 80 * n, seconds: 12, fx: 'stomp', ring: 6,
     text: (n) => `${150 + 120 * n} damage to every enemy within 800. Friends there heal ${200 + 80 * n} health, run 40% faster and deal ${20 + 3 * n}% more damage with attacks for 12 seconds.` }),
 }
-const KITS = { O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'] }
-const SPELLS = { ...QUILBOAR }
+const SATYR = {
+  // Shadowdancer
+  flurry: ability({ name: 'Flurry', icon: 'BTNSpiritOfVengeance', aim: 0, order: 'roar', cool: () => 16, cost: 70, does: ['quicken'], quick: (n) => 60 + 4 * n, seconds: 6, fx: 'shadow',
+    text: (n) => `Attacks ${60 + 4 * n}% faster for 6 seconds.` }),
+  shadowstep: ability({ name: 'Shadowstep', icon: 'BTNShadowPact', aim: 1, order: 'thunderbolt', cool: () => 9, cost: 75, range: 800, damage: (n) => 80 + 50 * n, does: ['step'], stun: 0.8, heroStun: 0.4, fx: 'shadow',
+    text: (n) => `Steps out of the shadow of an enemy up to 800 away: ${80 + 50 * n} damage, and the enemy cannot do anything for 0.8 seconds, heroes for 0.4.` }),
+  hamstring: ability({ name: 'Hamstring', icon: 'BTNShadowStrike', aim: 0, order: 'stomp', cool: () => 9, cost: 70, area: () => 260, damage: (n) => 40 + 30 * n, does: ['hit'], slow: 0.5, seconds: 3, bleed: 0.6, fx: 'blood',
+    text: (n) => `Cuts at the legs of every enemy within 260: ${40 + 30 * n} damage, 60% more as they bleed, and half speed for 3 seconds.` }),
+  thousandknives: ability({ name: 'Dance of a Thousand Knives', icon: 'BTNFanOfKnives', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 450, damage: (n) => 60 + 40 * n, does: ['quicken', 'volley'], quick: (n) => 100 + 10 * n, seconds: 10, waves: 40, each: 0.25, fx: 'knife',
+    text: (n) => `For 10 seconds he attacks ${100 + 10 * n}% faster, and four times a second a knife finds a random enemy within 450 for ${60 + 40 * n} damage.` }),
+  // Nightmare Lord
+  packfrenzy: ability({ name: 'Frenzy of the Pack', icon: 'BTNGhoulFrenzy', aim: 0, order: 'roar', cool: () => 24, cost: 95, area: () => 600, does: ['quicken'], army: true, quick: (n) => 25 + 2 * n, seconds: 10, fx: 'roar',
+    text: (n) => `He and all friends within 600 attack ${25 + 2 * n}% faster for 10 seconds.` }),
+  nightmare: ability({ name: 'Waking Nightmare', icon: 'BTNSleep', aim: 3, order: 'flamestrike', cool: () => 13, cost: 100, range: 700, area: () => 280, damage: (n) => 60 + 40 * n, does: ['hit'], stun: 1.8, heroStun: 0.8, fx: 'dream', ring: 6,
+    text: (n) => `Enemies within 280 dream with open eyes: ${60 + 40 * n} damage, and they cannot do anything for 1.8 seconds, heroes for 0.8.` }),
+  feast: ability({ name: 'Feast on Fear', icon: 'BTNCannibalize', aim: 0, order: 'stomp', cool: () => 14, cost: 85, area: () => 400, damage: (n) => 45 + 30 * n, does: ['hit', 'mend'], heal: (n) => 120 + 75 * n, seconds: 4, fx: 'dream', ring: 5,
+    text: (n) => `${45 + 30 * n} damage to every enemy within 400, and he heals ${120 + 75 * n} health over 4 seconds.` }),
+  longnight: ability({ name: 'The Long Night', icon: 'BTNDizzy', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 600, damage: (n) => 40 + 28 * n, does: ['zone', 'quicken'], follow: true, army: true, waves: 10, each: 1, quick: (n) => 40 + 4 * n, slow: 0.4, slowFor: 1.2, seconds: 10, fx: 'dream', ring: 8,
+    text: (n) => `Night falls around him for 10 seconds: ${40 + 28 * n} damage a second to every enemy within 600, who move 40% slower. Friends near him at the start attack ${40 + 4 * n}% faster.` }),
+  // Hexweaver
+  hexbolt: ability({ name: 'Leaping Hex', icon: 'BTNHex', aim: 1, order: 'chainlightning', cool: () => 9, cost: 95, range: 800, area: () => 500, damage: (n) => 65 + 45 * n, does: ['chain'], jumps: 6, keep: 0.88, slow: 0.3, seconds: 3, fx: 'hex',
+    text: (n) => `A hex hits an enemy for ${65 + 45 * n} damage and leaps to up to 6 more, 12% less each time. Everyone it touches moves 30% slower for 3 seconds.` }),
+  mirebog: ability({ name: 'Rotting Ground', icon: 'BTNPlagueCloud', aim: 3, order: 'blizzard', cool: () => 13, cost: 105, range: 800, area: () => 300, damage: (n) => 9 + 7 * n, does: ['zone'], waves: 16, each: 0.5, fx: 'rot', ring: 5,
+    text: (n) => `The ground rots over an area of 300 for 8 seconds: ${9 + 7 * n} damage twice a second.` }),
+  madden: ability({ name: 'Madden', icon: 'BTNSoulGem', aim: 3, order: 'healingwave', cool: () => 18, cost: 90, range: 700, area: () => 350, does: ['quicken'], army: true, quick: (n) => 35 + 3 * n, seconds: 8, fx: 'hex',
+    text: (n) => `Whispers to her side: she and all friends within 350 of the spot attack ${35 + 3 * n}% faster for 8 seconds.` }),
+  unravel: ability({ name: 'Unravel', icon: 'BTNSoulBurn', aim: 3, order: 'rainoffire', count: ULTIMATE, cool: last, cost: 150, range: 800, area: () => 500, damage: (n) => 45 + 32 * n, does: ['pull', 'zone'], waves: 12, each: 0.5, seconds: 6, fx: 'dream', ring: 8,
+    text: (n) => `A knot of nightmares drags in enemy units within 500 for 6 seconds, but not heroes, and tears at every enemy there twice a second for ${45 + 32 * n} damage.` }),
+  // Titan
+  thousandfold: ability({ name: 'Thousandfold', icon: 'BTNMirrorImage', aim: 0, order: 'roar', cool: () => 18, cost: 90, does: ['quicken'], quick: (n) => 80 + 4 * n, seconds: 8, fx: 'shadow',
+    text: (n) => `Attacks ${80 + 4 * n}% faster for 8 seconds.` }),
+  rakingclaws: ability({ name: 'Raking Claws', icon: 'BTNImpale', aim: 3, order: 'shockwave', cool: () => 11, cost: 100, range: 900, area: () => 200, damage: (n) => 75 + 45 * n, does: ['herd'], bleed: 0.5, fx: 'blood',
+    text: (n) => `Claws rake the ground 900 far: ${75 + 45 * n} damage to every enemy in the way, and half as much again as they bleed.` }),
+  terror: ability({ name: 'Night Terror', icon: 'BTNHowlOfTerror', aim: 0, order: 'stomp', cool: () => 14, cost: 100, area: () => 500, damage: (n) => 50 + 35 * n, does: ['hit'], slow: 0.5, seconds: 4, fx: 'dream', ring: 6,
+    text: (n) => `${50 + 35 * n} damage to every enemy within 500, who move at half speed for 4 seconds.` }),
+  nevertowake: ability({ name: 'Never to Wake', icon: 'BTNDevourMagic', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 800, damage: (n) => 60 + 45 * n, does: ['quicken', 'volley'], army: true, quick: (n) => 40 + 5 * n, seconds: 12, waves: 48, each: 0.25, fx: 'dream',
+    text: (n) => `Friends within 800 attack ${40 + 5 * n}% faster for 12 seconds. All that time a nightmare strikes a random enemy within 800 four times a second for ${60 + 45 * n} damage.` }),
+}
+const KITS = { O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'],
+  O0SK: ['flurry', 'shadowstep', 'hamstring', 'thousandknives'], O0SH: ['packfrenzy', 'nightmare', 'feast', 'longnight'], O0SW: ['hexbolt', 'mirebog', 'madden', 'unravel'], O0TS: ['thousandfold', 'rakingclaws', 'terror', 'nevertowake'] }
+const SPELLS = { ...QUILBOAR, ...SATYR }
 
 // The same numbers for the script. idOf gives the id that a spell got in kits.js.
-const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally']
+const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally', 'quicken', 'step']
 const lua = (idOf) => `RACE_SPELLS = {\n${Object.entries(SPELLS).map(([key, s]) => {
   if (!s.does.length || s.does.some((d) => !STEPS.includes(d)) || !FX[s.fx]) throw new Error(key + ' has a step or effect that does not exist')
   const list = (f) => `${f} = { ${Array.from({ length: s.count }, (_, i) => s[f](i + 1).toFixed(1)).join(', ')} }`
-  return `  { id = "${idOf(key)}", key = "${key}", does = { ${s.does.map((d) => `"${d}"`).join(', ')} }, ${['area', 'damage', 'heal', 'more'].filter((f) => s[f]).map(list).join(', ')}, range = ${s.range}.0, fx = "${FX[s.fx].replace(/\\/g, '\\\\')}"${
-    ['ring', 'stun', 'heroStun', 'slow', 'bleed', 'seconds', 'waves', 'each', 'jumps', 'keep', 'haste'].filter((f) => s[f] !== undefined).map((f) => `, ${f} = ${s[f]}`).join('')}${['army', 'follow'].filter((f) => s[f]).map((f) => `, ${f} = true`).join('')} },`
+  return `  { id = "${idOf(key)}", key = "${key}", does = { ${s.does.map((d) => `"${d}"`).join(', ')} }, ${['area', 'damage', 'heal', 'more', 'quick'].filter((f) => s[f]).map(list).join(', ')}, range = ${s.range}.0, fx = "${FX[s.fx].replace(/\\/g, '\\\\')}"${
+    ['ring', 'stun', 'heroStun', 'slow', 'slowFor', 'bleed', 'seconds', 'waves', 'each', 'jumps', 'keep', 'haste'].filter((f) => s[f] !== undefined).map((f) => `, ${f} = ${s[f]}`).join('')}${['army', 'follow'].filter((f) => s[f]).map((f) => `, ${f} = true`).join('')} },`
 }).join('\n')}\n}\n`
 module.exports = { SPELLS, KITS, lua }

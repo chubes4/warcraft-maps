@@ -696,7 +696,7 @@ return {
   end,
 
   ["weapon research of the new races reaches their units"] = function()
-    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar" }) do
+    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar", "Satyr" }) do
       start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
       local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
@@ -909,7 +909,9 @@ return {
     local hero, titan = unit(0, "O0QC", 0), unit(9, "O0TQ", 0)
     local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
     local casts = 0
-    for key, spell in pairs(by) do
+    local QUILBOAR_SPELLS = {}
+    for _, key in ipairs({ "gore", "warsqueal", "wallow", "kraulcharge", "quillburst", "hitandrun", "pincushion", "needles", "bramblepatch", "boarspirits", "mudbath", "thornheart", "trample", "bonequake", "spinestorm", "lastboar" }) do QUILBOAR_SPELLS[key] = true end
+    for key, spell in pairs(by) do if QUILBOAR_SPELLS[key] then
       local caster = (key == "trample" or key == "bonequake" or key == "spinestorm" or key == "lastboar") and titan or hero
       for _, u in ipairs({ hero, titan, own }) do u.x, u.y, u.life = 0, 0, 50000 end
       foe.x, foe.y, big.x, big.y, foe.life, big.life, dealt = 150, 0, 170, 0, 50000, 50000, {}
@@ -920,8 +922,36 @@ return {
       assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
       assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0, key .. " lets everyone go")
       assert(not bent[foe] and not bent[caster] and not coldOne[caster], key .. " wears off")
-    end
+    end end
     assert(casts == 16, "all sixteen")
+    impl.UnitDamageTarget = plain
+  end,
+
+  ["the spells of the satyr heroes and their titan"] = function()
+    start(2, "Free for all", { "Satyr", "Orc" })
+    local by = {}
+    for _, spell in ipairs(RACE_SPELLS) do by[spell.key] = spell end
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
+    local hero, titan = unit(0, "O0SK", 0), unit(9, "O0TS", 0)
+    local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
+    local kits = { [hero] = { "flurry", "shadowstep", "hamstring", "thousandknives", "packfrenzy", "nightmare", "feast", "longnight", "hexbolt", "mirebog", "madden", "unravel" }, [titan] = { "thousandfold", "rakingclaws", "terror", "nevertowake" } }
+    for _, caster in ipairs({ hero, titan }) do for _, key in ipairs(kits[caster]) do
+      local spell = by[key]
+      for _, u in ipairs({ hero, titan, own }) do u.x, u.y, u.life = 0, 0, 50000 end
+      foe.x, foe.y, big.x, big.y, foe.life, big.life, dealt = 150, 0, 170, 0, 50000, 50000, {}
+      local slow = BlzGetUnitAttackCooldown(caster, 0)
+      cast(caster, spell.id, foe); advance(1)
+      if spell.quick then assert(math.abs(BlzGetUnitAttackCooldown(caster, 0) - slow / (1 + spell.quick[1] / 100)) < 0.001, key .. " makes the caster faster") end
+      if spell.quick and spell.army then assert(BlzGetUnitAttackCooldown(own, 0) < slow, key .. " makes friends faster") end
+      advance(16)
+      assert(math.abs(BlzGetUnitAttackCooldown(caster, 0) - slow) < 0.001 and math.abs(BlzGetUnitAttackCooldown(own, 0) - slow) < 0.001, key .. " wears off")
+      if spell.damage[1] > 0 then assert((dealt[foe] or 0) + (dealt[big] or 0) >= spell.damage[1], key .. " deals damage") end
+      if spell.heal then assert(caster.life > 50000, key .. " heals") end
+      assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
+      assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0 and not bent[foe], key .. " lets everyone go")
+    end end
     impl.UnitDamageTarget = plain
   end,
 
@@ -1198,40 +1228,38 @@ return {
     kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 44, "none for towers")
   end,
 
-  ["a random hero is of any race, or one time in ten from the middle, with boots"] = function()
+  ["a random hero is one of the race's, or rarely a rock legend, with boots"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
-    assert(#RACE_HEROES == #RACES and #ROCKERS > 11, "every race has a pool")
+    assert(#RACE_HEROES == #RACES and #PALACE_HEROES == 11, "every race has a pool")
     local random, add, items = impl.GetRandomInt, impl.UnitAddItemById, {}
     impl.UnitAddItemById = function(u, item) items[u] = item end
-    local roll, picks
-    impl.GetRandomInt = function(a, b)
-      if b == 100 then return roll end
-      local n = table.remove(picks, 1); return n == "last" and b or n
-    end
-    local function draw(id, r, ...)
-      roll, picks = r, { ... }
+    local roll, pick
+    impl.GetRandomInt = function(a, b) if b == 1000 then return roll end return pick == "last" and b or a end
+    local function draw(id)
       train(id, RANDOM_HERO)
       assert(count(id, RANDOM_HERO) == 0, "the stand-in is gone")
       local u = watched[#watched]
       assert(items[u] == BOOTS and u.owner == Player(id), "has boots")
       return u.type
     end
-    for _, heroes in ipairs(RACE_HEROES) do for _, hero in ipairs(heroes) do HEROES[hero] = true end end
+    HEROES.Hamg, HEROES.Hblm, HEROES.O0NC = true, true, true
+    roll = 76
     assert(techMax["0" .. RANDOM_HERO] == 1 and techMax["1" .. RANDOM_HERO] == 1, "one each")
-    for n, heroes in ipairs(RACE_HEROES) do
-      assert(draw(1, RANDOM_LEGEND + 1, n, 1) == heroes[1] and draw(1, 100, n, "last") == heroes[#heroes], "all heroes of all races")
-    end
+    assert(draw(1) == RACE_HEROES[1][1], "from the race")
     assert(techMax["1" .. RANDOM_HERO] == 0 and techMax["0" .. RANDOM_HERO] == 1, "gone, but only for who used it")
-    techCount["0" .. RACE_HEROES[1][1]] = 1
-    assert(draw(0, 100, 1, 1) == RACE_HEROES[1][2], "not one the player has")
-    assert(RANDOM_LEGEND == 10 and draw(0, 10, 1) == ROCKERS[1] and draw(0, 1, "last") == ROCKERS[#ROCKERS], "10% for the middle")
+    assert(draw(0) == "O0NS", "from the race")
+    techCount["0O0NS"] = 1
+    assert(draw(0) == "O0NC", "not one the player has")
+    pick = "last"; assert(draw(1) == RACE_HEROES[1][4], "all four can come")
+    pick, roll = nil, 75
+    assert(draw(0) == PALACE_HEROES[1], "7.5% for the Kush Palace")
     impl.GetRandomInt, impl.UnitAddItemById = random, add
   end,
 
   ["titans march on their own and each costs more"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     local sales = TITAN_SALES.O0TN
-    assert(#TITANS == 10 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
+    assert(#TITANS == 11 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
     assert(techMax["0" .. sales[1]] == 0, "none at tier 1")
     techCount["0oNh2"] = 1; advance(2); assert(techMax["0" .. sales[1]] == 0, "none at tier 2")
     techCount["0oNh3"] = 1; advance(2)
@@ -1505,6 +1533,9 @@ return {
     set(0, "charge", 1); reads(hit(a, b, 100), 150, "charge"); reads(hit(a, b, 100), 100, "already fighting"); advance(4.5); reads(hit(a, b, 100), 150, "charges again")
     set(0, "gallop", 3); advance(1.1); reads(a.speed, 354, "stampede"); assert(not b.speed, "nobody else is faster")
     set(0, "rundown", 1); a.speed, b.speed = 300, 300; reads(hit(a, b, 100), 100, "as fast"); b.speed = 260; reads(hit(a, b, 100), 110, "run down"); b.speed = 380; reads(hit(a, b, 100), 100, "got away")
+    set(0, "quick", 1); advance(1.1); reads(a.cooldown * 100, 150 / 1.12, "restless claws"); assert(not b.cooldown, "nobody else attacks faster")
+    set(0, "cuts", 2); b.life = 1000; reads(hit(a, b, 100), 100, "first cut"); reads(hit(a, b, 100), 102, "second cut"); reads(hit(a, b, 100), 104, "third cut"); advance(4.5); reads(hit(a, b, 100), 100, "cuts close")
+    b.life = 1000
     set(0, "bleed", 1); hit(a, b, 100); reads(b.life, 900, "a wound"); advance(2); assert(b.life < 900 and b.life > 888, "bleeds: " .. b.life); advance(4); reads(b.life, 888, "12 in all"); assert(#bleeding == 0, "closed")
     hit(a, c, 100); kill(c, a); advance(1); assert(#bleeding == 0, "the dead do not bleed")
     set(1, "stagger", 3); reads(hit(a, b, 400), 200, "stagger"); advance(3); assert(b.life < 750 and b.life > 600, "bit by bit"); advance(40); assert(math.abs(b.life - 600) < 0.1, "all of it: " .. b.life)

@@ -54,6 +54,11 @@ const ELITES = [
   { at: 'oPsl', base: 'nsqe', name: 'Mountain Sage', key: 'S', gold: 700, hp: 1750, armor: 4, plus: 48, sides: 14, scale: 1.2, up: own('P'), abilities: 'ACtc,ACbh', mana: 500, tip: 'Melee caster. Thunder Clap, and attacks can stun.' },
   { at: 'oPto', base: 'nbds', name: 'Jade Dragonspawn', key: 'D', gold: 850, hp: 2200, armor: 6, plus: 60, sides: 16, scale: 1.5, up: own('P'), abilities: 'ACfn', mana: 400, tip: 'Melee fighter. Frost Nova.' },
 
+  { at: 'oSba', base: 'nsgn', name: 'Blade of the Nightmare', key: 'N', gold: 700, hp: 1500, armor: 4, plus: 27, sides: 8, cooldown: 0.65, scale: 1.7, tint: [255, 150, 200], speed: 310, up: own('S'), abilities: 'ACev',
+    model: 'Units\\Creeps\\Satyr\\Satyr', sound: 'Satyr', icon: 'Satyr', tip: 'Melee fighter with the fastest hands in the game. Dodges some attacks.' },
+  { at: 'oSsl', base: 'nfel', name: 'Dream Eater', key: 'E', gold: 650, hp: 1450, armor: 3, plus: 25, sides: 7, cooldown: 0.65, scale: 1.6, tint: [170, 255, 160], speed: 330, up: own('S'), abilities: 'ACvp', tip: 'Beast that bites without pause. It and nearby allies heal with every melee attack.' },
+  { at: 'oSto', base: 'nenp', name: 'Father of Rot', key: 'F', gold: 900, hp: 2700, armor: 5, plus: 40, sides: 10, cooldown: 0.85, scale: 2.3, tint: [200, 150, 230], speed: 270, up: own('S'), abilities: 'Aap3', tip: 'Giant treant that spreads disease and swings fast for its size.' },
+
   { at: 'oQba', base: 'nmdr', name: 'Dire Boar', key: 'D', gold: 700, hp: 1750, armor: 3, plus: 52, sides: 14, cooldown: 1.2, scale: 3.2, speed: 380, up: own('Q'), abilities: 'ACpv',
     model: 'units\\critters\\Felboar\\Felboar', sound: 'QuillBeast', tip: 'Huge and very fast melee beast. Attacks can shake everyone around it.' },
   { at: 'oQsl', base: 'nqb3', name: 'Elder Spinehide', key: 'E', icon: 'MonsterLure', gold: 650, hp: 1150, armor: 2, plus: 44, sides: 12, cooldown: 1.2, range: 600, scale: 1.8, tint: [200, 120, 110], speed: 340, up: own('Q'), abilities: 'Aroa', mana: 400, targets: AIR, tip: 'Fast ranged beast with splash damage. Its roar makes friends hit harder. Hits ground and air.' },

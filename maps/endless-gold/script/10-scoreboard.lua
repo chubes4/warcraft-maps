@@ -3,7 +3,7 @@
 -- Each race's attack and defense research.
 SCORE_RESEARCH = {
   Human = { "Rhme", "Rhar" }, Orc = { "Rome", "Roar" }, ["Night Elf"] = { "Resm", "Rema" }, Undead = { "Rume", "Ruar" },
-  ["Blood Orc"] = { "R0BW", "R0BA" }, Naga = { "R0NW", "R0NA" }, Murloc = { "R0MW", "R0MA" }, Draenei = { "R0DW", "R0DA" }, Pandaren = { "R0PW", "R0PA" }, Quilboar = { "R0QW", "R0QA" },
+  ["Blood Orc"] = { "R0BW", "R0BA" }, Naga = { "R0NW", "R0NA" }, Murloc = { "R0MW", "R0MA" }, Draenei = { "R0DW", "R0DA" }, Pandaren = { "R0PW", "R0PA" }, Quilboar = { "R0QW", "R0QA" }, Satyr = { "R0SW", "R0SA" },
 }
 SCORE_COLUMNS = { { "Player", 0.09 }, { "Gold", 0.04 }, { "Lumber", 0.045 }, { "Food", 0.055 }, { "Attack", 0.05 }, { "Defense", 0.055 }, { "Agility", 0.05 }, { "Heroes", 0.08 } }
 SCORE_COLORS = { { 255, 3, 3 }, { 60, 110, 255 }, { 28, 230, 185 }, { 150, 70, 200 }, { 255, 252, 1 }, { 254, 138, 14 }, { 32, 192, 0 }, { 229, 91, 176 } } -- of players 1 to 8
