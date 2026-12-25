@@ -1637,7 +1637,7 @@ function updateSpawnMarks()
   end
 end
 
--- A small circle at every checkpoint of the roads in use, leaving out ones that nearly overlap.
+-- A small ring of stones at every checkpoint of the roads in use, leaving out ones that nearly overlap.
 function markCheckpoints()
   local marked = {}
   for _, id in ipairs(playing()) do
@@ -1650,7 +1650,7 @@ function markCheckpoints()
         end
         if free then
           marked[#marked + 1] = road[i]
-          BlzSetSpecialEffectScale(AddSpecialEffect("buildings\\other\\CircleOfPower\\CircleOfPower.mdl", road[i][1], road[i][2]), 1.0)
+          AddSpecialEffect("war3mapImported\\eg-mark.mdx", road[i][1], road[i][2])
         end
       end
     end
