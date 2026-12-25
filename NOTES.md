@@ -9,7 +9,8 @@
 - First playtest try, 2026-12-24: builds from before `91e282e` crashed the game on opening the folder with the map in it. That commit added the missing map files, and Matt played a round about 20 minutes later, so a fixed build loads. Which build he played was not stated.
 - The fix after that: add the files the World Editor always writes (minimap, strings, mmp, w3c, w3r, conversation.json), light setting 0 and terrain format 11. The missing minimap is the main suspect, not proven.
 - Modern editor-saved maps start with `MPQ`, with no `HM3W` header. Real ones to compare with are in War3Net's test data (Drake53/War3Net), cloned in `/srv/peon/home/real`.
-- Building upgrades charge the difference between the two buildings' prices, so objects.js lists totals for towers and War Camps.
+- Farm upgrades looked double priced to Matt in v0.45, which fits the game charging the full price instead of the difference. Farms now have one flat price, and `testFarmPrice` in the script finds out which it is. If it is the full price, towers, walls, shops and War Camps are too expensive as well.
+- Building upgrades charge the difference between the two buildings' prices (in doubt, see above), so objects.js lists totals for towers and War Camps.
 - Players 0-7 are people, 8 owns creeps and king, 9-16 are empty slots that own the armies of players 0-7.
 - Ramps: one high row of points and two low rows all carry the ramp flag, at least four points wide. Copied from real maps and HiveWE's rules, never seen in game yet.
 - `objects.lua` in objects.js generates the SENDS table, so prices and income live in one place.
@@ -46,7 +47,7 @@
 - Towers in play use our own models. The game models in `looks` in `towers.js` are only for kinds not in play.
 - `node scripts/draw-map.js > map.svg` draws a labeled overview of Endless Gold; `rsvg-convert` turns it into a PNG.
 - Models without a collision shape (chunk `CLID`) cannot be clicked, the likely cause of unselectable walls, gates and towers in v0.11. `node scripts/click-areas.js endless-gold` saves copies with a box in `maps/endless-gold/models/`. Run it after giving a unit a new model. Not proven in game.
-- The loading screen is a flat model written by `build.js`, 0.8 by 0.6 units. Reported missing in v0.31. It only had a `Stand` animation; the game's own (`ui/glues/loading/load-generic/load-generic.mdx`) has only `Birth`, frames 3333 to 26800, and flat parts that do not overlap. Ours now does the same. Not proven in game: that this was the cause, and that wide screens do not stretch it.
+- The loading screen (`LoadingScreen.mdx` and `.blp`, made by `build.js`) was missing in v0.31 and pure black in v0.45 (Chubes), so the game loads the model but not its pictures. Main suspect: the pictures had no mipmaps, which model textures seem to need. The game's own has only the animation `Birth`. Ours now copies the custom loading screen of Jurassic Park Survival EE (in War3Net's test data) field by field: one square, one picture, files in the root of the map, and loading texts that are not empty (a space). Not proven in game.
 - The picture beside the base list is made of frames (`createPicture`). Not proven in game: whether it overlaps the menu.
 - The loading screen text is drawn into pictures, because the game decides where its own loading text goes. Change `loading.json`, then run `node scripts/loading-text.js endless-gold`.
 - Army food is added to the player's food used with SetPlayerState. If the game refuses, the script lowers the food cap instead. Not proven in game.

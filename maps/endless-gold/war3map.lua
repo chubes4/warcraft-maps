@@ -81,6 +81,7 @@ scoreRows = {} -- the player on each row of the scoreboard
 picture, spotlight = nil, nil -- the map picture shown while picking a base
 menuOpening = {}
 isTower = {} -- towers that attack
+farmGold, farmsFree = {}, false -- the price of a farm upgrade by type, and whether the game forgets to charge it
 menuSwap = {} -- the twin of each worker, which has the other build menu
 watched = {} -- every hero a player summoned
 isHall = {}
@@ -574,7 +575,14 @@ function startBuildings()
       swapMenu(id)
     end))
   end
+  for type, price in pairs(FARM_GOLD) do farmGold[FourCC(type)] = price end
+  testFarmPrice()
   for _, id in ipairs(playing()) do
+    local begun, canceled = CreateTrigger(), CreateTrigger()
+    TriggerRegisterPlayerUnitEvent(begun, Player(id), EVENT_PLAYER_UNIT_UPGRADE_START, nil)
+    TriggerAddAction(begun, safe(function() chargeFarm(id, 1) end))
+    TriggerRegisterPlayerUnitEvent(canceled, Player(id), EVENT_PLAYER_UNIT_UPGRADE_CANCEL, nil)
+    TriggerAddAction(canceled, safe(function() chargeFarm(id, -1) end))
     local training = CreateTrigger()
     TriggerRegisterPlayerUnitEvent(training, Player(id), EVENT_PLAYER_UNIT_TRAIN_START, nil)
     TriggerAddAction(training, safe(function() limitHeroes(id) end))
@@ -584,6 +592,29 @@ function startBuildings()
   for _, id in ipairs(ATTACK_TOWERS) do isTower[FourCC(id)] = true end
   every(2.0, updateTowerRange)
   every(1.0, teachHeroes)
+end
+
+-- Every farm level has the same price. The game is said to charge an upgrade the difference between two buildings, which
+-- would make these free, but Matt was asked for the full price in v0.45. So a farm of an army player tries it out.
+-- If it was free, chargeFarm takes the gold.
+function testFarmPrice()
+  local p = Player(FOE + SLOTS) -- the army of the last player
+  local gold = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
+  local farm = CreateUnit(p, FourCC("hhou"), VIEW.left + 256.0, VIEW.bottom + 256.0, 270.0)
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, 10000)
+  local ordered = IssueImmediateOrderById(farm, FourCC("hF02"))
+  after(0.3, function()
+    farmsFree = ordered == true and GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) == 10000
+    RemoveUnit(farm)
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold)
+  end)
+end
+
+function chargeFarm(id, sign)
+  local price = farmGold[GetUnitTypeId(GetTriggerUnit())]
+  if not farmsFree or not price then return end
+  local p = Player(id)
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, math.max(0, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) - sign * price))
 end
 
 -- The Defenses menu. A unit has one build list, so the button replaces the worker with a new one that has the other

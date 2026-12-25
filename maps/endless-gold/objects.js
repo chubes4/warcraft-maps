@@ -16,7 +16,7 @@ const REPAIR = 'R00R' // the script reads its level and sets workers' repair lev
 const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends'), racial = require('./racial')
 const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
-  int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
+  int('ugol', 50), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
   str('uabi', abilities + ',Aeth'), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
 ]
 const hall = (abilities, researches, workers) => [
@@ -100,7 +100,8 @@ const destructables = { original: {}, custom: Object.fromEntries(skins.RACES.fla
 ]))) }
 
 // Farms. Every race's farm starts at 10 food and gains 10 per upgrade, up to 50. Each step costs what a new farm costs, in
-// gold only (Matt). The game charges the difference between two buildings, and half of the first one's lumber is added to all.
+// gold only (Matt). Totals (90, 180, 270) showed as double prices in v0.45, so every step has the plain price of a farm.
+// The script tests how the game charges, and takes the gold itself if the game asks only for the difference (nothing).
 const FARMS = [
   { base: 'hhou', code: 'hF', name: 'Farm', gold: 80, lumber: 20, health: 500 },
   { base: 'otrb', code: 'oF', name: 'Burrow', gold: 170, lumber: 50, health: 600 },
@@ -113,7 +114,7 @@ const farm = (f, n) => [
   ...(f.look || []), int('ufma', n * 10), str('uupt', n < 5 ? farmId(f, n + 1) : ''),
   ...(n === 1 ? [] : [
     ...label('Upgrade to', `${f.name} ${n}`, 'U', `Provides ${n * 10} food.`), ...button(3, 1), str('ureq', ''),
-    int('ugol', f.gold * n + Math.ceil(f.lumber / 10) * 5 * (n - 1)), int('ulum', f.lumber), int('ubld', 20), int('uhpm', f.health + (n - 1) * 150),
+    int('ugol', f.gold), int('ulum', f.lumber), int('ubld', 20), int('uhpm', f.health + (n - 1) * 150),
   ]),
 ]
 const idOf = ([key]) => key.split(':')[0]
@@ -552,51 +553,86 @@ const gear = (id, [name, key, icon, gold, [x, y], tip, gives]) => {
   return id
 }
 const damage = (n) => ['AItn', [['int', 'Iatt', 1, n]]]
-const WEAPONS = [[6, 150], [12, 400], [20, 900]].map(([n, gold], i) =>
+const WEAPONS = [[25, 150], [50, 400], [100, 900]].map(([n, gold], i) =>
   gear(`I0W${i + 1}`, [`Claws of Attack +${n}`, 'W', 'BTNClawsOfAttack', gold, [2, 0], `+${n} attack damage.`, [damage(n)]]))
-const ARMORS = [[3, 150], [6, 400], [10, 900]].map(([n, gold], i) =>
+const ARMORS = [[8, 150], [16, 400], [30, 900]].map(([n, gold], i) =>
   gear(`I0A${i + 1}`, [`Ring of Protection +${n}`, 'F', 'BTNRingGreen', gold, [3, 0], `+${n} armor.`, [['AId5', [['unreal', 'Idef', 1, n]]]]]))
 const attributes = (agi, int_, str_) => ['AIx5', [['int', 'Iagi', 1, agi], ['int', 'Iint', 2, int_], ['int', 'Istr', 3, str_]]]
 const FINEST = [
-  ['Crown of Kings +7', 'Z', 'BTNHelmutPurple', 1500, [0, 2], '+7 strength, agility and intelligence.', [attributes(7, 7, 7)]],
-  ['Belt of Giant Strength +10', 'B', 'BTNBelt', 800, [1, 2], '+10 strength.', [attributes(0, 0, 10)]],
-  ['Boots of Agility +10', 'G', 'BTNBoots', 800, [2, 2], '+10 agility.', [attributes(10, 0, 0)]],
-  ['Mantle of Intelligence +10', 'I', 'BTNMantleOfIntelligence', 800, [3, 2], '+10 intelligence.', [attributes(0, 10, 0)]],
+  ['Crown of Kings +25', 'Z', 'BTNHelmutPurple', 1500, [0, 2], '+25 strength, agility and intelligence.', [attributes(25, 25, 25)]],
+  ['Belt of Giant Strength +40', 'B', 'BTNBelt', 800, [1, 2], '+40 strength.', [attributes(0, 0, 40)]],
+  ['Boots of Agility +40', 'G', 'BTNBoots', 800, [2, 2], '+40 agility.', [attributes(40, 0, 0)]],
+  ['Mantle of Intelligence +40', 'I', 'BTNMantleOfIntelligence', 800, [3, 2], '+40 intelligence.', [attributes(0, 40, 0)]],
 ].map((g, i) => gear(`I0S${i + 1}`, g))
 // Common items for the first level, on the buttons that potions and the orb take over later.
 const COMMON = [
-  ['Gauntlets of Strength +3', 'B', 'BTNGauntletsOfOgrePower', 100, [0, 1], '+3 strength.', [attributes(0, 0, 3)]],
-  ['Slippers of Agility +3', 'G', 'BTNSlippersOfAgility', 100, [1, 1], '+3 agility.', [attributes(3, 0, 0)]],
-  ['Mantle of Intelligence +3', 'I', 'BTNMantleOfIntelligence', 100, [2, 1], '+3 intelligence.', [attributes(0, 3, 0)]],
+  ['Gauntlets of Strength +12', 'B', 'BTNGauntletsOfOgrePower', 100, [0, 1], '+12 strength.', [attributes(0, 0, 12)]],
+  ['Slippers of Agility +12', 'G', 'BTNSlippersOfAgility', 100, [1, 1], '+12 agility.', [attributes(12, 0, 0)]],
+  ['Mantle of Intelligence +12', 'I', 'BTNMantleOfIntelligence', 100, [2, 1], '+12 intelligence.', [attributes(0, 12, 0)]],
 ].map((g, i) => gear(`I0G${i + 1}`, g)).concat('rlif') // and a Ring of Regeneration (Matt)
 // More than the game allows, so every hero moves at its limit (Matt). That limit is MaxUnitSpeed, 400 by default.
 gear(BOOTS, ['Boots of Speed', 'V', 'BTNBootsOfSpeed', 1000, [3, 2], 'The hero moves at the highest speed in the game.', [['AIms', [['int', 'Imvb', 1, 522]]]]])
-// One orb per race: 10 damage and an effect of its own.
-const fire = (type, field, more = []) => [[type, field, 1, 10], ...more]
+// One orb per race: 40 damage and an effect of its own.
+const fire = (type, field, more = []) => [[type, field, 1, 40], ...more]
 const ORBS = {
   H: ['Orb of Fire', 'BTNOrbOfFire', 'Attacks also burn enemies next to the target.', [['AIfb', fire('unreal', 'Idam')]]],
   O: ['Orb of Lightning', 'BTNOrbOfLightning', 'Attacks have a chance to purge the target, which slows it and removes magic.', [['AIll', fire('unreal', 'Idam')]]],
   E: ['Orb of Venom', 'BTNOrbOfVenom', 'Attacks poison the target for 8 seconds.', [['AIpb', fire('int', 'Idic')], ['Apo2', []]]],
-  U: ['Orb of Corruption', 'BTNOrbOfCorruption', 'Attacks lower the armor of the target by 5.', [['AIcb', fire('int', 'Idic', [['int', 'Iarp', 2, 5]])]]],
-  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for 25% of their damage.', [damage(10), ['AIva', [['unreal', 'Ivam', 1, 0.25]]]]],
+  U: ['Orb of Corruption', 'BTNOrbOfCorruption', 'Attacks lower the armor of the target by 15.', [['AIcb', fire('int', 'Idic', [['int', 'Iarp', 2, 15]])]]],
+  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for 40% of their damage.', [damage(40), ['AIva', [['unreal', 'Ivam', 1, 0.4]]]]],
   N: ['Orb of Frost', 'BTNOrbOfFrost', 'Attacks chill the target, which slows its movement and attacks.', [['AIob', fire('unreal', 'Idam')]]],
   M: ['Orb of the Tides', 'BTNOrbofSlowness', 'Attacks have a chance to slow the target.', [['AIsb', fire('unreal', 'Idam')]]],
-  D: ['Orb of Crystal', 'BTNOrbOfDeathOff', 'Attacks have a 10% chance to stun the target for 1 second and deal 25 more damage.',
-    [damage(10), ['AIbx', [['unreal', 'Hbh1', 1, 10], ['unreal', 'Hbh3', 3, 25], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
-  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 15% chance to deal double damage.', [damage(10), ['AIcs', [['unreal', 'Ocr1', 1, 15], ['unreal', 'Ocr2', 2, 2]]]]],
+  D: ['Orb of Crystal', 'BTNOrbOfDeathOff', 'Attacks have a 15% chance to stun the target for 1 second and deal 100 more damage.',
+    [damage(40), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
+  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 20% chance to deal triple damage.', [damage(40), ['AIcs', [['unreal', 'Ocr1', 1, 20], ['unreal', 'Ocr2', 2, 3]]]]],
 }
 const orbId = (code) => `I0O${code}`
-for (const [code, [name, icon, effect, gives]] of Object.entries(ORBS)) gear(orbId(code), [name, 'O', icon, 600, [3, 1], `+10 attack damage. ${effect}`, gives])
+for (const [code, [name, icon, effect, gives]] of Object.entries(ORBS)) gear(orbId(code), [name, 'O', icon, 600, [3, 1], `+40 attack damage. ${effect}`, gives])
 const shopId = (code, level) => `hV${code}${level}`
 const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
 for (const [id, [x, y]] of Object.entries({ ...POTIONS, ...EXTRAS })) place(id, x, y)
 for (const id of STRONG) place(id, 3, 2, [int('igol', 500)])
+// The game's own items are made for heroes of level 10, and ours go past 50 (Matt: useless), so these are much stronger.
+// Items that are worn get copies of their abilities, because heroes learn some of the originals.
+const WORN = {
+  hval: ['+20 strength and agility.', attributes(20, 0, 20)], hcun: ['+20 agility and intelligence.', attributes(20, 20, 0)],
+  evtl: ['The hero dodges 30% of all attacks.', ['AIev', [['unreal', 'Eev1', 1, 0.3]]]],
+  pmna: ['+1500 mana.', ['AIbm', [['int', 'Iman', 1, 1500]]]],
+  spsh: ['Blocks a harmful spell every 12 seconds.', ['ANss', [['unreal', 'acdn', 0, 12]]]],
+  rwiz: ['The hero gets mana back 200% faster.', ['AIrm', [['unreal', 'Imrp', 1, 2]]]],
+  rlif: ['The hero heals 20 health every second.', ['Arel', [['int', 'Ihpr', 1, 20]]]],
+  ajen: ['Nearby friends move 25% faster and attack 30% faster.', ['AIae', [['unreal', 'Oae1', 1, 0.25], ['unreal', 'Oae2', 2, 0.3]]]],
+  rhth: ['+2000 health.', ['AIl2', [['int', 'Ilif', 1, 2000]]]],
+  kpin: ['Nearby friends get back 5 more mana every second.', ['AIba', [['unreal', 'Hab1', 1, 5]]]],
+  lgdh: ['Nearby friends move 25% faster and heal 10 health every second.', ['AIau', [['unreal', 'Uau1', 1, 0.25], ['unreal', 'Uau2', 2, 10]]]],
+  sbch: ['Melee attacks of nearby friends heal them for 40% of the damage.', ['AIav', [['unreal', 'Uav1', 1, 0.4]]]],
+  lhst: ['Nearby friends have 12 more armor.', ['AIad', [['unreal', 'Had1', 1, 12]]]],
+}
+Object.entries(WORN).forEach(([id, [tip, [base, values]]], i) => {
+  const spell = `AW${String(i).padStart(2, '0')}`
+  abilities.custom[`${spell}:${base}`] = values.map(([type, field, column, value]) => (column ? data(type, field, value, 1, column) : unreal(field, value, 1)))
+  items.original[id].push(str('iabi', spell), str('utub', tip), str('ides', tip))
+})
 // Taverns along the lanes (Matt) sell what an army needs on the way. Their stock is there from the start and comes back quickly.
+// Healing and mana items, which the taverns sell too.
+const USED = {
+  AIrl: ['hslv', 'Heals a friend for 2500 health over 45 seconds. An attack on the target ends it.', 'unreal', 'irl1', 2500],
+  AIsl: ['sreg', 'Heals friends around the hero for 1500 health over 45 seconds. An attack on a target ends it for that one.', 'unreal', 'irl1', 1500],
+  AIha: ['shea', 'Heals friends around the hero for 1000 health at once.', 'int', 'Ihpg', 1000],
+  AIh1: ['phea', 'Heals the hero for 1500 health.', 'int', 'Ihpg', 1500],
+  AIh2: ['pghe', 'Heals the hero for 3000 health.', 'int', 'Ihpg', 3000],
+  AIm1: ['pman', 'Gives the hero 1000 mana.', 'int', 'Impg', 1000],
+}
 const TAVERN = ['shea', 'shas', 'spro', 'phea', 'pman', 'stwp', 'pghe', 'pnvl']
 place('spro', 2, 0)
 place('pghe', 0, 2, [str('uhot', 'G'), str('utip', 'Buy Potion of Greater Healing [|cffffcc00G|r]')])
 place('pnvl', 1, 2)
 for (const id of TAVERN) items.original[id].push(int('isst', 0), int('isto', 3), int('istr', 30))
+for (const [spell, [id, tip, type, field, value]] of Object.entries(USED)) {
+  if (abilities.original[spell]) throw new Error(spell + ' is changed twice')
+  abilities.original[spell] = [data(type, field, value, 1, 1)]
+  items.original[id].push(str('utub', tip), str('ides', tip))
+}
 units.custom['n0TV:ngme'] = [
   str('unam', 'Roadside Tavern'), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 0.9), str('umki', ''), str('useu', ''), str('usei', TAVERN.join(',')),
 ]
@@ -846,6 +882,8 @@ for (const o of objects) { // the income is in the tooltip too (Matt)
   if (!tip) throw new Error('no tooltip for ' + o.id)
   o.table[o.key] = [...o.table[o.key].filter((m) => m.id !== 'utub'), str('utub', `${tip}|n|n|cff66ff66+${Math.ceil(field(o, 'ugol') * ARMY_INCOME / 100)} income every minute, for good.|r`)]
 }
+const farmPrices = [...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [1, 2, 3, 4, 5].map((n) => farmId(f, n)))
+  .map((id) => `${id} = ${field(objects.find((o) => o.id === id), 'ugol')}`)
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
 
 // The Legendary Shop beside the Kush Palace in the middle of the map (Chubes): very expensive, very powerful items. Heroes carry six items.
@@ -884,4 +922,4 @@ units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.guest).map((h) => h.id).join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

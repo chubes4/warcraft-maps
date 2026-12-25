@@ -48,6 +48,9 @@ DoodadsTranslator.warToJson(file('war3map.doo'))
 if (info.loadingScreen.path) {
   const screen = file(info.loadingScreen.path), names = screen.indexOf('SEQS') + 8
   assert.equal(screen.toString('latin1', names, names + 6), 'Birth\0')
+  const picture = screen.toString('latin1', screen.indexOf('TEXS') + 12).split('\0')[0]
+  assert.equal(file(picture).toString('latin1', 0, 4), 'BLP1')
+  assert.equal(file(picture).readUInt32LE(24), 1, 'the loading picture has no smaller copies')
 }
 const script = file('war3map.lua').toString()
 assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))
@@ -106,10 +109,10 @@ if (fs.existsSync(objectsFile)) {
     for (const [hero, kit] of Object.entries(KITS)) for (const spell of kit) if (spell.startsWith('army:') && !titans.TITANS.some((t) => titans.titanId(t) === hero))
       for (const up of ['Rhme', 'Rhar', 'R0BW', 'R0NA', 'R0UH', 'R0US']) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
     for (const t of titans.TITANS) for (const id of titans.sales(t)) assert.equal(objects.units.custom[`${id}:hfoo`].find((m) => m.id === 'ufoo').value, 0, `${id} uses food`)
-    // A farm step costs a new farm (the game charges the difference), and units say what income they add.
+    // Every farm step has the price of a new farm, and units say what income they add.
     const valueOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).filter((m) => m.id === name).pop().value }
     for (const base of ['hhou', 'otrb', 'emow', 'uzig', 'oBtb', 'oNtb', 'oMtb', 'oDtb', 'oPtb']) {
-      for (let id = base, n = 1; id; id = valueOf(id, 'uupt'), n++) assert.deepEqual([valueOf(id, 'ugol'), valueOf(id, 'ulum')], [valueOf(base, 'ugol') * n, 0], id)
+      for (let id = base; id; id = valueOf(id, 'uupt')) assert.deepEqual([valueOf(id, 'ugol'), valueOf(id, 'ulum')], [valueOf(base, 'ugol'), 0], id)
     }
     for (const id of ['hfoo', 'ogru', 'nH0T']) assert(valueOf(id, 'utub').includes(`+${Math.ceil(valueOf(id, 'ugol') / 20)} income`), id)
     // Every building that trains an army has one elite unit: tier 3, 500 to 1000 gold, its own look, a free button, and its race's weapon and armor research.

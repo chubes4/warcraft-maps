@@ -947,4 +947,18 @@ return {
     assert(state(1, PLAYER_STATE_RESOURCE_GOLD) == gold + base + math.ceil(base * 0.75), "spoils")
     assert(hero.xp == math.floor(25 * (1.65 * 1.1 - 1) + 0.5), "teaching")
   end,
+
+  ["a farm upgrade costs one farm, however the game charges"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local p, farm = Player(0), CreateUnit(Player(0), "hhou", 0.0, 0.0, 270.0)
+    local function event(e) dying = farm; run(trainers["0" .. e]) end
+    for _, free in ipairs({ true, false }) do
+      farmsFree = free
+      SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, 500)
+      event(EVENT_PLAYER_UNIT_UPGRADE_START)
+      assert(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) == (free and 410 or 500), "charged only when the game does not")
+      event(EVENT_PLAYER_UNIT_UPGRADE_CANCEL)
+      assert(GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) == 500, "and given back")
+    end
+  end,
 }

@@ -89,28 +89,58 @@ const GROUND_COLORS = {
   Cpos: [74, 60, 44], Fgrs: [104, 88, 36], Fdrt: [104, 74, 46], Wsnw: [198, 208, 220], Wsng: [140, 156, 140], Zsan: [176, 150, 98],
   Bdsr: [150, 112, 70], Bdrh: [122, 80, 52], Zgrs: [88, 100, 48], Idki: [70, 72, 86],
 }
-function minimap(W = 256) {
+function drawMap(W, H) {
   const names = layout ? layout.GROUND : ['Lgrs']
   const LEAF = { edge: [226, 255, 214], vein: [20, 92, 24], green: [56, 176, 44] } // brighter than the ground itself
   const palette = [[0, 0, 0], [24, 44, 24], [92, 86, 80], ...names.map((name) => GROUND_COLORS[name]), ...Object.values(LEAF)]
-  const pixels = Buffer.alloc(W * W)
-  for (let py = 0; py < W; py++) {
+  const pixels = Buffer.alloc(W * H)
+  for (let py = 0; py < H; py++) {
     for (let px = 0; px < W; px++) {
-      const x = Math.floor((px / W) * SIZE), y = SIZE - 1 - Math.floor((py / W) * SIZE)
+      const x = Math.floor((px / W) * SIZE), y = SIZE - 1 - Math.floor((py / H) * SIZE)
       const thing = layout && layout.grid.get((x - SIZE / 2) + ',' + (y - SIZE / 2))
       const leaf = layout && layout.leafAt && layout.leafAt(x - SIZE / 2, y - SIZE / 2)
       const ground = leaf ? 3 + names.length + Object.keys(LEAF).indexOf(leaf) : 3 + (layout ? layout.groundAt(x - SIZE / 2, y - SIZE / 2) : 0)
       pixels[py * W + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' || thing === 'x' ? 2 : ground
     }
   }
+  return { palette, pixels }
+}
+function minimap(W = 256) {
+  const { palette, pixels } = drawMap(W, W)
   return blp(W, W, palette, pixels)
 }
 
-// The loading screen is a flat model, 0.8 wide and 0.6 high: black, with the picture of the map in the middle
-// and a column of text on both sides, from scripts/loading-text.js. Like the game's own loading screens, it has
-// the animation "Birth", which the game plays while loading, and its parts lie side by side without overlap.
-const OVERVIEW = 'war3mapImported\\overview.blp', LOADING = 'war3mapImported\\loading.mdx'
-const COLUMNS = ['left', 'right'].map((side) => ({ file: path.join(dir, `loading-${side}.blp`), name: `war3mapImported\\loading-${side}.blp` }))
+// The loading screen is one flat square, 0.8 wide and 0.6 high, with one picture: the map in the middle and a column of
+// text on both sides, from scripts/loading-text.js. It is built field by field like the custom loading screen of a
+// published map (Jurassic Park Survival EE), with both files in the root of the map. Eleven squares with four pictures in
+// war3mapImported stayed black in the game (v0.45).
+const OVERVIEW = 'war3mapImported\\overview.blp', LOADING = 'LoadingScreen.mdx', LOADING_PICTURE = 'LoadingScreen.blp'
+function loadingPicture() {
+  const W = 2048, H = 1024, map = drawMap(922, 614), first = map.palette.length, STEPS = 100
+  const ramp = (color) => [...Array(STEPS).keys()].map((i) => color.map((c) => Math.round(c * i / (STEPS - 1))))
+  const palette = [...map.palette, ...ramp([255, 255, 255]), ...ramp([255, 204, 0])]
+  if (palette.length > 256) throw new Error('too many colors on the loading screen')
+  const pixels = Buffer.alloc(W * H, first) // black
+  for (let y = 0; y < 614; y++) map.pixels.copy(pixels, (y + 171) * W + 563, y * 922, (y + 1) * 922)
+  for (const [side, x] of [['left', 26], ['right', 1510]]) {
+    const text = fs.readFileSync(path.join(dir, `loading-${side}.blp`)), [w, h] = [text.readUInt32LE(12), text.readUInt32LE(16)]
+    const at = text.readUInt32LE(28)
+    // Colors 0-127 are gray and 128-255 gold, from dark to light.
+    for (let ty = 0; ty < h; ty++) for (let tx = 0; tx < w; tx++) {
+      const c = text[at + ty * w + tx]
+      pixels[(ty + 119) * W + x + tx] = first + (c >> 7) * STEPS + Math.round((c & 127) * (STEPS - 1) / 127)
+    }
+  }
+  // A picture on a model needs smaller copies of itself. Without them the screen stayed black (suspected, v0.45).
+  const levels = [pixels]
+  for (let w = W, h = H; w > 1 || h > 1;) {
+    const from = levels[levels.length - 1], [nw, nh] = [Math.max(1, w >> 1), Math.max(1, h >> 1)], next = Buffer.alloc(nw * nh)
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) next[y * nw + x] = from[Math.min(h - 1, y * 2) * w + Math.min(w - 1, x * 2)]
+    levels.push(next)
+    ;[w, h] = [nw, nh]
+  }
+  return blp(W, H, palette, levels)
+}
 function loadingScreen() {
   const u32 = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeInt32LE(x, i * 4)); return b }
   const f32 = (...v) => { const b = Buffer.alloc(v.length * 4); v.forEach((x, i) => b.writeFloatLE(x, i * 4)); return b }
@@ -118,26 +148,18 @@ function loadingScreen() {
   const tag = (t) => Buffer.from(t, 'latin1')
   const chunk = (t, ...parts) => { const body = Buffer.concat(parts); return Buffer.concat([tag(t), u32(body.length), body]) }
   const sized = (...parts) => { const body = Buffer.concat(parts); return Buffer.concat([u32(body.length + 4), body]) }
-  const extent = f32(1, 0, 0, 0, 0.8, 0.6, 0)
-  const material = sized(u32(0, 0), tag('LAYS'), u32(1), sized(u32(0, 0x11, 0, -1, 0), f32(1))) // unshaded, two sided
-  const textures = ['Textures\\Black32.blp', OVERVIEW, ...COLUMNS.map((c) => c.name)]
-  const materials = textures.map((_, i) => { const m = Buffer.from(material); m.writeInt32LE(i, 20 + 12); return m })
-  const plane = (x, y, w, h, z, id) => sized(
-    tag('VRTX'), u32(4), f32(x, y, z, x + w, y, z, x + w, y + h, z, x, y + h, z), tag('NRMS'), u32(4), f32(...Array(4).fill([0, 0, 1]).flat()),
-    tag('PTYP'), u32(1, 4), tag('PCNT'), u32(1, 6), tag('PVTX'), u32(6), Buffer.from(Uint16Array.from([0, 1, 2, 0, 2, 3]).buffer),
-    tag('GNDX'), u32(4), Buffer.alloc(4), tag('MTGC'), u32(1, 1), tag('MATS'), u32(1, 0), u32(id, 0, 0), extent, u32(1), extent,
-    tag('UVAS'), u32(1), tag('UVBS'), u32(4), f32(0, 1, 1, 1, 1, 0, 0, 0))
-  const sequence = (name, from, to, once) => Buffer.concat([text(name, 80), u32(from, to), f32(0), u32(once), f32(0), u32(0), extent])
-  // Left, bottom, right, top and texture. The bar of the game covers the middle of the bottom strip.
-  const parts = [[0.01, 0.11, 0.21, 0.53, 2], [0.22, 0.14, 0.58, 0.5, 1], [0.59, 0.11, 0.79, 0.53, 3],
-    [0, 0, 0.8, 0.11, 0], [0, 0.53, 0.8, 0.6, 0], [0, 0.11, 0.01, 0.53, 0], [0.21, 0.11, 0.22, 0.53, 0],
-    [0.58, 0.11, 0.59, 0.53, 0], [0.79, 0.11, 0.8, 0.53, 0], [0.22, 0.11, 0.58, 0.14, 0], [0.22, 0.5, 0.58, 0.53, 0]]
-  return Buffer.concat([tag('MDLX'), chunk('VERS', u32(800)), chunk('MODL', text('Loading', 340), extent, u32(150)),
-    chunk('SEQS', sequence('Birth', 3333, 26800, 1), sequence('Stand', 27500, 29500, 0)),
-    chunk('MTLS', ...materials),
-    chunk('TEXS', ...textures.flatMap((t) => [u32(0), text(t, 260), u32(0)])),
-    chunk('GEOS', ...parts.map(([x0, y0, x1, y1, id]) => plane(x0, y0, x1 - x0, y1 - y0, 0, id))),
-    chunk('BONE', sized(text('Root', 80), u32(0, -1, 256)), u32(-1, -1)), chunk('PIVT', f32(0, 0, 0))])
+  const extent = Buffer.alloc(28)
+  const square = sized(
+    tag('VRTX'), u32(4), f32(0.8, 0, 0, 0.8, 0.6, 0, 0, 0, 0, 0, 0.6, 0), tag('NRMS'), u32(4), f32(...Array(4).fill([0, 0, 1]).flat()),
+    tag('PTYP'), u32(1, 4), tag('PCNT'), u32(1, 6), tag('PVTX'), u32(6), Buffer.from(Uint16Array.from([3, 2, 1, 0, 1, 2]).buffer),
+    tag('GNDX'), u32(4), Buffer.alloc(4), tag('MTGC'), u32(1, 1), tag('MATS'), u32(1, 0), u32(0, 0, 0), extent, u32(0),
+    tag('UVAS'), u32(1), tag('UVBS'), u32(4), f32(1, 1, 1, 0, 0, 1, 0, 0))
+  return Buffer.concat([tag('MDLX'), chunk('VERS', u32(800)), chunk('MODL', text('LoadingScreen', 340), extent, u32(150)),
+    chunk('SEQS', text('Birth', 80), u32(0, 3000), f32(0), u32(0), f32(0), u32(0), extent),
+    chunk('MTLS', sized(u32(0, 0), tag('LAYS'), u32(1), sized(u32(0, 0x31, 0, -1, 0), f32(1)))),
+    chunk('TEXS', u32(0), text(LOADING_PICTURE, 260), u32(0)),
+    chunk('GEOS', square),
+    chunk('BONE', sized(text('LoadingScreenBone', 80), u32(0, -1, 256)), u32(0, -1)), chunk('PIVT', f32(0, 0, 0))])
 }
 
 // Start locations on the minimap picture.
@@ -200,7 +222,7 @@ function info() {
       bounds: [left, bottom, right, top, left, top, right, bottom],
       complements: [EDGE.left, EDGE.right, EDGE.bottom, EDGE.top],
     },
-    prologue: none, loadingScreen: { background: -1, ...none, path: layout ? LOADING : '' },
+    prologue: none, loadingScreen: { background: -1, text: ' ', title: ' ', subtitle: ' ', path: layout ? LOADING : '' },
     fog: { type: 0, startHeight: 3000, endHeight: 5000, density: 0.5, color: [0, 0, 0] },
     globalWeather: '', customSoundEnvironment: '', customLightEnv: '\0', water: [255, 255, 255],
     forceDefaultCameraZoom: 0, forceMaxCameraZoom: 0, forceMinCameraZoom: 0,
@@ -253,7 +275,7 @@ if (objects) {
 if (layout) {
   files[OVERVIEW] = minimap(512)
   files[LOADING] = loadingScreen()
-  for (const c of COLUMNS) files[c.name] = fs.readFileSync(c.file)
+  files[LOADING_PICTURE] = loadingPicture()
 }
 
 const mpq = new MpqArchive()

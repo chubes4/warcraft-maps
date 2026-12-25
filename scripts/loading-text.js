@@ -7,7 +7,7 @@ const blp = require('./blp')
 const dir = path.join(__dirname, '..', 'maps', process.argv[2])
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loading-'))
 fs.writeFileSync(tmp + '/fonts.conf', `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/usr/share/fonts-droid-fallback</dir><dir>/usr/share/fonts</dir><cachedir>${tmp}</cachedir></fontconfig>`)
-const W = 512, H = 1024, COLUMN = 360, HEIGHT = 756, LINE = 24.5 // drawn in pixels of a 1080p screen, then stretched to the texture
+const W = 512, H = 717, COLUMN = 360, HEIGHT = 756, LINE = 24.5 // drawn in pixels of a 1080p screen, then scaled to their place in the picture that build.js makes
 const wrap = (text, max) => text.split(' ').reduce((lines, word) => {
   const last = lines[lines.length - 1]
   if (last && (last + ' ' + word).length <= max) lines[lines.length - 1] += ' ' + word
