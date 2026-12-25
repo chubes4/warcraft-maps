@@ -12,10 +12,10 @@ PICK_TIME = 30.0
 LOOK_TIME = 4.0 -- how long you see a base before the question comes back
 CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times, and 10% more (Matt)
 SUMMON_XP = 1.2 -- twice, and 10% more
-ARMY_INCOME = 5 -- a trained unit adds this percentage of its price to the income (Chubes)
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
 MAX_DEFENDERS = 160 -- more on top of that while enemies are in a base, shared the same way, at most 40 each
 TREE_LIFE = 1000000.0
+MEET_WAIT = 120.0 -- how long the first allied units at the meeting point wait for the rest of their round
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
@@ -51,7 +51,8 @@ wave = 0
 attackers = {}
 chooser = nil -- who picks the mode
 nextRoad = {} -- which entrance each player's last attacker was sent to
-versusRoads = {} -- the creeps' roads to each player in versus
+fortRoads = {} -- the creeps' roads from the fortress to each player
+meetings = {} -- co-op: when the armies of a round began to gather at the rally point, and whether they left
 spawnMarks = {} -- circles and names where armies appear
 armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
@@ -466,6 +467,7 @@ end
 -- The rock legends in the Kush Palace. The game asks for the town hall tier. A hero cannot be cancelled there, so the
 -- safety net sends one too many away with a refund. They always cost gold, so a free first hero stays free for the altar.
 function startPalace()
+  for _, spot in ipairs(TAVERNS) do CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0TV"), spot[1], spot[2], 270.0) end
   local tokens = {}
   local function count()
     for _, id in ipairs(playing()) do tokens[id] = GetPlayerState(Player(id), PLAYER_STATE_RESOURCE_HERO_TOKENS) end
@@ -972,20 +974,29 @@ function takeTurn(turns, key, roads)
   return roads[turns[key]]
 end
 
--- Creeps and armies share their roads, so they meet head on. In co-op that is the direct road between the
--- fortress and an entrance. In versus everything goes through the middle of the map.
+-- The roads between the fortress and the waypoint that everything passes. In versus that is the middle of the map. In
+-- co-op it lies between the middle and the king, with a single road to him (Matt), so that everybody fights on one front.
+function kingLanes()
+  return mode == "co-op" and FRONT_LANE or KING_LANES
+end
+
+-- The roads from that waypoint to the entrances of a base.
+function lanesOf(base)
+  return mode == "co-op" and base.fronts or base.lanes
+end
+
+-- Creeps and armies share their roads, so they meet head on. Everything goes through one waypoint.
 function creepRoads(id)
-  if mode == "co-op" then return site[id].roads end
-  if not versusRoads[id] then
-    versusRoads[id] = {}
-    for i, lane in ipairs(site[id].lanes) do
+  if not fortRoads[id] then
+    fortRoads[id] = {}
+    for i, lane in ipairs(lanesOf(site[id])) do
       local road = {}
-      for _, spot in ipairs(KING_LANES[(i - 1) % #KING_LANES + 1]) do road[#road + 1] = spot end
+      for _, spot in ipairs(kingLanes()[(i - 1) % #kingLanes() + 1]) do road[#road + 1] = spot end
       for n = 2, #lane do road[#road + 1] = lane[n] end
-      versusRoads[id][i] = road
+      fortRoads[id][i] = road
     end
   end
-  return versusRoads[id]
+  return fortRoads[id]
 end
 
 -- target is a player number, or "king" for armies in co-op. from is the player whose army it is, nil for creeps.
@@ -1011,7 +1022,7 @@ function flyOn(a, id)
   local old = site[a.goal or a.target]
   a.goal, a.road, a.step = id, nil, 1
   if old == site[id] then return end
-  local back, lane = old.lanes[1], takeTurn(nextRoad, id, site[id].lanes)
+  local back, lane = lanesOf(old)[1], takeTurn(nextRoad, id, lanesOf(site[id]))
   a.road = {}
   for n = #back, 1, -1 do a.road[#a.road + 1] = back[n] end
   for n = 2, #lane do a.road[#a.road + 1] = lane[n] end
@@ -1027,15 +1038,42 @@ end
 
 -- Every second. Moves attackers on to the next part of their road. A closed off entrance would make
 -- the game send them around to another one, so those who turn away break the wall instead.
+-- Allied armies meet at the rally point and leave together (Matt), once everyone who marched with that round
+-- is there or dead, or MEET_WAIT after the first one arrived. Whoever comes later walks on.
+function waitsForAllies(a)
+  if not a.round then return false end
+  local meeting = meetings[a.round]
+  if not meeting then
+    meeting = { left = MEET_WAIT }
+    meetings[a.round] = meeting
+  end
+  a.met = true
+  return not meeting.gone
+end
+
+function holdMeetings()
+  local coming = {}
+  for _, a in ipairs(attackers) do
+    if a.round and not a.met and isAlive(a.unit) then coming[a.round] = true end
+  end
+  for round, meeting in pairs(meetings) do
+    meeting.left = meeting.left - 1.0
+    if not coming[round] or meeting.left <= 0.0 then meeting.gone = true end
+  end
+end
+
 function followRoads()
   if gameOver then return end
+  holdMeetings()
   for _, a in ipairs(attackers) do
     if a.road and isAlive(a.unit) then
       local last = #a.road
       local away = distanceTo(a.unit, a.road[a.step])
       local close = GetUnitCurrentOrder(a.unit) == 0 and 900.0 or a.step == last and 300.0 or 450.0 -- a crowd can stop short
       if close < 900.0 and IsUnitType(a.unit, UNIT_TYPE_FLYING) then close = 250.0 end -- or they cut corners over trees and cliffs
-      if away < close then
+      local meets = a.round and a.step == a.meet
+      if meets then close = 1200.0 end -- a crowd
+      if away < close and not (meets and waitsForAllies(a)) then
         a.step = a.step + 1
         if a.step > last then a.road = nil end
         march(a)
@@ -1067,7 +1105,7 @@ function pushAttackers()
         local id = a.target ~= "king" and targetFor(a.target)
         if id and id ~= (a.goal or a.target) and IsUnitType(a.unit, UNIT_TYPE_FLYING) then
           flyOn(a, id)
-        elseif id ~= a.target and not a.goal then
+        elseif id and id ~= a.target and not a.goal then
           a.road = nil -- that base has fallen
         end
         local building = idle and id and not a.road and findBuilding(id)
@@ -1209,16 +1247,16 @@ end
 function spawnEntrances(id)
   local base = site[id]
   local function gap(who, i)
-    local hall, road = base.halls[seats[who]], base.lanes[i]
+    local hall, road = base.halls[seats[who]], lanesOf(base)[i]
     local dx, dy = hall[1] - road[#road - 1][1], hall[2] - road[#road - 1][2]
     return math.sqrt(dx * dx + dy * dy)
   end
-  if #base.lanes == 1 then return #roommates(id) > 1 and { 1 } or { 1, 1 } end
+  if #lanesOf(base) == 1 then return #roommates(id) > 1 and { 1 } or { 1, 1 } end
   local mate
   for _, other in ipairs(roommates(id)) do if other ~= id then mate = other end end
   local best, pick
-  for i = 1, #base.lanes do
-    for j = 1, #base.lanes do
+  for i = 1, #lanesOf(base) do
+    for j = 1, #lanesOf(base) do
       local cost = gap(id, i) + gap(mate or id, j)
       if i ~= j and (not best or cost < best) then best, pick = cost, { i, j } end
     end
@@ -1226,13 +1264,16 @@ function spawnEntrances(id)
   return mate and { pick[1] } or pick
 end
 
--- From just outside the player's entrance to the enemy: straight to the king's gate in co-op,
+-- From just outside the player's entrance to the enemy: through the rally point to the king's gate in co-op,
 -- through the middle of the map to one of the enemy's entrances in versus.
 function armyRoad(id, entrance, target)
-  local way, road = (target == "king" and site[id].roads or site[id].lanes)[entrance], {}
+  local way, road = lanesOf(site[id])[entrance], {}
   for i = #way - 1, 1, -1 do road[#road + 1] = way[i] end
-  if target ~= "king" then
-    local there = takeTurn(armyTurn, id, site[target].lanes)
+  if target == "king" then
+    local lane = kingLanes()[1]
+    for i = #lane - 1, 1, -1 do road[#road + 1] = lane[i] end
+  else
+    local there = takeTurn(armyTurn, id, lanesOf(site[target]))
     for i = 2, #there do road[#road + 1] = there[i] end
   end
   return road
@@ -1259,7 +1300,7 @@ function updateSpawnMarks()
   for _, id in ipairs(standing()) do
     local seen = {}
     for _, entrance in ipairs(spawnEntrances(id)) do
-      local lane = site[id].lanes[entrance]
+      local lane = lanesOf(site[id])[entrance]
       local spot = lane[#lane - 1]
       local place = spot[1] .. "," .. spot[2]
       if not seen[place] then
@@ -1312,16 +1353,8 @@ end
 
 -- Creeps come out below the ramps of the fortress.
 function markCreepSpawns()
-  local seen = {}
-  for _, base in ipairs(BASES) do
-    for _, road in ipairs(base.roads) do
-      local place = road[1][1] .. "," .. road[1][2]
-      if not seen[place] then
-        seen[place] = true
-        markSpawn(road[1], "Enemy spawn", FOE)
-      end
-    end
-  end
+  for _, lane in ipairs(kingLanes()) do markSpawn(lane[1], "Enemy spawn", FOE) end
+  if mode == "co-op" then markSpawn(FRONT_LANE[1][#FRONT_LANE[1]], "Allied armies meet here", playing()[1]) end
 end
 
 -- Every titan costs more than the last (Chubes). The altar shows only the stand-in with the next price, one at a
@@ -1482,6 +1515,10 @@ function releaseArmy(id, newRound)
       if order.titan then raiseTitan(u, order.titan, math.max(1, wave)) end
       addAttacker(u, target, road, id)
       attackers[#attackers].titan = order.titan
+      if target == "king" then
+        attackers[#attackers].meet = #lanesOf(site[id])[entrance] - 1 + (enemy and 1 or 0)
+        attackers[#attackers].round = not enemy and wave or nil -- defenders do not hold up the others
+      end
       room = room - 1
     end
   end

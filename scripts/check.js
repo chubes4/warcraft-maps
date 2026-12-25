@@ -89,6 +89,12 @@ if (fs.existsSync(objectsFile)) {
     for (const [hero, kit] of Object.entries(KITS)) for (const spell of kit) if (spell.startsWith('army:') && !titans.TITANS.some((t) => titans.titanId(t) === hero))
       for (const up of ['Rhme', 'Rhar', 'R0BW', 'R0NA', 'R0UH', 'R0US']) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
     for (const t of titans.TITANS) for (const id of titans.sales(t)) assert.equal(objects.units.custom[`${id}:hfoo`].find((m) => m.id === 'ufoo').value, 0, `${id} uses food`)
+    // A farm step costs a new farm (the game charges the difference), and units say what income they add.
+    const valueOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).filter((m) => m.id === name).pop().value }
+    for (const base of ['hhou', 'otrb', 'emow', 'uzig', 'oBtb', 'oNtb', 'oMtb', 'oDtb', 'oPtb']) {
+      for (let id = base, n = 1; id; id = valueOf(id, 'uupt'), n++) assert.deepEqual([valueOf(id, 'ugol'), valueOf(id, 'ulum')], [valueOf(base, 'ugol') * n, 0], id)
+    }
+    for (const id of ['hfoo', 'ogru', 'nH0T']) assert(valueOf(id, 'utub').includes(`+${Math.ceil(valueOf(id, 'ugol') / 20)} income`), id)
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }

@@ -551,7 +551,7 @@ for (let y = -SIZE / 2; y < SIZE / 2; y++) {
     treeRows.push(list([from * T + 64 + '.0', y * T + 64 + '.0', x - from + 1, JSON.stringify(tree), looks]))
   }
 }
-// Roads to every entrance: from the enemy base (roads) and from the center (lanes). They go around all bases,
+// Lanes: the roads to every entrance, from the center in versus (lanes) and from the rally point in co-op (fronts). They go around all bases,
 // so nobody takes a shortcut through one. Each is a list of tiles with a straight, open line between them.
 // The first is where it starts. The last two are just outside and just inside the entrance.
 const roadblock = new Set()
@@ -605,7 +605,10 @@ function straight([x0, y0], [x1, y1]) {
 const kingDoors = KING.gates.map(([side, start, width]) => {
   return fortTile(side, start + Math.floor(width / 2), 8)
 })
-for (const [name, starts] of [['roads', kingDoors], ['lanes', [CENTER]]]) {
+// Where everything passes in co-op (Matt: a logical place between the king and the bases). From here the lanes spread out like
+// a starburst. Going through the center instead would send the bases near the fortress far out of their way.
+const RALLY = [50, 37]
+for (const [name, starts] of [['lanes', [CENTER]], ['fronts', [RALLY]]]) {
   const cameFrom = explore(starts)
   for (const b of BASES) {
     b[name] = b.gates.map(({ side, edge, start, width }) => {
@@ -616,9 +619,28 @@ for (const [name, starts] of [['roads', kingDoors], ['lanes', [CENTER]]]) {
     })
   }
 }
-// Versus: creeps go from the fortress to the center, then along the lanes that the armies use.
+// Creeps go from the fortress to the center or the rally point, then along the lanes that the armies use.
 const fromCenter = explore([CENTER])
 const kingLanes = kingDoors.map((door) => trace(fromCenter, door).reverse())
+const frontLane = trace(explore([RALLY]), kingDoors[0]).reverse()
+// Taverns (Matt) beside the lanes: two between the middle and the fortress, four on the way to the bases. Each stands at the
+// closest open spot that leaves the lane free, with room to walk around it.
+const lanePoints = [...BASES.flatMap((b) => [...b.lanes, ...b.fronts]), ...kingLanes, frontLane].flatMap((lane) => lane.slice(1).flatMap(([x, y], i) => {
+  const [fx, fy] = lane[i], n = Math.ceil(Math.hypot(x - fx, y - fy))
+  return Array.from({ length: n + 1 }, (_, k) => [fx + (x - fx) * k / n, fy + (y - fy) * k / n])
+}))
+const taverns = [[50, 37], [93, 79], [-52, 24], [-75, -39], [26, -70], [45, 16]].map(([cx, cy]) => {
+  let best
+  for (let x = cx - 14; x <= cx + 14; x++) for (let y = cy - 14; y <= cy + 14; y++) {
+    const away = Math.hypot(x - cx, y - cy)
+    if (best && away >= best.away) continue
+    let open = true
+    for (let i = -3; i <= 2; i++) for (let j = -3; j <= 2; j++) open &&= !grid.has(key(x + i, y + j)) && !BASES.some((b) => inside(b, x + i, y + j))
+    if (open && lanePoints.every(([lx, ly]) => Math.hypot(lx - x, ly - y) >= 4.5)) best = { x, y, away }
+  }
+  assert(best, `no room for a tavern at ${cx},${cy}`)
+  return [best.x, best.y]
+})
 const roadList = (roads) => list(roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0'])))))
 
 // A set of tiles as rectangles [left, bottom, right, top].
@@ -642,8 +664,8 @@ const lua = [
   'BASES = {',
   ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', big = ' + b.big + ', ways = ' + b.gates.length +
     ', region = ' + JSON.stringify(b.region) +
-    ', roads = ' + roadList(b.roads) +
     ', lanes = ' + roadList(b.lanes) +
+    ', fronts = ' + roadList(b.fronts) +
     ', level = ' + b.level +
     ', rooms = ' + list(rectangles(b.room).map((r) => list(r.map((v) => v * T + '.0')))) +
     ', middle = ' + spot(b, [0, 0]) + ', half = ' + list([b.w * T + '.0', b.h * T + '.0']) +
@@ -651,6 +673,8 @@ const lua = [
     ', mines = ' + list(b.mines.map((m) => list(m.map((s) => spot(b, s))))) + ' },'),
   '}',
   'KING_LANES = ' + roadList(kingLanes),
+  'FRONT_LANE = ' + roadList([frontLane]),
+  'TAVERNS = ' + list(taverns.map((t) => list(t.map((v) => v * T + '.0')))),
   'KING_SPOT = ' + spot(KING, [0, 0]),
   'CENTER = ' + list(CENTER.map((v) => v * T + '.0')),
   'TREES = ' + list(treeRows),

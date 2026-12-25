@@ -1,7 +1,8 @@
 """Writes maps/<map>/stock-costs.json: the game's own [gold, lumber] price of every building in the map's
-BUILDINGS list and every unit those buildings train. Also stock-upgrades.json: the upgrades those use and research.
+BUILDINGS list and every unit those buildings train. Also stock-upgrades.json: the upgrades those use and research, and
+stock-tips.json: the English tooltips of the units.
 Usage: python3 scripts/stock-costs.py endless-gold <ref folder> (see validate.py for the folder)"""
-import json, re, sys
+import glob, json, re, sys
 from slk import load
 name, ref = sys.argv[1:3]
 source = open(f'maps/{name}/objects.js').read()
@@ -26,3 +27,9 @@ def words(i, field):
     return found[1] if found else ''
 json.dump({i: {'upgrades': words(i, 'upgrades'), 'researches': words(i, 'Researches')} for i in dict.fromkeys(ids + FORMS)},
     open(f'maps/{name}/stock-upgrades.json', 'w'))
+tips = {}
+for f in glob.glob(ref + '/ap/gamedata/2_0/enus-strings/units/*unitstrings.txt'):
+    for m in re.finditer(r'(?ms)^\[(\w{4})\]\s*?\n(.*?)(?=^\[|\Z)', open(f, encoding='utf-8-sig', errors='replace').read()):
+        tip = re.search(r'(?m)^Ubertip=(.*)', m[2])
+        if tip and m[1] in ids: tips[m[1]] = tip[1].strip().strip('"')
+json.dump(tips, open(f'maps/{name}/stock-tips.json', 'w'), indent=1)

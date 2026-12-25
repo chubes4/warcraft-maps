@@ -41,7 +41,7 @@ local function restart()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
   seats, company, nextRoad, spawnMarks = {}, {}, {}, {}
-  versusRoads, roundDialog = {}, nil
+  fortRoads, meetings, roundDialog = {}, {}, nil
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
   scoreboard, scoreRows, watched = nil, {}, {}
@@ -374,14 +374,14 @@ return {
       restart()
       start(1, "Co-op against waves", { "Human" }, { i })
       advance(211 + 120)
-      assert(#base.roads == base.ways and wave == 3)
+      assert(#creepRoads(0) == base.ways and wave == 3)
       local per, kinds = {}, {}
       for _, a in ipairs(attackers) do
         per[a.road] = (per[a.road] or 0) + 1
         kinds[a.road] = kinds[a.road] or {}; kinds[a.road][a.unit.type] = true
       end
       local low, high = 999, 0
-      for _, road in ipairs(base.roads) do
+      for _, road in ipairs(creepRoads(0)) do
         low, high = math.min(low, per[road] or 0), math.max(high, per[road] or 0)
         local n = 0; for _ in pairs(kinds[road]) do n = n + 1 end
         assert(n >= 2, "a mix of units at " .. base.name)
@@ -676,7 +676,7 @@ return {
   end,
 
   ["every base has two entrances"] = function()
-    for _, base in ipairs(BASES) do assert(base.ways == 2 and #base.roads == 2 and #base.lanes == 2, base.name) end
+    for _, base in ipairs(BASES) do assert(base.ways == 2 and #base.lanes == 2, base.name) end
   end,
 
   ["creeps and armies use the same checkpoints"] = function()
@@ -797,13 +797,38 @@ return {
     assert(#spellsOf(shaman) == 1 and spellsOf(shaman)[1].order == "cripple", "creeps too")
   end,
 
+  ["allied armies meet between the bases and the king and leave together"] = function()
+    start(2, "Co-op against waves", { "Human", "Undead" })
+    train(0, "hfoo"); train(1, "uabo"); advance(211)
+    local mine, theirs, RALLY = {}, {}, FRONT_LANE[1][#FRONT_LANE[1]]
+    for _, a in ipairs(attackers) do
+      if a.from == 0 then mine[#mine + 1] = a elseif a.from == 1 then theirs[#theirs + 1] = a end
+      if not a.from then local on = false; for _, s in ipairs(a.road) do on = on or s[1] == RALLY[1] and s[2] == RALLY[2] end; assert(on, "creeps pass it too") end
+    end
+    assert(#mine == 2 and #theirs == 2)
+    local function go(a) a.step = a.meet; a.unit.x, a.unit.y = RALLY[1], RALLY[2]; assert(a.road[a.meet][1] == RALLY[1] and a.road[a.meet][2] == RALLY[2], "the meeting point") end
+    go(mine[1]); go(mine[2]); advance(5); assert(mine[1].step == mine[1].meet, "waits for the ally")
+    go(theirs[1]); advance(3); assert(mine[1].step == mine[1].meet, "for all of them")
+    kill(theirs[2].unit); advance(3)
+    for _, a in ipairs({ mine[1], mine[2], theirs[1] }) do assert(a.step > a.meet, "then everyone leaves") end
+    for i = 1, 3 do
+      local x, y = mine[1].road[mine[1].meet + i], theirs[1].road[theirs[1].meet + i]
+      assert(x[1] == y[1] and x[2] == y[2], "on the same road to the same gate")
+    end
+    train(0, "hfoo"); train(1, "uabo"); advance(60)
+    local late
+    for _, a in ipairs(attackers) do if a.from == 0 and a.round == wave then late = a end end
+    go(late); advance(100); assert(late.step == late.meet, "still waits"); advance(30); assert(late.step > late.meet, "nobody waits forever")
+  end,
+
   ["co-op armies march on the king"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
     train(1, "uabo"); advance(211)
     local u, mine = owned(10)[1], nil
     for _, a in ipairs(attackers) do if a.unit == u then mine = a end end
     assert(u.order == 1 and mine.target == "king", "attacks the king")
-    for _, spot in ipairs(mine.road) do u.x, u.y = spot[1], spot[2]; advance(1.1) end
+    kill(owned(10)[2]) -- or the first would wait for it at the meeting point
+    for _, spot in ipairs(mine.road) do u.x, u.y = spot[1], spot[2]; advance(2.2) end
     assert(not mine.road, "at the king's gate"); u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
     assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
   end,

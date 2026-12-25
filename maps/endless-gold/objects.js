@@ -99,20 +99,21 @@ const destructables = { original: {}, custom: Object.fromEntries(skins.RACES.fla
   [`B${r}G${n}:LTg1`, doorOf(r, n, '4x1')], [`B${r}T${n}:LTg3`, doorOf(r, n, '4x1')],
 ]))) }
 
-// Farms. Every race's farm starts at 10 food and gains 10 per upgrade, up to 50.
+// Farms. Every race's farm starts at 10 food and gains 10 per upgrade, up to 50. Each step costs what a new farm costs, in
+// gold only (Matt). The game charges the difference between two buildings, and half of the first one's lumber is added to all.
 const FARMS = [
   { base: 'hhou', code: 'hF', name: 'Farm', gold: 80, lumber: 20, health: 500 },
-  { base: 'otrb', code: 'oF', name: 'Burrow', gold: 160, lumber: 40, health: 600 },
-  { base: 'emow', code: 'eF', name: 'Moon Well', gold: 180, lumber: 40, health: 600 },
+  { base: 'otrb', code: 'oF', name: 'Burrow', gold: 170, lumber: 50, health: 600 },
+  { base: 'emow', code: 'eF', name: 'Moon Well', gold: 175, lumber: 40, health: 600 },
   { base: 'uzig', code: 'uF', name: 'Ziggurat', gold: 150, lumber: 50, health: 550 },
 ]
-const BLOOD_FARM = { base: 'oBtb', from: 'otrb', code: 'oG', name: 'Blood Burrow', gold: 160, lumber: 40, health: 600 }
+const BLOOD_FARM = { base: 'oBtb', from: 'otrb', code: 'oG', name: 'Blood Burrow', gold: 170, lumber: 50, health: 600 }
 const farmId = (f, n) => (n === 1 ? f.base : `${f.code}0${n}`)
 const farm = (f, n) => [
   ...(f.look || []), int('ufma', n * 10), str('uupt', n < 5 ? farmId(f, n + 1) : ''),
   ...(n === 1 ? [] : [
     ...label('Upgrade to', `${f.name} ${n}`, 'U', `Provides ${n * 10} food.`), ...button(3, 1), str('ureq', ''),
-    int('ugol', f.gold + (n - 1) * 60), int('ulum', f.lumber + (n - 1) * 30), int('ubld', 20), int('uhpm', f.health + (n - 1) * 150),
+    int('ugol', f.gold * n + Math.ceil(f.lumber / 10) * 5 * (n - 1)), int('ulum', f.lumber), int('ubld', 20), int('uhpm', f.health + (n - 1) * 150),
   ]),
 ]
 const idOf = ([key]) => key.split(':')[0]
@@ -559,6 +560,15 @@ const shopId = (code, level) => `hV${code}${level}`
 const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
 for (const [id, [x, y]] of Object.entries({ ...POTIONS, ...EXTRAS })) place(id, x, y)
 for (const id of STRONG) place(id, 3, 2, [int('igol', 500)])
+// Taverns along the lanes (Matt) sell what an army needs on the way. Their stock is there from the start and comes back quickly.
+const TAVERN = ['shea', 'shas', 'spro', 'phea', 'pman', 'stwp', 'pghe', 'pnvl']
+place('spro', 2, 0)
+place('pghe', 0, 2, [str('uhot', 'G'), str('utip', 'Buy Potion of Greater Healing [|cffffcc00G|r]')])
+place('pnvl', 1, 2)
+for (const id of TAVERN) items.original[id].push(int('isst', 0), int('isto', 3), int('istr', 30))
+units.custom['n0TV:ngme'] = [
+  str('unam', 'Roadside Tavern'), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 0.9), str('umki', ''), str('useu', ''), str('usei', TAVERN.join(',')),
+]
 // Their own hotkeys are taken by other items here.
 for (const [id, name, key] of [['rwiz', 'Sobi Mask', 'Q'], ['rlif', 'Ring of Regeneration', 'L']]) items.original[id].push(str('uhot', key), str('utip', `Buy ${name} [|cffffcc00${key}|r]`))
 for (const [id, code, name, ...extrasByLevel] of SHOPS) {
@@ -797,6 +807,14 @@ for (const id of SUMMONS) {
 const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
+const ARMY_INCOME = 5 // percent of its price (Chubes)
+const STOCK_TIPS = require('./stock-tips.json') // from scripts/stock-costs.py
+for (const o of objects) { // the income is in the tooltip too (Matt)
+  if (o.building || !trainable.has(o.id) || WORKERS.includes(o.id) || /^[A-Z]/.test(o.base)) continue
+  const tip = field(o, 'utub') ?? STOCK_TIPS[o.base]
+  if (!tip) throw new Error('no tooltip for ' + o.id)
+  o.table[o.key] = [...o.table[o.key].filter((m) => m.id !== 'utub'), str('utub', `${tip}|n|n|cff66ff66+${Math.ceil(field(o, 'ugol') * ARMY_INCOME / 100)} income every minute, for good.|r`)]
+}
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
 
 // The Legendary Shop beside the Kush Palace in the middle of the map (Chubes): very expensive, very powerful items. Heroes carry six items.
@@ -831,4 +849,4 @@ units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.guest).map((h) => h.id).join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
