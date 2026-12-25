@@ -458,7 +458,7 @@ Object.assign(abilities.custom, heroKits.abilities)
 // Random Hero (Matt), sold at every altar. The script swaps it for a real hero, with boots. It has to be a hero itself, so that
 // the free first hero, the three places and the town hall tiers work for it. No altar hero uses G or this place.
 units.custom[`${RANDOM_HERO}:Hpal`] = [
-  ...label('Summon', 'Random Hero', 'G', `One of your race's heroes, picked by chance. It starts with Boots of Speed. There is a ${RANDOM_LEGEND / 10}% chance that someone from the Kush Palace shows up instead.`),
+  ...label('Summon', 'Random Hero', 'G', `One of your race's heroes, picked by chance. It starts with Boots of Speed. There is a ${RANDOM_LEGEND / 10}% chance that someone from the Kush Palace shows up instead. You can do this only once.`),
   ...button(1, 1), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp'), ...HERO_TIERS, str('uhab', ''), str('usnd', ''),
 ]
 const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }

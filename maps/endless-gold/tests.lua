@@ -569,7 +569,10 @@ return {
     end
     HEROES.Hamg, HEROES.Hblm, HEROES.O0NC = true, true, true
     roll = 76
-    assert(draw(1) == RACE_HEROES[1][1] and draw(0) == "O0NS", "from the race")
+    assert(techMax["0" .. RANDOM_HERO] == 1 and techMax["1" .. RANDOM_HERO] == 1, "one each")
+    assert(draw(1) == RACE_HEROES[1][1], "from the race")
+    assert(techMax["1" .. RANDOM_HERO] == 0 and techMax["0" .. RANDOM_HERO] == 1, "gone, but only for who used it")
+    assert(draw(0) == "O0NS", "from the race")
     techCount["0O0NS"] = 1
     assert(draw(0) == "O0NC", "not one the player has")
     pick = "last"; assert(draw(1) == RACE_HEROES[1][4], "all four can come")

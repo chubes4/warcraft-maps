@@ -498,11 +498,13 @@ function limitHeroes(id)
   cancelHero(id, heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall.")
 end
 
--- A Random Hero turns into a hero this player does not have yet, wearing Boots of Speed (Matt).
+-- A Random Hero turns into a hero this player does not have yet, wearing Boots of Speed (Matt). Once per player: then it leaves
+-- the altar (Chubes). The limit of one from the start hides it while it is in training, and canceling brings it back.
 function drawHero(id)
   local p, stand = Player(id), GetTrainedUnit()
   local x, y, facing = GetUnitX(stand), GetUnitY(stand), GetUnitFacing(stand)
   RemoveUnit(stand)
+  SetPlayerTechMaxAllowed(p, FourCC(RANDOM_HERO), 0)
   local pool = {}
   for _, hero in ipairs(GetRandomInt(1, 1000) <= RANDOM_LEGEND and PALACE_HEROES or RACE_HEROES[race[id]]) do
     if GetPlayerTechCount(p, FourCC(hero), false) == 0 then pool[#pool + 1] = hero end
@@ -2074,6 +2076,7 @@ function beginMatch()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
+    SetPlayerTechMaxAllowed(Player(id), FourCC(RANDOM_HERO), 1)
     titansBought[id] = 0
     priceTitans(id)
   end
