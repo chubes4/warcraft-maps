@@ -66,7 +66,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every spawn point has a circle and a name (Chubes): player color for armies, red text for creeps.
 - In co-op they march on the king, in versus on the next living player in line, through the middle of the map.
 - Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 24 tiles apart. In versus the creeps go through the middle of the map too.
-- Trained units wait and march together with the next round. While an enemy is inside the base, they appear at the town hall at once and fight (Chubes).
+- Trained units wait and march together with the next round. While an enemy is inside the base, they appear at the town hall at once and fight (Chubes). Up to 40 of them come out even when the army is at its limit (number proposed).
 - (proposed) Each trained unit adds 5% of its price to the income per minute, so 5 for a unit of 100 gold (Chubes; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for a later round with room.
 ### Legendary Shop
 - The Kush Palace in the middle of the map (Chubes) sells everyone who was ever in the Grateful Dead: Jerry, Bobby, Phil, Pigpen, Billy, Mickey, TC, Keith, Donna Jean, Brent and Vince. The Legendary Shop beside it sells the legendary items and two guests, Trey and Neil Peart. It is a giant lit bud on a palace base, and its smoke trails off toward the enemy fortress.

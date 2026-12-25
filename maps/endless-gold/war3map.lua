@@ -14,6 +14,7 @@ CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times,
 SUMMON_XP = 1.2 -- twice, and 10% more
 ARMY_INCOME = 5 -- a trained unit adds this percentage of its price to the income (Chubes)
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
+MAX_DEFENDERS = 160 -- more on top of that while enemies are in a base, shared the same way, at most 40 each
 TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
@@ -1360,6 +1361,7 @@ function releaseArmy(id, newRound)
   if not target then return end
   local room = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do if a.from == id and isAlive(a.unit) then room = room - 1 end end
+  if enemy then room = room + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
   local entrances = spawnEntrances(id)
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(id)

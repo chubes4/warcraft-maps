@@ -682,6 +682,11 @@ return {
     assert(#owned(9) == 4 and #queued[0] == 0, "those who wait come out when an enemy gets in")
     second.life = 0; train(0, "hfoo"); releaseArmies(true)
     assert(owned(9)[5].y ~= hall.y - 336, "outside again with the round")
+    for _ = 1, 60 do train(0, "hfoo") end
+    releaseArmies(true); assert(#queued[0] > 0, "the army is at its limit")
+    local out, waiting = #owned(9), #queued[0]
+    CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0); advance(1.1)
+    assert(#owned(9) == out + 2 * math.min(20, waiting) and #queued[0] == math.max(0, waiting - 20), "defenders come out over the limit")
   end,
 
   ["units and heroes recover near a town hall"] = function()
