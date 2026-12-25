@@ -67,7 +67,7 @@ function startArmies()
   spawnMarks = {}
   updateSpawnMarks()
   every(1.0, updateSpawnMarks)
-  markCreepSpawns()
+  if mode == "co-op" then markCreepSpawns() end
   markCheckpoints()
   SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3350.0, true)
   decorateFort()

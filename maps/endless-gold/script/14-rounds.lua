@@ -32,6 +32,7 @@ function sendCreep(id, kind, slots, health, damage)
   addAttacker(u, id, road)
 end
 
+-- A round sends the armies out and raises income. Creeps come only in co-op (Chubes).
 function spawnWave()
   if gameOver then return end
   wave = wave + 1
@@ -44,13 +45,14 @@ function spawnWave()
   releaseArmies(true)
   for _, id in ipairs(standing()) do
     for _, kind in ipairs(byType(wave)) do
-      if (marching[id] or 0) >= most then break end
+      if mode ~= "co-op" or (marching[id] or 0) >= most then break end
       marching[id] = (marching[id] or 0) + 1
       sendCreep(id, kind, slots, 1.0, 1.0)
     end
     income[id] = income[id] + WAVE_INCOME
   end
   if king then growFort() end
+  if mode ~= "co-op" then return say("Round " .. wave .. ": the armies march!") end
   say("Round " .. wave .. " is attacking!")
   local coming = waveKind(wave + 1)
   if coming == "air" then

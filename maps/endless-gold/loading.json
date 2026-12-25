@@ -5,7 +5,7 @@
     "# Free for all", "The last player standing wins.", "",
     "# Armies", "Units you train march by themselves when the next round starts. You control heroes and workers.", "",
     "# Income", "You are paid every round. Every unit you train raises your income.", "",
-    "# Waves", "The first comes at 3:30, then one every minute. Round 10 brings flyers."],
+    "# Rounds", "The first starts at 3:30, then one every minute. In co-op each brings a wave of creeps."],
   "right": ["# HOW TO PLAY",
     "1. Pick a race. Your base is random.", "",
     "2. Summon your free hero. Put workers on gold and lumber.", "",

@@ -13,7 +13,7 @@ end
 function creepRoads(id)
   if not fortRoads[id] then
     fortRoads[id] = {}
-    -- One road for every gate of the fortress in use, so versus creeps still leave by both. A base has one entrance (Chubes).
+    -- One road for every gate of the fortress in use. A base has one entrance (Chubes).
     local lanes = lanesOf(site[id])
     for i = 1, math.max(#lanes, #kingLanes()) do
       local road, lane = {}, lanes[(i - 1) % #lanes + 1]

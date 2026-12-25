@@ -178,14 +178,15 @@ return {
     razeBase(0); assert(results[0] == "loss")
   end,
 
-  ["Free for all has rounds for both players and ends when a base falls"] = function()
+  ["Free for all has rounds without creeps and ends when a base falls"] = function()
     start(2, "Free for all", { "Orc", "Human" })
     assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED, "enemies")
     assert(#mines == 1 * 2, 'one mine each')
     advance(209); assert(#owned(FOE) == 0, "three and a half minutes to set up")
-    advance(2); assert(wave == 1 and #owned(FOE) == 2 * waveSize(1), "creeps for both")
-    assert(not king and attackers[1].target == 0 and attackers[#attackers].target == 1, "no king in Free for all")
-    advance(60); assert(wave == 2, "one round a minute")
+    train(0, "hfoo"); local before = income[1]
+    advance(2); assert(wave == 1 and #attackers == 2 and attackers[1].from == 0 and attackers[1].target == 1, "only armies march")
+    assert(not king and income[1] == before + WAVE_INCOME, "no king, and income grows")
+    advance(60 * 12); assert(wave == 13 and #owned(FOE) == 0, "one round a minute, never a creep")
     razeBase(1)
     assert(results[0] == "win" and results[1] == "loss")
   end,
@@ -282,16 +283,15 @@ return {
     SEATED = {}
   end,
 
-  ["armies fight creeps in both modes, and each other only in Free for all"] = function()
+  ["armies fight each other only in Free for all, and creeps in co-op"] = function()
     start(3, "Free for all", { "Orc", "Human" })
     local mine, theirs = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0), CreateUnit(Player(FOE + 3), "hfoo", 100, 0, 0)
     assert(IsUnitEnemy(mine, Player(FOE + 3)) and IsUnitEnemy(theirs, Player(FOE + 1)), "hostile both ways")
     assert(not IsUnitEnemy(mine, Player(0)) and IsUnitEnemy(theirs, Player(0)), "own army stays a friend")
-    assert(IsUnitEnemy(mine, Player(FOE)), "creeps are enemies of armies")
     restart(); start(2, "Co-op against waves", { "Orc", "Human" })
     mine = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0)
     assert(not IsUnitEnemy(mine, Player(FOE + 2)), "co-op armies are allies")
-    assert(IsUnitEnemy(mine, Player(FOE)), "creeps are enemies in co-op too")
+    assert(IsUnitEnemy(mine, Player(FOE)), "creeps are enemies of armies")
   end,
 
   ["Free for all is won when the opponent leaves"] = function()
@@ -469,7 +469,7 @@ return {
 
   ["flyers keep to the roads, also when a base has fallen"] = function()
     start(3, "Free for all", { "Human" }, { 2, 5, 8 })
-    advance(211)
+    train(2, "hgry"); advance(211)
     local a = attackers[1]; a.unit.type = "ugar"
     local id, spot = a.target, a.road[1]
     a.unit.x, a.unit.y = spot[1] + 400, spot[2]; a.unit.order = 1; a.step = 1; followRoads(); assert(a.step == 1, "cuts no corners")
@@ -878,6 +878,7 @@ return {
   ["kills pay gold, with a bonus for summoned units"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     train(0, "hgry"); advance(211)
+    for _ = 1, 3 do sendCreep(1, "ugho", {}, 1.0, 1.0) end
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
     local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(9)[1]
     local before = gold(1)
@@ -902,6 +903,7 @@ return {
   ["heroes get 65% more experience for creeps and 120% more for summons"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     train(0, "hgry"); advance(211)
+    for _ = 1, 3 do sendCreep(1, "ugho", {}, 1.0, 1.0) end
     local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], 0.0, 0.0
     for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
@@ -995,8 +997,8 @@ return {
   end,
 
   ["creeps and armies use the same checkpoints"] = function()
-    for _, modeName in ipairs({ "Co-op against waves", "Free for all" }) do
-      restart(); start(2, modeName, { "Human", "Orc" }, { 9, 2 })
+    do
+      start(2, "Co-op against waves", { "Human", "Orc" }, { 9, 2 })
       train(0, "hfoo"); advance(211)
       local creeps, shared, armies = {}, 0, 0
       for _, a in ipairs(attackers) do
@@ -1007,8 +1009,7 @@ return {
           armies = armies + 1
           for _, spot in ipairs(a.road) do
             if creeps[spot[1] .. "," .. spot[2]] then shared = shared + 1 end
-            if mode ~= "co-op" and spot[1] == CENTER[1] and spot[2] == CENTER[2] then break end
-            assert(creeps[spot[1] .. "," .. spot[2]], "off the creeps' road in " .. mode)
+            assert(creeps[spot[1] .. "," .. spot[2]], "off the creeps' road")
           end
         end
       end

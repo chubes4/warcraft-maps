@@ -53,8 +53,9 @@ end
 function markCheckpoints()
   local marked = {}
   for _, id in ipairs(playing()) do
-    for _, road in ipairs(creepRoads(id)) do
-      for i = 2, #road - 2 do
+    local coop = mode == "co-op" -- in Free for all nobody walks to the fortress
+    for _, road in ipairs(coop and creepRoads(id) or lanesOf(site[id])) do
+      for i = coop and 2 or 1, #road - 2 do
         local free = true
         for _, spot in ipairs(marked) do
           local dx, dy = spot[1] - road[i][1], spot[2] - road[i][2]
