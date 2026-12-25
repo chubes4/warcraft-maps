@@ -207,7 +207,7 @@ const bloodUnits = (...bases) => BLOOD_ORCS.filter((u) => bases.includes(u.base)
 const bloodBase = () => ({
   'oBh1:ogre': bloodHall(0, 'Blood Hall', 'Main building. Trains workers, and takes gold and lumber.'),
   'oBh2:ostr': bloodHall(1, 'Blood Stronghold', 'Unlocks tier 2.'),
-  'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3. Needs a Blood Altar.'),
+  'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3.'),
   'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'Robf', '', ['undead\\SacrificialPit\\SacrificialPit', 'SacrificialPit', 1]),
   'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'R0BW,R0BA,Rosp', '', ['other\\AmmoDump\\AmmoDump', 'AmmoDump', 0.75]),
   'oBal:oalt': bloodBuilding('Blood Altar', 'A', 'Summons and revives heroes.', BLOOD_HEROES.map((h) => h.id).join(','), '', '', ['other\\SacrificialAltar\\SacrificialAltar', 'Sacrifice', 1.1]),
@@ -680,7 +680,7 @@ for (const [id, code, name, ...extrasByLevel] of SHOPS) {
   const level = (n) => [str('umki', stock[n - 1].join(',')), str('uupt', n < 3 ? shopId(code, n + 1) : '')]
   shop.push(...level(1), str('udep', [2, 3].map((n) => shopId(code, n)).join(',')))
   for (const n of [2, 3]) units.custom[`${shopId(code, n)}:${base}`] = [
-    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Stronger items, potions and an orb. Needs a tier 2 town hall.' : 'The strongest items, a better orb, a crown and three attribute items. Needs a tier 3 town hall.'),
+    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Stronger items, potions and an orb.' : 'The strongest items, a better orb, a crown and three attribute items.'),
     ...button(2, 2), str('ureq', `TWN${n}`), real('usca', Math.round(scale * (1 + 0.08 * (n - 1)) * 100) / 100), ...level(n), str('udep', n === 2 ? shopId(code, 3) : ''),
     int('ugol', n === 2 ? 230 : 480), int('ulum', n === 2 ? 80 : 230),
   ]

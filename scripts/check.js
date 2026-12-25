@@ -202,6 +202,9 @@ if (fs.existsSync(objectsFile)) {
       for (let id = base; id; id = valueOf(id, 'uupt')) assert.deepEqual([valueOf(id, 'ugol'), valueOf(id, 'ulum')], [valueOf(base, 'ugol'), 0], id)
     }
     for (const id of ['hfoo', 'ogru', 'nH0T']) assert(valueOf(id, 'utub').includes(`+${Math.ceil(valueOf(id, 'ugol') / 20)} income`), id)
+    // The game shows by itself what a disabled button needs.
+    for (const groups of Object.values(objects)) for (const group of ['original', 'custom']) for (const [key, mods] of Object.entries(groups?.[group] || {}))
+      for (const m of mods) if (typeof m.value === 'string') assert(!/\b(needs?|requires?) (an?|the)\b/i.test(m.value), `${key} says what it needs: ${m.value}`)
     // Every building that trains an army has one elite unit: tier 3, 500 to 1000 gold, its own look, a free button, and its race's weapon and armor research.
     const { ELITES, eliteId } = require('../maps/endless-gold/elites'), looks = new Set()
     const armyBuildings = Object.entries({ ...objects.units.original, ...objects.units.custom }).map(([k, mods]) => [k.split(':')[0], mods.filter((m) => m.id === 'utra').pop()?.value.split(',') || []])

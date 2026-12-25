@@ -68,7 +68,7 @@ function build({ str, int, real, unreal, label, button }) {
   return Object.fromEntries(ELITES.map((e) => {
     const [r, g, b] = e.tint || [255, 255, 255]
     return [`${eliteId(e)}:${e.base}`, [
-      ...label('Train', e.name, e.key, `Elite. ${e.tip}${e.attack ? '' : ' Chaos damage.'} Needs a tier 3 town hall.`), ...button(...(e.spot || [3, 0])), str('ureq', 'TWN3'),
+      ...label('Train', e.name, e.key, `Elite. ${e.tip}${e.attack ? '' : ' Chaos damage.'}`), ...button(...(e.spot || [3, 0])), str('ureq', 'TWN3'),
       int('ugol', e.gold), int('ulum', 0), int('ufoo', Math.round(e.gold / 125)), int('uhpm', e.hp), unreal('udef', e.armor), unreal('udup', 2), str('udty', 'large'),
       int('uaen', 1), int('ua1b', e.plus), int('ua1d', 1), int('ua1s', e.sides), str('ua1t', e.attack || 'chaos'), unreal('ua1c', e.cooldown || 1.35),
       ...(e.range ? [int('ua1r', e.range), unreal('uacq', Math.max(600, e.range))] : []), ...(e.targets ? [str('ua1g', e.targets)] : []),

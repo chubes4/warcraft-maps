@@ -171,7 +171,7 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, HERO
       const [names, model, art, scale] = b.hall
       units[`${halls[n]}:${base}`] = [
         ...hall('Abdl,Argl', [], workerId(r)), ...label(n ? 'Upgrade to' : 'Build', names[n], n ? 'U' : 'G',
-          ['Main building. Trains workers, and takes gold and lumber.', 'Unlocks tier 2.', `Unlocks tier 3. Needs the ${b.altar[0]}.`][n]),
+          ['Main building. Trains workers, and takes gold and lumber.', 'Unlocks tier 2.', 'Unlocks tier 3.'][n]),
         ...(n ? [] : button(0, 0)), ...skin([, model, art, scale * (1 + n * 0.06)]), str('upgr', ''),
         str('uupt', halls[n + 1] || ''), str('udep', halls.slice(n + 1).join(',')), str('ureq', n === 2 ? altar : ''),
       ]
