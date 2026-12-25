@@ -46,7 +46,7 @@
 - Towers in play use our own models. The game models in `looks` in `towers.js` are only for kinds not in play.
 - `node scripts/draw-map.js > map.svg` draws a labeled overview of Endless Gold; `rsvg-convert` turns it into a PNG.
 - Models without a collision shape (chunk `CLID`) cannot be clicked, the likely cause of unselectable walls, gates and towers in v0.11. `node scripts/click-areas.js endless-gold` saves copies with a box in `maps/endless-gold/models/`. Run it after giving a unit a new model. Not proven in game.
-- The loading screen is a flat model written by `build.js`, 0.8 by 0.6 units. Not proven in game: that it shows, and that wide screens do not stretch it.
+- The loading screen is a flat model written by `build.js`, 0.8 by 0.6 units. Reported missing in v0.31. It only had a `Stand` animation; the game's own (`ui/glues/loading/load-generic/load-generic.mdx`) has only `Birth`, frames 3333 to 26800, and flat parts that do not overlap. Ours now does the same. Not proven in game: that this was the cause, and that wide screens do not stretch it.
 - The picture beside the base list is made of frames (`createPicture`). Not proven in game: whether it overlaps the menu.
 - The loading screen text is drawn into pictures, because the game decides where its own loading text goes. Change `loading.json`, then run `node scripts/loading-text.js endless-gold`.
 - Army food is added to the player's food used with SetPlayerState. If the game refuses, the script lowers the food cap instead. Not proven in game.

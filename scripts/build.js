@@ -107,7 +107,8 @@ function minimap(W = 256) {
 }
 
 // The loading screen is a flat model, 0.8 wide and 0.6 high: black, with the picture of the map in the middle
-// and a column of text on both sides, from scripts/loading-text.js.
+// and a column of text on both sides, from scripts/loading-text.js. Like the game's own loading screens, it has
+// the animation "Birth", which the game plays while loading, and its parts lie side by side without overlap.
 const OVERVIEW = 'war3mapImported\\overview.blp', LOADING = 'war3mapImported\\loading.mdx'
 const COLUMNS = ['left', 'right'].map((side) => ({ file: path.join(dir, `loading-${side}.blp`), name: `war3mapImported\\loading-${side}.blp` }))
 function loadingScreen() {
@@ -118,7 +119,7 @@ function loadingScreen() {
   const chunk = (t, ...parts) => { const body = Buffer.concat(parts); return Buffer.concat([tag(t), u32(body.length), body]) }
   const sized = (...parts) => { const body = Buffer.concat(parts); return Buffer.concat([u32(body.length + 4), body]) }
   const extent = f32(1, 0, 0, 0, 0.8, 0.6, 0)
-  const material = sized(u32(0, 0), tag('LAYS'), u32(1), sized(u32(0, 0xf1, 0, -1, 0), f32(1))) // unshaded, two sided, no fog or depth
+  const material = sized(u32(0, 0), tag('LAYS'), u32(1), sized(u32(0, 0x11, 0, -1, 0), f32(1))) // unshaded, two sided
   const textures = ['Textures\\Black32.blp', OVERVIEW, ...COLUMNS.map((c) => c.name)]
   const materials = textures.map((_, i) => { const m = Buffer.from(material); m.writeInt32LE(i, 20 + 12); return m })
   const plane = (x, y, w, h, z, id) => sized(
@@ -126,13 +127,16 @@ function loadingScreen() {
     tag('PTYP'), u32(1, 4), tag('PCNT'), u32(1, 6), tag('PVTX'), u32(6), Buffer.from(Uint16Array.from([0, 1, 2, 0, 2, 3]).buffer),
     tag('GNDX'), u32(4), Buffer.alloc(4), tag('MTGC'), u32(1, 1), tag('MATS'), u32(1, 0), u32(id, 0, 0), extent, u32(1), extent,
     tag('UVAS'), u32(1), tag('UVBS'), u32(4), f32(0, 1, 1, 1, 1, 0, 0, 0))
-  const wide = 0.36, tall = 0.42, middle = 0.32
+  const sequence = (name, from, to, once) => Buffer.concat([text(name, 80), u32(from, to), f32(0), u32(once), f32(0), u32(0), extent])
+  // Left, bottom, right, top and texture. The bar of the game covers the middle of the bottom strip.
+  const parts = [[0.01, 0.11, 0.21, 0.53, 2], [0.22, 0.14, 0.58, 0.5, 1], [0.59, 0.11, 0.79, 0.53, 3],
+    [0, 0, 0.8, 0.11, 0], [0, 0.53, 0.8, 0.6, 0], [0, 0.11, 0.01, 0.53, 0], [0.21, 0.11, 0.22, 0.53, 0],
+    [0.58, 0.11, 0.59, 0.53, 0], [0.79, 0.11, 0.8, 0.53, 0], [0.22, 0.11, 0.58, 0.14, 0], [0.22, 0.5, 0.58, 0.53, 0]]
   return Buffer.concat([tag('MDLX'), chunk('VERS', u32(800)), chunk('MODL', text('Loading', 340), extent, u32(150)),
-    chunk('SEQS', text('Stand', 80), u32(0, 1000), f32(0), u32(0), f32(0), u32(0), extent),
+    chunk('SEQS', sequence('Birth', 3333, 26800, 1), sequence('Stand', 27500, 29500, 0)),
     chunk('MTLS', ...materials),
     chunk('TEXS', ...textures.flatMap((t) => [u32(0), text(t, 260), u32(0)])),
-    chunk('GEOS', plane(0, 0, 0.8, 0.6, 0, 0), plane(0.4 - wide / 2, middle - wide / 2, wide, wide, 0.001, 1),
-      plane(0.01, middle - tall / 2, 0.2, tall, 0.001, 2), plane(0.59, middle - tall / 2, 0.2, tall, 0.001, 3)),
+    chunk('GEOS', ...parts.map(([x0, y0, x1, y1, id]) => plane(x0, y0, x1 - x0, y1 - y0, 0, id))),
     chunk('BONE', sized(text('Root', 80), u32(0, -1, 256)), u32(-1, -1)), chunk('PIVT', f32(0, 0, 0))])
 }
 

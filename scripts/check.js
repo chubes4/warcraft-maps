@@ -44,6 +44,11 @@ assert.equal(file('war3map.wpm').length, 16 + width * height * 16)
 assert.equal(file('war3map.shd').length, width * height * 16)
 assert.equal(UnitsTranslator.warToJson(file('war3mapUnits.doo')).json.length, slots)
 DoodadsTranslator.warToJson(file('war3map.doo'))
+// The game plays "Birth" while loading. Without it our loading screen did not show (v0.31).
+if (info.loadingScreen.path) {
+  const screen = file(info.loadingScreen.path), names = screen.indexOf('SEQS') + 8
+  assert.equal(screen.toString('latin1', names, names + 6), 'Birth\0')
+}
 const script = file('war3map.lua').toString()
 assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))
 const objectsFile = path.join(dir, 'objects.js')
