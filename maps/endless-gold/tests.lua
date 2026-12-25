@@ -326,7 +326,7 @@ return {
 
   ["eight idle players each get their own base"] = function()
     HUMANS = 8
-    config(); main(); advance(100)
+    config(); main(); advance(160)
     assert(started and #mines == 8)
     for a = 0, 7 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
   end,

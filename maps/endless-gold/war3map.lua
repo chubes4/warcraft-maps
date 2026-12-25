@@ -8,7 +8,7 @@ FIRST_WAVE = 210.0
 WAVE_EVERY = 60.0
 START_GOLD = 2500
 START_LUMBER = 500
-PICK_TIME = 30.0
+PICK_TIME = 60.0
 CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times, and 10% more (Matt)
 SUMMON_XP = 1.2 -- twice, and 10% more
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
@@ -217,21 +217,6 @@ function createForests()
         local row = TREES[i]
         for n = 0, row[3] - 1 do growTree(row[1] + n * 128.0, row[2], row[4], row[5]) end
       end
-    end)
-  end
-end
-
--- The game reads a model from disk the first time it is used, which stops the game for a moment. So every hero, titan and
--- creep appears once in a corner while players pick their race (Chubes: lag when a hero appears).
-function loadModels()
-  local types = {}
-  for _, list in ipairs({ ALL_HEROES, TITANS, WAVE_UNITS }) do
-    for _, type in ipairs(list) do types[#types + 1] = type end
-  end
-  for i, type in ipairs(types) do
-    after(1.0 + i * 0.1, function()
-      local u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(type), VIEW.left, VIEW.bottom, 270.0)
-      after(0.5, function() RemoveUnit(u) end)
     end)
   end
 end
@@ -2421,7 +2406,8 @@ function chooseRaces()
     local options = {}
     for i, r in ipairs(RACES) do options[i] = r end
     options[#options + 1] = { name = "Random", key = "R" }
-    ask(id, "Choose your race", options, function(choice)
+    ask(id, "Choose your race", options, function(choice, idle)
+      if idle then say(GetPlayerName(Player(id)) .. " did not pick a race in time and plays |cffffcc00" .. RACES[choice].name .. "|r.") end
       if choice > #RACES then
         choice = GetRandomInt(1, #RACES)
         tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
@@ -2493,7 +2479,6 @@ function main()
   InitBlizzard()
   safe(createForests)()
   safe(startSnow)()
-  safe(loadModels)()
   safe(watchLeavers)()
   after(1.0, chooseMode)
 end
@@ -2502,7 +2487,7 @@ START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 11, [5] = 6, [6] = 7,
 
 function config()
   SetMapName("Endless Gold")
-  SetMapDescription("Unlimited gold mines. Send armies at each other, or hold out together against endless waves and kill the enemy king.")
+  SetMapDescription("Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing.")
   SetPlayers(SLOTS + 1)
   SetTeams(2)
   SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)

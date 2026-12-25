@@ -115,27 +115,38 @@ function minimap(W = 256) {
 // published map (Jurassic Park Survival EE), with both files in the root of the map. Eleven squares with four pictures in
 // war3mapImported stayed black in the game (v0.45).
 const OVERVIEW = 'war3mapImported\\overview.blp', LOADING = 'LoadingScreen.mdx', LOADING_PICTURE = 'LoadingScreen.blp'
+// The game stretches the picture over the whole window. It is laid out for 1728 x 1080 (16:10), where the map is a square of
+// 560 pixels. It was laid out for 4:3 until v0.66, so it looked stretched (Chubes). The bottom stays free for the game's bar.
 function loadingPicture() {
-  const W = 2048, H = 1024, map = drawMap(922, 614), first = map.palette.length, STEPS = 100
+  const W = 2048, H = 1024, MW = 664, MH = 531, MX = 692, MY = 180, map = drawMap(MW, MH), first = map.palette.length, STEPS = 100
   const ramp = (color) => [...Array(STEPS).keys()].map((i) => color.map((c) => Math.round(c * i / (STEPS - 1))))
   const palette = [...map.palette, ...ramp([255, 255, 255]), ...ramp([255, 204, 0])]
   if (palette.length > 256) throw new Error('too many colors on the loading screen')
   const pixels = Buffer.alloc(W * H, first) // black
-  for (let y = 0; y < 614; y++) map.pixels.copy(pixels, (y + 171) * W + 563, y * 922, (y + 1) * 922)
-  for (const [side, x] of [['left', 26], ['right', 1510]]) {
+  for (let y = 0; y < MH; y++) map.pixels.copy(pixels, (y + MY) * W + MX, y * MW, (y + 1) * MW)
+  for (const [side, x] of [['left', 47], ['right', 1391]]) {
     const text = fs.readFileSync(path.join(dir, `loading-${side}.blp`)), [w, h] = [text.readUInt32LE(12), text.readUInt32LE(16)]
     const at = text.readUInt32LE(28)
     // Colors 0-127 are gray and 128-255 gold, from dark to light.
     for (let ty = 0; ty < h; ty++) for (let tx = 0; tx < w; tx++) {
       const c = text[at + ty * w + tx]
-      pixels[(ty + 119) * W + x + tx] = first + (c >> 7) * STEPS + Math.round((c & 127) * (STEPS - 1) / 127)
+      pixels[(ty + 47) * W + x + tx] = first + (c >> 7) * STEPS + Math.round((c & 127) * (STEPS - 1) / 127)
     }
   }
   // A picture on a model needs smaller copies of itself. Without them the screen stayed black (suspected, v0.45).
+  // Text is averaged, so that it stays smooth on smaller screens. The map's colors have no steps between them, so it is not.
+  const blend = (four) => {
+    if (four.some((c) => c < first)) return four[0]
+    const steps = four.map((c) => (c - first) % STEPS), brightest = four[steps.indexOf(Math.max(...steps))]
+    return first + Math.floor((brightest - first) / STEPS) * STEPS + Math.round((steps[0] + steps[1] + steps[2] + steps[3]) / 4)
+  }
   const levels = [pixels]
   for (let w = W, h = H; w > 1 || h > 1;) {
     const from = levels[levels.length - 1], [nw, nh] = [Math.max(1, w >> 1), Math.max(1, h >> 1)], next = Buffer.alloc(nw * nh)
-    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) next[y * nw + x] = from[Math.min(h - 1, y * 2) * w + Math.min(w - 1, x * 2)]
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+      const at = (dx, dy) => from[Math.min(h - 1, y * 2 + dy) * w + Math.min(w - 1, x * 2 + dx)]
+      next[y * nw + x] = blend([at(0, 0), at(1, 0), at(0, 1), at(1, 1)])
+    }
     levels.push(next)
     ;[w, h] = [nw, nh]
   }
