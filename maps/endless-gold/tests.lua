@@ -1082,6 +1082,26 @@ local TESTS = {
     impl.AddSpecialEffectTarget, impl.UnitRemoveAbility = nil, nil
   end,
 
+  ["jimmy buffett's four spells"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local S = HERO_SPELLS
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 1000, 100000; return u end
+    local jimmy, foe, near, far, own = unit(0, "O0JB", 0), unit(1, "hfoo", 300), unit(1, "hfoo", 500), unit(1, "hfoo", 3000), unit(0, "hfoo", 200)
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    cast(jimmy, S.chalice.id); assert(jimmy.life == 1000 + S.chalice.heal[1] and own.life == 1000, "only himself")
+    cast(jimmy, S.latitudes.id); hit(jimmy, foe, 10, true); advance(0.1)
+    assert(dealt[foe] == S.latitudes.damage[1] and dealt[near] == dealt[foe] and not dealt[far] and not dealt[own], "the wave")
+    hit(jimmy, foe, 10, true); advance(0.1); assert(dealt[near] == S.latitudes.damage[1], "only the first hit")
+    cast(jimmy, S.latitudes.id); advance(S.latitudes.seconds[1] + 1); hit(jimmy, foe, 10, true); advance(0.1); assert(dealt[near] == S.latitudes.damage[1], "too late")
+    jimmy.skills, jimmy.life = { [S.buzz.id] = 4 }, 1000; watchHero(jimmy); advance(5.05); assert(jimmy.life >= 1000 + 4 * 20, "constant buzz")
+    jimmy.skills, dealt, own.life = nil, {}, 1000
+    cast(jimmy, S.burger.id, { x = 300, y = 0 }); advance(0.3); assert(not dealt[foe], "still falling"); advance(0.5)
+    assert(dealt[foe] == S.burger.damage[1] and foe.paused == 1 and not dealt[far] and not dealt[own], "lands"); advance(10)
+    assert(foe.paused == 0 and own.life >= 1000 + 8 * 1000 * S.burger.share[1] / 100 and foe.life <= 1000, "lunch for friends")
+    impl.UnitDamageTarget = plain
+  end,
+
   ["the ultimates that are no summons"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local S = HERO_SPELLS
@@ -1277,7 +1297,7 @@ local TESTS = {
       end
     end
     assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1, "eleven shops")
-    assert(#ROCKERS == 19, "the Grateful Dead, six guests and a cat")
+    assert(#ROCKERS == 20, "the Grateful Dead, seven guests and a cat")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()

@@ -78,6 +78,9 @@ const LEGENDS = [
   { id: 'O0LX', base: 'Ofar', name: 'Alex', proper: 'Alex Lifeson', key: 'X', x: 3, y: 1, cantina: true, file: 'alex', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 500, armor: 2, primary: 'STR',
     weapon: { ua1c: 2.1 },
     stats: { ustr: 29, uagi: 18, uint: 18, ustp: 2.89, uagp: 2, uinp: 2, uhpm: 120 }, tip: 'Sturdy guitarist who keeps the band alive.' },
+  { id: 'O0JB', base: 'Ofar', name: 'Jimmy', proper: 'Jimmy Buffett', key: 'M', x: 0, y: 2, cantina: true, file: 'jimmy', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 500, armor: 0, primary: 'AGI',
+    weapon: { ua1c: 2.2 },
+    stats: { ustr: 23, uagi: 30, uint: 17, ustp: 2.09, uagp: 2.65, uinp: 1.71, uhpm: 200 }, tip: 'Easygoing sailor with an acoustic guitar. Heals by himself, slips away and feeds his friends.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -338,6 +341,27 @@ person('EgDonna', player(181, [112, 68, 40], [186, 60, 90], [186, 60, 90], { ste
   },
 })
 
+// Jimmy Buffett (Chubes): sun-bleached hair, a moustache, a tan, a Hawaiian shirt with hibiscus flowers, shorts and an acoustic guitar.
+const HIBISCUS = [[14, 12, [255, 96, 110]], [46, 22, [255, 236, 214]], [24, 42, [255, 190, 60]], [54, 54, [255, 96, 110]]]
+const hawaiian = texture(64, (x, y) => {
+  for (const [cx, cy, color] of HIBISCUS) {
+    const wrap = (v) => ((v + 96) % 64) - 32, dx = wrap(x - cx), dy = wrap(y - cy), r = Math.hypot(dx, dy), a = Math.atan2(dy, dx)
+    if (r < 2.4) return [250, 220, 70]
+    if (r < 7.5 + 2.8 * Math.cos(a * 5)) return shade(color, 0.75 + r * 0.035)
+    if (r < 14 && Math.abs(Math.sin(a * 1.5 + cx)) < 0.2) return [40, 150, 84]
+  }
+  return shade([18, 122, 164], 0.8 + rough(x, y, 64, 301) * 0.45)
+})
+const acoustic = (m) => {
+  const slab = (look, y, z, a, c, x0, x1) => { const ring = (x) => Array.from({ length: 18 }, (_, i) => { const t = (i / 18) * 2 * Math.PI; return [x, y + Math.cos(t) * a, z + Math.sin(t) * c] }); m.solid(look, ring(x0), ring(x1)) }
+  for (const [y, z, a, c] of [[-15, 55, 19, 18], [9, 62, 14.5, 14]]) { slab('wood', y, z, a, c, 20, 31); slab('ivory', y, z, a + 0.8, c + 0.8, 29.4, 30.6); slab('spruce', y, z, a - 0.8, c - 0.8, 30, 32) } // deep body, pale top
+  slab('wood', 0, 59.5, 7, 7, 31, 32.5); slab('dark', 0, 59.5, 5.6, 5.6, 31, 33); m.box('dark', [31, -21, 47], [33.4, -18, 60]) // sound hole and bridge
+}
+person('EgJimmy', player(301, [214, 172, 96], [18, 122, 164], [206, 186, 140], { skin: plain([214, 154, 112], [234, 180, 138], 0.4, 302), shirt: hawaiian, spruce: plain([226, 178, 104], [246, 208, 142], 0.4, 310) }), {
+  shorts: true, play: (m) => guitar(m, 6, 1, acoustic),
+  head: (m) => { locks(m, 56, 6.4, (p) => p[2] > -0.45 && p[0] < 0.5, [13, 13.5, 14.5]); curtain(m, 97, 5); lip(m, 5.2, 0); for (const k of [-1, 1]) m.ball('beard', [15.6, k * 9, 98.4], [2.2, 2.2, 3], 7, 4) },
+})
+
 // Abe Lincoln: stovepipe hat, beard without a moustache, long black coat, white shirt, bow tie and an axe.
 person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: plain([176, 182, 192], [232, 236, 244], 0.4, 210) }), {
   head: (m) => {
@@ -512,6 +536,17 @@ portrait('Jose', [190, 120, 50], (x, y) => pair(x, y, 9.5, 32, 1.6, 1.8) && x % 
   : oval(x, y, 32, 42, 3, 2) ? [224, 150, 164] : Math.abs(y - 45 - Math.abs(Math.abs(x - 32) - 4) * -0.5) < 0.9 && Math.abs(x - 32) < 8 ? [196, 120, 136]
     : [-1, 0, 1].some((c) => Math.abs(x - 32) > 13 && Math.abs(x - 32) < 27 && Math.abs(y - 43 - c * (Math.abs(x - 32) - 8) * 0.25) < 0.6) ? [170, 166, 178]
       : [-1, 1].some((k) => y > 9 && y < 24 && Math.abs(x - 32 - k * 15) < (y - 9) * 0.28) ? [150, 100, 112] : oval(x, y, 32, 37, 23, 19) || [-1, 1].some((k) => y > 5 && y < 26 && Math.abs(x - 32 - k * 15) < (y - 5) * 0.5) || y > 50 ? [24, 23, 29] : null)
+portrait('Jimmy', [60, 170, 200], (x, y) => eyes(x, y) ? [50, 90, 130] : nose(x, y) ? [196, 130, 92] : pair(x, y, 5, 42, 6.4, 2.5) ? strands([206, 160, 84], x, y, 31) : oval(x, y, 32, 46.4, 6, 1.7) ? [250, 246, 236]
+  : face(x, y) && y > 20 + hash(x >> 1, 1, 32) * 3 ? [216, 158, 116] : oval(x, y, 32, 28, 18.5, 17) || pair(x, y, 15, 38, 4.5, 10) ? strands([220, 178, 100], x, y, 33) : y > 49 && oval(x, y, 32, 66, 28, 17) ? (oval(x, y, 32, 49, 7, 9) ? [206, 148, 106] : hawaiian.rgb[((y * 2) % 64) * 64 + ((x * 2) % 64)]) : null)
+// His spells: a tin cup, a sailboat into the sunset, a margarita with a lime, and the burger.
+portrait('TinCup', [40, 90, 120], (x, y) => oval(x, y, 29, 19, 15, 4) ? (oval(x, y, 29, 19.6, 12.5, 2.8) ? [150, 24, 50] : [232, 236, 242]) : y > 19 && y < 51 && Math.abs(x - 29) < 15 - (y - 19) * 0.1 ? shade([172, 180, 190], 1.25 - Math.abs(x - 23) * 0.035 - (y % 11 === 0 ? 0.25 : 0))
+  : oval(x, y, 44, 33, 11, 11) && !oval(x, y, 44, 33, 7, 7.5) ? [150, 158, 168] : null)
+portrait('Sail', [255, 150, 80], (x, y) => y > 46 + Math.sin(x / 4) * 1.2 ? shade([20, 100, 140], 1.2 - (y - 46) * 0.03 + (Math.abs(x - 46) < 6 && y % 4 < 2 ? 0.8 : 0)) : y > 40 && Math.abs(x - 28) < 18 - (y - 40) * 0.9 ? [122, 66, 36] : Math.abs(x - 28) < 1 && y > 8 ? [84, 52, 34]
+  : x > 29 && y > 10 && y < 38 && x - 29 < (y - 10) * 0.6 ? [250, 246, 234] : x < 27 && y > 15 && y < 38 && 27 - x < (y - 15) * 0.55 ? [236, 224, 206] : oval(x, y, 47, 42, 11, 11) ? [255, 226, 110] : null)
+portrait('Buzz', [250, 120, 90], (x, y) => oval(x, y, 47, 17, 9, 9) ? (oval(x, y, 47, 17, 7, 7) && Math.abs(Math.sin(Math.atan2(y - 17, x - 47) * 3)) > 0.2 ? [190, 230, 100] : [70, 150, 40]) : y > 15 && y < 19 && Math.abs(x - 28) < 19 ? [255, 255, 255]
+  : y >= 19 && y < 37 && Math.abs(x - 28) < 18 * Math.sqrt(Math.max(0, 1 - ((y - 19) / 19) ** 2)) ? shade([120, 220, 130], 1.25 - (x - 14) * 0.015) : y >= 36 && y < 53 && Math.abs(x - 28) < 1.8 || oval(x, y, 28, 54, 12, 2.6) ? [220, 244, 240] : null)
+portrait('Burger', [60, 150, 210], (x, y) => oval(x, y, 32, 27, 23, 16) && y < 27 ? ((x * 7 + y * 13) % 41 < 3 ? [255, 244, 210] : shade([214, 138, 60], 1.2 - Math.hypot(x - 24, y - 16) * 0.018)) : y >= 27 && y < 30 && Math.abs(x - 32) < 24 ? [214, 48, 38] : y >= 30 && y < 33 + (x % 9 < 5 ? 1.5 : 0) && Math.abs(x - 32) < 25 ? [110, 196, 62]
+  : y >= 33 && y < 36 + Math.max(0, 5 - Math.abs((x % 20) - 10)) && Math.abs(x - 32) < 24 ? [255, 190, 40] : y >= 34 && y < 43 && Math.abs(x - 32) < 23 ? shade([112, 62, 36], 0.7 + hash(x >> 1, y >> 1, 34) * 0.6) : y >= 43 && y < 53 && Math.abs(x - 32) < 23 - Math.max(0, y - 49) * 1.4 ? [206, 132, 58] : null)
 // José's ultimate: a cheese stick, half out of its wrapper.
 portrait('Cheese', [60, 90, 150], (x, y) => {
   const along = (x - 32) * 0.6 - (y - 32) * 0.8, off = (x - 32) * 0.8 + (y - 32) * 0.6

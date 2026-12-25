@@ -10,7 +10,7 @@ const legends = require(dir + '/legends'), { RACES } = require(dir + '/races')
 const { WIDTH, HEIGHT, TOP, COLORS } = require('./loading-layout').HEROES
 const SX = 2048 / 1728, SY = 1024 / 1080
 const DEAD = [['keith', 'brent', 'vince', 'tc', 'donna'], ['billy', 'phil', 'jerry', 'bobby', 'pigpen', 'mickey']]
-const FRONT = ['abe', 'jose', 'geddy', 'neil', 'alex', 'fella', 'trey', 'bond']
+const FRONT = ['abe', 'jose', 'geddy', 'neil', 'alex', 'fella', 'trey', 'bond', 'jimmy']
 const canvas = new Float32Array(WIDTH * HEIGHT * 3)
 
 // Light behind a group, and the step it stands on.

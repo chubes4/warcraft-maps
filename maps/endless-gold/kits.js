@@ -32,6 +32,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O007: ['script:licence', 'script:martini', 'script:goldeneye', 'script:skyfall'], // James Bond (Matt). The script does all four
   O0BF: ['script:bodyslam', 'script:coldone', 'again:ANdb', 'script:lastcall'], // The Big Fella: beers and body slams (Matt)
   O0LX: ['script:bytor', 'script:heart', 'script:working', 'script:suite'], // Alex Lifeson (Matt)
+  O0JB: ['script:chalice', 'script:latitudes', 'script:buzz', 'script:burger'], // Jimmy Buffett (Chubes)
   // The Quilboar and later races: all scripted, see race-spells.js
   ...Object.fromEntries(Object.entries(raceSpells.KITS).map(([hero, list]) => [hero, list.map((spell) => 'script:' + spell)])),
 }
@@ -276,6 +277,13 @@ function build({ str, int, real, unreal }) {
       ...each(s.count, (n) => [str('aub1', s.text(n), n), ...['DataA', 'DataB', 'DataC', 'DataD'].map((f) => { const m = unitSpells.AIx1[f]; return data(m.type, m.id, 0, n, m.column) })])]
   }
 
+  // Jimmy's own Wind Walk (Chubes): the game makes him invisible, without the Blademaster's extra damage. The script adds the wave.
+  function sail(s, x, key) {
+    const set = { acdn: s.cool, amcs: () => s.cost, Owk2: (n) => s.haste(n) / 100, Owk3: () => 0, Owk4: () => 0, adur: s.seconds, ahdu: s.seconds, aub1: s.text }
+    return [...heroSpells.AOwk.filter((m) => m.id !== 'atp1' && m.id !== 'alsk').map((m) => (set[m.id] ? { ...m, value: set[m.id](m.level) } : m)), ...placed(x, key, false), ...named(s.name, key, s.count),
+      str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon))]
+  }
+
   function army(unit, x, key) {
     const [name, picture, plural, first] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
     return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
@@ -321,7 +329,7 @@ function build({ str, int, real, unreal }) {
       const shared = entry.startsWith(again), spell = shared ? entry.slice(again.length) : entry
       if (!shared) use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
-      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : SCRIPTED[spell.slice(7)]?.passive && spell.startsWith('script:') ? ['AIi3', passive(SCRIPTED[spell.slice(7)], x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell === 'army:n0DB' ? ['AOsf', bears(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell === 'script:latitudes' ? ['AOwk', sail(SCRIPTED.latitudes, x, key)] : SCRIPTED[spell.slice(7)]?.passive && spell.startsWith('script:') ? ['AIi3', passive(SCRIPTED[spell.slice(7)], x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell === 'army:n0DB' ? ['AOsf', bears(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
       if (spell.startsWith('script:') && SCRIPTED[spell.slice(7)]?.cast) casts[id] = SCRIPTED[spell.slice(7)].cast
       const name = mods.find((m) => m.id === 'anam').value

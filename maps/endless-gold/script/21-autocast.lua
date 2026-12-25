@@ -96,6 +96,7 @@ function tryCast(u, spell, foes, friends)
     return true
   end
   if spell.near and #around(u, spell.near) == 0 then return false end -- short reach
+  if spell.at == "hurtself" then return isHurt(u) and on(u, function() return IssueImmediateOrder(u, spell.order) end) end -- only heals the caster
   if spell.at == "self" then return on(u, function() return IssueImmediateOrder(u, spell.order) end) end
   if spell.at == "spot" then
     return on(u, function() return IssuePointOrder(u, spell.order, GetUnitX(foes[1]), GetUnitY(foes[1])) end)

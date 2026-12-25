@@ -31,6 +31,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Alex (Alex Lifeson) | STR ranged | 29 (+2.75) | 18 (+1.9) | 18 (+1.9) | 120 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
 | 007 (James Bond) | AGI ranged | 12 (+0.85) | 35 (+3.05) | 14 (+1.5) | 120 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
 | The Big Fella | STR melee | 28 (+3.1) | 12 (+1.7) | 8 (+0.8) | 255 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
+| Jimmy (Jimmy Buffett) | AGI ranged | 23 (+1.99) | 30 (+2.52) | 17 (+1.62) | 200 | 310 | Tin Cup Chalice, Changes in Latitudes, Constant Buzz, Cheeseburger in Paradise | Endurance |
 
 ## Spring Lounge
 

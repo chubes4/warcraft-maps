@@ -407,6 +407,59 @@ function ULTIMATE.roses(u, p, s, n, x, y)
   end
 end
 
+-- Jimmy Buffett (Chubes).
+sailing = {} -- unit: the level of the wave that his next hit brings
+CHEESEBURGER, BURGER_FALL = "war3mapImported\\eg-cheeseburger.mdx", 0.6 -- seconds in the air
+function ULTIMATE.chalice(u, p, s, n)
+  flash("Abilities\\Spells\\Items\\AIhe\\AIheTarget.mdl", u)
+  heal(u, s.heal[n])
+end
+
+function ULTIMATE.latitudes(u, p, s, n) -- the game itself makes him invisible and fast
+  local trip = { level = n }
+  sailing[u] = trip
+  after(s.seconds[n], function() if sailing[u] == trip then sailing[u] = nil end end)
+end
+
+function waveBreaks(u, target)
+  local s, n, x, y = HERO_SPELLS.latitudes, sailing[u].level, GetUnitX(target), GetUnitY(target)
+  sailing[u] = nil
+  after(0.0, function() -- not inside the damage event
+    boom("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", x, y, 2.5)
+    for _, foe in ipairs(foesAround(GetOwningPlayer(u), x, y, s.area[n])) do spellDamage(u, foe, s.damage[n]) end
+  end)
+end
+
+function keepBuzz(u)
+  local n = GetUnitAbilityLevel(u, FourCC(HERO_SPELLS.buzz.id))
+  if n > 0 and isAlive(u) then heal(u, HERO_SPELLS.buzz.heal[n]) end
+end
+
+function ULTIMATE.burger(u, p, s, n, x, y)
+  floatText(p, GetUnitX(u), GetUnitY(u), "Cheeseburger in paradise!")
+  local burger = AddSpecialEffect(CHEESEBURGER, x, y)
+  BlzSetSpecialEffectScale(burger, 1.6)
+  for step = 0, 12 do
+    after(step / 12 * BURGER_FALL, function() BlzSetSpecialEffectHeight(burger, 900.0 * (1.0 - (step / 12) ^ 2)) end)
+  end
+  after(BURGER_FALL + 0.02, function()
+    boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x, y, 2.0)
+    for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+      spellDamage(u, foe, s.damage[n])
+      hold(foe, s.stun, s.heroStun)
+    end
+  end)
+  for bite = 1, s.waves do
+    after(BURGER_FALL + bite, function()
+      for _, friend in ipairs(friendsAround(p, x, y, s.area[n])) do
+        flash("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", friend)
+        heal(friend, GetUnitState(friend, UNIT_STATE_MAX_LIFE) * s.share[n] / 100.0)
+      end
+      if bite == s.waves then DestroyEffect(burger) end
+    end)
+  end
+end
+
 function onUltimate()
   local id = GetSpellAbilityId()
   for name, spell in pairs(HERO_SPELLS) do -- finds one, so the order does not matter
@@ -421,6 +474,7 @@ end
 function onLastDamage()
   if gameOver then return end
   local source, target, amount = GetEventDamageSource(), BlzGetEventDamageTarget(), GetEventDamage()
+  if source and sailing[source] and BlzGetEventIsAttack() and IsUnitEnemy(target, GetOwningPlayer(source)) then waveBreaks(source, target) end
   if amount <= 0 then return end
   local old, light = amount, source and lit[source]
   if light and IsUnitEnemy(target, GetOwningPlayer(source)) then
