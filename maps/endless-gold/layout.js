@@ -515,6 +515,25 @@ for (let x = LEFT; x < RIGHT; x++) {
 }
 assert(!problems.length, problems.join('\n'))
 
+// Where computer players build: yards for buildings, four tiles wide with a tile between them, and guards for towers beside
+// the entrance. The ways from the hall to the mine, the trees and the entrance stay open.
+for (const b of BASES) {
+  const [cx, cy] = b.center, hall = [cx + b.halls[0][0], cy + b.halls[0][1]], [mx, my] = b.mines[0][0], mine = [cx + mx, cy + my]
+  const door = tileAt(b.main.side, b.main.edge, b.main.start + Math.floor(b.main.width / 2), -3)
+  const grove = b.groves[0], woods = [(grove[0] + grove[2]) / 2, (grove[1] + grove[3]) / 2]
+  const ways = [[mine, 4.5], [door, 4], [woods, 4.5]]
+  const toWay = (p, to) => { const [ux, uy] = [to[0] - hall[0], to[1] - hall[1]], t = Math.max(0, Math.min(1, ((p[0] - hall[0]) * ux + (p[1] - hall[1]) * uy) / (ux * ux + uy * uy))); return Math.hypot(p[0] - hall[0] - ux * t, p[1] - hall[1] - uy * t) }
+  const clear = (p, half) => { for (let i = -half; i < half; i++) for (let j = -half; j < half; j++) { const k = key(p[0] + i, p[1] + j); if (!b.room.has(k) || grid.has(k)) return false } return true }
+  const spots = [...b.room].map(point).sort((p, q) => far(p, hall) - far(q, hall) || p[0] - q[0] || p[1] - q[1])
+  const apart = (p, list, d) => list.every((q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])) >= d)
+  const inWay = (p, more) => ways.some(([to, d]) => toWay(p, to) < d - more)
+  b.guards = []
+  for (const p of [...spots].sort((p, q) => far(p, door) - far(q, door))) if (b.guards.length < 4 && far(p, door) > 4 && clear(p, 1) && !inWay(p, 1) && apart(p, b.guards, 3)) b.guards.push(p)
+  b.yards = []
+  for (const p of spots) if (b.yards.length < 24 && far(p, hall) >= 6 && clear(p, 2) && !inWay(p, 0) && apart(p, [mine], 5) && apart(p, b.yards, 5) && apart(p, b.guards, 4)) b.yards.push(p)
+  assert(b.guards.length === 4 && b.yards.length >= 14, b.name + ': a computer player has only ' + b.yards.length + ' yards and ' + b.guards.length + ' tower spots')
+}
+
 // What the script needs. Positions are in game units, trees are rows of [x, y, length, type, looks].
 const T = 128
 const spot = (b, [x, y]) => '{ ' + (middle(b)[0] + x) * T + '.0, ' + (middle(b)[1] + y) * T + '.0 }'
@@ -647,6 +666,7 @@ const lua = [
     ', rooms = ' + list(rectangles(b.room).map((r) => list(r.map((v) => v * T + '.0')))) +
     ', middle = ' + spot(b, [0, 0]) + ', half = ' + list([b.w * T + '.0', b.h * T + '.0']) +
     ', halls = ' + list(b.halls.map((h) => spot(b, h))) +
+    ', yards = ' + roadList([b.yards]).slice(2, -2) + ', guards = ' + roadList([b.guards]).slice(2, -2) +
     ', mines = ' + list(b.mines.map((m) => list(m.map((s) => spot(b, s))))) + ' },'),
   '}',
   'KING_LANES = ' + roadList(kingLanes),

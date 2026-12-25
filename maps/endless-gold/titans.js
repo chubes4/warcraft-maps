@@ -70,4 +70,4 @@ function build({ str, int, real, unreal, label, button, kits }) {
   }
   return { units }
 }
-module.exports = { TITANS, titanId, sales, lua, build }
+module.exports = { CASTS, TITANS, titanId, sales, lua, build }

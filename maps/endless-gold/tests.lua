@@ -1,5 +1,7 @@
 -- Each function plays one match in the fake engine (scripts/fake-engine.lua).
 
+local function note(text) NOTES = NOTES .. text .. "\n" end
+
 local function basesFor(double)
   local fitting = {}
   for _, base in ipairs(BASES) do if base.double == double then fitting[#fitting + 1] = base end end
@@ -17,6 +19,7 @@ local function start(humans, modeName, races, picks)
   end
   config(); main(); advance(1)
   click(0, modeName)
+  if modeName == "Free for all" and humans < 8 then click(0, "No computer players") end
   for id = 0, humans - 1 do
     click(id, races[id % #races + 1])
   end
@@ -27,6 +30,7 @@ end
 local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
+  bots, forest = {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
   nextRoad, spawnMarks = {}, {}
   fortRoads, roundDialog = {}, nil
@@ -166,10 +170,10 @@ return {
     assert(results[0] == "loss" and results[1] == "loss")
   end,
 
-  ["solo co-op works and offers no Free for all"] = function()
+  ["solo co-op works, and Free for all alone needs a computer player"] = function()
     HUMANS = 1
     config(); main(); advance(1)
-    assert(not hasButton("Free for all"), "Free for all hidden")
+    assert(hasButton("Free for all"))
     click(0, "Co-op against waves"); click(0, "Undead")
     advance(250); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
@@ -185,6 +189,93 @@ return {
     advance(60); assert(wave == 2, "one round a minute")
     razeBase(1)
     assert(results[0] == "win" and results[1] == "loss")
+  end,
+
+  ["computer players fill empty slots, and the game ends when no person is left"] = function()
+    HUMANS = 1; config(); main(); advance(1)
+    click(0, "Free for all"); assert(not hasButton("No computer players") and hasButton("7 computer players"), "at least one")
+    click(0, "2 computer players"); click(0, "Human")
+    assert(started and #playing() == 3 and #people() == 1 and mode == "versus" and #mines == 3)
+    assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED and alliance["1-2"] == bj_ALLIANCE_UNALLIED, "everyone for themselves")
+    razeBase(1); assert(out[1] and not next(results), "one computer left")
+    razeBase(2); assert(results[0] == "win")
+    restart(); results = {}; HUMANS = 1; config(); main(); advance(1)
+    click(0, "Free for all"); click(0, "2 computer players"); click(0, "Human")
+    razeBase(0); assert(results[0] == "loss" and gameOver and not results[1], "computers do not play on alone")
+  end,
+
+  ["computer players from the lobby join Free for all only"] = function()
+    HUMANS = 1; SEATED = { [4] = true }; config(); main(); advance(1)
+    click(0, "Free for all"); click(0, "1 more computer player"); click(0, "Human")
+    assert(started and #playing() == 3 and bots[4] and bots[1] and race[4])
+    restart(); HUMANS = 1; config(); main(); advance(1)
+    click(0, "Co-op against waves"); click(0, "Human")
+    assert(started and #playing() == 1, "not in co-op"); SEATED = {}
+  end,
+
+  ["a computer player of every race builds, trains, researches and hires heroes"] = function()
+    local order, dice = IssueImmediateOrderById, GetRandomInt
+    local roll, structures = 7, {}
+    for _, plan in ipairs(COMPUTER_PLANS) do
+      for _, a in ipairs(plan.army) do STRUCTURES[a.id] = true end
+      STRUCTURES[plan.altar], STRUCTURES[plan.forge] = true, true
+      for _, list in ipairs({ plan.halls, plan.farms, plan.towers }) do for i, type in ipairs(list) do structures[type], STRUCTURES[type] = i, true end end
+    end
+    for n = DEBUG or 1, DEBUG or #RACES do
+      restart(); techCount = {}
+      GetRandomInt = function(a, b) return b == #RACES and n or a end
+      HUMANS = 1; config(); main(); advance(1)
+      click(0, "Free for all"); click(0, "1 computer player"); click(0, "Human")
+      assert(race[1] == n)
+      GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
+      local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0 }
+      techCount["1" .. plan.halls[1]] = 1
+      for _, hero in ipairs(ALL_HEROES) do HEROES[hero] = true end
+      -- What the game does with an order: takes the money, and finishes two seconds later.
+      IssueImmediateOrderById = function(u, id)
+        if u.owner.id ~= 1 or not (COMPUTER_PRICES[id] or COMPUTER_TECHS[id] or titanSold[id]) then return order(u, id) end
+        local gold, lumber = purse(1)
+        local tech, level = COMPUTER_TECHS[id], techCount["1" .. id] or 0
+        local cost = tech and { tech[1] + tech[2] * level, tech[3] + tech[4] * level } or COMPUTER_PRICES[id] or { armyUnits[id], 0 }
+        if HEROES[id] and made.heroes == 0 then cost = { 0, 0 } end
+        if cost[1] > gold or cost[2] > lumber then return false end
+        SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, gold - cost[1]); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, lumber - cost[2])
+        spent = spent + cost[1]
+        if tech then techCount["1" .. id] = level + 1; made.research = made.research + 1
+        elseif structures[id] then u.type = id; techCount["1" .. id] = 1
+        else
+          after(0.5, function() train(1, id) end)
+          if HEROES[id] then made.heroes = made.heroes + 1; techCount["1" .. id] = 1
+          elseif titanSold[id] then made.titans = made.titans + 1
+          elseif id == RACES[n].worker then made.workers = made.workers + 1
+          else made.units = made.units + 1 end
+        end
+        return true
+      end
+      for minute = 1, 25 do
+        for _ = 1, 6 do
+          advance(10)
+          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 150)
+          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, select(2, purse(1)) + 80)
+          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_CAP, 400)
+          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_USED, 0)
+        end
+        local marching = {}
+        for _, a in ipairs(attackers) do marching[#marching + 1] = a.unit end
+        for i, u in ipairs(marching) do if i % 3 > 0 and isAlive(u) then kill(u) end end -- the war goes on
+        if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
+        if minute == 4 then assert(made.units >= 2, "an army for the first rounds: " .. made.units) end
+      end
+      local who, count = RACES[n].name, {}
+      for _, u in ipairs(owned(1)) do count[u.type] = (count[u.type] or 0) + 1 end
+      assert(count[plan.halls[3]] == 1 and count[plan.altar] == 1 and count[plan.forge] == 1, who .. " grows its base")
+      for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
+      assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
+      assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
+      assert(purse(1) < 4000, who .. " does not hoard: " .. purse(1))
+      note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
+    end
+    IssueImmediateOrderById, GetRandomInt = order, dice
   end,
 
   ["armies fight creeps in both modes, and each other only in Free for all"] = function()

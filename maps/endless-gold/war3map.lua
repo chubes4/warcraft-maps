@@ -1,4 +1,4 @@
--- Endless Gold. Players 0 to 7 are people. Player 8 owns the creeps and the enemy king.
+-- Endless Gold. Players 0 to 7 are people, or computer players in Free for all. Player 8 owns the creeps and the enemy king.
 -- Players 9 to 16 are empty slots that own the armies of players 0 to 7.
 -- UNIT_GOLD and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
@@ -136,7 +136,14 @@ function isAlive(u)
   return GetUnitState(u, UNIT_STATE_LIFE) > 0.405
 end
 
+-- A computer player (Chubes): bots[id] is what it remembers. It may sit in a slot nobody took.
+bots = {}
+
 function isPlaying(id)
+  return bots[id] ~= nil or isPerson(id)
+end
+
+function isPerson(id)
   return GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_PLAYING
     and GetPlayerController(Player(id)) == MAP_CONTROL_USER
 end
@@ -145,6 +152,14 @@ function playing()
   local ids = {}
   for id = 0, SLOTS - 1 do
     if isPlaying(id) then ids[#ids + 1] = id end
+  end
+  return ids
+end
+
+function people()
+  local ids = {}
+  for id = 0, SLOTS - 1 do
+    if isPerson(id) then ids[#ids + 1] = id end
   end
   return ids
 end
@@ -162,7 +177,7 @@ end
 function finish(winners)
   if gameOver then return end
   gameOver = true
-  for _, id in ipairs(playing()) do
+  for _, id in ipairs(people()) do
     if winners[id] then
       CustomVictoryBJ(Player(id), true, true)
     else
@@ -174,8 +189,9 @@ end
 function knockOut(id)
   if not started or gameOver or out[id] then return end
   out[id] = true
-  local left = standing()
-  if #left == 0 then
+  local left, person = standing(), false
+  for _, other in ipairs(left) do person = person or not bots[other] end
+  if not person then -- computer players do not play on by themselves
     finish({})
   elseif mode == "versus" and #left == 1 then
     finish({ [left[1]] = true })
@@ -200,7 +216,10 @@ function growTree(x, y, kind, looks)
   SetDestructableMaxLife(tree, TREE_LIFE)
   SetDestructableLife(tree, TREE_LIFE)
   TriggerRegisterDeathEvent(treeFell, tree)
+  forest[#forest + 1] = { tree = tree, x = x, y = y }
 end
+
+forest = {} -- every tree and where it stands
 
 function createForests()
   treeFell = CreateTrigger()
@@ -239,6 +258,7 @@ function createBase(id)
   if r.blight then SetBlight(p, hx, hy, 1536.0, true) end
   local spot = site[id].mines[1][1]
   mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
+  if bots[id] then bots[id].mine = mines[#mines] end
   CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)
   for i = 1, 6 do
     CreateUnit(p, FourCC(r.worker), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
@@ -2599,6 +2619,330 @@ function startVersus()
   say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door.")
 end
 
+-- Computer players (Chubes), enemies in Free for all. They play by the same prices, income and limits as people. Units are
+-- trained and researched with normal orders. Buildings are paid for and then stand at once on spots from layout.js, because
+-- a worker who gets stuck on the way would stop the whole base. What each race can buy comes from computers.js.
+
+THINK_EVERY = 3.0
+BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
+BOT_MINERS = 6 -- of those, on gold
+BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
+
+function newComputer()
+  return { clock = 0.0, debt = 0, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+end
+
+function purse(id)
+  return GetPlayerState(Player(id), PLAYER_STATE_RESOURCE_GOLD), GetPlayerState(Player(id), PLAYER_STATE_RESOURCE_LUMBER)
+end
+
+function pay(id, gold, lumber)
+  local g, l = purse(id)
+  SetPlayerState(Player(id), PLAYER_STATE_RESOURCE_GOLD, math.max(0, g - gold))
+  SetPlayerState(Player(id), PLAYER_STATE_RESOURCE_LUMBER, math.max(0, l - lumber))
+end
+
+-- Puts a building on the first free spot of a list and pays for it. False when all are taken.
+function placeBuilding(id, type, list, spots)
+  local b, cost = bots[id], COMPUTER_PRICES[type]
+  for i, spot in ipairs(spots) do
+    local place = list .. i
+    if not b.stands[place] or GetUnitTypeId(b.stands[place]) == 0 or not isAlive(b.stands[place]) then
+      pay(id, cost[1], cost[2])
+      b.stands[place] = CreateUnit(Player(id), FourCC(type), spot[1], spot[2], 270.0)
+      return true
+    end
+  end
+  return false
+end
+
+-- Everything the player owns: its workers, and its buildings by type.
+function survey(id)
+  local own, g = { workers = {}, buildings = {} }, CreateGroup()
+  local worker, seated = FourCC(RACES[race[id]].worker), GetPlayerController(Player(id)) == MAP_CONTROL_COMPUTER
+  GroupEnumUnitsOfPlayer(g, Player(id), nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if isAlive(u) then
+      local type = GetUnitTypeId(u)
+      if IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+        own.buildings[type] = own.buildings[type] or {}
+        table.insert(own.buildings[type], u)
+      else
+        if type == worker then own.workers[#own.workers + 1] = u end
+        if seated then RemoveGuardPosition(u) end -- or the game walks it back to where it appeared
+      end
+    end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return own
+end
+
+-- The six trees closest to its town hall.
+function findTrees(id)
+  local near, x, y = {}, home(id)
+  for _, t in ipairs(forest) do
+    local away = (t.x - x) ^ 2 + (t.y - y) ^ 2
+    if away < 2560.0 ^ 2 and inBase(site[id], t.x, t.y) then near[#near + 1] = { tree = t.tree, away = away, n = #near } end
+  end
+  table.sort(near, function(a, b) if a.away ~= b.away then return a.away < b.away end return a.n < b.n end)
+  for i = 1, math.min(6, #near) do bots[id].trees[i] = near[i].tree end
+end
+
+function employ(id, workers)
+  local b, miners, jobs = bots[id], 0, {}
+  for _, u in ipairs(workers) do
+    jobs[u] = b.jobs[u]
+    if jobs[u] == "gold" then miners = miners + 1 end
+  end
+  for i, u in ipairs(workers) do
+    local fresh = not jobs[u]
+    if fresh then
+      jobs[u] = miners < BOT_MINERS and "gold" or "lumber"
+      if jobs[u] == "gold" then miners = miners + 1 end
+    end
+    if fresh or GetUnitCurrentOrder(u) == 0 then
+      if jobs[u] == "gold" or #b.trees == 0 then
+        IssueTargetOrder(u, "harvest", b.mine)
+      else
+        IssueTargetDestructableOrder(u, "harvest", b.trees[i % #b.trees + 1])
+      end
+    end
+  end
+  b.jobs = jobs
+end
+
+-- The next thing its base needs, with the price: { name, gold, lumber, run }. What failed is left alone for a while.
+function nextGoal(id, own, tier)
+  local b, plan, p = bots[id], COMPUTER_PLANS[race[id]], Player(id)
+  local goal
+  local function offer(name, gold, lumber, run, army)
+    if not goal and (b.rest[name] or 0.0) <= b.clock then goal = { name = name, gold = gold, lumber = lumber, run = run, army = army } end
+  end
+  local function has(type) return (own.buildings[FourCC(type)] or {})[1] end
+  local function order(u, type) return function() return IssueImmediateOrderById(u, FourCC(type)) end end
+  local function building(type)
+    if not has(type) then offer(type, COMPUTER_PRICES[type][1], COMPUTER_PRICES[type][2], function() return placeBuilding(id, type, "yard", site[id].yards) end) end
+  end
+  local towers = 0
+  for i = 1, #site[id].guards do
+    local u = b.stands["guard" .. i]
+    if u and GetUnitTypeId(u) ~= 0 and isAlive(u) then towers = towers + 1 end
+  end
+  local function tower(n)
+    local type = plan.towers[1]
+    if towers < n then offer("tower", COMPUTER_PRICES[type][1], COMPUTER_PRICES[type][2], function() return placeBuilding(id, type, "guard", site[id].guards) end) end
+  end
+  local function hall(n)
+    local u = has(plan.halls[n - 1])
+    if tier < n and u then offer("tier", COMPUTER_PRICES[plan.halls[n]][1], COMPUTER_PRICES[plan.halls[n]][2], order(u, plan.halls[n])) end
+  end
+  building(plan.altar)
+  building(plan.army[1].id)
+  tower(1)
+  building(plan.forge)
+  if tier < 2 and wave < 1 then return goal end
+  hall(2)
+  if tier >= 2 then
+    local altar, heroes = has(plan.altar), ownedHeroes(id)
+    if altar and heroes == 1 then
+      local pool = {}
+      for _, hero in ipairs(plan.heroes) do if GetPlayerTechCount(p, FourCC(hero), false) == 0 then pool[#pool + 1] = hero end end
+      if #pool > 0 then
+        local hero = pool[GetRandomInt(1, #pool)]
+        offer("hero", COMPUTER_PRICES[hero][1], COMPUTER_PRICES[hero][2], order(altar, hero))
+      end
+    end
+    for i = 2, #plan.army - 1 do building(plan.army[i].id) end
+    tower(2)
+    if wave >= 5 then hall(3) end
+    if tier >= 3 then
+      building(plan.army[#plan.army].id)
+      if altar and heroes == 2 then -- the third hero comes from the Kush Palace, for the same price as for people
+        offer("legend", ROCKER_GOLD, 0, function()
+          local pool = {}
+          for _, hero in ipairs(PALACE_HEROES) do if GetPlayerTechCount(p, FourCC(hero), false) == 0 then pool[#pool + 1] = hero end end
+          if #pool == 0 then return false end
+          pay(id, ROCKER_GOLD, 0)
+          watchHero(CreateUnit(p, FourCC(pool[GetRandomInt(1, #pool)]), GetUnitX(altar), GetUnitY(altar) - 256.0, 270.0))
+          return true
+        end)
+      end
+      tower(4)
+      if altar and titansOpen[id] then
+        local sales = TITAN_SALES[TITANS[race[id]]]
+        local sale = sales[math.min(titansBought[id] + 1, #sales)]
+        if armyUnits[FourCC(sale)] <= 2500 + goldIncome(id) * 5 then offer("titan", armyUnits[FourCC(sale)], 0, order(altar, sale), true) end
+      end
+    end
+  end
+  -- Then whatever costs least: the next level of a research or of a tower.
+  local best
+  local function weigh(name, gold, lumber, u, type)
+    if (b.rest[name] or 0.0) <= b.clock and (not best or gold + lumber < best.gold + best.lumber) then best = { name = name, gold = gold, lumber = lumber, u = u, type = type } end
+  end
+  for _, r in ipairs(plan.research) do
+    local at, cost, level = has(r.at), COMPUTER_TECHS[r.id], GetPlayerTechCount(p, FourCC(r.id), true)
+    if r.at == plan.halls[1] then at = has(plan.halls[tier]) end
+    if at and level < cost[5] then weigh(r.id, cost[1] + cost[2] * level, cost[3] + cost[4] * level, at, r.id) end
+  end
+  for n = 1, math.min(tier, #plan.towers - 1) do
+    local u, next = has(plan.towers[n]), plan.towers[n + 1]
+    if u then weigh(next, COMPUTER_PRICES[next][1], COMPUTER_PRICES[next][2], u, next) end
+  end
+  if best then offer(best.name, best.gold, best.lumber, order(best.u, best.type)) end
+  return goal
+end
+
+function think(id)
+  local b, plan, p = bots[id], COMPUTER_PLANS[race[id]], Player(id)
+  b.clock = b.clock + THINK_EVERY
+  if #b.trees == 0 then findTrees(id) end
+  local own, tier = survey(id), heroLimit(id)
+  local function rested(name) return (b.rest[name] or 0.0) <= b.clock end
+  local function leave(name, seconds) b.rest[name] = b.clock + seconds end
+  employ(id, own.workers)
+  -- A town hall comes before everything else.
+  local hall
+  for n = 1, 3 do hall = hall or (own.buildings[FourCC(plan.halls[n])] or {})[1] end
+  local gold, lumber = purse(id)
+  if not hall then
+    if gold >= COMPUTER_PRICES[plan.halls[1]][1] then placeBuilding(id, plan.halls[1], "hall", { site[id].halls[1] }) end
+    return
+  end
+  if #own.workers < BOT_WORKERS[tier] and gold >= 50 and IssueImmediateOrderById(hall, FourCC(RACES[race[id]].worker)) then gold = gold - 50 end
+  -- The first hero is free.
+  local altar = (own.buildings[FourCC(plan.altar)] or {})[1]
+  b.altar = altar
+  if altar and ownedHeroes(id) == 0 and rested("first") then
+    IssueImmediateOrderById(altar, FourCC(plan.heroes[GetRandomInt(1, #plan.heroes)]))
+    leave("first", 6.0)
+  end
+  -- Room for more units: farms grow first, because spots are few.
+  local room = GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP) - GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED)
+  if room < 12 + 2 * wave and rested("farm") then
+    local done, cost = false, COMPUTER_PRICES[plan.farms[1]][1]
+    if gold < cost then
+      if room < 4 then return end -- saves for it
+    else
+      for n = 1, #plan.farms - 1 do
+        local farm = (own.buildings[FourCC(plan.farms[n])] or {})[1]
+        if farm and not done and rested(plan.farms[n]) then
+          done = IssueImmediateOrderById(farm, FourCC(plan.farms[n + 1]))
+          if not done then leave(plan.farms[n], 15.0) end
+        end
+      end
+      done = done or placeBuilding(id, plan.farms[1], "yard", site[id].yards)
+      if not done then leave("farm", 30.0) end
+      gold, lumber = purse(id)
+    end
+  end
+  -- Its base and its army take turns. An army that has no room for more owes nothing.
+  if #queued[id] >= 40 then b.debt = 0 end
+  local goal, keep = nextGoal(id, own, tier), 0
+  if goal and (goal.army or b.debt <= BOT_DEBT) then
+    if gold >= goal.gold and lumber >= goal.lumber then
+      if goal.run() then
+        b.debt = goal.army and math.max(0, b.debt - goal.gold) or b.debt + goal.gold
+        gold, lumber = purse(id)
+      else
+        leave(goal.name, 9.0)
+      end
+    elseif lumber >= goal.lumber then
+      keep = goal.gold -- saves
+    end
+  end
+  for _, a in ipairs(plan.army) do
+    for _, u in ipairs(own.buildings[FourCC(a.id)] or {}) do
+      local type = a.units[GetRandomInt(1, #a.units)]
+      local cost = COMPUTER_PRICES[type]
+      if #queued[id] < 40 and rested(type) and gold - keep >= cost[1] and lumber >= cost[2] then
+        if IssueImmediateOrderById(u, FourCC(type)) then
+          gold, lumber, b.debt = gold - cost[1], lumber - cost[2], math.max(0, b.debt - cost[1])
+        else
+          leave(type, 15.0) -- needs a higher town hall, or room
+        end
+      end
+    end
+  end
+end
+
+-- Its heroes defend the base, go home when they are hurt, and otherwise walk with the army. Dead ones come back at the altar
+-- after the usual wait, for a part of their price.
+function leadHeroes(id)
+  local b, x, y = bots[id], home(id)
+  local threat, front = invader(id), nil
+  for _, a in ipairs(attackers) do
+    if not front and a.from == id and isAlive(a.unit) then front = a.unit end
+  end
+  for _, u in ipairs(watched) do
+    if GetUnitTypeId(u) ~= 0 and GetPlayerId(GetOwningPlayer(u)) == id then
+      local h = b.heroes[u] or { busy = 0.0, dead = 0.0 }
+      b.heroes[u] = h
+      if not isAlive(u) then
+        h.dead = h.dead + 2.0
+        local altar = b.altar
+        local cost = math.min(1000, 200 + 30 * GetHeroLevel(u))
+        if h.dead >= math.min(90.0, 1.5 * GetHeroLevel(u)) and altar and isAlive(altar)
+          and purse(id) >= cost and ReviveHero(u, GetUnitX(altar), GetUnitY(altar) - 256.0, true) then
+          pay(id, cost, 0)
+          h.dead, h.hurt = 0.0, false
+        end
+      else
+        for type, kit in pairs(HERO_KITS) do -- finds one, so the order does not matter
+          if not h.kit and FourCC(type) == GetUnitTypeId(u) then h.kit = kit end
+        end
+        if h.kit and GetHeroSkillPoints(u) > 0 then
+          learnSpells(u, h.kit)
+          h.casts = nil
+        end
+        if not h.casts then
+          h.casts = {}
+          for _, spell in ipairs(HERO_CASTS) do if GetUnitAbilityLevel(u, FourCC(spell.id)) > 0 then h.casts[#h.casts + 1] = spell end end
+        end
+        h.busy = h.busy - 2.0
+        local share = GetUnitState(u, UNIT_STATE_LIFE) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
+        h.hurt = share < 0.35 or (h.hurt and share < 0.9)
+        if h.hurt then
+          IssuePointOrder(u, "move", x, y - 336.0)
+        elseif h.busy <= 0.0 then
+          local foes, friends = around(u, 700.0)
+          if #foes > 0 then
+            for _, spell in ipairs(h.casts) do
+              if h.busy <= 0.0 and tryCast(u, spell, foes, friends) then h.busy = 4.0 end
+            end
+          end
+          local goal = threat or front
+          if h.busy <= 0.0 and (#foes == 0 or GetUnitCurrentOrder(u) == 0) then
+            if goal then
+              IssuePointOrder(u, "attack", GetUnitX(goal), GetUnitY(goal))
+            elseif distanceTo(u, { x, y }) > 900.0 then
+              IssuePointOrder(u, "attack", x, y - 336.0)
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+function startComputers()
+  local turn = 0
+  local ids = {}
+  for id = 0, SLOTS - 1 do if bots[id] then ids[#ids + 1] = id end end
+  if #ids == 0 then return end
+  local function each(fn)
+    for _, id in ipairs(ids) do if not gameOver and not out[id] then fn(id) end end
+  end
+  every(1.0, function() -- not all in the same second
+    turn = turn + 1
+    each(function(id) if (turn + id) % 3 == 0 then think(id) end end)
+  end)
+  every(2.0, function() each(leadHeroes) end)
+end
+
 -- Choosing mode, race and base
 
 function ask(id, title, options, onPick)
@@ -2621,7 +2965,7 @@ function ask(id, title, options, onPick)
 end
 
 function beginMatch()
-  if started or #playing() == 0 then return end
+  if started or #people() == 0 then return end
   for _, id in ipairs(playing()) do
     if not race[id] then return end
   end
@@ -2670,6 +3014,7 @@ function beginMatch()
   if mode == "co-op" then startCoop() else startVersus() end
   startRounds()
   startScores()
+  startComputers()
   every(INCOME_EVERY, payIncome)
   every(5.0, pushAttackers)
   every(1.0, followRoads)
@@ -2682,7 +3027,7 @@ function beginMatch()
 end
 
 function chooseRaces()
-  for _, id in ipairs(playing()) do
+  for _, id in ipairs(people()) do
     local options = {}
     for i, r in ipairs(RACES) do options[i] = r end
     options[#options + 1] = { name = "Random", key = "R" }
@@ -2719,16 +3064,50 @@ function dealBases()
 end
 
 function chooseMode()
-  local ids = playing()
+  local ids = people()
   if #ids == 0 then return end
   chooser = ids[1]
-  local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" } }
-  if #ids >= 2 then modes[2] = { name = "Free for all", key = "F", mode = "versus" } end
+  local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" }, { name = "Free for all", key = "F", mode = "versus" } }
   if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
   ask(ids[1], "Choose a mode", modes, function(choice)
-    mode = modes[choice].mode
+    if modes[choice].mode == "versus" then return chooseComputers() end
+    mode = "co-op"
+    if #seatedComputers() > 0 then say("Computer players only join Free for all.") end
     chooseRaces()
   end)
+end
+
+-- Computer players that the host put in the lobby.
+function seatedComputers()
+  local ids = {}
+  for id = 0, SLOTS - 1 do
+    if GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(id)) == MAP_CONTROL_COMPUTER then ids[#ids + 1] = id end
+  end
+  return ids
+end
+
+-- Free for all can have computer players (Chubes): those from the lobby, and more in slots that nobody took.
+function chooseComputers()
+  local seated, free = seatedComputers(), {}
+  for id = 0, SLOTS - 1 do
+    if GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_EMPTY then free[#free + 1] = id end
+  end
+  local function begin(more)
+    mode = "versus"
+    for n = 1, more do seated[#seated + 1] = free[n] end
+    for n, id in ipairs(seated) do
+      bots[id] = newComputer()
+      race[id] = GetRandomInt(1, #RACES)
+      SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ")")
+    end
+    chooseRaces()
+  end
+  local options, least = {}, (#people() + #seated >= 2) and 0 or 1
+  for n = least, #free do
+    options[#options + 1] = { name = (n == 0 and "No" or n) .. (#seated > 0 and " more" or "") .. " computer player" .. (n == 1 and "" or "s"), key = "" .. n }
+  end
+  if #options <= 1 then return begin(least > #free and 0 or least) end
+  ask(chooser, "Fill empty slots", options, function(choice) begin(least + choice - 1) end)
 end
 
 function watchLeavers()

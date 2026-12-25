@@ -1,4 +1,5 @@
 // Usage: node scripts/check.js <map folder name>
+// ONLY=<words> runs just the tests with those words in their name. A test can print with note(text).
 // Reads the built .w3x back, then plays the map's tests.lua in a fake engine on real Lua (WebAssembly).
 const fs = require('fs')
 const path = require('path')
@@ -261,13 +262,14 @@ const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27',
   `NIL_GLOBALS = { dying = true, trained = true, spell = true, killer = true, ${[...script.matchAll(/^(\w+) = nil$/gm)].map((m) => `${m[1]} = true`).join(', ')} }`,
   'setmetatable(_G, { __index = function(_, k) if not NIL_GLOBALS[k] then error("unknown global " .. tostring(k), 2) end end })',
   script]
-const load = `TESTS = (function() ${tests}\nend)()`
+const load = `DEBUG = ${process.env.DEBUG_RACE || "false"}; TESTS = (function() ${tests}\nend)()`
 async function main() {
   const names = await runLua([...setup, load,
     'local n = {}; for k in pairs(TESTS) do n[#n + 1] = k end; table.sort(n); return table.concat(n, "\\n")'])
-  for (const name of names.split('\n')) {
+  for (const name of names.split('\n').filter((n) => n.includes(process.env.ONLY || ''))) {
     const start = Date.now()
-    await runLua([...setup, load, `TESTS[ [[${name}]] ]()`])
+    const notes = await runLua([...setup, load, `NOTES = ''; local ok, err = pcall(TESTS[ [[${name}]] ]); if not ok then error(tostring(err) .. "\\n" .. NOTES, 0) end return NOTES`])
+    if (notes) console.log(notes.trimEnd())
     console.log(`ok: ${name} (${Date.now() - start} ms)`)
   }
 }

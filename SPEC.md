@@ -136,9 +136,9 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.
 - Pandaren: balanced and sturdy, strong with buffs. Bamboo Guard, Keg Tosser, Firework Cart, Mistweaver, Brewmaster Adept, Ember Dancer, Stone Guardian and the Jade Dragon flyer. Heroes: Brewmaster (the game's own spells), Ember Monk, Mist Sage. The game has no Pandaren buildings, so they use neutral ones, such as the Tavern as town hall.
 - The game has only two Murloc building models, so some buildings share one, told apart by size and tint. Its Draenei huts look like troll huts, so Draenei use seven different arcane stone and crystal buildings instead (Chubes).
+- Computer players are enemies in Free for all (Chubes). After picking Free for all, the host chooses how many fill the empty slots, up to all of them; computers seated in the lobby join too. One person can now play Free for all against computers. They get a random race and play by the same prices, income and limits as people: they mine, build and rebuild their base, train units that march by themselves, research, hire three heroes (the third from the Kush Palace), defend, and buy titans. Their heroes cast spells, walk with the army and go home when hurt. Their buildings stand at once when paid for, workers do not build them. They build no walls. The game ends when no person is left. (proposed) One difficulty. Co-op allies may come later.
 
 ## Planned
-- Computer players as enemies in Free for all (Chubes): they fill empty slots, build a base, mine, train units that march by themselves, research, and hire heroes. Run by the map's own script, not Warcraft's AI. (proposed) One difficulty first. Co-op allies may come later.
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
 
