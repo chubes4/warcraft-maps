@@ -467,7 +467,7 @@ const COMMON = { ice: add('ice', veins([70, 150, 220], [236, 252, 255], 91)), co
 const LIGHT = { fire: { unlit: true, tile: 48 }, ice: { unlit: true, tile: 48 }, crystal: { unlit: true, tile: 56 }, glow: { filter: 'glow', twoSided: true, pulse: [0.45, 1] }, cold: { filter: 'glow', twoSided: true, pulse: [0.45, 1] } }
 const heights = [92, 106, 120], POST = 24, INNER = 128 - POST * 2
 
-// Models by race letter and name: wall1-3 (along x in the game), side1-3 (along y), stub1-3, gate1-3 (the door), gatewide1-3 and gatedeep1-3 (its building, along x and y), base, and the kinds of tower with 1-3.
+// Models by race letter and name: wall1-3 (along x in the game), side1-3 (along y), stub1-3, gate1-3 (the door), gatewide1-3 and gatedeep1-3 (its building, along x and y), and the kinds of tower with 1-3.
 const MODELS = {}, launch = {}
 for (const [race, skin] of Object.entries(SKINS)) {
   const paths = { ...COMMON }, known = new Map()
@@ -521,7 +521,6 @@ for (const [race, skin] of Object.entries(SKINS)) {
     launch[`${race}-${name}`] = high + 40
     keep(name, m)
   }
-  tower('base', 1, 104)
   KIND_NAMES.forEach((name, kind) => { for (const tier of [1, 2, 3]) tower(name + tier, tier, [128, 152, 178][tier - 1], kind) })
 }
 function fileOf(race, name) { return `${FOLDER}eg-${race.toLowerCase()}-${name}.mdx` }

@@ -80,9 +80,9 @@ async function main() {
   things.forEach(([id, rgb]) => save('-' + id, rgb))
   for (const race of RACES) {
     const row = []
-    for (const id of ['base', ...[1, 2, 3].flatMap((n) => Object.keys(SHAPES).map((s) => s + n))]) {
+    for (const id of [1, 2, 3].flatMap((n) => Object.keys(SHAPES).map((s) => s + n))) {
       const shape = SHAPES[id[0]]
-      row.push(save(race + id, await (id === 'base' ? icon('base', 270, 500, race) : icon(shape[0] + id[1], shape[1], shape[2], race))))
+      row.push(save(race + id, await icon(shape[0] + id[1], shape[1], shape[2], race)))
     }
     walls.push(row)
     const towers = []

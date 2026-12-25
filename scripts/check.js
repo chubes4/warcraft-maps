@@ -105,6 +105,18 @@ if (fs.existsSync(objectsFile)) {
     const heroIds = [...LEGENDS, ...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes)].map((h) => h.id)
     for (const id of [...'Hamg,Hmkg,Hpal,Hblm,Obla,Ofar,Otch,Oshd,Edem,Edmm,Ekee,Emoo,Udea,Ulic,Udre,Ucrl,O0FW,O0BW,O0WR'.split(','), ...heroIds, ...TOWERS.flatMap((r) => [r.worker, `w${r.code}00`])]) assert.equal(blinks(id), 1, `${id} and Blink`)
     assert.equal(blinks('Ewar'), 0)
+    // Workers build a tower that attacks (Chubes). It upgrades into its next tier and four other kinds, which all cost more.
+    for (const { code, worker } of TOWERS) {
+      const valueOf = (id, field) => Object.entries(objects.units.custom).find(([key]) => key.startsWith(id + ':'))[1].find((m) => m.id === field)?.value
+      const guard = `t${code}11`, next = listOf(guard, 'uupt')
+      assert.equal(listOf(`w${code}00`, 'ubui')[0], guard, worker)
+      assert(valueOf(guard, 'ua1b') > 0 && valueOf(guard, 'ureq') === '', guard)
+      assert.deepEqual(next, [`t${code}12`, ...[2, 3, 4, 5].map((kind) => `t${code}${kind}1`)])
+      for (const id of next) for (const field of ['ugol', 'ulum']) assert(valueOf(id, field) > valueOf(guard, field), `${id} is not dearer than ${guard}`)
+      const spots = next.map((id) => `${valueOf(id, 'ubpx')},${valueOf(id, 'ubpy')}`), keys = next.map((id) => valueOf(id, 'uhot'))
+      assert(new Set(spots).size === 5 && new Set(keys).size === 5 && !keys.includes('A'), `${guard} buttons ${spots} keys ${keys}`)
+      assert(!Object.keys(objects.units.custom).some((key) => key.startsWith(`t${code}00`)), code)
+    }
     // Every tower and drawn unit shows its own icon, and no two icons are the same picture (Chubes).
     const { RACES: letters, KIND_NAMES } = require('../maps/endless-gold/defense-skins')
     const shown = Object.values(objects.units.custom).flat().filter((m) => m.id === 'uico').map((m) => m.value)
