@@ -679,13 +679,18 @@ return {
       restart()
       start(1, "Co-op against waves", { r.name })
       local worker, before = CreateUnit(Player(0), r.worker, 5000, 5000, 0), #owned(0)
-      keys = {}
+      local twin = MENU_SWAPS[r.worker]
+      keys, selected = {}, { [worker] = true }
+      worker.life = 77
       cast(worker, "A0DW"); advance(1)
-      assert(worker.type ~= r.worker and MENU_SWAPS[worker.type], "defenses menu")
+      assert(count(0, twin) == 1, "a real new worker")
+      worker = nil
+      for _, u in ipairs(owned(0)) do if u.type == twin then worker = u end end
+      assert(selected[worker] and worker.x == 5000 and worker.y == 5000 and worker.life == 77, "same place, health and selection")
       assert(#keys == 1 and keys[1] == "B", "opens it once")
-      cast(worker, "A0DB"); advance(1); assert(worker.type == r.worker, "town menu")
+      cast(worker, "A0DB"); advance(1); assert(count(0, twin) == 0, "town menu")
       assert(#owned(0) == before, "no extra worker")
-      local letter = MENU_SWAPS[r.worker]:sub(4, 4)
+      local letter = twin:sub(2, 2)
       build(0, "h" .. letter .. "G1", 5000, 5000); build(0, "h" .. letter .. "T1", 6000, 5000); advance(1)
       assert(#gates == 2, "gates work when a worker finishes them")
     end

@@ -703,17 +703,13 @@ for (const o of objects) {
 
 // Defenses: a second build menu (Chubes, Matt), with no second worker to train. A unit has one build list, so each
 // worker has a twin that differs only in that list. The button (T) is a copy of Channel that does nothing. The script
-// then swaps the worker with its twin by adding a copy of Bear Form and removing it again, and opens the build menu.
+// then replaces the worker with a new unit of the twin's type, and opens the build menu.
 // From there on these are normal buildings: the game shows the preview, takes the price and has the worker build.
 const menuButton = (name, tip, icon, order) => [
   str('anam', name), str('ahky', 'T'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 2), int('abpy', 2), str('aart', icon),
   str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', ''), str('atp1', `${name} [|cffffcc00T|r]`, 1), str('aub1', tip, 1),
   unreal('acdn', 0, 1), int('amcs', 0, 1), data('unreal', 'Ncl1', 0, 1, 1), data('int', 'Ncl2', 0, 1, 2), data('int', 'Ncl3', 1, 1, 3),
   data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', order, 1, 6),
-]
-const swap = (from, to) => [
-  str('anam', 'Swap Build Menu'), str('areq', ''), int('amcs', 0, 1), unreal('adur', 0, 1), unreal('ahdu', 0, 1), unreal('acdn', 0, 1),
-  data('string', 'Eme1', from, 1, 1), str('Emeu', to, 1),
 ]
 abilities.custom['A0DW:ANcl'] = menuButton('Build Defenses', 'Opens the menu of towers, walls and gates.', iconOf('HH1'), 'flamestrike')
 abilities.custom['A0DB:ANcl'] = menuButton('Town Buildings', "Goes back to your race's own buildings.", 'ReplaceableTextures\\CommandButtons\\BTNBasicStruct.blp', 'blizzard')
@@ -726,9 +722,7 @@ const menus = towers.TOWERS.map((r) => {
     str('uabi', [...able.value.split(',').filter((id) => id !== 'Amil'), 'A0DB'].join(',')), str('ubui', list.join(',')), // Call to Arms only knows the Peasant
   ]
   able.value += ',A0DW'
-  abilities.custom[`A1D${r.code}:Abrf`] = swap(r.worker, twin)
-  abilities.custom[`A2D${r.code}:Abrf`] = swap(twin, r.worker)
-  return `${r.worker} = "A1D${r.code}", ${twin} = "A2D${r.code}"`
+  return `${r.worker} = "${twin}", ${twin} = "${r.worker}"`
 })
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.

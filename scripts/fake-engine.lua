@@ -81,15 +81,11 @@ function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.
 function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
 function impl.GetSpellAbilityId() return spell end
 function impl.GetUnitFoodUsed(u) return 2 end
--- The form abilities that swap a worker's build menu. They need the worker to be in the form they start from.
 keys = {}
-function impl.UnitAddAbility(u, ability)
-  if not (MENU_SWAPS and MENU_SWAPS[u.type] == ability) then return true end
-  local back = ability:gsub("^A(%d)", function(n) return "A" .. 3 - n end)
-  for type, other in pairs(MENU_SWAPS) do if other == back then u.type = type; break end end
-  return true
-end
-function impl.IsUnitSelected(u, p) return true end
+function impl.UnitAddAbility() return true end
+selected = {}
+function impl.IsUnitSelected(u, p) return selected[u] == true end
+function impl.SelectUnit(u, on) selected[u] = on or nil end
 function impl.ForceUIKey(key) keys[#keys + 1] = key end
 function cast(u, id) spell = id; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
 function impl.GetPlayerId(p) return p.id end

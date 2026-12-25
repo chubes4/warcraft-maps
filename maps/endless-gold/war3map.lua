@@ -71,7 +71,7 @@ gameOver = false
 roundDialog = nil
 picture, spotlight = nil, nil -- the map picture shown while picking a base
 menuOpening = {}
-menuSwap = {} -- the ability that swaps each worker with its twin that has the other build menu
+menuSwap = {} -- the twin of each worker, which has the other build menu
 watched = {} -- every hero a player summoned
 isHall = {}
 
@@ -501,7 +501,7 @@ function growAura(u)
 end
 
 function startBuildings()
-  for type, ability in pairs(MENU_SWAPS) do menuSwap[FourCC(type)] = FourCC(ability) end
+  for type, twin in pairs(MENU_SWAPS) do menuSwap[FourCC(type)] = FourCC(twin) end
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for _, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
@@ -530,21 +530,29 @@ function startBuildings()
   every(1.0, teachHeroes)
 end
 
--- The Defenses menu. A unit has one build list, so the button swaps the worker with a twin that has the other
--- list, and back. Adding the form ability and removing it at once leaves the unit in its new form for good.
+-- The Defenses menu. A unit has one build list, so the button replaces the worker with a new one that has the other
+-- list, on the same spot. Never do this with a form ability (Bear Form): the menu opens, but nothing gets built.
 function swapMenu(id)
   local spell, worker = GetSpellAbilityId(), GetTriggerUnit()
   if spell ~= FourCC("A0DW") and spell ~= FourCC("A0DB") then return end
   after(0.0, function() -- once the button's own spell is over
-    local form = menuSwap[GetUnitTypeId(worker)]
-    if not form or not isAlive(worker) then return end
-    UnitAddAbility(worker, form)
-    UnitRemoveAbility(worker, form)
+    local type = menuSwap[GetUnitTypeId(worker)]
+    if not type or not isAlive(worker) then return end
+    local x, y, facing, life = GetUnitX(worker), GetUnitY(worker), GetUnitFacing(worker), GetUnitState(worker, UNIT_STATE_LIFE)
+    local p = Player(id)
+    local chosen = IsUnitSelected(worker, p)
+    RemoveUnit(worker)
+    local new = CreateUnit(p, type, x, y, facing)
+    SetUnitX(new, x)
+    SetUnitY(new, y)
+    SetUnitState(new, UNIT_STATE_LIFE, life)
+    updateRepair()
+    if chosen and GetLocalPlayer() == p then SelectUnit(new, true) end
     if menuOpening[id] then return end -- several workers at once press the key once
     menuOpening[id] = true
-    after(0.05, function()
+    after(0.1, function()
       menuOpening[id] = nil
-      if GetLocalPlayer() == Player(id) and IsUnitSelected(worker, Player(id)) then ForceUIKey("B") end -- the Build button
+      if GetLocalPlayer() == p and IsUnitSelected(new, p) then ForceUIKey("B") end -- the Build button
     end)
   end)
 end
