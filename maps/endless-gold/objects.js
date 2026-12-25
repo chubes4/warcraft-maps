@@ -858,6 +858,30 @@ const menus = towers.TOWERS.map((r) => {
   return `${r.worker} = "${twin}", ${twin} = "${r.worker}"`
 })
 
+// Blink for every hero a player controls and every worker (Chubes): from the start, free, nothing to learn. Titans march
+// by themselves. The Warden keeps her own learned Blink, because two spells with the order "blink" on one unit clash.
+// The button is above the third spell. The Priestess of the Moon has Shadowmeld there, so hers is one place to the left.
+const BLINK = { range: 1000, cooldown: 10 }
+for (const [id, x] of [['A0BK', 2], ['A0BL', 1]]) abilities.custom[`${id}:ANbl`] = [
+  str('anam', 'Blink'), str('ahky', 'K'), int('aher', 0), int('alev', 1), int('arlv', 0), int('achd', 0), int('abpx', x), int('abpy', 1),
+  str('aart', art('Blink')), str('atp1', 'Blink [|cffffcc00K|r]', 1),
+  str('aub1', `Teleports up to ${BLINK.range} away, also over walls. Costs no mana. ${BLINK.cooldown} seconds cooldown.`, 1),
+  unreal('acdn', BLINK.cooldown, 1), int('amcs', 0, 1), data('unreal', 'Ebl1', BLINK.range, 1, 1), data('unreal', 'Ebl2', 100, 1, 2),
+]
+const NORMAL_HEROES = Object.values(STOCK_ALTARS).flatMap((list) => list.split(','))
+const blinkers = [
+  ...NORMAL_HEROES.filter((id) => id !== 'Ewar'), 'Edmm',
+  ...[...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes), ...rockers.LEGENDS].map((h) => h.id),
+  ...towers.TOWERS.flatMap((r) => [r.worker, `w${r.code}00`]),
+]
+for (const id of blinkers) {
+  const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
+  const mods = own ? units.custom[own] : (units.original[id] ||= [])
+  let list = mods.find((m) => m.id === 'uabi')
+  if (!list) mods.push(list = str('uabi', { Ekee: 'AInv,Ault', Emoo: 'Ashm,AInv,Ault' }[id] || 'AInv'))
+  list.value += id === 'Emoo' ? ',A0BL' : ',A0BK'
+}
+
 // Health and attack speed research (Chubes): sold by every forge, used by every unit a building trains and by the
 // forms those change into. Heroes and workers do not get it.
 const STOCK_UPGRADES = require('./stock-upgrades.json') // from scripts/stock-costs.py

@@ -99,6 +99,12 @@ if (fs.existsSync(objectsFile)) {
       for (const id of objects.forges) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
       for (const id of objects.armyTypes) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
     }
+    // Every hero a player controls and every worker has exactly one Blink. The Warden learns hers.
+    const blinks = (id) => listOf(id, 'uabi').filter((x) => ['A0BK', 'A0BL'].includes(x)).length
+    const { TOWERS } = require('../maps/endless-gold/towers')
+    const heroIds = [...LEGENDS, ...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes)].map((h) => h.id)
+    for (const id of [...'Hamg,Hmkg,Hpal,Hblm,Obla,Ofar,Otch,Oshd,Edem,Edmm,Ekee,Emoo,Udea,Ulic,Udre,Ucrl,O0FW,O0BW,O0WR'.split(','), ...heroIds, ...TOWERS.flatMap((r) => [r.worker, `w${r.code}00`])]) assert.equal(blinks(id), 1, `${id} and Blink`)
+    assert.equal(blinks('Ewar'), 0)
     // Two upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
     const stockSpots = { Rosp: '2,0', Reuv: '2,0' }
