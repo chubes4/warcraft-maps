@@ -40,7 +40,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-  seats, nextRoad, spawnMarks = {}, {}, {}
+  seats, company, nextRoad, spawnMarks = {}, {}, {}, {}
   versusRoads, roundDialog = {}, nil
   meals, spelled, castClock = {}, {}, 0.0
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
@@ -285,6 +285,40 @@ return {
       assert(#mines == 2 and seats[0] == 1 and seats[1] == 2, "shared " .. base.name)
       checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2] }, base.name)
     end
+  end,
+
+  ["random race and base, alone or together"] = function()
+    local plain = GetRandomInt
+    local function begin(humans, modeName)
+      restart(); HUMANS = humans
+      config(); main(); advance(1); click(0, modeName)
+    end
+    local function run()
+      for pick = 1, #RACES do
+        GetRandomInt = function(a, b) return math.min(b, pick) end
+        begin(1, "Co-op against waves"); click(0, "Random")
+        assert(race[0] == pick, "race " .. pick)
+        assert(not shown(0, "Random, build together"), "nobody to build with")
+        click(0, "Random"); assert(started and site[0] == BASES[pick])
+      end
+      GetRandomInt = function(a, b) return b end
+      begin(4, "Co-op against waves")
+      for id = 0, 3 do click(id, "Human") end
+      click(0, "Random"); assert(site[0] == BASES[18])
+      click(1, "Random, build together"); assert(site[1] == BASES[17], "not with someone who wants to be alone")
+      click(2, "Random, build together"); assert(site[2] == site[1] and seats[1] == 1 and seats[2] == 2, "together")
+      click(3, "Random, build together"); assert(site[3] == BASES[16] and started and #mines == 4, "a full base is left alone")
+      begin(2, "Co-op against waves")
+      for id = 0, 1 do click(id, "Human") end
+      take(0, BASES[3]); click(1, "Random, build together"); assert(site[1] == BASES[3] and started, "joins a teammate who chose")
+      begin(2, "1v1")
+      for id = 0, 1 do click(id, "Human") end
+      assert(not shown(0, "Random, build together"), "not against each other")
+      click(0, "Random"); click(1, "Random"); assert(site[0] ~= site[1] and started, "a base each")
+    end
+    local fine, problem = pcall(run)
+    GetRandomInt = plain
+    assert(fine, problem)
   end,
 
   ["two players who take the last place at once do not both get it"] = function()

@@ -41,6 +41,7 @@ site = {}
 income = {}
 out = {}
 seats = {} -- which hall of a double base each player has
+company = {} -- "alone" or "together" for players who took a random base
 mines = {}
 wave = 0
 attackers = {}
@@ -1538,7 +1539,14 @@ end
 function chooseRaces()
   showBases()
   for _, id in ipairs(playing()) do
-    ask(id, "Choose your race", RACES, function(choice)
+    local options = {}
+    for i, r in ipairs(RACES) do options[i] = r end
+    options[#options + 1] = { name = "Random", key = "R" }
+    ask(id, "Choose your race", options, function(choice)
+      if choice > #RACES then
+        choice = GetRandomInt(1, #RACES)
+        tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
+      end
       race[id] = choice
       chooseSite(id, 1)
     end)
@@ -1579,6 +1587,27 @@ function takeEmptySite(id)
   for _, base in ipairs(BASES) do
     if #peopleIn(base) == 0 then return takeSite(id, base) end
   end
+end
+
+-- A random empty base, or together: a place beside a teammate. Those who asked for company come first, and
+-- nobody is put with a player who chose to be random on their own. With no one to join, the next one joins here.
+function takeRandomSite(id, together)
+  local empty, waiting, alone = {}, {}, {}
+  for _, base in ipairs(BASES) do
+    local people = peopleIn(base)
+    if #people == 0 then
+      empty[#empty + 1] = base
+    elseif seatsLeft(base) > 0 and company[people[1]] ~= "alone" then
+      local list = company[people[1]] == "together" and waiting or alone
+      list[#list + 1] = base
+    end
+  end
+  local from = empty
+  if together and #waiting > 0 then from = waiting elseif together and #alone > 0 then from = alone end
+  local base = from[GetRandomInt(1, #from)]
+  company[id] = together and "together" or "alone"
+  preview(id, base)
+  return takeSite(id, base)
 end
 
 function middleOf(base)
@@ -1707,10 +1736,13 @@ function chooseSite(id, page)
       options[#options + 1] = { name = base.name .. " (" .. i .. ", " .. whereIs(base) .. (base.big and ", big" or "") .. with .. ")", base = base }
     end
   end
+  options[#options + 1] = { name = "Random", key = "R", random = "alone" }
+  if mode == "co-op" and #playing() > 1 then options[#options + 1] = { name = "Random, build together", key = "T", random = "together" } end
   options[#options + 1] = { name = "More bases (" .. page .. " of " .. pages .. ")" }
   ask(id, "Choose a base to look at", options, function(choice, idle)
     if idle then return takeEmptySite(id) end
-    local base = options[choice].base
+    local base, random = options[choice].base, options[choice].random
+    if random then return takeRandomSite(id, random == "together") end
     if not base then return chooseSite(id, page % pages + 1) end
     if seatsLeft(base) < 1 then return siteFull(id, page, base) end
     preview(id, base)
@@ -1756,7 +1788,7 @@ function watchLeavers()
     TriggerAddAction(left, safe(function()
       say(GetPlayerName(Player(id)) .. " left the game.")
       if started then return knockOut(id) end
-      site[id], seats[id] = nil, nil -- free the place in the base
+      site[id], seats[id], company[id] = nil, nil, nil -- free the place in the base
       clearMarkers(id)
       if mode then beginMatch() elseif id == chooser then chooseMode() end
     end))
