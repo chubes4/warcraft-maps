@@ -3,7 +3,7 @@
 // bear: the dancing bear that Jerry summons (Chubes). The game tints each one in a color of its own.
 // bears: six dancing bears marching around the palace (Matt).
 // stealie: a giant skull with a lightning bolt behind the palace (Chubes).
-// mark: a few flat stones at each checkpoint of the roads (Chubes).
+// mark: a few flat stones at each checkpoint of the roads, on fire (Chubes).
 // Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
 const { surfaces, texture, noise, rough, hash, mix, shade } = require('../../scripts/models/textures')
@@ -195,11 +195,16 @@ for (const d of single.doors) for (const part of ['turns', 'moves']) {
 }
 files[`${FOLDER}eg-bear.mdx`] = single.save()
 
-// The mark of a checkpoint on the roads: a small ring of flat stones sunk in the ground, easy to overlook (Chubes).
+// The mark of a checkpoint on the roads: a small ring of flat stones sunk in the ground, each with a small flame (Chubes).
 const mark = new Model('EgMark').material('stone', { texture: add('mark-stone', plain([92, 88, 78], [128, 122, 108], 0.6, 31)), tile: 40 })
+for (const part of ['fire', 'core']) mark.material(part, { texture: `${FOLDER}eg-kush-${part}.blp`, filter: 'glow', twoSided: true })
 for (let i = 0; i < 7; i++) {
   const angle = (i / 7) * 2 * Math.PI + hash(i, 1, 5) * 0.3, size = 6 + hash(i, 2, 5) * 3
-  mark.ball('stone', [Math.cos(angle) * 34, Math.sin(angle) * 34, 0.5], [size, size * 0.8, 3], 8, 5)
+  const x = Math.cos(angle) * 34, y = Math.sin(angle) * 34
+  mark.ball('stone', [x, y, 0.5], [size, size * 0.8, 3], 8, 5)
+  const tick = 90 + Math.round(hash(i, 6, 9) * 60), flick = Array.from({ length: 9 }, (_, n) => [n * tick, [0, 1, 0], n % 8 ? (hash(i, n, 10) - 0.5) * 34 : 0])
+  mark.joint([x, y, 2], { loop: 8 * tick, turns: flick }, () => mark.crystal('fire', [x, y, 2], size * 0.55, 20 + hash(i, 3, 9) * 9, [0, 0], 6).crystal('core', [x, y, 2], size * 0.3, 13, [0, 0], 5))
+  mark.smoke(`${FOLDER}eg-kush-flame.blp`, [x, y, 3], { width: 5, speed: 26, life: 0.7, rate: 14, sizes: [7, 5.5, 1.5], colors: [[1, 0.85, 0.35], [1, 0.45, 0.08], [0.7, 0.1, 0.02]], alphas: [190, 210, 0], spread: 12 })
 }
 files[`${FOLDER}eg-mark.mdx`] = mark.save()
 
