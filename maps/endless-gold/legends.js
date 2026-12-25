@@ -42,7 +42,7 @@ const LEGENDS = [
   { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 2, guest: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
   { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 3, primary: 'AGI',
-    stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, tip: 'Enormous black cat, slow and very hard to kill.' },
+    stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }

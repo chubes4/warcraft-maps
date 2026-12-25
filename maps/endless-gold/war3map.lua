@@ -77,6 +77,7 @@ isTower = {} -- towers that attack
 farmGold, farmsFree = {}, false -- the price of a farm upgrade by type, and whether the game forgets to charge it
 menuSwap = {} -- the twin of each worker, which has the other build menu
 watched = {} -- every hero a player summoned
+lateAgility = {} -- by hero: the extra agility it already got
 isHall = {}
 powers = {} -- what each player's race upgrades do now, by name
 racialClock = 0.0
@@ -581,7 +582,23 @@ function watchHero(u)
 end
 
 function teachHeroes()
-  for _, u in ipairs(watched) do growAura(u) end
+  for _, u in ipairs(watched) do
+    growAura(u)
+    growLate(u)
+  end
+end
+
+-- José's agility grows rapidly after level 50 (Matt), on top of his normal growth.
+function growLate(u)
+  for hero, late in pairs(LATE_AGILITY) do
+    if GetUnitTypeId(u) == FourCC(hero) then
+      local due, got = math.max(0, GetHeroLevel(u) - late.after) * late.each, lateAgility[u] or 0
+      if due > got then
+        SetHeroAgi(u, GetHeroAgi(u, false) + due - got, true)
+        lateAgility[u] = due
+      end
+    end
+  end
 end
 
 -- An aura nobody learned gains a rank every ten hero levels, the last at level 50 (Matt).

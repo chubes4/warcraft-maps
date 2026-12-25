@@ -490,6 +490,17 @@ return {
     assert(not summon(0, "nwna").color)
   end,
 
+  ["jose's agility takes off after level 50"] = function()
+    start(2, "1v1", { "Human", "Orc" })
+    local cat, other = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(0), "Obla", 0, 0, 0)
+    watchHero(cat); watchHero(other)
+    cat.agility, other.agility, cat.level, other.level = 30, 30, 50, 80
+    advance(3); assert(cat.agility == 30, "nothing extra up to 50")
+    cat.level = 51; advance(3); assert(cat.agility == 35, "once per level")
+    cat.level = 100; advance(3); assert(cat.agility == 280, "several levels at once")
+    assert(other.agility == 30, "only him")
+  end,
+
   ["jose's cheese stick hurts, slows and heals"] = function()
     start(2, "1v1", { "Human", "Orc" })
     local cat, foe, far, own = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0), CreateUnit(Player(1), "hfoo", 900, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0)

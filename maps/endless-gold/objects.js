@@ -507,6 +507,7 @@ const lua = [
   `RANDOM_LEGEND = ${RANDOM_LEGEND}`,
   `BOOTS = "${BOOTS}"`,
   `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(),
+  `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id))}`,
   // By race, in the order of RACES in war3map.lua.
   `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,

@@ -26,7 +26,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Trey (Trey Anastasio) | INT ranged | 20 (+2.19) | 19 (+1.9) | 33 (+3.8) | 200 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 24 (+2.57) | 31 (+3.33) | 17 (+2) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
 | Honest Abe (Abraham Lincoln) | STR melee | 32 (+3.52) | 17 (+1.71) | 23 (+2.66) | 400 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
-| José | AGI melee | 27 (+2.85) | 32 (+3.33) | 13 (+1.71) | 1200 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
+| José | AGI melee | 27 (+2.85) | 32 (+3.33, +8.33 after level 50) | 13 (+1.71) | 1200 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 
 ## Titans
 
