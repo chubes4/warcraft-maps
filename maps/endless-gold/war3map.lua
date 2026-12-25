@@ -73,6 +73,7 @@ picture, spotlight = nil, nil -- the map picture shown while picking a base
 defenses = {} -- what each button of the Defenses menu builds
 sizes = {} -- half the width and depth of those buildings and their upgrades
 isTree = {}
+watched = {} -- every hero a player summoned
 isHall = {}
 
 -- Helpers
@@ -188,6 +189,9 @@ function createForests()
   TriggerAddAction(treeFell, safe(function()
     local tree = GetTriggerDestructable()
     DestructableRestoreLife(tree, TREE_LIFE, false) -- something killed it outright, such as Force of Nature
+    after(0.0, function() -- again once the death is over, in case the game refused
+      if GetDestructableLife(tree) < 1.0 then DestructableRestoreLife(tree, TREE_LIFE, false) end
+    end)
   end))
   -- A few rows at a time, so the game does not freeze.
   for first = 1, #TREES, 40 do
@@ -416,18 +420,57 @@ function heroLimit(id)
   return tier
 end
 
+-- Titans need a tier 3 hall. They do not count as one of the three heroes.
 function limitHeroes(id)
+  for _, titan in ipairs(TITANS) do
+    if GetTrainedUnitType() == FourCC(titan) then
+      if heroLimit(id) < 3 then cancelHero(id, "A titan needs a tier 3 town hall.") end
+      return
+    end
+  end
   local isHero, heroes = false, 0
   for _, hero in ipairs(ALL_HEROES) do
     if GetTrainedUnitType() == FourCC(hero) then isHero = true end
     heroes = heroes + GetPlayerTechCount(Player(id), FourCC(hero), false)
   end
   if not isHero or heroes <= heroLimit(id) then return end
+  cancelHero(id, heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall.")
+end
+
+function cancelHero(id, reason)
   local altar = GetTriggerUnit()
   after(0.0, function()
     IssueImmediateOrderById(altar, 851976) -- cancel, with a refund
-    tell(id, "Your next hero needs a tier " .. heroes .. " town hall.")
+    tell(id, reason)
   end)
+end
+
+-- Titans level twice as fast (Matt): whatever experience one earned since the last look, it gets again.
+function watchHero(u)
+  if not IsUnitType(u, UNIT_TYPE_HERO) then return end
+  local isTitan = false
+  for _, titan in ipairs(TITANS) do isTitan = isTitan or GetUnitTypeId(u) == FourCC(titan) end
+  watched[#watched + 1] = { unit = u, xp = GetHeroXP(u), titan = isTitan }
+end
+
+function teachHeroes()
+  for _, h in ipairs(watched) do
+    if h.titan then
+      local gained = GetHeroXP(h.unit) - h.xp
+      if gained > 0 then AddHeroXP(h.unit, gained, false) end
+      h.xp = GetHeroXP(h.unit)
+    end
+    growAura(h.unit)
+  end
+end
+
+-- An aura nobody learned gains a rank every ten hero levels, the last at level 50 (Matt).
+function growAura(u)
+  local rank = math.min(AURA_RANKS, 1 + math.floor(GetHeroLevel(u) / 10))
+  for _, aura in ipairs(GROWING_AURAS) do
+    local now = GetUnitAbilityLevel(u, FourCC(aura))
+    if now > 0 and now ~= rank then SetUnitAbilityLevel(u, FourCC(aura), rank) end
+  end
 end
 
 function startBuildings()
@@ -463,6 +506,7 @@ function startBuildings()
   every(0.5, moveGates)
   every(0.5, function() updatePosts() end)
   every(2.0, updateRepair)
+  every(1.0, teachHeroes)
 end
 
 -- The Defenses menu. A worker uses an ability on a spot, and two seconds later the building stands there.
@@ -1415,10 +1459,14 @@ function startArmies()
   for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end
   for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
   for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end
+  for _, titan in ipairs(TITANS) do armyUnits[FourCC(titan)] = nil end
   for _, id in ipairs(playing()) do
     local trained, researched = CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
-    TriggerAddAction(trained, safe(function() onTrained(id) end))
+    TriggerAddAction(trained, safe(function()
+      watchHero(GetTrainedUnit())
+      onTrained(id)
+    end))
     TriggerRegisterPlayerUnitEvent(researched, Player(id), EVENT_PLAYER_UNIT_RESEARCH_FINISH, nil)
     TriggerAddAction(researched, safe(function() shareResearch(id) end))
   end
@@ -1494,6 +1542,8 @@ function beginMatch()
   MeleeStartingHeroLimit()
   for _, id in ipairs(playing()) do
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
+    for _, titan in ipairs(TITANS) do SetPlayerTechMaxAllowed(Player(id), FourCC(titan), 1) end
+    SetPlayerTechMaxAllowed(Player(id), FourCC("HERO"), 4) -- three heroes and a titan, in case the game counts it
   end
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
   for _, id in ipairs(playing()) do createBase(id) end

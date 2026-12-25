@@ -43,6 +43,6 @@ for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q),
                 if str(m['value']).lower().endswith(('.blp', '.mdl')) and m['value'] not in o.get('imports', {}) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |builder = |return )"(\w{4})"', lua)):
-    if i not in U and i not in own and i not in ('LTlt', 'SNls'): bad.append(('lua', i))
+    if i not in U and i not in own and i not in ('LTlt', 'SNls', 'HERO'): bad.append(('lua', i))
 print('bad:', sorted(set(map(str, bad))) or 'none')
 sys.exit(bool(bad))

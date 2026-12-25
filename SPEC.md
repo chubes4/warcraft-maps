@@ -22,7 +22,9 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.
 - Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
 - Every town hall, of every race, has a Devotion Aura that gives units and heroes within 1000 extra armor: 3 at tier 1, 5 at tier 2, 7 at tier 3 (Matt). Adds up with hero auras (proposed).
-- Every hero has an aura (Matt). Heroes that had none learn one as a fifth spell and keep their own four.
+- Every hero has an aura (Matt). Heroes that had none get one on top of their own four spells. Nobody learns it: it gains a rank at hero levels 10, 20, 30, 40 and 50 (Matt). Auras among a hero's own spells are learned and level as normal.
+- Titans (Matt): one end-game hero per race, tougher, chaos damage, 2500 gold, unlocked at a tier 3 town hall, levels twice as fast. (proposed) A fourth place beside the three normal heroes, one per player, and it needs a normal hero first so the free hero cannot be a titan. Who they are, their spells and numbers are proposed too: `maps/endless-gold/HEROES.md`.
+- Hero spells do not destroy trees (Matt). Flame Strike and Earthquake no longer touch them. Force of Nature has to use trees up, and they stand up again at once.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it. A picture of the map stands beside the list, with every base's number and a red mark on the one you look at (Chubes). The same picture is in the middle of the loading screen, with how the game works on its left and how to play on its right (Chubes; text in `loading.json`).
 - No upper limit on food, no upkeep (proposed). Farms make the room. Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs 60 gold and 30 lumber (proposed).
 ### Map

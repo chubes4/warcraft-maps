@@ -109,8 +109,9 @@ function impl.GetTriggerUnit() return dying end
 function impl.GetUnitCurrentOrder(u) return u.order end
 function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"); u.order = 1; return true end
 function impl.GetUnitLevel(u) return u.level or 1 end
+function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true }
 function impl.GetHeroLevel(u) return u.level or 1 end
 function impl.SetHeroLevel(u, n) u.points = (u.points or 1) + n - (u.level or 1); u.level = n end
 function impl.GetHeroStr(u) return 20 + 3 * ((u.level or 1) - 1) end
@@ -135,7 +136,7 @@ techCount = {}
 function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 end
 REPAIR_OF = { hpea = "Ahrp", oP00 = "Arep", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
 function impl.GetUnitAbilityLevel(u, a) if u.skills then return u.skills[a] or 0 end return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
-function impl.SetUnitAbilityLevel(u, a, n) u.levels = u.levels or {}; u.levels[a] = n; return n end
+function impl.SetUnitAbilityLevel(u, a, n) if u.skills then u.skills[a] = n end u.levels = u.levels or {}; u.levels[a] = n; return n end
 function impl.CreateGroup() return {} end
 function impl.GroupEnumUnitsInRange(g, x, y, r)
   for _, u in ipairs(units) do if (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r then g[#g + 1] = u end end

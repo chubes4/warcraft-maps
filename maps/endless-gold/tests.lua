@@ -535,6 +535,32 @@ return {
     kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 44, "none for towers")
   end,
 
+  ["titans need tier 3, take no hero place and level twice as fast"] = function()
+    start(2, "Co-op against waves", { "Naga", "Human" })
+    assert(#TITANS == 9 and techMax["0O0TN"] == 1, "one titan each")
+    local altar = startTraining(0, "O0TN"); advance(1); assert(altar.lastOrder == 851976, "not at tier 1")
+    techCount["0oNh3"] = 1
+    altar = startTraining(0, "O0TN"); advance(1); assert(not altar.lastOrder, "at tier 3")
+    for _, hero in ipairs({ "O0NS", "O0NC", "O0NO" }) do
+      altar = startTraining(0, hero); advance(1); assert(not altar.lastOrder, "three heroes beside the titan")
+    end
+    local titan, hero = train(0, "O0TN"), train(0, "O0NS")
+    assert(count(0, "O0TN") == 1, "stays with the player")
+    AddHeroXP(titan, 100, true); AddHeroXP(hero, 100, true); advance(5)
+    assert(titan.xp == 200 and hero.xp == 100, "double once, got " .. titan.xp)
+    AddHeroXP(titan, 50, true); advance(5); assert(titan.xp == 300, "and again")
+    techCount = {}
+  end,
+
+  ["auras nobody learned grow every ten levels up to 50"] = function()
+    start(2, "Co-op against waves", { "Orc", "Human" })
+    local hero = train(0, "Obla"); hero.skills = { A1AE = 1, AOcr = 1 }
+    for level, rank in pairs({ [1] = 1, [9] = 1, [10] = 2, [20] = 3, [49] = 5, [50] = 6, [100] = 6 }) do
+      hero.level = level; advance(2); assert(hero.skills.A1AE == rank, "rank at level " .. level)
+    end
+    assert(hero.skills.AOcr == 1, "learned spells are left alone")
+  end,
+
   ["every base has two entrances"] = function()
     for _, base in ipairs(BASES) do assert(base.ways == 2 and #base.roads == 2 and #base.lanes == 2, base.name) end
   end,

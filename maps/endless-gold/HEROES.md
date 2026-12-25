@@ -1,6 +1,28 @@
 # Heroes
 
-Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Numbers are at level 1, with growth per level in brackets. The +10% hero bonus is included.
+Every hero in Endless Gold, as a starting point for balancing. Numbers are at level 1, with growth per level in brackets. The +10% hero bonus is included.
+
+A self-growing aura is not learned. It is there from the start and gains a rank at hero levels 10, 20, 30, 40 and 50. Auras among a hero's own spells are learned and level as usual.
+
+## Titans
+
+One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any normal hero. Chaos damage, 8 base armor, experience counts double. One per player, on top of the three normal heroes. All in `titans.js`. The +10% hero bonus is not added to these numbers.
+
+| Race | Titan | Type | Spells, ultimate last |
+|---|---|---|---|
+| Human | Lightbringer (Uther) | STR melee | Holy Light, Thunder Clap, Devotion Aura, Avatar |
+| Orc | Warsong Titan (Grom Hellscream) | STR melee | Cleave, Critical Strike, Endurance Aura, Bladestorm |
+| Night Elf | Archdruid (Malfurion) | INT ranged | Entangling Roots, Chain Lightning, Trueshot Aura, Starfall |
+| Undead | Defiler (Archimonde) | INT ranged | Carrion Swarm, Death Coil, Unholy Aura, Death and Decay |
+| Blood Orc | Pit Titan (Mannoroth) | STR melee | Cleave, Howl of Terror, Vampiric Aura, Inferno |
+| Naga | Betrayer (Illidan) | AGI melee | Immolation, Evasion, Vampiric Aura, Vengeance |
+| Murloc | Deep Titan (Old Clacker) | STR melee | Impale, Spiked Carapace, Endurance Aura, Earthquake |
+| Draenei | Crystal Colossus (Heart of Argus) | STR melee | Shockwave, Bash, Brilliance Aura, Reincarnation |
+| Pandaren | Great White Bear (Shan Bu) | STR melee | War Stomp, Storm Bolt, Devotion Aura, Tranquility |
+
+- STR: 45 (+6), AGI 22 (+2.5), INT 28 (+2.5), 1500 health before strength.
+- AGI: STR 36 (+4.5), AGI 45 (+4), INT 25 (+2.5), 1500 health before strength.
+- INT: STR 34 (+4.5), AGI 22 (+2), INT 45 (+6), 1300 health before strength.
 
 ## Human
 
@@ -13,21 +35,21 @@ Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Num
 - INT hero, ranged, speed 320. STR 15 (+1.98), AGI 19 (+1.1), INT 21 (+3.52).
 
 **Mountain King**: Melee stunner who holds the front.
-- Spells: Thunder Clap, Storm Bolt, Bash. Ultimate: Avatar. Added aura: Devotion Aura.
+- Spells: Thunder Clap, Storm Bolt, Bash. Ultimate: Avatar. Self-growing aura: Devotion Aura.
 - STR hero, melee, speed 270. STR 26 (+3.3), AGI 12 (+1.65), INT 17 (+1.65).
 
 **Blood Mage**: Ranged fire caster who drains mana.
-- Spells: Flame Strike, Banish, Siphon Mana. Ultimate: Phoenix. Added aura: Brilliance Aura.
+- Spells: Flame Strike, Banish, Siphon Mana. Ultimate: Phoenix. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 20 (+2.2), AGI 15 (+1.1), INT 21 (+3.3).
 
 ## Orc
 
 **Blademaster**: Fast duelist.
-- Spells: Wind Walk, Critical Strike, Mirror Image. Ultimate: Bladestorm. Added aura: Endurance Aura.
+- Spells: Wind Walk, Critical Strike, Mirror Image. Ultimate: Bladestorm. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Far Seer**: Ranged caster and summoner.
-- Spells: Far Sight, Feral Spirit, Chain Lightning. Ultimate: Earthquake. Added aura: Brilliance Aura.
+- Spells: Far Sight, Feral Spirit, Chain Lightning. Ultimate: Earthquake. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 320. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 **Tauren Chieftain**: Melee tank who can come back from the dead.
@@ -35,13 +57,13 @@ Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Num
 - STR hero, melee, speed 270. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Shadow Hunter**: Ranged healer and disabler.
-- Spells: Healing Wave, Hex, Serpent Ward. Ultimate: Big Bad Voodoo. Added aura: Unholy Aura.
+- Spells: Healing Wave, Hex, Serpent Ward. Ultimate: Big Bad Voodoo. Self-growing aura: Unholy Aura.
 - AGI hero, ranged, speed 320. STR 17 (+2.2), AGI 22 (+1.65), INT 19 (+2.75).
 
 ## Night Elf
 
 **Demon Hunter**: Evasive melee fighter, strong against casters.
-- Spells: Mana Burn, Immolation, Evasion. Ultimate: Metamorphosis. Added aura: Vampiric Aura.
+- Spells: Mana Burn, Immolation, Evasion. Ultimate: Metamorphosis. Self-growing aura: Vampiric Aura.
 - AGI hero, melee, speed 320. STR 21 (+2.64), AGI 24 (+1.65), INT 18 (+2.31).
 
 **Keeper of the Grove**: Ranged support with roots, treants and healing.
@@ -53,7 +75,7 @@ Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Num
 - AGI hero, ranged, speed 320. STR 20 (+2.09), AGI 21 (+1.65), INT 17 (+2.86).
 
 **Warden**: Mobile assassin.
-- Spells: Blink, Fan of Knives, Shadow Strike. Ultimate: Vengeance. Added aura: Trueshot Aura.
+- Spells: Blink, Fan of Knives, Shadow Strike. Ultimate: Vengeance. Self-growing aura: Trueshot Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.64), AGI 22 (+1.76), INT 17 (+2.2).
 
 ## Undead
@@ -67,31 +89,31 @@ Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Num
 - STR hero, melee, speed 270. STR 22 (+2.75), AGI 18 (+1.1), INT 20 (+2.75).
 
 **Lich**: Ranged frost caster.
-- Spells: Frost Nova, Frost Armor, Dark Ritual. Ultimate: Death and Decay. Added aura: Brilliance Aura.
+- Spells: Frost Nova, Frost Armor, Dark Ritual. Ultimate: Death and Decay. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 270. STR 17 (+2.2), AGI 15 (+1.1), INT 22 (+3.74).
 
 **Crypt Lord**: Melee tank who summons beetles.
-- Spells: Impale, Spiked Carapace, Carrion Beetles. Ultimate: Locust Swarm. Added aura: Thorns Aura.
+- Spells: Impale, Spiked Carapace, Carrion Beetles. Ultimate: Locust Swarm. Self-growing aura: Thorns Aura.
 - STR hero, melee, speed 270. STR 29 (+3.52), AGI 15 (+1.32), INT 15 (+1.76).
 
 ## Blood Orc
 
 **Fel Warlord (Gorrak Bloodfist)**: Melee tank.
-- Spells: Cleave, Howl of Terror, War Stomp. Ultimate: Avatar. Added aura: Vampiric Aura.
+- Spells: Cleave, Howl of Terror, War Stomp. Ultimate: Avatar. Self-growing aura: Vampiric Aura.
 - STR hero, melee, speed 243. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Blood Warlock (Mazguul the Drinker)**: Caster.
-- Spells: Life Drain, Soul Burn, Rain of Fire. Ultimate: Inferno. Added aura: Brilliance Aura.
+- Spells: Life Drain, Soul Burn, Rain of Fire. Ultimate: Inferno. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 288. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 **Wolf Rider (Ruk Redfang)**: Fast hunter.
-- Spells: Net, Rending Throw, Critical Strike. Ultimate: Blood Pack. Added aura: Endurance Aura.
+- Spells: Net, Rending Throw, Critical Strike. Ultimate: Blood Pack. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 288. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 ## Naga
 
 **Sea Witch (Lady Serathis)**: Ranged caster.
-- Spells: Forked Lightning, Frost Arrows, Mana Shield. Ultimate: Tornado. Added aura: Trueshot Aura.
+- Spells: Forked Lightning, Frost Arrows, Mana Shield. Ultimate: Tornado. Self-growing aura: Trueshot Aura.
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 **Abyssal Champion (Warlord Kazj)**: Melee tank.
@@ -109,21 +131,21 @@ Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Num
 - STR hero, melee, speed 290. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Night Stalker (Glrrk the Unseen)**: Assassin.
-- Spells: Wind Walk, Mirror Image, Evasion. Ultimate: Locust Swarm. Added aura: Unholy Aura.
+- Spells: Wind Walk, Mirror Image, Evasion. Ultimate: Locust Swarm. Self-growing aura: Unholy Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Tide Shaman (Old Blrgl)**: Caster.
-- Spells: Frost Nova, Hex, Serpent Ward. Ultimate: Earthquake. Added aura: Brilliance Aura.
+- Spells: Frost Nova, Hex, Serpent Ward. Ultimate: Earthquake. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 ## Draenei
 
 **Elder Sage (Sage Oronaar)**: Fast fighter.
-- Spells: Chain Lightning, Blink, Shadow Strike. Ultimate: Big Bad Voodoo. Added aura: Endurance Aura.
+- Spells: Chain Lightning, Blink, Shadow Strike. Ultimate: Big Bad Voodoo. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Exarch (Exarch Maladaar)**: Holy melee tank.
-- Spells: Holy Light, Divine Shield, Bash. Ultimate: Resurrection. Added aura: Devotion Aura.
+- Spells: Holy Light, Divine Shield, Bash. Ultimate: Resurrection. Self-growing aura: Devotion Aura.
 - STR hero, melee, speed 270. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Far Seer of Argus (Seer Nobundis)**: Caster.
@@ -133,11 +155,11 @@ Every hero in Endless Gold as of v0.21.0, as a starting point for balancing. Num
 ## Pandaren
 
 **Brewmaster (Master Tao Goldpaw)**: Melee tank.
-- Spells: Breath of Fire, Drunken Haze, Drunken Brawler. Ultimate: Storm, Earth, And Fire. Added aura: Devotion Aura.
+- Spells: Breath of Fire, Drunken Haze, Drunken Brawler. Ultimate: Storm, Earth, And Fire. Self-growing aura: Devotion Aura.
 - STR hero, melee, speed 290. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Ember Monk (Lian of the Embers)**: Fast fighter.
-- Spells: Flame Strike, Blink, Critical Strike. Ultimate: Phoenix. Added aura: Thorns Aura.
+- Spells: Flame Strike, Blink, Critical Strike. Ultimate: Phoenix. Self-growing aura: Thorns Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Mist Sage (Sage Mei Stillwater)**: Support caster.

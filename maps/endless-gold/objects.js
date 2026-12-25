@@ -12,7 +12,7 @@ const GOLD = 'R00G'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
-const races = require('./races'), towers = require('./towers')
+const races = require('./races'), towers = require('./towers'), titans = require('./titans')
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
   str('uabi', abilities + ',Aeth'), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
@@ -452,6 +452,16 @@ const abilities = {
   },
 }
 
+// Titans join their race's altar. They stay out of the lists of normal heroes, so they take none of the three places.
+const giants = titans.build({ str, int, real, unreal, label, button, spells })
+Object.assign(units.custom, giants.units)
+Object.assign(abilities.custom, giants.abilities)
+const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }
+for (const t of titans.TITANS) {
+  if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${titans.titanId(t)}`))
+  else units.custom[`${t.altar}:oalt`].find((m) => m.id === 'utra').value += ',' + titans.titanId(t)
+}
+
 // Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
 const modelFile = (model) => model.split('\\').pop().replace(/\.md[lx]$/i, '').toLowerCase() + '.mdx'
 const MODELS = path.join(__dirname, 'models')
@@ -472,6 +482,7 @@ const lua = [
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names(CUSTOM_HEROES)}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES])}`,
+  `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
   `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
 ].join('\n') + '\n'
 
@@ -521,24 +532,33 @@ const BUILDINGS = [
   'etol', 'etoa', 'etoe', 'emow', 'edos', 'eaom', 'eate', 'eaow', 'eaoe', 'edob', 'etrp', 'eden', 'egol',
   'unpl', 'unp1', 'unp2', 'uzig', 'uzg1', 'uzg2', 'usep', 'ugrv', 'uaod', 'utod', 'uslh', 'ubon', 'usap', 'ugol', 'utom',
 ]
-// Every hero has an aura (Matt). Heroes without one learn a copy as a fifth spell, so they keep their own four.
+// Every hero has an aura (Matt). Heroes without one get a copy that nobody learns: it is there from the start and
+// the script raises it a rank at hero levels 10, 20, 30, 40 and 50 (Matt). Auras a hero learns level as usual.
 // The copy sits at a free spot, because the original's button could cover another spell.
+const AURA_RANKS = 6
 const AURAS = {
   AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0BW,O0MS'],
   AOae: ['A1AE', 'Endurance Aura', 'Obla,O0WR,O0DE'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0NS'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE'],
 }
-const OWN_SPELLS = {
-  Hmkg: 'AHtc,AHtb,AHbh,AHav', Hblm: 'AHfs,AHbn,AHdr,AHpx', Obla: 'AOwk,AOcr,AOmi,AOww', Ofar: 'AOfs,AOsf,AOcl,AOeq', Oshd: 'AOhw,AOhx,AOsw,AOvd',
-  Edem: 'AEmb,AEim,AEev,AEme', Ewar: 'AEbl,AEfk,AEsh,AEsv', Ulic: 'AUfn,AUfu,AUdr,AUdd', Ucrl: 'AUim,AUts,AUcb,AUls',
-}
+const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
+const AURA_DOES = { AHad: 'more armor', AHab: 'faster mana regeneration', AOae: 'faster movement and attacks', AUau: 'faster movement and health regeneration',
+  AUav: 'melee attacks that heal', AEar: 'more ranged damage', AEah: 'damage back to melee attackers' }
 for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
-  abilities.custom[`${copy}:${aura}`] = [...spells[aura], int('abpx', 1), int('abpy', 1), int('arpx', 0), int('arpy', 1)]
+  abilities.custom[`${copy}:${aura}`] = [
+    ...spells[aura].filter((m) => m.level <= AURA_RANKS && !['alev', 'alsk', 'atp1', 'aub1'].includes(m.id)),
+    int('aher', 0), int('alev', AURA_RANKS), int('abpx', 1), int('abpy', 1),
+    ...levels(AURA_RANKS, (n) => [str('atp1', `${name} - [|cffffcc00Rank ${n}|r]`, n),
+      str('aub1', `Gives nearby friends ${AURA_DOES[aura]}. ${n < AURA_RANKS ? `Grows by itself at hero level ${n * 10}` : 'Fully grown'}.`, n)]).flat(),
+  ]
   for (const id of heroes.split(',')) {
-    if (OWN_SPELLS[id]) { units.original[id] = [...(units.original[id] || []), str('uhab', `${OWN_SPELLS[id]},${copy}`)]; continue }
-    const mods = units.custom[Object.keys(units.custom).find((key) => key.startsWith(id + ':'))]
-    mods.find((m) => m.id === 'uhab').value += ',' + copy
-    mods.find((m) => m.id === 'utub').value += ` Also learns ${name}.`
+    const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
+    const mods = own ? units.custom[own] : (units.original[id] ||= [])
+    if (mods.some((m) => m.id === 'uabi')) throw new Error(id + ' has a list of abilities already')
+    mods.push(str('uabi', `${BODY_ABILITIES[id] || 'AInv'},${copy}`))
+    if (own) mods.find((m) => m.id === 'utub').value += ` Has a ${name} that grows by itself up to level 50.`
+    // The Demon Hunter's demon form is a unit of its own.
+    if (id === 'Edem') units.original.Edmm = [str('uabi', `${BODY_ABILITIES.Edem},${copy}`)]
   }
 }
 
@@ -583,6 +603,15 @@ for (const id of [...HEROES, ...CUSTOM_HEROES]) {
     if (mods.some((m) => m.id === name)) throw new Error(id + ' already sets ' + name)
     mods.push(name.endsWith('p') ? unreal(name, Math.round(value * HERO_POWER * 100) / 100) : int(name, Math.round(value * HERO_POWER)))
   }
+}
+
+// Hero spells leave trees alone (Matt): Flame Strike and Earthquake, at every level, and every copy of them.
+// Force of Nature has to use up trees. The script stands those up again.
+const TREE_KILLERS = { AHfs: 30, AOeq: 10 }
+const TREELESS = { AHfs: 'ground,enemy,neutral,friend,structure,self,debris', AOeq: 'ground,structure,debris' }
+for (const table of [abilities.original, abilities.custom]) for (const key of Object.keys(table)) {
+  const base = key.split(':').pop()
+  if (TREE_KILLERS[base]) table[key] = [...table[key].filter((m) => m.id !== 'atar'), ...levels(TREE_KILLERS[base], (n) => str('atar', TREELESS[base], n))]
 }
 
 const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]
@@ -684,4 +713,4 @@ units.custom['n0LS:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `UNIT_GOLD = { ${prices.join(', ')} }\nDEFENSES = { ${placed.join(', ')} }\nDEFENSE_LINES = { ${lines.join(', ')} }\n` }
+module.exports = { modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nDEFENSES = { ${placed.join(', ')} }\nDEFENSE_LINES = { ${lines.join(', ')} }\n` }
