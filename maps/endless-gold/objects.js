@@ -491,7 +491,7 @@ const lua = [
 // A shop has 12 buttons. Each entry: shop, race letter, name, then the race's own items at levels 1, 2 and 3 with their button.
 const POTIONS = { phea: [0, 1], pman: [1, 1], stwp: [2, 1] }
 const EXTRAS = { sreg: [0, 0], hslv: [0, 0], shea: [0, 0], shas: [1, 0], ssan: [1, 0], ajen: [1, 0], spre: [1, 0], rnec: [1, 0], rhth: [1, 0], kpin: [1, 0], lgdh: [1, 0], sbch: [1, 0], lhst: [1, 0],
-  plcl: [0, 2], dust: [1, 2], mcri: [1, 2], skul: [1, 2], moon: [3, 2], gcel: [3, 2] }
+  plcl: [0, 2], dust: [1, 2], mcri: [1, 2], skul: [1, 2], moon: [1, 2], gcel: [1, 2] }
 // Strong hero items at level 2. All cost the same, so that no race gets a better deal.
 const STRONG = ['hval', 'evtl', 'hcun', 'pmna', 'spsh']
 // Every race gets the same mix (Matt: balanced): something that heals, something for the army, mana, a tool and a hero item. Level 3 keeps the first two.
@@ -499,13 +499,13 @@ const BOOTS = 'I0G5'
 const SHOPS = [
   ['hvlt', 'H', 'Arcane Vault', ['sreg', 'shas', 'plcl', 'mcri', BOOTS], ['sreg', 'shas', 'plcl', 'mcri', 'hval'], ['sreg', 'ssan']],
   ['ovln', 'O', 'Voodoo Lounge', ['hslv', 'shas', 'plcl', 'dust', BOOTS], ['hslv', 'shas', 'plcl', 'dust', 'evtl'], ['hslv', 'ajen']],
-  ['eden', 'E', 'Ancient of Wonders', ['sreg', 'shas', 'plcl', 'dust', 'moon'], ['sreg', 'spre', 'plcl', 'dust', 'hcun'], ['sreg', 'spre']],
+  ['eden', 'E', 'Ancient of Wonders', ['sreg', 'shas', 'plcl', 'moon', BOOTS], ['sreg', 'spre', 'plcl', 'dust', 'hcun'], ['sreg', 'spre']],
   ['utom', 'U', 'Tomb of Relics', ['hslv', 'rnec', 'plcl', 'skul', BOOTS], ['hslv', 'rnec', 'plcl', 'skul', 'evtl'], ['shea', 'rnec']],
   ['oBsh', 'B', 'Fel Market', ['hslv', 'shas', 'plcl', 'dust', BOOTS], ['hslv', 'shas', 'plcl', 'dust', 'hval'], ['hslv', 'lgdh']],
   ['oNsh', 'N', 'Sunken Bazaar', ['sreg', 'shas', 'plcl', 'dust', BOOTS], ['sreg', 'shas', 'plcl', 'dust', 'pmna'], ['sreg', 'rhth']],
   ['oMsh', 'M', 'Shiny Things', ['hslv', 'shas', 'plcl', 'mcri', BOOTS], ['hslv', 'shas', 'plcl', 'mcri', 'spsh'], ['hslv', 'sbch']],
   ['oDsh', 'D', 'Crystal Vault', ['hslv', 'shas', 'plcl', 'dust', BOOTS], ['hslv', 'shas', 'plcl', 'dust', 'spsh'], ['hslv', 'kpin']],
-  ['oPsh', 'P', 'Wandering Market', ['sreg', 'shas', 'plcl', 'dust', 'gcel'], ['sreg', 'shas', 'plcl', 'dust', 'hcun'], ['sreg', 'lhst']],
+  ['oPsh', 'P', 'Wandering Market', ['sreg', 'shas', 'plcl', 'gcel', BOOTS], ['sreg', 'shas', 'plcl', 'dust', 'hcun'], ['sreg', 'lhst']],
 ]
 const items = { original: {}, custom: {} }
 // Gear is [name, hotkey, icon, gold, button, tip, abilities]. An ability is [game ability, its values as type, field, column, value].
@@ -541,7 +541,8 @@ const COMMON = [
   ['Mantle of Intelligence +3', 'I', 'BTNMantleOfIntelligence', 100, [2, 1], '+3 intelligence.', [attributes(0, 3, 0)]],
   ['Circlet of Nobility +2', 'Z', 'BTNCirclet', 175, [3, 1], '+2 strength, agility and intelligence.', [attributes(2, 2, 2)]],
 ].map((g, i) => gear(`I0G${i + 1}`, g))
-gear(BOOTS, ['Boots of Speed', 'V', 'BTNBootsOfSpeed', 150, [3, 2], 'The hero moves faster. Several boots do not add up.', [['AIms', []]]])
+// The game stops at 522, so this is the top speed for every hero (Matt).
+gear(BOOTS, ['Boots of Speed', 'V', 'BTNBootsOfSpeed', 1000, [3, 2], 'The hero moves at the highest speed in the game.', [['AIms', [['int', 'Imvb', 1, 522]]]]])
 // One orb per race: 10 damage and an effect of its own.
 const fire = (type, field, more = []) => [[type, field, 1, 10], ...more]
 const ORBS = {
