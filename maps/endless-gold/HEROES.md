@@ -6,6 +6,15 @@ A self-growing aura is not learned. It is there from the start and gains a rank 
 
 No two heroes share a spell, titans included. The kits of the custom heroes and titans are in `kits.js`. Only the self-growing auras repeat.
 
+## Rock legends
+
+For every race, sold in the Kush Palace in the middle of the map. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
+
+| Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
+|---|---|---|---|---|---|---|---|---|
+| Jerry's Ghost (Jerry Garcia) | INT ranged | 31 (+3.3) | 11 (+0.9) | 30 (+4.1) | 500 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
+| The Professor (Neil Peart) | AGI melee | 24 (+2.7) | 31 (+3.5) | 17 (+2.1) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+
 ## Titans
 
 One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any normal hero. Chaos damage, 8 base armor, experience counts double. One per player, on top of the three normal heroes. All in `titans.js`. The +10% hero bonus is not added to these numbers.

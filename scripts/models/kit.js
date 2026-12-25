@@ -51,8 +51,10 @@ class Model {
   }
 
   // Puffs that rise from a square around a point and fade out. Texture black at the edge, because it only adds light.
-  smoke(texture, at, { width, speed, life, rate, sizes, color, alpha }) {
-    this.clouds.push({ texture, at: this.move(at), width, speed, life, rate, sizes, color, alpha })
+  // wind: [angle, rise] in degrees, the way they fly: 0 is along x, rise 90 is straight up. spread: how far they stray from it.
+  // colors: three of them, from start to end, instead of color. Flames are smoke too.
+  smoke(texture, at, { width, speed, life, rate, sizes, color, colors = [color, color, color], alpha, alphas = [0, alpha, 0], wind = [0, 90], spread = 25 }) {
+    this.clouds.push({ texture, at: this.move(at), width, speed, life, rate, sizes, colors, alphas, wind, spread })
     return this
   }
 
@@ -159,9 +161,10 @@ class Model {
   }
 
   // click: corners of the box that takes clicks, if it is not the whole model.
-  build({ click: area } = {}) {
+  // reach: how far particles fly, so the game keeps drawing the model while they are on the screen.
+  build({ click: area, reach = 0 } = {}) {
     const model = new parsers.mdlx.Model(), [min, max] = area || this.bounds()
-    const extent = (e) => { e.min.set(min); e.max.set(max); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) ; return e }
+    const extent = (e) => { e.min.set(min.map((v) => v - reach)); e.max.set(max.map((v) => v + reach)); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) + reach; return e }
     Object.assign(model, { version: 800, name: this.name, blendTime: 150 })
     extent(model.extent)
     for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.some((d) => !d.turns) ? [['Death Alternate', OPEN, 1]] : []), ...(this.birth ? [['Birth', BIRTH, 1]] : []), ...this.clips.map((c) => [c.name, c.range, c.once ? 1 : 0])]) {
@@ -236,12 +239,17 @@ class Model {
       const puff = node(new ParticleEmitter2(), 'Smoke' + (i + 1)), texture = new Texture()
       model.pivotPoints[puff.objectId].set(c.at)
       Object.assign(texture, { path: c.texture, wrapMode: 0 })
-      Object.assign(puff, { flags: 0x9000, speed: c.speed, variation: 0.3, latitude: 25, gravity: 0, lifeSpan: c.life, emissionRate: c.rate, width: c.width, length: c.width, filterMode: 1, rows: 1, columns: 1,
+      Object.assign(puff, { flags: 0x9000, speed: c.speed, variation: 0.3, latitude: c.spread, gravity: 0, lifeSpan: c.life, emissionRate: c.rate, width: c.width, length: c.width, filterMode: 1, rows: 1, columns: 1,
         headOrTail: 0, tailLength: 1, timeMiddle: 0.4, textureId: model.textures.push(texture) - 1 })
-      puff.segmentColors.forEach((s) => s.set(c.color))
-      puff.segmentAlphas.set([0, c.alpha, 0])
+      puff.segmentColors.forEach((s, n) => s.set(c.colors[n]))
+      puff.segmentAlphas.set(c.alphas)
       puff.segmentScaling.set(c.sizes)
       for (const interval of [...puff.headIntervals, ...puff.tailIntervals]) interval.set([0, 0, 1])
+      if (c.wind[1] !== 90) { // they fly along the emitter's own z, so it is tipped over
+        const [angle, half] = [(c.wind[0] * Math.PI) / 180, ((90 - c.wind[1]) * Math.PI) / 360], times = model.sequences.flatMap((s) => [...s.interval])
+        puff.animations.push(Object.assign(new Vector4Animation(), { name: 'KGRT', interpolationType: 1, frames: times,
+          values: times.map(() => Float32Array.of(-Math.sin(angle) * Math.sin(half), Math.cos(angle) * Math.sin(half), 0, Math.cos(half))) }))
+      }
       model.particleEmitters2.push(puff)
     })
     return model

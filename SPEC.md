@@ -39,7 +39,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - An elevated wall runs all the way around every base (Matt), 6 tiles thick, with ramps on the inside beside the entrances and further along, for towers and repairs. Rows of forest stand between road and wall in places.
 - The playable map is 294 by 294 tiles, 20% larger than before (Chubes): bases, entrances, walls, roads and the fortress all grew. Mines stay as close to their halls as before, so gold comes in as fast. The file is 320 by 320, because the game wants a multiple of 32.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base). The regions run into each other at their edges (Matt).
-- A giant pot leaf is painted on the ground around the Legendary Shop, green with a frosted edge and dark veins, and bright on the minimap (Chubes, Matt). A giant bud with smoke floats and turns above the shop. Cosmetic only.
+- A giant pot leaf is painted on the ground around the Kush Palace, green with a frosted edge and dark veins, and bright on the minimap (Chubes, Matt).
 - Black Muddy River, once The Quarry, is a large, hard base (Matt; the song name is Chubes'). Six dancing bears (Matt) march around a giant stealie (Chubes) in its middle. Cosmetic only: buildings can stand on them.
 - The six largest bases are marked "big" in the list. The sign over each base has the same number as the list and the picture.
 ### Rounds, both modes
@@ -66,7 +66,11 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Tug of war (Chubes): creeps and armies share the same roads and checkpoints, marked with small circles, at most 24 tiles apart. In versus the creeps go through the middle of the map too.
 - (proposed) Units trained before round 1 wait for it. Each adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for room.
 ### Legendary Shop
-- In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
+- The Kush Palace in the middle of the map (Chubes) sells the legendary items and the rock legends. It is a giant lit bud on a palace base, and its smoke trails off toward the enemy fortress.
+- Rock legends (Matt, Chubes): heroes for every race, sold in the Kush Palace. Stronger than a normal hero, weaker than a titan. (numbers proposed) 1000 gold each, also as a first hero. They count toward the three heroes, one of each per player.
+  - Jerry's Ghost (Jerry Garcia): large, slow, takes a beating, high intelligence, low agility. His ultimate summons dancing bears, each in its own color.
+  - The Professor (Neil Peart): fast agility melee with drumsticks. His ultimate calls Kodo Beasts.
+- Legendary items (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates
 - Every race has its own walls, stubs, gates and towers in the Build Defenses menu (Matt), with our own models from `defense-skins.js`: Human white stone and blue roofs, Orc logs and tusks, Night Elf living wood, Undead black stone and bones, Blood Orc black iron and fel fire, Naga coral and shells, Murloc driftwood, thatch and fish, Draenei pale stone and violet crystals, Pandaren red wood and green tiles. Every level looks richer. Walls have a post at both ends (Matt). Not confirmed in the game.
 - Every wall, stub, gate and base tower has its own build menu icon per race and level, drawn from its model and showing which way it runs (Matt). Gates are drawn open. Not confirmed in the game.

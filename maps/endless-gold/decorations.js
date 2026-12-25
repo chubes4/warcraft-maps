@@ -1,11 +1,13 @@
 // Things that only look nice: nobody can click, hit or bump into them. The script puts them on the map as effects.
-// kush: a giant bud that floats and turns above the Legendary Shop (Chubes, Matt).
+// kush: the Kush Palace in the middle of the map, a building that sells heroes and items: a giant burning bud (Chubes, Matt).
+// bear: the dancing bear that Jerry summons (Chubes). The game tints each one in a color of its own.
 // bears: six dancing bears marching in a ring in Black Muddy River (Matt).
 // stealie: a giant skull with a lightning bolt in the middle of that ring (Chubes).
 // Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
 const { surfaces, texture, noise, rough, hash, mix, shade } = require('../../scripts/models/textures')
 const { plain, halo } = surfaces
+const { KING, CENTER_TILE } = require('./layout')
 const FOLDER = 'war3mapImported\\'
 
 const files = {}, TEXTURES = {}
@@ -47,6 +49,26 @@ function leaflet(m, start, angle, length, rise, droop) {
 const HIGH = 330, FAT = 92, GOLDEN = Math.PI * (3 - Math.sqrt(5))
 const girth = (t) => FAT * Math.sin(Math.PI * (0.13 + 0.87 * t)) ** 0.75 * (1 - 0.35 * t) // plump below, narrow on top
 const surface = (t, a, more = 0) => [Math.cos(a) * (girth(t) + more), Math.sin(a) * (girth(t) + more), t * HIGH]
+// The palace that the bud grows out of. The door is on the x side, which faces south in the game.
+const LIFT = 105, FACING = 270
+kush.material('stone', { texture: add('palace-stone', texture(64, (x, y) => shade([196, 186, 168], (y % 16 < 1.5 || (x + (y >> 4) % 2 * 16) % 32 < 1.5 ? 0.55 : 0.85) + rough(x, y, 64, 31) * 0.3))) })
+kush.material('gold', { texture: add('palace-gold', plain([226, 178, 58], [255, 232, 140], 0.45, 33)) }).material('door', { texture: add('palace-door', plain([70, 34, 92], [120, 66, 150], 0.4, 35)) })
+kush.material('lamp', { texture: add('palace-lamp', plain([255, 214, 110], [255, 246, 190], 0.4, 37)), unlit: true })
+kush.tube('stone', [[[0, 0, 0], 158], [[0, 0, 12], 158]], 16).tube('stone', [[[0, 0, 12], 144], [[0, 0, 24], 144]], 16).tube('stone', [[[0, 0, 24], 112], [[0, 0, 92], 104]], 16)
+kush.tube('gold', [[[0, 0, 92], 118], [[0, 0, 101], 118]], 16).tube('gold', [[[0, 0, 24], 117], [[0, 0, 30], 117]], 16)
+for (let i = 0; i < 12; i++) { // columns, with a gap for the door
+  const a = ((i + 0.5) / 12) * 2 * Math.PI, x = Math.cos(a) * 130, y = Math.sin(a) * 130
+  kush.tube('stone', [[[x, y, 24], 9], [[x, y, 88], 8]], 8).tube('gold', [[[x, y, 84], 12], [[x, y, 92], 13]], 8)
+  kush.solid('gold', Array.from({ length: 8 }, (_, n) => [x + Math.cos(n * Math.PI / 4) * 14, y + Math.sin(n * Math.PI / 4) * 14, 92]), [[x, y, 128]])
+}
+kush.box('gold', [100, -32, 24], [118, 32, 88]).box('door', [104, -25, 24], [121, 25, 80]).box('gold', [104, -1.5, 24], [122.5, 1.5, 80])
+for (const k of [-1, 1]) kush.ball('gold', [123, k * 7, 50], [3, 3, 3], 6, 4).ball('lamp', [140, k * 46, 62], [8, 8, 10], 8, 6)
+for (let i = 0; i < 3; i++) kush.box('stone', [140, -44 + i * 3, 0], [186 - i * 14, 44 - i * 3, 8 * (i + 1)])
+
+const puff = add('kush-smoke', texture(64, (x, y) => shade([215, 225, 215], Math.max(0, 1 - Math.hypot(x - 31.5, y - 31.5) / 31) ** 1.5 * (0.35 + rough(x, y, 64, 15) * 0.9))))
+const WIND = [(Math.atan2(KING.center[1] - CENTER_TILE[1], KING.center[0] - CENTER_TILE[0]) * 180) / Math.PI - FACING, 14]
+const TRAIL = { width: 50, speed: 150, life: 11, rate: 5, sizes: [40, 120, 260], color: [0.8, 0.88, 0.8], alphas: [110, 55, 0], wind: WIND, spread: 7 }
+kush.place(([x, y, z]) => [x, y, z + LIFT], () => {
 kush.joint([0, 0, 0], { loop: 16000, turns: [0, 90, 180, 270, 360].map((d) => [(d / 360) * 16000, [0, 0, 1], d]), moves: [[0, [0, 0, 0]], [4000, [0, 0, 14]], [8000, [0, 0, 0]], [12000, [0, 0, 14]], [16000, [0, 0, 0]]] }, () => {
   kush.tube('leaf', [[[0, 0, -70], 13], [[4, 0, -20], 11], [[0, 0, 20], 16]], 7)
   kush.ball('green', [0, 0, HIGH * 0.44], [FAT * 0.8, FAT * 0.8, HIGH * 0.46], 10, 8)
@@ -68,9 +90,21 @@ kush.joint([0, 0, 0], { loop: 16000, turns: [0, 90, 180, 270, 360].map((d) => [(
   }
 })
 kush.halo('glow', [0, 0, HIGH * 0.45], 250, 270)
-kush.smoke(add('kush-smoke', texture(64, (x, y) => shade([205, 235, 205], Math.max(0, 1 - Math.hypot(x - 31.5, y - 31.5) / 31) ** 1.5 * (0.35 + rough(x, y, 64, 15) * 0.9)))),
-  [0, 0, HIGH * 0.75], { width: 150, speed: 55, life: 5, rate: 5, sizes: [45, 95, 160], color: [0.6, 0.85, 0.6], alpha: 90 })
-files[`${FOLDER}eg-kush.mdx`] = kush.save()
+// It is lit (Chubes): the top burns, and the smoke trails off toward the enemy fortress.
+kush.material('ember', { texture: add('kush-ember', texture(64, (x, y) => { const h = rough(x, y, 64, 23); return h > 0.55 ? [255, 170 + h * 60, 60] : mix([60, 16, 8], [240, 80, 16], h * 1.7) })), unlit: true })
+kush.material('fire', { texture: add('kush-fire', plain([176, 48, 4], [214, 84, 10], 0.5, 25)), filter: 'glow', twoSided: true }).material('core', { texture: add('kush-core', plain([150, 92, 14], [190, 130, 30], 0.5, 27)), filter: 'glow', twoSided: true })
+kush.material('blaze', { texture: add('kush-blaze', halo([255, 120, 30])), filter: 'glow', twoSided: true, pulse: [0.55, 1] })
+for (let i = 0; i < 34; i++) { const t = 0.8 + 0.2 * (i / 34), a = i * GOLDEN + 0.3, p = surface(t, a, -3); kush.crystal('ember', p, 13 - (t - 0.8) * 25, 30, [Math.cos(a) * 9, Math.sin(a) * 9], 6) } // the burning tip
+for (let i = 0; i < 13; i++) { // flames, each flickering on its own
+  const a = i * GOLDEN, r = i ? 14 + 26 * hash(i, 3, 9) : 0, p = [Math.cos(a) * r, Math.sin(a) * r, HIGH * 0.9 - r * 0.7], tall = 150 - r * 2 + hash(i, 5, 9) * 30, tick = 90 + Math.round(hash(i, 6, 9) * 60)
+  const flick = Array.from({ length: 9 }, (_, n) => [n * tick, [0, 1, 0], n % 8 ? (hash(i, n, 10) - 0.5) * 34 : 0]), jump = Array.from({ length: 9 }, (_, n) => [n * tick, [0, 0, n % 8 ? hash(i, n, 12) * 26 - 13 : 0]])
+  kush.joint(p, { loop: 8 * tick, turns: flick, moves: jump }, () => kush.crystal('fire', p, 19, tall, [Math.cos(a) * 8, Math.sin(a) * 8], 6).crystal('core', p, 10, tall * 0.6, [0, 0], 5))
+}
+kush.halo('blaze', [0, 0, HIGH + 45], 150, 170)
+kush.smoke(add('kush-flame', halo([255, 255, 255])), [0, 0, HIGH - 5], { width: 55, speed: 130, life: 1.1, rate: 32, sizes: [42, 34, 8], colors: [[1, 0.85, 0.35], [1, 0.45, 0.08], [0.7, 0.1, 0.02]], alphas: [200, 230, 0], spread: 14 })
+kush.smoke(puff, [0, 0, HIGH + 70], TRAIL)
+})
+files[`${FOLDER}eg-kush.mdx`] = kush.save({ click: [[-150, -150, 0], [150, 150, LIFT + HIGH]], reach: TRAIL.speed * TRAIL.life }) // or the smoke would vanish when the bud is off the screen
 
 // The bears. Each is built looking along x and marches: knees up, arms swinging, body rocking.
 const bears = new Model('EgBears'), RING = 420, TALL = 1.35, BEAT = 1000, COUNT = 6
@@ -149,4 +183,25 @@ stealie.material('stone', { texture: add('stealie-stone', surfaces.blocks([112, 
 }
 files[`${FOLDER}eg-stealie.mdx`] = stealie.save()
 
+// One bear on its own, for Jerry. White fur, because the script tints it. It never stops dancing, also when it walks and fights.
+const single = new Model('EgBear')
+single.material('fur', { texture: add('bear-white', plain([236, 236, 236], [255, 255, 255], 0.4, 39)) }).material('snout', { texture: `${FOLDER}eg-bear-snout.blp` }).material('dark', { texture: `${FOLDER}eg-bear-dark.blp` }).material('team', { team: true })
+single.clips = [{ name: 'Walk', range: [7000, 8000] }, { name: 'Attack', range: [8500, 9300], once: true }, { name: 'Dissipate', range: [11000, 12000], once: true, sunk: true }]
+bear(single, 'fur', 'team')
+for (const d of single.doors) for (const part of ['turns', 'moves']) {
+  const step = d[part].filter(([t]) => t <= BEAT)
+  d[part].push(...step.map(([t, ...rest]) => [7000 + t, ...rest]), ...step.map(([t, ...rest]) => [8500 + t * 0.8, ...rest]))
+}
+files[`${FOLDER}eg-bear.mdx`] = single.save()
+
 module.exports = { files, TEXTURES, FOLDER }
+
+// Stands in for the smoke in the preview, which has no particles.
+module.exports.trail = () => {
+  const m = new Model('EgTrail').material('puff', { texture: puff, filter: 'glow', twoSided: true }), [a, e] = WIND.map((d) => (d * Math.PI) / 180)
+  for (let i = 1; i < 60; i++) {
+    const t = i / 60, far = t * TRAIL.speed * TRAIL.life, off = (n) => (hash(i, n, 29) - 0.5) * far * 0.2, size = 50 + 280 * t
+    if (hash(i, 9, 29) > t * 0.8) m.halo('puff', [Math.cos(a) * far * Math.cos(e) + off(1), Math.sin(a) * far * Math.cos(e) + off(2), LIFT + HIGH + 70 + far * Math.sin(e) + off(3)], size * 0.5)
+  }
+  return m.save()
+}

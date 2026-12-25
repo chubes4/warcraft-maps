@@ -15,6 +15,8 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0DE: ['Aspl', 'Afae', 'Aamk', 'army:nndr'], O0DX: ['Ahea', 'Ainf', 'Aams', 'ANfd'], O0DF: ['ANsi', 'Amfl', 'Aply', 'ANch'],
   // Pandaren
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'army:nwna'],
+  // Rock legends (legends.js), sold in the Kush Palace
+  O0JG: ['Arpm', 'Aroa', 'Aclf', 'army:n0DB'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:okod'],
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -35,6 +37,7 @@ const ARMIES = {
   owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
+  n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], okod: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
 }
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
@@ -61,6 +64,12 @@ const down = (from, to) => (n) => from - (from - to) * (n - 1) / (NORMAL - 1)
 const bloodlust = (n) => upTo(0.75, 0.16 + 0.04 * n), chance = (n) => upTo(40, 19 + n), slow = (n) => upTo(0.6, 0.27 + 0.03 * n)
 // Unit spells as hero spells. Anything not listed keeps the unit spell's value. Data letters are the game's columns.
 const UNITS = {
+  Arpm: { name: 'Ripple', icon: 'BTNReplenishManaOn', auto: true, cost: 10, B: (n) => 4 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${4 * n} mana.` },
+  Aroa: { name: 'Touch of Grey', icon: 'BTNBattleRoar', cool: 10, cost: 75, dur: 45, hero: 45, A: (n) => upTo(1, 0.22 + 0.03 * n), B: (n) => Math.ceil(n / 2), area: (n) => upTo(900, 490 + 15 * n), text: (n) => `Friends within ${upTo(900, 490 + 15 * n)} deal ${pct(upTo(1, 0.22 + 0.03 * n))} more damage and get ${Math.ceil(n / 2)} armor for 45 seconds.` },
+  Aclf: { name: 'Smoke Break', icon: 'BTNCloudOfFog', cool: down(20, 12), cost: 100, dur: (n) => upTo(30, 10 + n), hero: (n) => upTo(30, 10 + n), area: (n) => upTo(500, 290 + 10 * n), targets: 'enemy,structure,vuln,invu', text: (n) => `A thick cloud. Enemy towers in it cannot shoot for ${upTo(30, 10 + n)} seconds.` },
+  Aakb: { name: 'War Drums', icon: 'BTNDrum', A: (n) => upTo(0.75, 0.07 + 0.03 * n), text: (n) => `Friends nearby deal ${pct(upTo(0.75, 0.07 + 0.03 * n))} more damage.` },
+  AIms: { name: 'Red Barchetta', icon: 'BTNBootsOfSpeed', A: (n) => 10 + 2 * n, text: (n) => `Moves ${10 + 2 * n} faster.` },
+  Apig: { name: 'Cymbal Crash', icon: 'BTNImmolationOn', A: (n) => 8 * n, text: (n) => `Enemies on the ground beside this hero take ${8 * n} damage a second.` },
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
   Aven: { name: 'Envenomed Blade', icon: 'PASBTNEnvenomedSpear', dur: 10, hero: 10, A: (n) => 5 * n, text: (n) => `Attacks poison the target for ${5 * n} damage a second, for 10 seconds.` },
   Asal: { name: 'Pillage', icon: 'PASBTNPillage', A: (n) => 0.4 + 0.1 * n, text: () => 'Attacks on enemy buildings earn gold. Every level earns more.' },

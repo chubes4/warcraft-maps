@@ -526,7 +526,27 @@ return {
     assert(alive == 30 and #queued[0] == 23, "the next march as others fall")
   end,
 
-  ["the legendary shop stands in the middle"] = function()
+  ["rock legends cost gold and count as heroes"] = function()
+    start(2, "Co-op against waves", { "Naga", "Human" })
+    local p, G_, T_ = Player(0), PLAYER_STATE_RESOURCE_GOLD, PLAYER_STATE_RESOURCE_HERO_TOKENS
+    assert(techMax["0O0JG"] == 1 and techMax["1O0NP"] == 1, "one of each")
+    advance(2); SetPlayerState(p, G_, 1500); SetPlayerState(p, T_, 0) -- the game takes the free hero
+    local jerry = buyHero(0, "O0JG")
+    assert(state(0, G_) == 500 and state(0, T_) == 1, "paid, and the free hero is back")
+    local watching = false
+    for _, h in ipairs(watched) do watching = watching or h.unit == jerry end
+    assert(watching, "his aura grows")
+    buyHero(0, "O0NP"); assert(state(0, G_) == 1500, "refund for a second hero at tier 1")
+  end,
+
+  ["jerry's bears each get a color"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local a, b = summon(0, "n0DB"), summon(0, "n0DB")
+    assert(a.color and b.color and a.color[1] .. a.color[2] ~= b.color[1] .. b.color[2])
+    assert(not summon(0, "nwna").color)
+  end,
+
+  ["the kush palace stands in the middle"] = function()
     start(1, "Co-op against waves", { "Human" })
     local found
     for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end

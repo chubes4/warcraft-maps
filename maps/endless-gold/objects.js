@@ -12,7 +12,7 @@ const GOLD = 'R00G'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
-const races = require('./races'), towers = require('./towers'), titans = require('./titans')
+const races = require('./races'), towers = require('./towers'), titans = require('./titans'), rockers = require('./legends')
 const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
@@ -66,7 +66,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files)
+Object.assign(imports, skins.files, require('./decorations').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -222,6 +222,7 @@ const ORC_HALLS = Object.fromEntries(['ogre', 'ostr', 'ofrt'].map((id, n, all) =
 // The game counts heroes and hall tiers from fixed lists of its own units, so ours are added to them.
 // Without this it never counts a custom hero, and all three could be trained at tier 1.
 const CUSTOM_HEROES = [...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes)].map((h) => h.id)
+const ROCKERS = rockers.LEGENDS.map((h) => h.id)
 const HEROES = 'Hamg,Hblm,Hmkg,Hpal,Obla,Ofar,Oshd,Otch,Edem,Ekee,Emoo,Ewar,Ucrl,Udea,Udre,Ulic,Npbm,Nbrn,Nngs,Nplh,Nbst,Nalc,Ntin,Nfir'.split(',')
 const TIER_HALLS = [1, 2].map((n) => [['hkee', 'hcas'], ['ostr', 'ofrt'], ['etoa', 'etoe'], ['unp1', 'unp2'], ...OTHER_HALLS.map((h) => h.slice(1))]
   .flatMap((halls) => halls.slice(n - 1)))
@@ -230,7 +231,7 @@ const misc = [
   '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=0', 'NeedHeroXPFormulaC=300',
   // No food cap (the script raises it further) and no upkeep.
   'FoodCeiling=999', 'UpkeepUsage=100000', 'UpkeepGoldTax=0', 'UpkeepLumberTax=0',
-  '[HERO]', `DependencyOr=${[...HEROES, ...CUSTOM_HEROES].join(',')}`,
+  '[HERO]', `DependencyOr=${[...HEROES, ...CUSTOM_HEROES, ...ROCKERS].join(',')}`,
   '[TWN2]', `DependencyOr=${TIER_HALLS[0].join(',')}`, '[TWN3]', `DependencyOr=${TIER_HALLS[1].join(',')}`,
 ].join('\r\n') + '\r\n'
 
@@ -428,6 +429,10 @@ const abilities = {
 // Titans join their race's altar. They stay out of the lists of normal heroes, so they take none of the three places.
 const giants = titans.build({ str, int, real, unreal, label, button, kits })
 Object.assign(units.custom, giants.units)
+Object.assign(units.custom, rockers.build({ str, int, real, unreal, label, button, HERO_TIERS, kits }))
+units.custom['n0DB:ngz1'] = [ // Jerry's bears
+  str('unam', 'Dancing Bear'), str('umdl', 'war3mapImported\\eg-bear.mdx'), real('usca', 0.95), int('uhpm', 900), int('ua1b', 34), unreal('udef', 3), int('umvs', 320),
+]
 Object.assign(abilities.custom, heroKits.abilities)
 const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }
 for (const t of titans.TITANS) {
@@ -454,8 +459,10 @@ const lua = [
   `KING_SPELLS = ${names(KING_SPELLS)}`,
   `REPAIRS = ${names(Object.keys(REPAIRS))}`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
-  `CUSTOM_HEROES = ${names(CUSTOM_HEROES)}`,
-  `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES])}`,
+  `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
+  `ROCKERS = ${names(ROCKERS)}`,
+  `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
+  `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS])}`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
   `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
 ].join('\n') + '\n'
@@ -574,8 +581,8 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0BW,O0MS,O0NO,O0PM,O0TD'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW,O0TB,O0TN'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0BW,O0MS,O0NO,O0PM,O0TD'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW,O0TB,O0TN'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE,O0DF'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
@@ -715,7 +722,7 @@ const menus = towers.TOWERS.map((r) => {
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
 
-// The Legendary Shop in the middle of the map (Chubes): very expensive, very powerful. Heroes carry six items.
+// The Kush Palace in the middle of the map (Chubes): very expensive, very powerful items, and the rock legends (legends.js). Heroes carry six items.
 const LEGENDS = [
   { name: 'Worldbreaker', key: 'Q', icon: 'BTNClawsOfAttack', gold: 6000, tip: '+150 attack damage.', spells: ['AItn'], values: [[['int', 'Iatt', 150]]] },
   { name: 'Heart of the Mountain', key: 'W', icon: 'BTNPeriapt1', gold: 5000, tip: '+3000 health.', spells: ['AIlf'], values: [[['int', 'Ilif', 3000]]] },
@@ -740,7 +747,7 @@ LEGENDS.forEach((l, i) => {
   ]
 })
 units.custom['n0LS:ngme'] = [
-  str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
+  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', ROCKERS.join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
 module.exports = { heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

@@ -111,7 +111,7 @@ function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true }
 function impl.GetHeroLevel(u) return u.level or 1 end
 function impl.SetHeroLevel(u, n) u.points = (u.points or 1) + n - (u.level or 1); u.level = n end
 function impl.GetHeroStr(u) return 20 + 3 * ((u.level or 1) - 1) end
@@ -121,6 +121,11 @@ function impl.GetTrainedUnitType() return trainedType end
 function impl.IssueImmediateOrderById(u, id) u.lastOrder = id; return true end
 function startTraining(id, type) trainedType = type; techCount[id .. type] = (techCount[id .. type] or 0) + 1
   dying = CreateUnit(Player(id), "halt", 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_START]); return dying end
+function impl.GetSoldUnit() return sold end
+function buyHero(id, type) techCount[id .. type] = (techCount[id .. type] or 0) + 1
+  sold = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[PLAYER_NEUTRAL_PASSIVE .. EVENT_PLAYER_UNIT_SELL]); return sold end
+function impl.GetSummonedUnit() return summoned end
+function summon(id, type) summoned = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_SUMMON]); return summoned end
 function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 

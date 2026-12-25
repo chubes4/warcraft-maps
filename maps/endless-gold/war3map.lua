@@ -419,6 +419,58 @@ function cancelHero(id, reason)
   end)
 end
 
+-- The rock legends in the Kush Palace. The game asks for the town hall tier. A hero cannot be cancelled there, so the
+-- safety net sends one too many away with a refund. They always cost gold, so a free first hero stays free for the altar.
+function startPalace()
+  local tokens = {}
+  local function count()
+    for _, id in ipairs(playing()) do tokens[id] = GetPlayerState(Player(id), PLAYER_STATE_RESOURCE_HERO_TOKENS) end
+  end
+  count()
+  every(1.0, count)
+  local sold = CreateTrigger()
+  TriggerRegisterPlayerUnitEvent(sold, Player(PLAYER_NEUTRAL_PASSIVE), EVENT_PLAYER_UNIT_SELL, nil)
+  TriggerAddAction(sold, safe(function()
+    local u = GetSoldUnit()
+    local isRocker = false
+    for _, hero in ipairs(ROCKERS) do isRocker = isRocker or GetUnitTypeId(u) == FourCC(hero) end
+    if not isRocker then return end
+    local p = GetOwningPlayer(u)
+    local id, heroes = GetPlayerId(p), 0
+    for _, hero in ipairs(ALL_HEROES) do heroes = heroes + GetPlayerTechCount(p, FourCC(hero), false) end
+    local gold, free = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), GetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS) < (tokens[id] or 0)
+    if free then SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, tokens[id]) end
+    local reason
+    if heroes > heroLimit(id) then
+      reason = heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall."
+      if not free then SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold + ROCKER_GOLD) end
+    elseif free and gold < ROCKER_GOLD then
+      reason = "A rock legend costs " .. ROCKER_GOLD .. " gold."
+    elseif free then
+      SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold - ROCKER_GOLD)
+    end
+    if reason then
+      RemoveUnit(u)
+      return tell(id, reason)
+    end
+    watchHero(u)
+  end))
+end
+
+-- Every dancing bear that Jerry summons has a color of its own.
+BEAR_COLORS = { { 255, 70, 78 }, { 255, 150, 50 }, { 255, 222, 70 }, { 110, 220, 90 }, { 80, 155, 255 }, { 240, 115, 200 } }
+function startBears()
+  local summoned, n = CreateTrigger(), 0
+  for _, id in ipairs(playing()) do TriggerRegisterPlayerUnitEvent(summoned, Player(id), EVENT_PLAYER_UNIT_SUMMON, nil) end
+  TriggerAddAction(summoned, safe(function()
+    local u = GetSummonedUnit()
+    if GetUnitTypeId(u) ~= FourCC("n0DB") then return end
+    n = n % #BEAR_COLORS + 1
+    local c = BEAR_COLORS[n]
+    SetUnitVertexColor(u, c[1], c[2], c[3], 255)
+  end))
+end
+
 -- Titans level twice as fast (Matt): whatever experience one earned since the last look, it gets again.
 function watchHero(u)
   if not IsUnitType(u, UNIT_TYPE_HERO) then return end
@@ -576,10 +628,8 @@ function decorateFort()
   put("Doodads\\LordaeronSummer\\Props\\SkullPile\\SkullPile1.mdl", -1280.0, 1280.0, 1.5)
 end
 
--- Only for looks (decorations.js): the giant bud above the shop, and a stealie in a ring of dancing bears.
+-- Only for looks (decorations.js): a stealie in a ring of dancing bears.
 function decorateMap()
-  local bud = AddSpecialEffect("war3mapImported\\eg-kush.mdx", CENTER[1], CENTER[2])
-  BlzSetSpecialEffectZ(bud, BlzGetLocalSpecialEffectZ(bud) + 330.0)
   AddSpecialEffect("war3mapImported\\eg-stealie.mdx", BEAR_SPOT[1], BEAR_SPOT[2])
   AddSpecialEffect("war3mapImported\\eg-bears.mdx", BEAR_SPOT[1], BEAR_SPOT[2])
 end
@@ -945,7 +995,7 @@ end
 function startCoop()
   createKing()
   every(3.0, recallGuards)
-  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Buy legendary items in the middle of the map. He grows stronger every round.")
+  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Buy legendary items and rock legends at the Kush Palace in the middle of the map. He grows stronger every round.")
 end
 
 -- Gold for kills
@@ -1418,12 +1468,14 @@ function startArmies()
   decorateFort()
   decorateMap()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
+  startPalace()
+  startBears()
 end
 
 -- 1v1
 
 function startVersus()
-  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Buy legendary items in the middle of the map.")
+  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Buy legendary items and rock legends at the Kush Palace in the middle of the map.")
 end
 
 -- Choosing mode, race and base

@@ -1,6 +1,6 @@
-// Rock legends, heroes that every race can summon at its altar. They count toward the three normal heroes.
-// Jerry's Ghost (Matt, Chubes): only for players in Black Muddy River. 10% stronger than the average hero, large and
-// slow, high intelligence, low agility, takes a beating. Neil Peart (Matt): agility, melee, for everyone.
+// Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
+// also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
+// Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
 const { surfaces, texture, rough, hash, mix, shade } = require('../../scripts/models/textures')
@@ -9,12 +9,13 @@ const FOLDER = 'war3mapImported\\'
 const files = {}, TEXTURES = {}
 const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path] = t; files[path] = t.blp; return path }
 
-// Attributes before growth. The average hero has 57.8 in total and 6.6 growth per level.
+// Final numbers. A normal hero starts with 58 attributes and gains 6.6 per level, a titan has 95 and 11.
+const LEGEND_GOLD = 1000
 const LEGENDS = [
-  { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 1, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600,
-    stats: { ustr: 26, uagi: 11, uint: 27, ustp: 2.7, uagp: 0.97, uinp: 3.6, uhpm: 121 }, tip: 'Slow, tough caster with a guitar. Only for players in Black Muddy River.' },
-  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 2, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 320, range: 100,
-    stats: { ustr: 19, uagi: 25, uint: 14, ustp: 2.2, uagp: 2.6, uinp: 1.8, uhpm: 107 }, tip: 'Fast melee drummer.' },
+  { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 3, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
+    stats: { ustr: 31, uagi: 11, uint: 30, ustp: 3.3, uagp: 0.9, uinp: 4.1, uhpm: 500 }, tip: 'Slow, tough caster with a guitar.' },
+  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 3, y: 1, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
+    stats: { ustr: 24, uagi: 31, uint: 17, ustp: 2.7, uagp: 3.5, uinp: 2.1, uhpm: 300 }, tip: 'Fast melee drummer.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -114,9 +115,9 @@ portrait('Neil', [130, 20, 30], (x, y) =>
 
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [
-    ...label('Summon', h.name, h.key, `${h.tip} ${kits[h.id].tip}`), ...button(h.x, 1), ...HERO_TIERS, str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
+    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
     str('umdl', `${FOLDER}eg-${h.file}.mdx`), str('uico', `ReplaceableTextures\\CommandButtons\\BTNEg${h.file[0].toUpperCase()}${h.file.slice(1)}.blp`), real('usca', h.scale), str('usnd', h.sound), int('umvs', h.speed), int('ua1r', h.range),
     ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, v) : int(f, v))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))
 }
-module.exports = { LEGENDS, files, TEXTURES, FOLDER, CLIPS, build }
+module.exports = { LEGENDS, LEGEND_GOLD, files, TEXTURES, FOLDER, CLIPS, build }
