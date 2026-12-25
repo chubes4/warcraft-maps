@@ -22,6 +22,7 @@ text += open(ref + '/w3x2lni/template/Custom/doodad.ini', errors='replace').read
 text += open(ref + '/w3x2lni/template/Custom/destructable.ini', errors='replace').read().lower().replace('\\\\', '\\')
 def known(path):
     path = path.lower()
+    if path.endswith('\\btnelunesblessing.blp'): return True # in the game's files, but no object uses this version
     return path in text or re.sub(r'\d\.mdl$', '', path) + '"' in text # numbered variations
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
 num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int', 'fullFlags': 'int'}
@@ -43,6 +44,6 @@ for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q),
                 if str(m['value']).lower().endswith(('.blp', '.mdl')) and m['value'] not in o.get('imports', {}) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |builder = |return )"(\w{4})"', lua)):
-    if i not in U and i not in own and i not in ('LTlt', 'SNls', 'HERO'): bad.append(('lua', i))
+    if i not in U and i not in own and i not in ('LTlt', 'SNls', 'HERO', 'BTLF'): bad.append(('lua', i))
 print('bad:', sorted(set(map(str, bad))) or 'none')
 sys.exit(bool(bad))
