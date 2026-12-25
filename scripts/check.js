@@ -68,7 +68,7 @@ if (fs.existsSync(objectsFile)) {
         owner[effect] = hero
       }
     }
-    assert.equal(Object.keys(owner).length, 216)
+    assert.equal(Object.keys(owner).length, 220)
     // Custom heroes differ, but nobody gets more attributes than another.
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)

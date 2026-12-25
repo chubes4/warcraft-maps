@@ -70,3 +70,4 @@
 - The Legendary Shop is full too: eight items and three heroes make 11.
 - Units summoned by heroes are listed in `SUMMONS` in objects.js, which gives them every race's weapon and armor research. Add new summons there. A trained unit that an ultimate also calls needs a copy (`n0SR`, `n0SK`, `n0SU`), or the trained one counts two kinds of weapon research.
 - Scoreboard: a multiboard, filled once a second by `updateScores`. The game's own arrow on it minimizes it, for that player only. `SCORE_RESEARCH` lists each race's weapon and armor research; add a line for a new race. Not proven in game: whether the columns are wide enough, and how it sits below the round timer.
+- Rosa's Cantina is `n0RC`, José `O0JC`, his kittens `n0KT`. Not proven in game: Hairball (Phoenix Fire), Zoomies (an item's speed boost) and Nine Lives (creep Reincarnation) learned by a hero.

@@ -8,7 +8,7 @@ No two heroes share a spell, titans included. The kits of the custom heroes and 
 
 ## Rock legends
 
-For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey, Neil Peart and Abe Lincoln in the Legendary Shop beside it. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey, Neil Peart and Abe Lincoln in the Legendary Shop beside it, José in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Trey (Trey Anastasio) | INT ranged | 20 (+2.19) | 19 (+1.9) | 33 (+3.8) | 200 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 24 (+2.57) | 31 (+3.33) | 17 (+2) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
 | Honest Abe (Abraham Lincoln) | STR melee | 32 (+3.52) | 17 (+1.71) | 23 (+2.66) | 400 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
+| José | STR melee | 38 (+4.18) | 20 (+2) | 14 (+1.71) | 600 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 
 ## Titans
 

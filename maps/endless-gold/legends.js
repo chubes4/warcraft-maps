@@ -41,6 +41,8 @@ const LEGENDS = [
     stats: { ustr: 21, uagi: 21, uint: 30, ustp: 2.4, uagp: 2.3, uinp: 3.6, uhpm: 220 }, tip: 'Keyboard player with poison and fire.' },
   { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 2, guest: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
+  { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 5, primary: 'STR',
+    stats: { ustr: 38, uagi: 20, uint: 14, ustp: 4.4, uagp: 2.1, uinp: 1.8, uhpm: 600 }, tip: 'Enormous black cat, slow and very hard to kill.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -342,6 +344,17 @@ simple('Donna', [210, 130, 160], [124, 78, 46], [186, 60, 90], { long: 62 })
 portrait('Abe', [120, 130, 150], (x, y) => y < 17 && Math.abs(x - 32) < 14 ? (y > 12 ? [170, 30, 36] : INK) : y >= 17 && y < 21 && Math.abs(x - 32) < 23 ? INK : eyes(x, y) ? INK : nose(x, y) ? NOSE
   : oval(x, y, 32, 44, 5, 1.4) ? [170, 90, 84] : oval(x, y, 32, 47, 14, 11) && !oval(x, y, 32, 40, 10, 9) ? strands([58, 44, 38], x, y, 21) : face(x, y) ? TAN : oval(x, y, 32, 30, 16, 15) ? strands([52, 40, 34], x, y, 22)
     : y > 54 && Math.abs(x - 32) < 5 ? [236, 234, 224] : y > 50 && oval(x, y, 32, 66, 28, 16) ? [34, 34, 40] : null)
+portrait('Jose', [190, 120, 50], (x, y) => pair(x, y, 9.5, 32, 1.6, 1.8) && x % 32 !== 0 && y < 32 ? [255, 255, 255] : pair(x, y, 9, 33, 4, 5.4) ? [4, 4, 6] : pair(x, y, 9.5, 33, 7, 7.5) ? [206, 230, 80]
+  : oval(x, y, 32, 42, 3, 2) ? [224, 150, 164] : Math.abs(y - 45 - Math.abs(Math.abs(x - 32) - 4) * -0.5) < 0.9 && Math.abs(x - 32) < 8 ? [196, 120, 136]
+    : [-1, 0, 1].some((c) => Math.abs(x - 32) > 13 && Math.abs(x - 32) < 27 && Math.abs(y - 43 - c * (Math.abs(x - 32) - 8) * 0.25) < 0.6) ? [170, 166, 178]
+      : [-1, 1].some((k) => y > 9 && y < 24 && Math.abs(x - 32 - k * 15) < (y - 9) * 0.28) ? [150, 100, 112] : oval(x, y, 32, 37, 23, 19) || [-1, 1].some((k) => y > 5 && y < 26 && Math.abs(x - 32 - k * 15) < (y - 5) * 0.5) || y > 50 ? [24, 23, 29] : null)
+// José's ultimate: a cheese stick, half out of its wrapper.
+portrait('Cheese', [60, 90, 150], (x, y) => {
+  const along = (x - 32) * 0.6 - (y - 32) * 0.8, off = (x - 32) * 0.8 + (y - 32) * 0.6
+  if (Math.abs(off) > 8 || Math.abs(along) > 25) return null
+  if (along < -2 + (Math.floor(off / 3) % 2) * 3) return Math.abs(off) < 2 ? [240, 240, 250] : [200, 50, 50]
+  return shade([252, 236, 190], 1.05 - Math.abs(off + 2) * 0.035 - (Math.round(off) % 4 === 0 ? 0.12 : 0))
+})
 
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [

@@ -1714,6 +1714,7 @@ function startArmies()
   decorateMap()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LI"), CENTER[1] - 832.0, CENTER[2], 270.0)
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0RC"), CENTER[1] + 832.0, CENTER[2], 270.0)
   startPalace()
   startBears()
 end

@@ -452,6 +452,9 @@ Object.assign(units.custom, rockers.build({ str, int, real, unreal, label, butto
 units.custom['n0DB:ngz1'] = [ // Jerry's bears
   str('unam', 'Dancing Bear'), str('umdl', 'war3mapImported\\eg-bear.mdx'), real('usca', 0.95), int('uhpm', 900), int('ua1b', 34), unreal('udef', 3), int('umvs', 320),
 ]
+units.custom['n0KT:nwlg'] = [ // José's kittens
+  str('unam', 'Kitten'), str('umdl', 'war3mapImported\\eg-jose.mdx'), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNEgJose.blp'), real('usca', 0.55), str('uabi', ''),
+]
 Object.assign(abilities.custom, heroKits.abilities)
 // Random Hero (Matt), sold at every altar. The script swaps it for a real hero, with boots. It has to be a hero itself, so that
 // the free first hero, the three places and the town hall tiers work for it. No altar hero uses G or this place.
@@ -491,7 +494,7 @@ const lua = [
   `RANDOM_HERO = "${RANDOM_HERO}"`,
   `RANDOM_LEGEND = ${RANDOM_LEGEND}`,
   `BOOTS = "${BOOTS}"`,
-  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest).map((h) => h.id))}`,
+  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id))}`,
   // By race, in the order of RACES in war3map.lua.
   `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
@@ -621,7 +624,7 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD'],
   AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF'],
 }
@@ -808,7 +811,7 @@ const RACE_RESEARCH = 'Rhar,Rhme,Roar,Rome,Rema,Resm,Ruar,Rume,R0BA,R0BW,R0NA,R0
 const SUMMONS = (
   'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns nsgt nndr npn1 npn2 npn3 npn4 npn5 npn6 ' +
   'nwna nba2 nbal nfel nqb1 nqb2 nqb3 nqbh nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ncea ngst nwlg ' +
-  'ngrk nsth nsel nhrq nfot ngir nenp n0DB n0SR n0SK n0SU'
+  'ngrk nsth nsel nhrq nfot ngir nenp n0DB n0KT n0SR n0SK n0SU'
 ).split(' ')
 // Raiders, Kodo Beasts and Riflemen are trained too and know only their own race's research. The called ones are copies,
 // so the trained ones do not count two kinds of weapon research.
@@ -857,7 +860,11 @@ LEGENDS.forEach((l, i) => {
 })
 // The Kush Palace sells the whole Grateful Dead (legends.js), which fills the 11 places of a shop. Guests and items are next door.
 units.custom['n0LS:ngme'] = [
-  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => !h.guest).map((h) => h.id).join(',')), str('usei', ''),
+  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id).join(',')), str('usei', ''),
+]
+// Rosa's Cantina (Chubes) has room for more heroes.
+units.custom['n0RC:ngme'] = [
+  str('unam', "Rosa's Cantina"), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 1.3), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.cantina).map((h) => h.id).join(',')), str('usei', ''),
 ]
 units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.guest).map((h) => h.id).join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),

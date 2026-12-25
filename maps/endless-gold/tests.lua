@@ -599,10 +599,13 @@ return {
     local found
     for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end
     assert(found and found.x == CENTER[1] and found.y == CENTER[2])
-    assert(#ROCKERS == 14, "the Grateful Dead and three guests")
+    assert(#ROCKERS == 15, "the Grateful Dead, three guests and a cat")
     local shop
     for _, u in ipairs(units) do if u.type == "n0LI" then shop = u end end
     assert(shop and math.abs(shop.x - found.x) > 600, "the item shop stands clear of the bears")
+    local cantina
+    for _, u in ipairs(units) do if u.type == "n0RC" then cantina = u end end
+    assert(cantina and cantina.x - found.x > 600, "so does the cantina")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()

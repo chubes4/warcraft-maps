@@ -21,6 +21,7 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'army:ngrk'], O0MH: ['AIfb', 'ACad', 'Atdg', 'army:nsth'], O0TC: ['Aadm', 'Acmg', 'AImb', 'army:nfot'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'army:nsel'],
   O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
+  O0JC: ['Apxf', 'AIsp', 'ACrn', 'army:n0KT'], // José the cat
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -41,7 +42,7 @@ const ARMIES = {
   owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
-  n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
+  n0KT: ['Cheese Stick', 'EgCheese', 'Kittens', 6, 'Opens a cheese stick. '], n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
   ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
   ngrk: ['Stronger Than Dirt', 'RockGolem', 'Mud Golems', 10], nsth: ['Rhythm Devils', 'Satyr', 'Satyr Hellcallers', 3], nfot: ['Dark Star', 'FacelessOne', 'Faceless Terrors', 3], nsel: ['Wake of the Flood', 'SeaElemental', 'Sea Elementals', 5],
   nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8], n0SU: ['Union Army', 'Rifleman', 'Riflemen', 8],
@@ -110,6 +111,9 @@ const UNITS = {
   Acor: { name: 'Tons of Steel', icon: 'BTNCorrosiveBreath', A: (n) => 15 * n, text: (n) => `Attacks on enemy buildings eat them away for ${15 * n} damage a second.` },
   ANss: { name: 'Easy Answers', icon: 'BTNSpellShieldAmulet', cool: down(40, 10), text: (n) => `Blocks an enemy spell against this hero every ${Math.round(down(40, 10)(n))} seconds.` },
   Apo2: { name: 'Samba in the Rain', icon: 'BTNEnvenomedSpear', A: (n) => 7 * n, text: (n) => `Attacks poison the target for ${7 * n} damage a second, for 8 seconds.` },
+  Apxf: { name: 'Hairball', icon: 'BTNCorrosiveBreath', cool: down(3, 1.5), A: (n) => 20 + 20 * n, B: (n) => 5 * n, targets: 'ground,air,enemy,neutral,organic', text: (n) => `Coughs a hairball at a nearby enemy every few seconds for ${20 + 20 * n} damage, and ${5 * n} more every second for a while.` },
+  AIsp: { name: 'Zoomies', icon: 'BTNBootsOfSpeed', cool: down(30, 15), cost: 50, dur: (n) => upTo(20, 8 + 0.5 * n), hero: (n) => upTo(20, 8 + 0.5 * n), A: (n) => upTo(1, 0.4 + 0.03 * n), text: (n) => `For no reason at all, moves ${pct(upTo(1, 0.4 + 0.03 * n))} faster for ${upTo(20, 8 + 0.5 * n)} seconds.` },
+  ACrn: { name: 'Nine Lives', icon: 'BTNReincarnation', cool: down(240, 60), A: 5, text: (n) => `Gets back up 5 seconds after dying. Works again after ${Math.round(down(240, 60)(n))} seconds.` },
   Adts: { name: 'Honest Abe', icon: 'BTNScout', range: (n) => upTo(1800, 850 + 50 * n), text: (n) => `Nobody hides the truth from him: sees invisible units within ${upTo(1800, 850 + 50 * n)}.` },
   Adch: { name: 'Emancipation Proclamation', icon: 'BTNScrollOfProtection', cool: down(10, 5), cost: 75, area: (n) => upTo(450, 190 + 10 * n), B: (n) => 200 * n, targets: 'air,ground,ward,invu,vuln', text: (n) => `Frees every unit in the area from magic. Deals ${200 * n} damage to summoned units.` },
   Aabr: { name: 'Gettysburg Address', icon: 'BTNSpellBookBLS', A: (n) => 0.003 + 0.001 * n, area: 900, targets: 'ground,air,organic,vuln,invu,friend,self', text: (n) => `Friends nearby regain ${(0.3 + 0.1 * n).toFixed(1)}% of their health a second.` },
@@ -204,9 +208,9 @@ function build({ str, int, real, unreal }) {
   }
 
   function army(unit, x, key) {
-    const [name, picture, plural, first] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
-    return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
-      ...each(ULTIMATE, (n) => [str('aub1', `Calls ${count(n)} ${count(n) === 1 ? plural.replace(/s$/, '') : plural} for 60 seconds.`, n), unreal('acdn', 155 - 5 * n, n), int('amcs', 150, n), unreal('aran', 800, n), unreal('aare', 200, n),
+    const [name, picture, plural, first, lead = ''] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
+    return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `${lead}Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
+      ...each(ULTIMATE, (n) => [str('aub1', `${lead}Calls ${count(n)} ${count(n) === 1 ? plural.replace(/s$/, '') : plural} for 60 seconds.`, n), unreal('acdn', 155 - 5 * n, n), int('amcs', 150, n), unreal('aran', 800, n), unreal('aare', 200, n),
         unreal('adur', 60, n), unreal('ahdu', 60, n), str('abuf', 'BOsf', n), data('string', 'Osf1', unit, n, 0), data('int', 'Osf2', count(n), n, 2)])]
   }
 
