@@ -59,8 +59,6 @@ kingCasts = 0
 guards = {}
 fort = {} -- the king, his towers and his guards
 gates = {}
-wallLooks = {} -- model and scale by wall type
-posts = {} -- walls and their mirrored copies
 isWall = {} -- unit types that are walls or gates
 isGate = {}
 started = false
@@ -234,41 +232,17 @@ end
 
 -- Walls and gates
 
--- The game's wall models have a post at one end only. A mirrored copy inside the wall adds the other.
-function addPost(u)
-  local look = wallLooks[GetUnitTypeId(u)]
-  if not look then return end
-  updatePosts(u)
-  local copy = AddSpecialEffect(look[1], GetUnitX(u), GetUnitY(u))
-  BlzSetSpecialEffectScale(copy, look[2])
-  BlzSetSpecialEffectYaw(copy, math.rad(90.0)) -- buildings face 270
-  posts[#posts + 1] = { unit = u, copy = copy }
-end
-
--- Clears the copies of fallen walls, and of one that changes its look.
--- An ordered list, because every player's game must do this in the same order.
-function updatePosts(changed)
-  local living = {}
-  for _, post in ipairs(posts) do
-    if post.unit ~= changed and isAlive(post.unit) then living[#living + 1] = post else DestroyEffect(post.copy) end
-  end
-  posts = living
-end
-
 function onBuilt()
   finishBuilding(GetConstructedStructure())
 end
 
 function finishBuilding(u)
-  addPost(u)
   local shape = isGate[GetUnitTypeId(u)]
   if shape then addGate(u, shape) end
 end
 
--- An upgrade resets a building's color, which would show the wall inside a gate.
 function onUpgraded()
   local u = GetTriggerUnit()
-  addPost(u)
   local shape = isGate[GetUnitTypeId(u)]
   if not shape then return end
   SetUnitVertexColor(u, 255, 255, 255, 0)
@@ -310,7 +284,7 @@ end
 -- A door told to open in the moment it is made can play the wrong animation, so it starts
 -- shut and the next moveGates opens it.
 function hangDoor(u, shape)
-  local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 0.4, 0)
+  local door = CreateDestructable(FourCC(shape.door), GetUnitX(u), GetUnitY(u), shape.angle, 1.0, 0)
   SetDestructableInvulnerable(door, true)
   return door
 end
@@ -474,7 +448,6 @@ function growAura(u)
 end
 
 function startBuildings()
-  for name, look in pairs(WALL_LOOKS) do wallLooks[FourCC(name)] = look end
   for ability, d in pairs(DEFENSES) do
     defenses[FourCC(ability)] = { type = FourCC(d[1]), price = d[2], halfX = d[3] + 0.0, halfY = d[4] + 0.0 }
     -- Every level of a wall or gate, and every tower that this one can become, has the same size.
@@ -482,9 +455,10 @@ function startBuildings()
   end
   for _, row in ipairs(TREES) do isTree[FourCC(row[4])] = true end
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
-  for i, id in ipairs(GATE_IDS) do
+  for _, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
-    isGate[FourCC(id)] = i <= 3 and { door = "B" .. i .. "GH", angle = 270.0, wide = true } or { door = "B" .. i - 3 .. "GV", angle = 0.0 }
+    local wide = id:sub(3, 3) == "G"
+    isGate[FourCC(id)] = { door = "B" .. id:sub(2), angle = wide and 270.0 or 0.0, wide = wide }
   end
   for _, id in ipairs(playing()) do
     local built, upgraded, cast = CreateTrigger(), CreateTrigger(), CreateTrigger()
@@ -504,7 +478,6 @@ function startBuildings()
     TriggerAddAction(training, safe(function() limitHeroes(id) end))
   end
   every(0.5, moveGates)
-  every(0.5, function() updatePosts() end)
   every(2.0, updateRepair)
   every(1.0, teachHeroes)
 end

@@ -40,7 +40,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-  seats, posts, nextRoad, spawnMarks = {}, {}, {}, {}
+  seats, nextRoad, spawnMarks = {}, {}, {}
   versusRoads, roundDialog = {}, nil
   meals, spelled, castClock = {}, {}, 0.0
   king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
@@ -205,9 +205,9 @@ return {
 
   ["gates open, close and lock, and die with their building"] = function()
     start(2, "Co-op against waves", { "Blood Orc", "Human" })
-    local u = build(0, "hGV1", 5000, 5000)
+    local u = build(0, "hBT1", 5000, 5000)
     local gate = gates[1]
-    advance(1); assert(gate.door.type == "B1GV" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
+    advance(1); assert(gate.door.type == "BBT1" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
     local friend = CreateUnit(Player(1), "hfoo", 5000, 5100, 0.0)
     local flyer = CreateUnit(Player(FOE), "ugar", 5000, 5100, 0.0)
     advance(1); assert(gate.door.open, "ignores friends and flyers")
@@ -219,8 +219,8 @@ return {
     cast(u, "A0LK"); assert(gate.door.open, "unlocks")
     cast(u, "A0LK"); assert(blockedCount() == 16, "a locked gate blocks")
     local old = gate.door
-    u.type = "hGV2"; upgrade(u)
-    assert(old.removed and gate.door.type == "B2GV" and not gate.door.open, "new look, still locked")
+    u.type = "hBT2"; upgrade(u)
+    assert(old.removed and gate.door.type == "BBT2" and not gate.door.open, "new look, still locked")
     assert(u.color[4] == 0, "still hidden after an upgrade")
     kill(u); advance(1); assert(gate.door.removed and #gates == 0 and blockedCount() == 0, "gone with the building")
   end,
@@ -229,11 +229,11 @@ return {
     start(1, "Co-op against waves", { "Human" })
     advance(211)
     local a = attackers[1].unit
-    local wall = build(0, "hWH1", a.x + 100, a.y)
+    local wall = build(0, "hHH1", a.x + 100, a.y)
     advance(25); assert(a.victim == wall, "stuck attacker hits the wall")
     wall.life = 0; a.victim = nil; a.order = 0
     advance(5); assert(a.order == 1 and not a.victim, "then goes for the base")
-    build(0, "hWH1", 0, 0)
+    build(0, "hHH1", 0, 0)
     for _, u in ipairs(owned(0)) do if u.type == "htow" then kill(u) end end
     advance(2); assert(results[0] == "loss", "a wall is not a base")
   end,
@@ -359,7 +359,7 @@ return {
       a.unit.x, a.unit.y = road[step][1], road[step][2]; advance(1.1)
       assert(a.step == step + 1, "on to the next part")
     end
-    local wall = build(0, "hWH1", road[#road - 1][1], road[#road - 1][2])
+    local wall = build(0, "hHH1", road[#road - 1][1], road[#road - 1][2])
     a.unit.x = a.unit.x + 1500; advance(1.1)
     assert(a.unit.victim == wall and a.road, "breaks the wall instead of walking around")
     wall.life = 0; a.unit.order = 0; a.unit.x, a.unit.y = road[#road][1], road[#road][2]; advance(1.1)
@@ -512,15 +512,15 @@ return {
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
   end,
 
-  ["walls get a post at both ends"] = function()
+  ["every race has its own walls and gates"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
-    local u = build(0, "hWH1", 5000, 5000)
-    assert(#posts == 1 and posts[1].unit == u, "a mirrored copy")
-    build(0, "hWS1", 5200, 5000); assert(#posts == 1, "none for stubs")
-    build(0, "hBH1", 5600, 5000); assert(#posts == 1, "Blood Orc models have both posts already")
-    assert(isWall[FourCC("hBH1")] and isWall[FourCC("hBS3")], "they count as walls")
-    u.type = "hWH2"; upgrade(u); assert(#posts == 1, "replaced, not added")
-    u.life = 0; advance(1); assert(#posts == 0, "gone with the wall")
+    for r in ("HOEUBNMDP"):gmatch(".") do
+      for _, shape in ipairs({ "H", "V", "S", "G", "T" }) do
+        for n = 1, 3 do assert(isWall[FourCC("h" .. r .. shape .. n)], r .. shape .. n) end
+      end
+      local gate = isGate[FourCC("h" .. r .. "G2")]
+      assert(gate.door == "B" .. r .. "G2" and gate.wide and not isGate[FourCC("h" .. r .. "T2")].wide)
+    end
   end,
 
   ["heroes get 65% more experience for creeps and 120% more for summons"] = function()
@@ -619,7 +619,7 @@ return {
       start(1, "Co-op against waves", { r.name })
       local worker = CreateUnit(Player(0), r.worker, 5000, 5000, 0)
       local letter = r.worker == "hpea" and "H" or r.worker == "opeo" and "O" or r.worker == "ewsp" and "E" or r.worker == "uaco" and "U" or r.worker:sub(2, 2)
-      for i, button in ipairs(letter == "B" and { "A0TB", "A0W6", "A0W7", "A0W8", "A0W4", "A0W5" } or { "A0T" .. letter, "A0W1", "A0W2", "A0W3", "A0W4", "A0W5" }) do
+      for i, button in ipairs({ "A0T" .. letter, "A" .. letter .. "W1", "A" .. letter .. "W2", "A" .. letter .. "W3", "A" .. letter .. "W4", "A" .. letter .. "W5" }) do
         local d, before = DEFENSES[button], state(0, PLAYER_STATE_RESOURCE_GOLD)
         assert(d, "no button " .. button)
         SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, 1000)
@@ -637,16 +637,16 @@ return {
 
   ["defenses need gold and room"] = function()
     start(1, "Co-op against waves", { "Human" })
-    local worker, price = CreateUnit(Player(0), "hpea", 5000, 5000, 0), DEFENSES.A0W1[2]
+    local worker, price = CreateUnit(Player(0), "hpea", 5000, 5000, 0), DEFENSES.AHW1[2]
     local function gold(v) if v then SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, v) end return state(0, PLAYER_STATE_RESOURCE_GOLD) end
-    gold(price - 1); castAt(worker, "A0W1", 5000, 5000); advance(3)
-    assert(count(0, "hWH1") == 0 and gold() == price - 1, "not without gold")
-    gold(500); castAt(worker, "A0W1", 5000, 5000); advance(2.5); assert(count(0, "hWH1") == 1)
-    castAt(worker, "A0W1", 5100, 5000); advance(2.5); assert(count(0, "hWH1") == 1 and gold() == 500 - price, "not on top of another")
-    castAt(worker, "A0W1", 5256, 5000); advance(2.5); assert(count(0, "hWH1") == 2, "side by side")
-    local t = trees[1]; castAt(worker, "A0W3", t.x, t.y); advance(2.5); assert(count(0, "hWS1") == 0, "not in the woods")
-    blockedGround = true; castAt(worker, "A0W3", 7000, 7000); blockedGround = false; advance(2.5); assert(count(0, "hWS1") == 0, "not on a cliff")
-    gold(500); castAt(worker, "A0W3", 7000, 7000); worker.life = 0; advance(2.5); assert(count(0, "hWS1") == 0 and gold() == 500, "money back")
+    gold(price - 1); castAt(worker, "AHW1", 5000, 5000); advance(3)
+    assert(count(0, "hHH1") == 0 and gold() == price - 1, "not without gold")
+    gold(500); castAt(worker, "AHW1", 5000, 5000); advance(2.5); assert(count(0, "hHH1") == 1)
+    castAt(worker, "AHW1", 5100, 5000); advance(2.5); assert(count(0, "hHH1") == 1 and gold() == 500 - price, "not on top of another")
+    castAt(worker, "AHW1", 5256, 5000); advance(2.5); assert(count(0, "hHH1") == 2, "side by side")
+    local t = trees[1]; castAt(worker, "AHW3", t.x, t.y); advance(2.5); assert(count(0, "hHS1") == 0, "not in the woods")
+    blockedGround = true; castAt(worker, "AHW3", 7000, 7000); blockedGround = false; advance(2.5); assert(count(0, "hHS1") == 0, "not on a cliff")
+    gold(500); castAt(worker, "AHW3", 7000, 7000); worker.life = 0; advance(2.5); assert(count(0, "hHS1") == 0 and gold() == 500, "money back")
   end,
 
   ["armies cost food until they die"] = function()

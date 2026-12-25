@@ -32,21 +32,17 @@ const label = (verb, name, key, tip) => [
 // Walls, stubs and gates, in three levels tied to the town hall tier. Prices are totals, like towers.
 // Sizes are in build squares of 64: walls and gates are 4x1 or 1x4, stubs are 1x1.
 // A gate is a hittable, walkable building. The script stands a real gate on top of it.
-// Each level has its own look: weathered ruins, castle stone, then Icecrown. Scales make a piece 256 long.
-const wallKind = ({ code, name, key, at, looks, pathing, health, gold, lumber, abilities, tip }) =>
+// Every race has its own models (Matt), from defense-skins.js. look(n) gives the model of a level.
+const skins = require('./defense-skins')
+const wallKind = ({ code, name, key, at, look, pathing, health, gold, lumber, abilities, tip }) =>
   [0, 1, 2].map((n) => [`h${code}${n + 1}:hwtw`, [
     ...label(n ? 'Upgrade to' : 'Build', `${name}${n ? ' ' + (n + 1) : ''}`, n ? 'U' : key, `${tip} ${health[n]} health, fortified armor.`),
     ...(n ? button(0, 0) : button(...at)), str('uico', `ReplaceableTextures\\CommandButtons\\${['BTNStoneArchitecture', 'BTNSteelArmor', 'BTNArcaniteArmor'][n]}.blp`),
     int('ugol', gold * [1, 3, 7][n]), int('ulum', lumber * [1, 3, 7][n]), int('ubld', n ? 10 : 5), int('uhpm', health[n]),
     str('udty', 'fort'), str('uabi', ['Abds', abilities].filter(Boolean).join(',')),
     str('ureq', ['', 'TWN2', 'TWN3'][n]), str('uupt', n < 2 ? `h${code}${n + 2}` : ''),
-    str('umdl', looks[n][0]), real('usca', looks[n][1]), real('ussc', 1.5), str('upat', pathing), str('ushb', ''), str('uubs', ''), int('usid', 500), int('usin', 500),
+    str('umdl', look(n + 1)), real('usca', 1), real('ussc', 1.5), str('upat', pathing), str('ushb', ''), str('uubs', ''), int('usid', 500), int('usin', 500),
   ]])
-const ruins = 'Doodads\\Ruins\\Terrain\\', stone = 'Doodads\\LordaeronSummer\\Terrain\\', ice = 'Doodads\\Icecrown\\Terrain\\'
-const HORIZONTAL = [[ruins + 'RuinsWall0\\RuinsWall00.mdl', 0.9], [stone + 'StoneWall0\\StoneWall00.mdl', 0.92], [ice + 'IceCrownWall0\\IceCrownWall00.mdl', 0.72]]
-const VERTICAL = [[ruins + 'RuinsWall90\\RuinsWall900.mdl', 0.9], [stone + 'StoneWall90\\StoneWall900.mdl', 0.92], [ice + 'IceCrownWall90\\IceCrownWall900.mdl', 0.72]]
-const PILLAR = [['Doodads\\Ruins\\Props\\RuinsPillar\\RuinsPillar0.mdl', 0.75], ['Doodads\\Ashenvale\\Props\\Obelisk\\Obelisk0.mdl', 0.65], ['Doodads\\Icecrown\\Props\\IceCrownPillar\\IceCrownPillar0.mdl', 0.65]]
-
 // Footprints are tiny images: 4 pixels per 128 units. Red blocks walking, blue blocks building.
 function footprint(width, height, red) {
   const head = Buffer.alloc(18)
@@ -65,32 +61,27 @@ const imports = Object.fromEntries(Object.entries(SHAPES).flatMap(([name, [w, h]
 const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
-const WALLS = [
-  ...wallKind({ ...wall, code: 'WH', name: 'Wall 4x1', key: 'E', at: [1, 0], looks: HORIZONTAL, pathing: PATHS + 'solid4x1.tga' }),
-  ...wallKind({ ...wall, code: 'WV', name: 'Wall 1x4', key: 'V', at: [2, 0], looks: VERTICAL, pathing: PATHS + 'solid1x4.tga' }),
-  ...wallKind({ ...wall, code: 'WS', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], looks: PILLAR, pathing: PATHS + 'solid1x1.tga',
+// Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
+Object.assign(imports, skins.files)
+const model = (race, name) => (n) => skins.fileOf(race, name + n)
+const WALLS = skins.RACES.flatMap((r) => [
+  ...wallKind({ ...wall, code: r + 'H', name: 'Wall 4x1', key: 'E', at: [1, 0], look: model(r, 'wall'), pathing: PATHS + 'solid4x1.tga' }),
+  ...wallKind({ ...wall, code: r + 'V', name: 'Wall 1x4', key: 'V', at: [2, 0], look: model(r, 'side'), pathing: PATHS + 'solid1x4.tga' }),
+  ...wallKind({ ...wall, code: r + 'S', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], look: model(r, 'stub'), pathing: PATHS + 'solid1x1.tga',
     health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
-]
-// Blood Orcs have walls of their own, with our own models (walls.js). Same prices and health.
-const bloodWalls = require('./walls')
-Object.assign(imports, bloodWalls.files)
-const BLOOD_WALLS = WALLS.map(([key, mods]) => {
-  const shape = key.slice(1, 4) // WH1 for the first level of the wall along x
-  const swap = { umdl: bloodWalls.fileOf(shape), usca: 1, uupt: mods.find((m) => m.id === 'uupt').value.replace('hW', 'hB') }
-  return [key.replace('hW', 'hB'), mods.map((m) => (m.id in swap ? { ...m, value: swap[m.id] } : m))]
-})
-const GATES = [
-  ...wallKind({ ...gate, code: 'GH', name: 'Gate 4x1', key: 'G', at: [0, 1], looks: HORIZONTAL, pathing: PATHS + 'open4x1.tga' }),
-  ...wallKind({ ...gate, code: 'GV', name: 'Gate 1x4', key: 'T', at: [1, 1], looks: VERTICAL, pathing: PATHS + 'open1x4.tga' }),
-]
-// The game's own gate is 10 squares wide. These are made 4 wide, one look per level.
-const doorOf = (shape) => [
-  str('bptx', `${PATHS}solid${shape}.tga`), str('bptd', `${PATHS}open${shape}.tga`), unreal('bmis', 0.4), unreal('bmas', 0.4),
+])
+const GATES = skins.RACES.flatMap((r) => [
+  ...wallKind({ ...gate, code: r + 'G', name: 'Gate 4x1', key: 'G', at: [0, 1], look: () => skins.HIDDEN.wide, pathing: PATHS + 'open4x1.tga' }),
+  ...wallKind({ ...gate, code: r + 'T', name: 'Gate 1x4', key: 'T', at: [1, 1], look: () => skins.HIDDEN.deep, pathing: PATHS + 'open1x4.tga' }),
+])
+// The doors, copied from the game's gates and named like their building with a B. The game turns them by the angle of the copied gate.
+const doorOf = (r, n, shape) => [
+  str('bfil', skins.fileOf(r, 'gate' + n)), str('bptx', `${PATHS}solid${shape}.tga`), str('bptd', `${PATHS}open${shape}.tga`), unreal('bmis', 1), unreal('bmas', 1),
   int('bgse', 0), // clicks go to the building behind it, so workers can repair it
 ]
-const destructables = { original: {}, custom: Object.fromEntries(['ZTg', 'LTg', 'ITg'].flatMap((base, n) => [
-  [`B${n + 1}GH:${base}1`, doorOf('4x1')], [`B${n + 1}GV:${base}3`, doorOf('1x4')],
-])) }
+const destructables = { original: {}, custom: Object.fromEntries(skins.RACES.flatMap((r) => [1, 2, 3].flatMap((n) => [
+  [`B${r}G${n}:LTg1`, doorOf(r, n, '4x1')], [`B${r}T${n}:LTg3`, doorOf(r, n, '1x4')],
+]))) }
 
 // Farms. Every race's farm starts at 10 food and gains 10 per upgrade, up to 50.
 const FARMS = [
@@ -255,7 +246,7 @@ const units = {
   },
   custom: {
     ...defenses.units,
-    ...Object.fromEntries([...WALLS, ...BLOOD_WALLS, ...GATES]),
+    ...Object.fromEntries([...WALLS, ...GATES]),
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
     [`${BLOOD_PEON}:opeo`]: [
       ...worker('Ahar,Arep,Asal', ['Ropg']), ...workerLook('B'),
@@ -466,19 +457,20 @@ for (const t of titans.TITANS) {
 const modelFile = (model) => model.split('\\').pop().replace(/\.md[lx]$/i, '').toLowerCase() + '.mdx'
 const MODELS = path.join(__dirname, 'models')
 const clickable = fs.existsSync(MODELS) ? fs.readdirSync(MODELS) : []
-for (const file of clickable) imports[PATHS + file] = fs.readFileSync(path.join(MODELS, file))
 for (const m of [units.original, units.custom].flatMap((t) => Object.values(t)).flat()) {
-  if (m.id === 'umdl' && clickable.includes(modelFile(m.value))) m.value = PATHS + modelFile(m.value)
+  if (m.id !== 'umdl' || !clickable.includes(modelFile(m.value))) continue
+  const file = modelFile(m.value)
+  m.value = PATHS + file
+  imports[m.value] = fs.readFileSync(path.join(MODELS, file))
 }
 
 const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
 const lua = [
   towers.lua,
-  `WALL_IDS = ${names([...WALLS, ...BLOOD_WALLS].map(idOf))}`,
+  `WALL_IDS = ${names(WALLS.map(idOf))}`,
   `REPAIR = '${REPAIR}'`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
   `REPAIRS = ${names(Object.keys(REPAIRS))}`,
-  `WALL_LOOKS = { ${WALLS.slice(0, 6).map(([key, mods], i) => `${key.split(':')[0]} = { ${JSON.stringify(mods.find((m) => m.id === 'umdl').value)}, ${mods.find((m) => m.id === 'usca').value} }`).join(', ')} }`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names(CUSTOM_HEROES)}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES])}`,
@@ -710,6 +702,7 @@ for (const o of objects) {
 // places the building. Size is half the width and depth, in game units.
 const placed = [], priceOf = (id) => objects.filter((o) => o.id === id).map((o) => field(o, 'ugol'))[0]
 const PLACE_ORDERS = ['flamestrike', 'blizzard', 'earthquake', 'inferno', 'rainoffire', 'silence'] // no worker has these spells
+const PLACE_SHAPES = [['H', [128, 32]], ['V', [32, 128]], ['S', [32, 32]], ['G', [128, 32]], ['T', [32, 128]]]
 const place1 = (ability, id, slot, size) => {
   const o = objects.find((other) => other.id === id)
   placed.push(`${ability} = { "${id}", ${priceOf(id)}, ${size.join(', ')} }`)
@@ -726,10 +719,8 @@ const place1 = (ability, id, slot, size) => {
   ]
   return ability
 }
-const PLACES = [WALLS[0], WALLS[3], WALLS[6], GATES[0], GATES[3]].map((entry, i) => place1(`A0W${i + 1}`, idOf(entry), i + 1, [[128, 32], [32, 128], [32, 32], [128, 32], [32, 128]][i]))
-const BLOOD_PLACES = [0, 3, 6].map((n, i) => place1(`A0W${i + 6}`, idOf(BLOOD_WALLS[n]), i + 1, [[128, 32], [32, 128], [32, 32]][i])).concat(PLACES.slice(3))
 for (const r of towers.TOWERS) {
-  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, [64, 64]), ...(r.code === 'B' ? BLOOD_PLACES : PLACES)], id = `A0D${r.code}`
+  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, [64, 64]), ...PLACE_SHAPES.map(([shape, size], i) => place1(`A${r.code}W${i + 1}`, `h${r.code}${shape}1`, i + 1, size))], id = `A0D${r.code}`
   abilities.custom[`${id}:Aspb`] = [
     str('anam', 'Defenses'), int('aite', 0), str('ahky', 'T'), int('abpx', 2), int('abpy', 2), str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'),
     str('atp1', 'Build Defenses [|cffffcc00T|r]', 1), str('aub1', 'Opens a menu of towers, walls and gates.', 1),

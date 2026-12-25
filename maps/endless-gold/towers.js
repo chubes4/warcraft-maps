@@ -83,6 +83,7 @@ const M = {
   naga: W + 'NagaArrowMissile\\NagaArrowMissile.mdl', murgul: W + 'MurgulMagicMissile\\MurgulMagicMissile.mdl', necro: W + 'NecromancerMissile\\NecromancerMissile.mdl',
   death: S + 'Undead\\OrbOfDeath\\OrbOfDeathMissile.mdl', coil: S + 'Undead\\DeathCoil\\DeathCoilMissile.mdl', acid: S + 'NightElf\\CorrosiveBreath\\CorrosiveBreathMissile.mdl',
 }
+const skins = require('./defense-skins')
 const NONE = [255, 255, 255], RED = [255, 120, 120], BLUE = [140, 180, 255], GREEN = [140, 255, 150], GOLD = [255, 225, 130], PURPLE = [200, 140, 255], ORANGE = [255, 170, 110], DARK = [150, 150, 160]
 
 // Special attack and support tower. `more` changes the kind's numbers.
@@ -189,6 +190,8 @@ const towerId = (r, line, tier) => `t${r.code}${(line + 1).toString(36)}${tier +
 
 function build({ str, int, real, unreal, label, button }) {
   const units = {}, abilities = {}, upgrades = {}
+  // Our own models (Matt), made for each race, kind and tier. The game models in `looks` are for the kinds not in play.
+  const own = (r, name) => [str('umdl', skins.fileOf(r.code, name)), real('usca', 1), str('uani', ''), unreal('ulpz', skins.launch[`${r.code}-${name}`]), str('ushb', ''), int('uclr', 255), int('uclg', 255), int('uclb', 255)]
   const skin = ([path, scale, launch, anim = '', later], tint, tier) => [
     str('umdl', path), real('usca', Math.round(scale * SIZE[tier] * 100) / 100), str('uani', tier && later ? later : anim), unreal('ulpz', launch), str('ushb', ''),
     int('uclr', tint[0]), int('uclg', tint[1]), int('uclb', tint[2]),
@@ -207,7 +210,7 @@ function build({ str, int, real, unreal, label, button }) {
     }
     const kinds = [...KINDS, { kind: 'Special', ...r.special }, r.support, ...SHARED]
     units[`${baseId(r)}:hwtw`] = [
-      ...label('Build', r.base[0], 'W', 'Does not attack. Upgrades into five kinds of tower with three tiers each.'), ...button(0, 0), ...skin(r.base[1], r.base[2], 0),
+      ...label('Build', r.base[0], 'W', 'Does not attack. Upgrades into five kinds of tower with three tiers each.'), ...button(0, 0), ...own(r, 'base'),
       int('ugol', BASE.gold), int('ulum', BASE.lumber), str('ureq', ''), str('uabi', 'Abds'), str('uupt', KEPT.map((i) => towerId(r, i, 0)).join(',')),
     ]
     kinds.forEach((k, line) => {
@@ -233,7 +236,7 @@ function build({ str, int, real, unreal, label, button }) {
         const tip = typeof k.tip === 'function' ? k.tip(n) : k.tip
         units[`${towerId(r, line, n)}:hgtw`] = [
           ...label('Upgrade to', n === 3 ? r.final : name + NUMERAL[n], n ? 'U' : k.key, `|cffffcc00${n === 3 ? 'Final tower' : k.kind}.|r ${tip}|n${dps} damage per second${k.splash || k.bounces ? ' to each target' : ''}, ${range} range.`),
-          ...(n ? button(0, 1) : button(line % 4, line > 7 ? 0 : 1 + Math.floor(line / 4))), str('uico', icon(k.icon)), ...skin(model, tint, n),
+          ...(n ? button(0, 1) : button(line % 4, line > 7 ? 0 : 1 + Math.floor(line / 4))), str('uico', icon(k.icon)), ...(skins.KIND_NAMES[line] ? own(r, skins.KIND_NAMES[line] + (n + 1)) : skin(model, tint, n)),
           str('ureq', ['', 'TWN2', 'TWN3', 'TWN3'][n]), str('upgr', ['Rhac', 'Rgfo', ...RESEARCH].join(',')), str('uupt', n < top ? towerId(r, line, n + 1) : ''),
           int('ugol', BASE.gold + price(k.gold)), int('ulum', BASE.lumber + price(k.lumber)), int('uhpm', Math.round(HEALTH[n] * r.health * (k.health || 1) / 10) * 10),
           str('uabi', ['Abds', ...learned].join(',')), int('uaen', 1), unreal('uacq', range), int('uamn', k.minRange || 0),

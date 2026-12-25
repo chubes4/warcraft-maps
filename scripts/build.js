@@ -251,7 +251,8 @@ if (layout) {
 }
 
 const mpq = new MpqArchive()
-mpq.resizeHashtable(256)
+// A power of two, and at least twice the number of files so that lookups stay short.
+mpq.resizeHashtable(Math.max(256, 2 ** Math.ceil(Math.log2(Object.keys(files).length * 2))))
 for (const [name, data] of Object.entries(files)) {
   if (!mpq.set(name, new Uint8Array(data))) throw new Error(`Could not add ${name}`)
 }

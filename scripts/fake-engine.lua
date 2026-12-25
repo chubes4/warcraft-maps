@@ -4,7 +4,8 @@ G = _G
 HUMANS = 2
 impl = {}
 NIL_OK = { EnumDestructablesInRect = true, GroupEnumUnitsInRange = true, GroupEnumUnitsOfPlayer = true, TriggerRegisterPlayerUnitEvent = true, TimerStart = true }
-STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, oPh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, hWH1 = true, hWV1 = true, hWS1 = true, hGH1 = true, hGV1 = true }
+STRUCTURES = { oBh1 = true, oNh1 = true, oMh1 = true, oDh1 = true, oPh1 = true, htow = true, ogre = true, etol = true, unpl = true, uzg1 = true, unp2 = true, ngol = true, }
+for r in ("HOEUBNMDP"):gmatch(".") do for s in ("HVSGT"):gmatch(".") do STRUCTURES["h" .. r .. s .. "1"] = true end end
 TREE_TYPES = { LTlt = true, ATtr = true, CTtr = true, FTtw = true, WTst = true, BTtw = true, ZTtw = true }
 FLYERS = { ugar = true, nbdr = true, ufro = true }
 

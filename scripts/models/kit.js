@@ -7,13 +7,13 @@ const { parsers, utils } = require('mdx-m3-viewer-th')
 const D = 'mdx-m3-viewer-th/dist/cjs/parsers/mdlx/'
 const [Geoset, Material, Layer, Texture, Sequence, Bone, CollisionShape, GeosetAnimation, Attachment] =
   ['geoset', 'material', 'layer', 'texture', 'sequence', 'bone', 'collisionshape', 'geosetanimation', 'attachment'].map((f) => require(D + f).default)
-const { FloatAnimation, Vector3Animation } = require(D + 'animations')
+const { FloatAnimation, Vector3Animation, Vector4Animation } = require(D + 'animations')
 
 const sub = (a, b) => a.map((v, i) => v - b[i])
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }
 const FILTER = { solid: 0, cutout: 1, blend: 2, glow: 3 } // glow adds light to what is behind it
-const STAND = [0, 3000], DEATH = [3500, 5500]
+const STAND = [0, 3000], DEATH = [3500, 5500], OPEN = [6000, 6700]
 
 class Model {
   constructor(name) {
@@ -21,13 +21,25 @@ class Model {
     this.materials = new Map() // name to { texture, team, filter, unlit, twoSided, tile, pulse }
     this.meshes = new Map() // one per material
     this.move = (p) => p
+    this.doors = [] // { pivot, turn }
+    this.door = 0 // 0 for parts that stand still, else the number of a door
+  }
+
+  // Everything added inside make() is a door leaf that turns around the upright line through pivot, by turn degrees,
+  // in the animation "Death Alternate". That is the one the game plays to open a gate.
+  leaf(pivot, turn, make) {
+    this.doors.push({ pivot, turn })
+    this.door = this.doors.length
+    make()
+    this.door = 0
+    return this
   }
 
   // tile: how many units one repeat of the texture covers. pulse: [low, high] brightness while standing.
   // team: true for the player's color instead of a texture.
   material(name, options) {
     this.materials.set(name, { filter: 'solid', tile: 64, ...options })
-    this.meshes.set(name, { points: [], normals: [], uvs: [], faces: [] })
+    this.meshes.set(name, { points: [], normals: [], uvs: [], faces: [], doors: [] })
     return this
   }
 
@@ -55,7 +67,7 @@ class Model {
     const out = sub(real[0], this.move(inner))
     if (normal.reduce((s, v, i) => s + v * out[i], 0) < 0) { real = real.reverse(); uvs = [...uvs].reverse(); normal = normal.map((v) => -v) }
     const first = mesh.points.length
-    mesh.points.push(...real); mesh.uvs.push(...uvs); real.forEach(() => mesh.normals.push(normal))
+    mesh.points.push(...real); mesh.uvs.push(...uvs); real.forEach(() => { mesh.normals.push(normal); mesh.doors.push(this.door) })
     for (let i = 1; i + 1 < real.length; i++) mesh.faces.push(first, first + i, first + i + 1)
     return this
   }
@@ -88,6 +100,30 @@ class Model {
     return this
   }
 
+  // A round body: center, sizes in x, y and z. Fewer sides look more like stone, more like fruit.
+  ball(material, [x, y, z], [a, b, c], sides = 7, rows = 4) {
+    const rings = Array.from({ length: rows + 1 }, (_, i) => {
+      const t = (i / rows) * Math.PI, s = Math.sin(t), h = z - Math.cos(t) * c
+      return i === 0 || i === rows ? [[x, y, h]] : Array.from({ length: sides }, (_, n) => { const u = ((n + i / 2) / sides) * 2 * Math.PI; return [x + Math.cos(u) * s * a, y + Math.sin(u) * s * b, h] })
+    })
+    const inner = [x, y, z]
+    for (let i = 0; i < rows; i++) {
+      const low = rings[i], up = rings[i + 1]
+      for (let n = 0; n < sides; n++) {
+        const at = (ring, k) => ring[k % ring.length]
+        if (low.length > 1) this.face(material, [at(low, n), at(low, n + 1), at(up, n)], inner)
+        if (up.length > 1) this.face(material, [at(low, n + 1), at(up, n + 1), at(up, n)], inner)
+      }
+    }
+    return this
+  }
+
+  // A crystal: pointed at both ends, widest at a third of its height. foot is its lower tip.
+  crystal(material, [x, y, z], radius, height, lean = [0, 0], sides = 5) {
+    const ring = Array.from({ length: sides }, (_, n) => { const t = (n / sides) * 2 * Math.PI; return [x + Math.cos(t) * radius + lean[0] * 0.35, y + Math.sin(t) * radius + lean[1] * 0.35, z + height * 0.35] })
+    return this.solid(material, ring, [[x + lean[0], y + lean[1], z + height]], [false, false]).solid(material, ring, [[x, y, z]], [false, false])
+  }
+
   // A flat picture seen from both sides, for halos: two crossed squares. The whole texture fits once.
   halo(material, [x, y, z], w, h = w) {
     const uv = [[0, 1], [1, 1], [1, 0], [0, 0]]
@@ -101,12 +137,13 @@ class Model {
     return box
   }
 
-  build() {
-    const model = new parsers.mdlx.Model(), [min, max] = this.bounds()
+  // click: corners of the box that takes clicks, if it is not the whole model.
+  build({ click: area } = {}) {
+    const model = new parsers.mdlx.Model(), [min, max] = area || this.bounds()
     const extent = (e) => { e.min.set(min); e.max.set(max); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) ; return e }
     Object.assign(model, { version: 800, name: this.name, blendTime: 150 })
     extent(model.extent)
-    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1]]) {
+    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.length ? [['Death Alternate', OPEN, 1]] : [])]) {
       const s = new Sequence()
       Object.assign(s, { name, nonLooping: once })
       s.interval.set(interval)
@@ -116,13 +153,23 @@ class Model {
     // One bone. When the building dies, everything sinks into the ground.
     const bone = new Bone(), sink = new Vector3Animation()
     Object.assign(bone, { name: 'Bone_Root', objectId: 0, parentId: -1, geosetId: -1, geosetAnimationId: -1 })
-    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1]],
-      values: [0, 0, 0, -max[2] - 20].map((z) => new Float32Array([0, 0, z])) })
+    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1], OPEN[0], OPEN[1]],
+      values: [0, 0, 0, -max[2] - 20, 0, 0].map((z) => new Float32Array([0, 0, z])) })
     bone.animations.push(sink)
     model.bones.push(bone)
+    model.pivotPoints.push(new Float32Array(3))
+    this.doors.forEach(({ pivot, turn }, i) => {
+      const hinge = new Bone(), swing = new Vector4Animation(), half = (turn * Math.PI) / 360
+      Object.assign(hinge, { name: 'Bone_Door' + (i + 1), objectId: i + 1, parentId: 0, geosetId: -1, geosetAnimationId: -1 })
+      Object.assign(swing, { name: 'KGRT', interpolationType: 1, frames: [STAND[0], DEATH[0], OPEN[0], OPEN[0] + 500, OPEN[1]],
+        values: [0, 0, 0, half, half].map((a) => new Float32Array([0, 0, Math.sin(a), Math.cos(a)])) })
+      hinge.animations.push(swing)
+      model.bones.push(hinge)
+      model.pivotPoints.push(new Float32Array(pivot))
+    })
     const used = [...this.meshes].filter(([, mesh]) => mesh.points.length)
     used.forEach(([name, mesh], id) => {
-      const look = this.materials.get(name), texture = new Texture(), layer = new Layer(), material = new Material(), g = new Geoset()
+      const look = this.materials.get(name), bones = [...new Set(mesh.doors)], texture = new Texture(), layer = new Layer(), material = new Material(), g = new Geoset()
       Object.assign(texture, look.team ? { replaceableId: 1 } : { path: look.texture }, { wrapMode: 3 })
       model.textures.push(texture)
       layer.filterMode = FILTER[look.filter]
@@ -133,7 +180,7 @@ class Model {
       Object.assign(g, {
         vertices: Float32Array.from(mesh.points.flat()), normals: Float32Array.from(mesh.normals.flat()), uvSets: [Float32Array.from(mesh.uvs.flat())],
         faceTypeGroups: Uint32Array.of(4), faceGroups: Uint32Array.of(mesh.faces.length), faces: Uint16Array.from(mesh.faces),
-        vertexGroups: new Uint8Array(mesh.points.length), matrixGroups: Uint32Array.of(1), matrixIndices: Uint32Array.of(0), materialId: id,
+        vertexGroups: Uint8Array.from(mesh.doors.map((d) => bones.indexOf(d))), matrixGroups: Uint32Array.from(bones.map(() => 1)), matrixIndices: Uint32Array.from(bones), materialId: id,
         sequenceExtents: model.sequences.map((s) => s.extent),
       })
       extent(g.extent)
@@ -141,13 +188,12 @@ class Model {
       if (!look.pulse) return
       const fade = new GeosetAnimation(), alpha = new FloatAnimation(), [low, high] = look.pulse
       fade.geosetId = id
-      Object.assign(alpha, { name: 'KGAO', interpolationType: 1, frames: [STAND[0], (STAND[0] + STAND[1]) / 2, STAND[1], DEATH[0], DEATH[0] + 600, DEATH[1]],
-        values: [low, high, low, low, 0, 0].map((v) => Float32Array.of(v)) })
+      Object.assign(alpha, { name: 'KGAO', interpolationType: 1, frames: [STAND[0], (STAND[0] + STAND[1]) / 2, STAND[1], DEATH[0], DEATH[0] + 600, DEATH[1], OPEN[0], OPEN[1]],
+        values: [low, high, low, low, 0, 0, high, high].map((v) => Float32Array.of(v)) })
       fade.animations.push(alpha)
       model.geosetAnimations.push(fade)
     })
     const node = (o, name) => { o.name = name; o.objectId = model.pivotPoints.length; o.parentId = -1; model.pivotPoints.push(new Float32Array(3)); return o }
-    model.pivotPoints.push(new Float32Array(3))
     const click = node(new CollisionShape(), 'ClickArea') // without one a unit cannot be clicked
     click.vertices = [Float32Array.from([min[0], min[1], 0]), Float32Array.from(max)]
     const middle = node(new Attachment(), 'Origin Ref')
@@ -157,8 +203,8 @@ class Model {
     return model
   }
 
-  save() {
-    const bytes = Buffer.from(this.build().saveMdx())
+  save(options) {
+    const bytes = Buffer.from(this.build(options).saveMdx())
     const problems = check(bytes)
     if (problems.length) throw new Error(this.name + ' is not a sound model:\n' + problems.join('\n'))
     return bytes
@@ -179,4 +225,4 @@ function check(bytes) {
   return found
 }
 
-module.exports = { Model, check }
+module.exports = { Model, check, OPEN }

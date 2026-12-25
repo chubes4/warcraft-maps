@@ -64,17 +64,17 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Legendary Shop
 - In the middle of the map (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates
-- Walls have a post at both ends (Matt): the script stands a mirrored copy of the model in each one. Not confirmed in the game.
-- Blood Orc walls and stubs have our own models (Chubes): black iron on blackrock, spikes, fel fire, a shield in the player's color, and both posts built in. Longer spikes and more fire per level. Same prices and health. Their gates still look like everyone's.
+- Every race has its own walls, stubs, gates and towers in the Build Defenses menu (Matt), with our own models from `defense-skins.js`: Human white stone and blue roofs, Orc logs and tusks, Night Elf living wood, Undead black stone and bones, Blood Orc black iron and fel fire, Naga coral and shells, Murloc driftwood, thatch and fish, Draenei pale stone and violet crystals, Pandaren red wood and green tiles. Every level looks richer. Walls have a post at both ends (Matt). Not confirmed in the game.
+- What stands on a tower tells its kind, for every race: a ballista is single shot, a barrel siege, a bowl of fire splash, ice slowing, upright lances anti-air. Tower prices, damage and health did not change with the models.
 - No separate Builder (Chubes). Every worker has two separate build menus (Chubes: not a switch): Build with the race's own buildings, and Build Defenses (`T`) with the race's tower, walls and gates. Defenses show a target circle, snap to the building grid and take two seconds.
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
   - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.
   - Tower research at every town hall applies to all of a player's towers: damage (about +10% a level) and health (+10%), 100 levels each.
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
-- Walls 4x1 and 1x4, stubs 1x1, gates 4x1 and 1x4, in build squares (Matt). Each level has its own look: ruins, castle stone, Icecrown. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
+- Walls 4x1 and 1x4, stubs 1x1, gates 4x1 and 1x4, in build squares (Matt). Same prices and health for every race. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
-- Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. One look for all races.
+- Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Numbers grow by the normal step.
@@ -96,7 +96,6 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ## Planned
 - Matt will say more about walls.
 - Imported building models, with the creator's permission.
-- Custom models for gates and for the other races' walls, once the Blood Orc walls prove themselves in the game.
 
 ## Open
 - Are the three Blood Orc heroes right?
