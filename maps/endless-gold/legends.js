@@ -71,16 +71,24 @@ const beat = (axis, low, high, { stand = 3, walk = 2, big = 1, flip = false } = 
 const Y = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1]
 const hover = (h) => [[0, 0], [1500, h], [3000, 0], [7000, 0], [7500, h], [8000, 0], [8500, 0], [8900, h], [9300, 0], [9500, 0], [10100, h * 2.5], [10700, 0]].map(([t, z]) => [t, [0, 0, z]])
 
+// A short sleeve: a round shoulder that sits in the body, and cloth that gets narrower down to the hem.
+const sleeve = (m, [x, y, z], r, [tx, ty, tz], hem) => {
+  const top = [x, y - Math.sign(y) * 3, z - 4], at = (k) => [top[0] + (tx - top[0]) * k, top[1] + (ty - top[1]) * k, top[2] + (tz - top[2]) * k]
+  return m.ball('shirt', top, [r, r, r], 12, 8).tube('shirt', [[at(0), r * 0.97], [at(0.5), (r + hem) / 2 * 0.97], [at(1), hem * 0.92]], 12)
+}
+
 // A guitar with its neck to the left, and the arms that play it. long makes it a bass.
-const guitar = (m, long = 0) => {
+// thin: how thick the arms are, 1 for most. Thin arms also sit closer to the body.
+const guitar = (m, long = 0, thin = 1) => {
+  const near = (1 - thin) * 15
   const slab = (material, y, z, a, c, x0, x1) => { const ring = (x) => Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * 2 * Math.PI; return [x, y + Math.cos(t) * a, z + Math.sin(t) * c] }); m.solid(material, ring(x0), ring(x1)) }
   for (const [y, z, a, c] of [[-13, 56, 16, 15], [6, 61, 12, 12]]) { slab('brass', y, z, a + 1.2, c + 1.2, 25, 28); slab('wood', y, z, a, c, 24, 30) }
   slab('brass', -14, 56, 5, 4, 29, 31); m.box('dark', [29, -6, 55], [31.5, -3, 64]).box('dark', [29, 1, 57], [31.5, 4, 66])
   m.tube('dark', [[[29, 6, 61], 3], [[27, 56 + long, 77 + long / 4], 2.4]], 6).tube('wood', [[[27, 55 + long, 76.5 + long / 4], 4.5], [[26, 68 + long, 81 + long / 4], 3.5]], 6)
   for (const o of [-1.4, 0, 1.4]) m.tube('brass', [[[32, -15, 55 + o], 0.4], [[30.5, 58 + long, 78.5 + long / 4 + o * 0.6], 0.4]], 3)
   m.tube('team', [[[22, -20, 66], 2.6], [[16, -6, 86], 2.6], [[0, 14, 98], 2.6], [[-18, 20, 86], 2.6]], 5) // the strap
-  m.joint([0, 29, 88], { turns: beat(Z, -4, 5, { stand: 3 }) }, () => m.tube('shirt', [[[0, 27, 89], 10], [[7, 38, 76], 9]], 8).tube('skin', [[[7, 38, 76], 6.5], [[25, 44, 73], 5]], 8).ball('skin', [28, 45, 73], [5, 5, 5], 8, 5))
-  m.joint([0, -29, 88], { turns: beat(Y, -9, 9, { stand: 6, walk: 3, big: 3 }) }, () => m.tube('shirt', [[[0, -27, 89], 10], [[4, -38, 72], 9]], 8).tube('skin', [[[4, -38, 72], 6.5], [[29, -20, 60], 5]], 8).ball('skin', [32, -17, 59], [5, 5, 5], 8, 5))
+  m.joint([0, 29, 88], { turns: beat(Z, -4, 5, { stand: 3 }) }, () => sleeve(m, [0, 27 - near, 89], 10 * thin, [7, 38 - near, 76], 9 * thin).tube('skin', [[[7, 38 - near, 76], 6.5 * thin], [[25, 44, 73], 5 * thin]], 8).ball('skin', [28, 45, 73], [5, 5, 5], 8, 5))
+  m.joint([0, -29, 88], { turns: beat(Y, -9, 9, { stand: 6, walk: 3, big: 3 }) }, () => sleeve(m, [0, near - 27, 89], 10 * thin, [4, near - 38, 72], 9 * thin).tube('skin', [[[4, near - 38, 72], 6.5 * thin], [[29, -20, 60], 5 * thin]], 8).ball('skin', [32, -17, 59], [5, 5, 5], 8, 5))
 }
 
 // Jerry: grey cloud of hair, beard, glasses, black shirt and a guitar. Below the belt he is mist.
@@ -134,7 +142,7 @@ neil.joint([0, 0, 0], { moves: hover(3) }, () => {
   neil.tube('team', [[[24, -14, 60], 2], [[8, -14, 90], 2], [[-14, -10, 84], 2]], 5).tube('team', [[[24, 14, 60], 2], [[8, 14, 90], 2], [[-14, 10, 84], 2]], 5)
   for (const k of [-1, 1]) neil.tube('dark', [[[22, k * 44, 50], 1.2], [[22, k * 46, 86], 1.2]], 5).joint([22, k * 46, 86], { turns: beat(X, -7, 7, { stand: 6, walk: 4, big: 2.5 }) }, () => neil.tube('brass', [[[22, k * 46, 85], 17], [[22, k * 46, 87], 5], [[22, k * 46, 89], 2]], 16))
   for (const k of [-1, 1]) neil.joint([0, k * 22, 82], { turns: beat(Y, -26, 6, { stand: 6, walk: 4, flip: k > 0, big: 2.4 }) }, () => {
-    neil.tube('shirt', [[[0, k * 21, 82], 8], [[4, k * 30, 68], 7]], 8).tube('skin', [[[4, k * 30, 68], 5.5], [[20, k * 24, 70], 4.5]], 8).ball('skin', [22, k * 23, 70], [4.5, 4.5, 4.5], 8, 5)
+    sleeve(neil, [0, k * 21, 82], 8, [4, k * 30, 68], 7).tube('skin', [[[4, k * 30, 68], 5.5], [[20, k * 24, 70], 4.5]], 8).ball('skin', [22, k * 23, 70], [4.5, 4.5, 4.5], 8, 5)
     neil.tube('stick', [[[15, k * 26, 70], 1.6], [[48, k * 12, 78], 1.3]], 5).ball('stick', [49, k * 11.6, 78.3], [2.6, 2.2, 2.2], 6, 4)
   })
 })
@@ -147,10 +155,11 @@ const person = (name, looks, { shorts, wide = 1, head, play }) => {
   const m = start(name, looks)
   m.joint([0, 0, 0], { moves: hover(3) }, () => {
     for (const k of [-1, 1]) m.joint([0, k * 10, 46], { turns: beat(Y, -28, 28, { stand: 0, flip: k > 0, big: 0.3 }).filter(([t]) => t >= 7000) }, () => {
-      m.tube(shorts ? 'skin' : 'pants', [[[0, k * 10, 48], 8], [[2, k * 11, 26], 7], [[0, k * 11, 6], 6]], 8).ball('dark', [5, k * 11, 5], [12, 7, 5], 8, 5)
+      const slim = Math.min(1, wide)
+      m.tube(shorts ? 'skin' : 'pants', [[[0, k * 10 * slim, 48], 8 * slim], [[2, k * 11 * slim, 26], 7 * slim], [[0, k * 11 * slim, 6], 6 * slim]], 8).ball('dark', [5, k * 11 * slim, 5], [12, 7, 5], 8, 5)
       if (shorts) m.tube('pants', [[[0, k * 10, 52], 11], [[1, k * 11, 28], 11.5]], 8)
     })
-    m.tube('shirt', [[[0, 0, 44], 15 * wide], [[0, 0, 62], 18 * wide], [[0, 0, 80], 19], [[0, 0, 91], 8]], 12).ball('shirt', [0, 0, 82], [14, 27, 11], 12, 6)
+    m.tube('shirt', [[[0, 0, 44], 15 * wide], [[0, 0, 62], 18 * wide], [[0, 0, 80], 19 * Math.min(1, wide)], [[0, 0, 91], 8]], 12).ball('shirt', [0, 0, 82], [14, 27 * Math.min(1, wide), 11], 12, 6)
     m.joint([0, 0, 92], { turns: beat(X, -5, 5, { stand: 2, big: 2 }) }, () => {
       m.tube('skin', [[[0, 0, 86], 6], [[1, 0, 97], 6]], 8).ball('skin', [4, 0, 107], [14, 13, 17], 12, 8).ball('skin', [19, 0, 106], [3.6, 3, 3.8], 8, 5)
       for (const k of [-1, 1]) m.ball('dark', [16.8, k * 5.4, 111], [1.6, 2, 2.2], 7, 4)
@@ -203,23 +212,41 @@ person('EgPigpen', { ...common(101), hair: plain([30, 24, 24], [56, 46, 44], 0.5
     m.tube('cloth', [[[2, 0, 115], 17.5], [[2, 0, 120], 17]], 16); chin(m, 5.5, [[0, 92], [-4, 94], [4, 94], [0, 87]]); lip(m, 5, 0)
   },
   play: (m) => {
-    m.joint([0, 29, 86], { turns: beat(Y, -12, 12, { stand: 2, walk: 2, big: 2 }) }, () => m.tube('shirt', [[[0, 27, 87], 9.5], [[2, 35, 74], 8.5]], 8).tube('skin', [[[2, 35, 74], 6.5], [[10, 36, 54], 5.5]], 8).ball('skin', [11, 36, 50], [5, 5, 5], 8, 5))
+    m.joint([0, 29, 86], { turns: beat(Y, -12, 12, { stand: 2, walk: 2, big: 2 }) }, () => sleeve(m, [0, 27, 87], 9.5, [2, 35, 74], 8.5).tube('skin', [[[2, 35, 74], 6.5], [[10, 36, 54], 5.5]], 8).ball('skin', [11, 36, 50], [5, 5, 5], 8, 5))
     m.joint([0, -29, 86], { turns: beat(Y, -10, 5, { stand: 2, walk: 2, big: 6 }) }, () => {
-      m.tube('shirt', [[[0, -27, 87], 9.5], [[5, -36, 74], 8.5]], 8).tube('skin', [[[5, -36, 74], 6.5], [[25, -32, 74], 5.5]], 8).ball('skin', [28, -31, 74], [5.5, 5.5, 5.5], 8, 5)
+      sleeve(m, [0, -27, 87], 9.5, [5, -36, 74], 8.5).tube('skin', [[[5, -36, 74], 6.5], [[25, -32, 74], 5.5]], 8).ball('skin', [28, -31, 74], [5.5, 5.5, 5.5], 8, 5)
       m.tube('steel', [[[28, -31, 8], 1.8], [[28, -31, 116], 1.8]], 6).tube('steel', [[[28, -31, 5], 13], [[28, -31, 9], 11]], 14).tube('dark', [[[26, -31, 115], 2.4], [[17, -27, 119], 2.6]], 7).ball('steel', [15, -26, 120], [4.4, 4.4, 4.4], 8, 6)
       m.tube('team', [[[28, -31, 98], 3.4], [[28, -31, 106], 3.4]], 6)
     })
   },
 })
-// Trey: messy red hair, short red beard. No glasses (Chubes).
-person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([44, 74, 70], [72, 108, 100], 0.4, 116), pants: plain([62, 60, 66], [92, 90, 98], 0.4, 117), wood: wood([206, 150, 84], 118, 5) }, {
-  play: (m) => guitar(m), head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) },
+// Trey: messy red hair, short red beard. No glasses (Chubes). He wears his yellow Jah Volunteer shirt from 1997 (Chubes): black
+// words on the chest, blue jeans and a dark red-brown guitar, after his photo. The words on the back are extra, for the game's camera.
+const LETTERS = {
+  J: [[[1, 2], [1, 0.4], [0.5, 0], [0, 0.4]]], A: [[[0, 0], [0.5, 2], [1, 0]], [[0.2, 0.7], [0.8, 0.7]]], H: [[[0, 0], [0, 2]], [[1, 0], [1, 2]], [[0, 1], [1, 1]]], V: [[[0, 2], [0.5, 0], [1, 2]]],
+  O: [[[0.5, 0], [0, 0.5], [0, 1.5], [0.5, 2], [1, 1.5], [1, 0.5], [0.5, 0]]], L: [[[0, 2], [0, 0], [0.9, 0]]], U: [[[0, 2], [0, 0.4], [0.5, 0], [1, 0.4], [1, 2]]], N: [[[0, 0], [0, 2]], [[0, 2], [1, 0]], [[1, 0], [1, 2]]],
+  T: [[[0, 2], [1, 2]], [[0.5, 2], [0.5, 0]]], E: [[[1, 0], [0, 0], [0, 2], [1, 2]], [[0, 1], [0.8, 1]]], R: [[[0, 0], [0, 2], [0.9, 1.8], [0.9, 1.2], [0, 1]], [[0.4, 1], [1, 0]]],
+}
+// How far the shirt reaches from the middle at a spot: the chest is a ball around a round body, see person.
+const SLIM = 0.82 // Trey has never been jacked (Chubes)
+const chest = (y, z) => {
+  const body = SLIM * (z < 80 ? 18 + (z - 62) / 18 : 19 - (z - 80)), ball = 1 - (y / 27 / SLIM) ** 2 - ((z - 82) / 11) ** 2
+  return Math.max(Math.sqrt(Math.max(0, body * body - y * y)), 14 * Math.sqrt(Math.max(0, ball)))
+}
+const print = (m, text, side, middle, low, size, thick) => [...text].forEach((c, i) => {
+  const from = (i - text.length / 2) * 1.4 * size + 0.2 * size
+  // Long strokes get steps in between, so they follow the cloth.
+  const bent = (line) => line.flatMap((p, k) => (k ? [1, 2, 3] : [3]).map((n) => (k ? p.map((v, d) => line[k - 1][d] + (v - line[k - 1][d]) * n / 3) : p)))
+  for (const line of LETTERS[c]) m.tube('print', bent(line).map(([a, b]) => { const y = side * (middle + from + a * size), z = low + b * size; return [[side * (chest(y, z) + 0.5), y, z], thick] }), 4)
+})
+person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([240, 196, 36], [255, 222, 84], 0.4, 116), print: plain([24, 22, 20], [40, 36, 32], 0.3, 119), pants: plain([44, 72, 124], [76, 106, 160], 0.5, 117), wood: wood([124, 52, 30], 118, 5) }, {
+  wide: SLIM, play: (m) => { guitar(m, 0, 0.7); print(m, 'JAH', 1, 3.5, 80.8, 2, 0.65); print(m, 'VOLUNTEER', 1, 3.5, 75.6, 1.85, 0.55); print(m, 'JAH', -1, 0, 74, 2.9, 0.85); print(m, 'VOLUNTEER', -1, 0, 67, 1.9, 0.6) }, head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) },
 })
 
 // Things to play. sticks are two arms that drum, hands two arms on a keyboard.
 const arms = (m, reach, extra, big) => {
   for (const k of [-1, 1]) m.joint([0, k * 27, 84], { turns: beat(Y, -14, 4, { stand: 5, walk: 4, flip: k > 0, big }) }, () => {
-    m.tube('shirt', [[[0, k * 25, 85], 9], [[4, k * 33, 70], 8]], 8).tube('skin', [[[4, k * 33, 70], 6], [[reach, k * 19, 69], 4.8]], 8).ball('skin', [reach + 2, k * 18, 69], [5, 4.6, 4], 8, 5)
+    sleeve(m, [0, k * 25, 85], 9, [4, k * 33, 70], 8).tube('skin', [[[4, k * 33, 70], 6], [[reach, k * 19, 69], 4.8]], 8).ball('skin', [reach + 2, k * 18, 69], [5, 4.6, 4], 8, 5)
     extra(k)
   })
 }
@@ -260,8 +287,8 @@ person('EgDonna', player(181, [112, 68, 40], [186, 60, 90], [186, 60, 90], { ste
   head: (m) => { locks(m, 44, 6.5, () => true, [13, 13, 14]); curtain(m, 70); m.ball('shirt', [17, 0, 98.5], [2, 4, 1.4], 8, 4) },
   play: (m) => {
     m.tube('shirt', [[[0, 0, 60], 17], [[0, 0, 40], 20], [[0, 0, 10], 28]], 14).tube('team', [[[0, 0, 60], 18.5], [[0, 0, 65], 18.5]], 14)
-    m.joint([0, 26, 84], { turns: beat(Y, -20, 14, { stand: 2, walk: 2, big: 2 }) }, () => m.tube('shirt', [[[0, 24, 85], 8], [[4, 34, 70], 9]], 8).tube('skin', [[[4, 34, 70], 5], [[22, 42, 74], 4]], 8).ball('skin', [25, 43, 75], [4.4, 4.4, 4.4], 8, 5))
-    m.joint([0, -26, 84], { turns: beat(Y, -4, 4, { stand: 3, big: 3 }) }, () => m.tube('shirt', [[[0, -24, 85], 8], [[8, -32, 72], 9]], 8).tube('skin', [[[8, -32, 72], 5], [[28, -10, 86], 4]], 8).ball('skin', [30, -8, 87], [4.4, 4.4, 4.4], 8, 5)
+    m.joint([0, 26, 84], { turns: beat(Y, -20, 14, { stand: 2, walk: 2, big: 2 }) }, () => sleeve(m, [0, 24, 85], 8, [4, 34, 70], 9).tube('skin', [[[4, 34, 70], 5], [[22, 42, 74], 4]], 8).ball('skin', [25, 43, 75], [4.4, 4.4, 4.4], 8, 5))
+    m.joint([0, -26, 84], { turns: beat(Y, -4, 4, { stand: 3, big: 3 }) }, () => sleeve(m, [0, -24, 85], 8, [8, -32, 72], 9).tube('skin', [[[8, -32, 72], 5], [[28, -10, 86], 4]], 8).ball('skin', [30, -8, 87], [4.4, 4.4, 4.4], 8, 5)
       .tube('dark', [[[33, -9, 80], 1.8], [[28, -4, 95], 2.4]], 7).ball('steel', [27, -3, 97], [4, 4, 4], 8, 6))
   },
 })
@@ -276,9 +303,9 @@ person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: p
   play: (m) => {
     m.tube('shirt', [[[-2, 0, 64], 19], [[-3, 0, 44], 20], [[-4, 0, 24], 23]], 14).box('ivory', [14, -5, 62], [20, 5, 86])
     for (const k of [-1, 1]) m.ball('dark', [18, k * 4, 87], [2.4, 4, 3], 7, 4)
-    m.joint([0, 27, 86], { turns: beat(Y, -12, 12, { stand: 2, walk: 2, big: 2 }) }, () => m.tube('shirt', [[[0, 25, 87], 9], [[2, 34, 70], 8], [[9, 35, 56], 7]], 8).ball('skin', [11, 35, 51], [5, 5, 5], 8, 5))
+    m.joint([0, 27, 86], { turns: beat(Y, -12, 12, { stand: 2, walk: 2, big: 2 }) }, () => m.ball('shirt', [0, 25, 87], [9.2, 9.2, 9.2], 12, 8).tube('shirt', [[[0, 25, 87], 9], [[2, 34, 70], 8], [[9, 35, 56], 7]], 8).ball('skin', [11, 35, 51], [5, 5, 5], 8, 5))
     m.joint([0, -27, 86], { turns: beat(Y, -12, 6, { stand: 2, walk: 2, big: 6 }) }, () => {
-      m.tube('shirt', [[[0, -25, 87], 9], [[5, -35, 72], 8], [[21, -33, 71], 7]], 8).ball('skin', [27, -32, 71], [5.5, 5.5, 5.5], 8, 5)
+      m.ball('shirt', [0, -25, 87], [9.2, 9.2, 9.2], 12, 8).tube('shirt', [[[0, -25, 87], 9], [[5, -35, 72], 8], [[21, -33, 71], 7]], 8).ball('skin', [27, -32, 71], [5.5, 5.5, 5.5], 8, 5)
       m.tube('wood', [[[27, -32, 34], 2.4], [[27, -32, 124], 2.4]], 7).box('steel', [22, -34.5, 108], [34, -29.5, 121])
       m.solid('steel', [[34, -34.5, 108], [34, -29.5, 108], [34, -29.5, 121], [34, -34.5, 121]], [[48, -32.4, 101], [48, -31.6, 101], [48, -31.6, 127], [48, -32.4, 127]])
     })
@@ -318,8 +345,8 @@ person('EgBond', player(281, [44, 32, 26], [24, 24, 30], [22, 22, 28], { steel: 
     m.tube('team', [[[0, 0, 50], 15.4], [[0, 0, 54], 15.8]], 14)
     // Both arms raise the pistol in front of him. It kicks when he shoots.
     m.joint([0, 0, 84], { turns: beat(Y, -7, 1, { stand: 1, walk: 2, big: 2 }) }, () => {
-      m.tube('shirt', [[[0, -24, 86], 9], [[12, -30, 77], 7.5], [[32, -14, 84], 6]], 8).tube('ivory', [[[32, -14, 84], 5], [[35, -11.5, 85], 4.6]], 8).ball('skin', [39, -8, 86], [5.5, 4.6, 5], 8, 6)
-      m.tube('shirt', [[[0, 24, 86], 9], [[12, 28, 75], 7.5], [[31, 5, 81], 6]], 8).tube('ivory', [[[31, 5, 81], 5], [[34, 1, 82.5], 4.6]], 8).ball('skin', [38, -3, 84], [5, 4.6, 4.6], 8, 6)
+      m.ball('shirt', [0, -24, 86], [9.2, 9.2, 9.2], 12, 8).tube('shirt', [[[0, -24, 86], 9], [[12, -30, 77], 7.5], [[32, -14, 84], 6]], 8).tube('ivory', [[[32, -14, 84], 5], [[35, -11.5, 85], 4.6]], 8).ball('skin', [39, -8, 86], [5.5, 4.6, 5], 8, 6)
+      m.ball('shirt', [0, 24, 86], [9.2, 9.2, 9.2], 12, 8).tube('shirt', [[[0, 24, 86], 9], [[12, 28, 75], 7.5], [[31, 5, 81], 6]], 8).tube('ivory', [[[31, 5, 81], 5], [[34, 1, 82.5], 4.6]], 8).ball('skin', [38, -3, 84], [5, 4.6, 4.6], 8, 6)
       m.box('steel', [37, -8.4, 82], [42.5, -4.6, 92]).box('steel', [35, -8.8, 90], [58, -4.2, 96]).tube('dark', [[[58, -6.5, 93.4], 2.4], [[74, -6.5, 93.4], 2.4]], 8)
     })
   },
@@ -343,9 +370,9 @@ person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { bee
     // Chest, shoulders and a neck like a bull.
     for (const k of [-1, 1]) m.ball('shirt', [11, k * 12, 80], [14, 15, 11.5], 12, 8).ball('shirt', [0, k * 31, 87], [14, 13, 13], 12, 8).tube('shirt', [[[-3, k * 26, 90], 9], [[-1, k * 7, 97], 7]], 8)
     m.ball('shirt', [-6, 0, 78], [17, 33, 17], 14, 9).tube('skin', [[[0, 0, 88], 11], [[1, 0, 98], 10]], 10)
-    m.joint([0, 30, 88], { turns: beat(Y, -16, 12, { stand: 2, walk: 2, big: 3 }) }, () => m.tube('shirt', [[[0, 30, 88], 13], [[3, 41, 77], 12]], 9).ball('skin', [5, 44, 73], [10.5, 10.5, 12], 10, 7).tube('skin', [[[6, 46, 70], 8.5], [[13, 49, 65], 9.5], [[23, 52, 58], 6.5]], 9).ball('skin', [24, 52, 58], [8, 8, 8], 9, 6))
+    m.joint([0, 30, 88], { turns: beat(Y, -16, 12, { stand: 2, walk: 2, big: 3 }) }, () => sleeve(m, [0, 30, 88], 13, [3, 41, 77], 12).ball('skin', [5, 44, 73], [10.5, 10.5, 12], 10, 7).tube('skin', [[[6, 46, 70], 8.5], [[13, 49, 65], 9.5], [[23, 52, 58], 6.5]], 9).ball('skin', [24, 52, 58], [8, 8, 8], 9, 6))
     m.joint([0, -30, 88], { turns: beat(Y, -14, 5, { stand: 2, walk: 2, big: 3 }) }, () => {
-      m.tube('shirt', [[[0, -30, 88], 13], [[5, -41, 81], 12]], 9).ball('skin', [9, -44, 79], [11.5, 10.5, 10.5], 10, 7).tube('skin', [[[11, -45, 79], 8.5], [[21, -46, 80], 9.5], [[36, -46, 83], 6.5]], 9).ball('skin', [39, -45, 84], [7.5, 8, 8], 9, 6)
+      sleeve(m, [0, -30, 88], 13, [5, -41, 81], 12).ball('skin', [9, -44, 79], [11.5, 10.5, 10.5], 10, 7).tube('skin', [[[11, -45, 79], 8.5], [[21, -46, 80], 9.5], [[36, -46, 83], 6.5]], 9).ball('skin', [39, -45, 84], [7.5, 8, 8], 9, 6)
       m.tube('beer', [[[47, -44, 73], 9.5], [[47, -44, 94], 10]], 12).tube('foam', [[[47, -44, 94], 10.5], [[47, -44, 98], 10.5]], 12)
       for (const [x, y] of [[43, -48], [51, -47], [47, -39]]) m.ball('foam', [x, y, 98], [5, 5, 4], 8, 5)
       for (const z of [74, 91]) m.tube('brass', [[[47, -44, z], 10.6], [[47, -44, z + 2], 10.6]], 12)
@@ -408,9 +435,10 @@ portrait('Phil', [60, 150, 120], (x, y) =>
 portrait('Pigpen', [120, 60, 30], (x, y) =>
   y > 18 && y < 25 && Math.abs(x - 32) < 16 ? [190, 40, 44] : eyes(x, y) ? INK : nose(x, y) ? NOSE : pair(x, y, 4.5, 42, 6, 2) || oval(x, y, 32, 49, 6, 5) ? [44, 36, 36] : face(x, y) ? TAN
     : oval(x, y, 32, 28, 19, 19) || pair(x, y, 16, 44, 7, 17) ? strands([52, 42, 42], x, y, 15) : y > 50 && oval(x, y, 32, 66, 28, 16) ? [58, 78, 116] : null)
+const JAH = ['001010101', '001101101', '001111111', '101101101', '010101101'].map((row) => row.slice(0, 3) + '0' + row.slice(3, 6) + '0' + row.slice(6))
 portrait('Trey', [70, 60, 150], (x, y) =>
-  eyes(x, y) ? [50, 60, 60] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
-    : oval(x + hash(y >> 1, 3, 17) * 4 - 2, y, 32, 27, 20, 19) ? strands([208, 104, 48], x, y, 18) : y > 51 && oval(x, y, 32, 66, 28, 16) ? [58, 92, 86] : null)
+  x > 20 && x < 43 && y > 53 && y < 64 && JAH[(y - 54) >> 1][(x - 21) >> 1] === '1' ? [24, 22, 20] : eyes(x, y) ? [50, 60, 60] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
+    : oval(x + hash(y >> 1, 3, 17) * 4 - 2, y, 32, 27, 20, 19) ? strands([208, 104, 48], x, y, 18) : y > 51 && oval(x, y, 32, 66, 28, 16) ? [246, 204, 44] : null)
 
 // The other seven: hair around a face, with what is on it. long is how far the hair comes down.
 const simple = (name, back, hair, shirt, { long = 0, beard, lips = 0, round, band, bush = 0 }) => portrait(name, back, (x, y) =>
