@@ -89,6 +89,8 @@ selected = {}
 function impl.IsUnitSelected(u, p) return selected[u] == true end
 function impl.SelectUnit(u, on) selected[u] = on or nil end
 function impl.ForceUIKey(key) keys[#keys + 1] = key end
+function impl.GetSpellTargetX() return spellTarget.x end
+function impl.GetSpellTargetY() return spellTarget.y end
 function cast(u, id, target) spell, spellTarget = id, target; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
 function impl.GetPlayerId(p) return p.id end
 function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "-" .. p.id] == bj_ALLIANCE_UNALLIED end
@@ -112,7 +114,7 @@ function impl.IssuePointOrder(u, order, x, y) assert(u.life > 0, "ordered a dead
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true }
 function impl.GetHeroAgi(u, bonus) return u.agility or 0 end
 function impl.SetHeroAgi(u, v, permanent) assert(math.type(v) == "integer", "agility must be an integer"); u.agility = v end
 function impl.GetHeroLevel(u) return u.level or 1 end

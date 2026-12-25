@@ -604,6 +604,29 @@ return {
     assert(other.agility == 30, "only him")
   end,
 
+  ["geddy's four spells deal their damage"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 10000, 10000; return u end
+    local geddy = unit(0, "O0GL", 0)
+    local foe, own, hero, far, tower = unit(1, "hfoo", 500), unit(0, "hfoo", 500), unit(1, "Obla", 600), unit(1, "hfoo", 2000), unit(1, "htow", 550)
+    local dealt, plain = {}, impl.UnitDamageTarget -- counted here, because units heal in between
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function lost(u) local n = dealt[u] or 0; dealt[u] = nil; return n end
+    cast(geddy, GEDDY.limelight.id, { x = 500, y = 0 })
+    assert(lost(foe) == GEDDY.limelight.damage[1] and lost(hero) == GEDDY.limelight.damage[1], "limelight")
+    cast(geddy, GEDDY.sawyer.id, foe); assert(lost(foe) == GEDDY.sawyer.damage[1], "tom sawyer")
+    foe.life = 4000; cast(geddy, GEDDY.sawyer.id, foe); assert(lost(foe) == GEDDY.sawyer.damage[1] * 1.5, "weak ones take more"); foe.life = 10000
+    cast(geddy, GEDDY.yyz.id); advance(6)
+    assert(#YYZ == 12 and lost(foe) + lost(hero) == 20 * GEDDY.yyz.damage[1], "8 dashes and 4 dots")
+    cast(geddy, GEDDY.cygnus.id, { x = 200, y = 0 }); advance(3)
+    assert(foe.x < 300 and foe.x > 100 and hero.x == 600, "drags units in, not heroes")
+    advance(4); local all = 6 * GEDDY.cygnus.damage[1] + GEDDY.cygnus.blast[1]
+    assert(lost(foe) == all and lost(hero) == all, "every second and the collapse")
+    assert(lost(own) == 0 and lost(far) == 0 and lost(tower) == 0 and own.x == 500, "nobody else")
+    foe.life = 10000; cast(geddy, GEDDY.yyz.id); geddy.life = 0; advance(6); assert(lost(foe) == 0, "stops when he dies")
+    impl.UnitDamageTarget = plain
+  end,
+
   ["jose's cheese stick hurts, slows and heals"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local cat, foe, far, own = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0), CreateUnit(Player(1), "hfoo", 900, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0)
@@ -638,7 +661,7 @@ return {
     local found
     for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end
     assert(found and found.x == CENTER[1] and found.y == CENTER[2])
-    assert(#ROCKERS == 15, "the Grateful Dead, three guests and a cat")
+    assert(#ROCKERS == 16, "the Grateful Dead, four guests and a cat")
     local shop
     for _, u in ipairs(units) do if u.type == "n0LI" then shop = u end end
     assert(shop and math.abs(shop.x - found.x) > 600, "the item shop stands clear of the bears")

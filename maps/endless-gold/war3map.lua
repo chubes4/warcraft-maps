@@ -386,6 +386,96 @@ function onLock()
 end
 
 -- José munches a mozzarella stick: a cheese explosion, pure joy, then mud butt all over the enemies (Chubes).
+-- Living enemies of p around a spot, buildings not counted.
+function foesAround(p, x, y, range)
+  local found, g = {}, CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, range, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if isAlive(u) and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then found[#found + 1] = u end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return found
+end
+
+-- Geddy Lee's four spells (Matt). The numbers come from GEDDY in kits.js.
+YYZ = "-.---.----.." -- Morse code: -.-- -.-- --..
+CYGNUS_SECONDS, CYGNUS_PULL, CYGNUS_CORE = 6, 40.0, 90.0 -- the pull is per quarter second
+
+function onGeddy()
+  local id, u = GetSpellAbilityId(), GetTriggerUnit()
+  local p = GetOwningPlayer(u)
+  local function levelOf(spell) return math.max(1, GetUnitAbilityLevel(u, FourCC(spell.id))) end
+  local function hurt(foe, amount)
+    if isAlive(foe) then UnitDamageTarget(u, foe, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS) end
+  end
+  local function flash(model, x, y, scale)
+    local e = AddSpecialEffect(model, x, y)
+    BlzSetSpecialEffectScale(e, scale)
+    DestroyEffect(e)
+  end
+
+  if id == FourCC(GEDDY.limelight.id) then
+    local spell, n, x, y = GEDDY.limelight, levelOf(GEDDY.limelight), GetSpellTargetX(), GetSpellTargetY()
+    flash("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", x, y, 2.5)
+    for i = 1, 6 do
+      local angle = i / 3.0 * math.pi
+      flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", x + math.cos(angle) * spell.area[n] * 0.6, y + math.sin(angle) * spell.area[n] * 0.6, 1.5)
+    end
+    for _, foe in ipairs(foesAround(p, x, y, spell.area[n])) do hurt(foe, spell.damage[n]) end
+
+  elseif id == FourCC(GEDDY.yyz.id) then
+    local spell, n, at = GEDDY.yyz, levelOf(GEDDY.yyz), 0.0
+    floatText(p, GetUnitX(u), GetUnitY(u), "-.--  -.--  --..")
+    for i = 1, #YYZ do
+      local dash = YYZ:sub(i, i) == "-"
+      at = at + (dash and 0.5 or 0.25)
+      after(at, function()
+        if not isAlive(u) then return end
+        local foes = foesAround(p, GetUnitX(u), GetUnitY(u), spell.area[n])
+        if #foes == 0 then return end
+        local foe = foes[GetRandomInt(1, #foes)]
+        flash("Abilities\\Spells\\Other\\Monsoon\\MonsoonBoltTarget.mdl", GetUnitX(foe), GetUnitY(foe), dash and 1.3 or 0.8)
+        hurt(foe, spell.damage[n] * (dash and 2.0 or 1.0))
+      end)
+    end
+
+  elseif id == FourCC(GEDDY.sawyer.id) then
+    local spell, foe = GEDDY.sawyer, GetSpellTargetUnit()
+    if not foe then return end
+    local weak = GetWidgetLife(foe) < GetUnitState(foe, UNIT_STATE_MAX_LIFE) * 0.5
+    flash("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", GetUnitX(foe), GetUnitY(foe), weak and 1.0 or 0.7)
+    hurt(foe, spell.damage[levelOf(spell)] * (weak and 1.5 or 1.0))
+
+  elseif id == FourCC(GEDDY.cygnus.id) then
+    local spell, n, x, y = GEDDY.cygnus, levelOf(GEDDY.cygnus), GetSpellTargetX(), GetSpellTargetY()
+    local range = spell.area[n]
+    local hole = AddSpecialEffect("Abilities\\Spells\\Undead\\DarkSummoning\\DarkSummonTarget.mdl", x, y)
+    BlzSetSpecialEffectScale(hole, 2.5)
+    BlzSetSpecialEffectColor(hole, 90, 50, 160)
+    for tick = 1, CYGNUS_SECONDS * 4 do
+      after(tick * 0.25, function()
+        for _, foe in ipairs(foesAround(p, x, y, range)) do
+          -- SetUnitPosition keeps them off walls and trees, but they forget their orders. pushAttackers sends them on.
+          local dx, dy = x - GetUnitX(foe), y - GetUnitY(foe)
+          local away = math.sqrt(dx * dx + dy * dy)
+          if away > CYGNUS_CORE and not IsUnitType(foe, UNIT_TYPE_HERO) then
+            SetUnitPosition(foe, GetUnitX(foe) + dx / away * CYGNUS_PULL, GetUnitY(foe) + dy / away * CYGNUS_PULL)
+          end
+          if tick % 4 == 0 then hurt(foe, spell.damage[n]) end
+        end
+      end)
+    end
+    after(CYGNUS_SECONDS + 0.1, function()
+      DestroyEffect(hole)
+      flash("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, 2.5)
+      for _, foe in ipairs(foesAround(p, x, y, range)) do hurt(foe, spell.blast[n]) end
+    end)
+  end
+end
+
 function onCheese()
   if GetSpellAbilityId() ~= FourCC(CHEESE_STICK) then return end
   local u = GetTriggerUnit()
@@ -761,6 +851,7 @@ function startBuildings()
       onLock()
       onCheese()
       onHolyLight()
+      onGeddy()
       swapMenu(id)
     end))
   end

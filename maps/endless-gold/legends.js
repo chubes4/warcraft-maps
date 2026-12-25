@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Abe Lincoln are guests, sold in the shop next door. José and Neil Peart are in Rosa's Cantina. Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Abe Lincoln are guests, sold in the shop next door. José, Neil Peart and Geddy Lee are in Rosa's Cantina. Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -43,6 +43,8 @@ const LEGENDS = [
     stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
   { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 3, primary: 'AGI',
     stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },
+  { id: 'O0GL', base: 'Ofar', name: 'Geddy', proper: 'Geddy Lee', key: 'G', x: 2, y: 0, cantina: true, file: 'geddy', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 19, uagi: 18, uint: 35, ustp: 2.2, uagp: 1.9, uinp: 4.2, uhpm: 200 }, tip: 'Caster with a bass, whose four spells all deal damage.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -272,6 +274,14 @@ person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: p
   },
 })
 
+// Geddy: long straight dark hair with a middle parting, small round glasses, no beard, white shirt, and a long black bass.
+person('EgGeddy', player(261, [54, 38, 32], [226, 224, 230], [40, 40, 50], { wood: plain([26, 24, 30], [54, 50, 60], 0.3, 270) }), {
+  play: (m) => guitar(m, 22), head: (m) => {
+    locks(m, 46, 6, (p) => p[2] > -0.35, [13, 13, 14]); curtain(m, 74, 6)
+    glasses(m, 5); m.ball('skin', [20.5, 0, 105], [4.6, 3, 4.6], 8, 5).ball('dark', [16, 0, 97.5], [1.6, 4, 0.9], 7, 4)
+  },
+})
+
 // José: a very fat, bear-sized, very black cat on four stubby legs, with big yellow-green eyes. No collar (Chubes).
 // His tail never stops.
 {
@@ -341,6 +351,7 @@ simple('Tc', [40, 30, 90], [164, 122, 74], [110, 50, 124], { long: 52, lips: 8, 
 simple('Brent', [50, 90, 110], [164, 120, 70], [60, 76, 104], { long: 56, beard: 13, lips: 6, bush: 1 })
 simple('Vince', [150, 40, 80], [220, 186, 116], [220, 90, 60], {})
 simple('Donna', [210, 130, 160], [124, 78, 46], [186, 60, 90], { long: 62 })
+simple('Geddy', [150, 30, 40], [66, 46, 38], [228, 226, 232], { long: 60, round: true })
 portrait('Abe', [120, 130, 150], (x, y) => y < 17 && Math.abs(x - 32) < 14 ? (y > 12 ? [170, 30, 36] : INK) : y >= 17 && y < 21 && Math.abs(x - 32) < 23 ? INK : eyes(x, y) ? INK : nose(x, y) ? NOSE
   : oval(x, y, 32, 44, 5, 1.4) ? [170, 90, 84] : oval(x, y, 32, 47, 14, 11) && !oval(x, y, 32, 40, 10, 9) ? strands([58, 44, 38], x, y, 21) : face(x, y) ? TAN : oval(x, y, 32, 30, 16, 15) ? strands([52, 40, 34], x, y, 22)
     : y > 54 && Math.abs(x - 32) < 5 ? [236, 234, 224] : y > 50 && oval(x, y, 32, 66, 28, 16) ? [34, 34, 40] : null)

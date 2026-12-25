@@ -43,6 +43,8 @@ for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q),
                 if m['id'] == 'umdl' and not known(m['value']) and m['value'] not in o.get('imports', {}): bad.append(('model', k, m['value']))
                 if str(m['value']).lower().endswith(('.blp', '.mdl')) and m['value'] not in o.get('imports', {}) and not known(m['value']): bad.append(('art', k, m['value']))
 lua = open(f'maps/{name}/war3map.lua').read()
+# The script also names the game's own abilities and upgrades.
+for file in ('ability', 'upgrade'): own = set(own) | set(re.findall(r'^\[(\w{4})\]', open(f'{sys.argv[2]}/w3x2lni/template/Custom/{file}.ini', encoding='utf8').read(), re.M))
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |builder = |return )"(\w{4})"', lua)):
     if i not in U and i not in own and i not in ('LTlt', 'SNls', 'HERO', 'BTLF'): bad.append(('lua', i))
 print('bad:', sorted(set(map(str, bad))) or 'none')

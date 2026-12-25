@@ -22,6 +22,7 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
   O0JC: ['Apxf', 'AIsp', 'ACrn', 'script:cheese'], // José the cat. The script does his ultimate
+  O0GL: ['script:limelight', 'script:yyz', 'script:sawyer', 'script:cygnus'], // Geddy Lee, all damage (Matt). The script does all four
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -50,6 +51,23 @@ const ARMIES = {
 
 const CHEESE = { range: 500, seconds: 8, blast: (n) => 200 + 100 * n, joy: (n) => 25 + 5 * n, mud: (n) => 30 + 20 * n }
 const cheeseLua = () => `CHEESE = { range = ${CHEESE.range}.0, seconds = ${CHEESE.seconds}, ${['blast', 'joy', 'mud'].map((f) => `${f} = { ${Array.from({ length: ULTIMATE }, (_, i) => CHEESE[f](i + 1) + '.0').join(', ')} }`).join(', ')} }`
+
+// Geddy Lee's spells (Matt: a damage caster): empty spells too. onGeddy in the script reads the same numbers from GEDDY.
+// aim: 1 a unit, 3 a spot with a circle, 0 at once. order: every empty spell of one hero needs its own.
+const GEDDY = {
+  limelight: { name: 'Limelight', icon: 'BTNHolyBolt', aim: 3, order: 'flamestrike', count: NORMAL, cool: () => 8, cost: 90, range: 800, area: (n) => Math.min(400, 245 + 5 * n), damage: (n) => 75 + 45 * n,
+    text: (n) => `Turns the stage lights on a spot: ${75 + 45 * n} damage to every enemy within ${Math.min(400, 245 + 5 * n)}.` },
+  yyz: { name: 'YYZ', icon: 'BTNMonsoon', aim: 0, order: 'roar', count: NORMAL, cool: () => 20, cost: 120, range: 800, area: () => 800, damage: (n) => 10 + 5 * n,
+    text: (n) => `Plays YYZ in Morse code while he walks and fights. Each of the 12 notes strikes a random enemy within 800: ${10 + 5 * n} damage for a dot, ${2 * (10 + 5 * n)} for a dash.` },
+  sawyer: { name: 'Tom Sawyer', icon: 'BTNSearingArrows', aim: 1, order: 'thunderbolt', count: NORMAL, cool: () => 10, cost: 100, range: 700, area: () => 0, damage: (n) => 100 + 75 * n,
+    text: (n) => `Hits one enemy for ${100 + 75 * n} damage, or half as much again when it has less than half of its health.` },
+  cygnus: { name: 'Cygnus X-1', icon: 'BTNDarkSummoning', aim: 3, order: 'blizzard', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 800, area: () => 600, damage: (n) => 40 + 30 * n, blast: (n) => 200 + 150 * n,
+    text: (n) => `Opens a black hole for 6 seconds. It drags in enemy units within 600, but not heroes, and deals ${40 + 30 * n} damage a second to all enemies. Then it collapses for ${200 + 150 * n} damage.` },
+}
+const geddyLua = (ids) => {
+  const list = (s, f) => `{ ${Array.from({ length: s.count }, (_, i) => s[f](i + 1) + '.0').join(', ')} }`
+  return `GEDDY = { ${Object.entries(GEDDY).map(([key, s], i) => `${key} = { id = "${ids[i]}", area = ${list(s, 'area')}, damage = ${list(s, 'damage')}${s.blast ? `, blast = ${list(s, 'blast')}` : ''} }`).join(', ')} }`
+}
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
 // Everyone starts with 53 in total and gains 6 per level, like the heroes of the normal game, so nobody is simply better.
@@ -229,6 +247,13 @@ function build({ str, int, real, unreal }) {
         unreal('acdn', 125 - 5 * n, n), int('amcs', 150, n), data('unreal', 'Ncl1', 0, n, 1), data('int', 'Ncl2', 0, n, 2), data('int', 'Ncl3', 1, n, 3), data('unreal', 'Ncl4', 0, n, 4), data('int', 'Ncl5', 0, n, 5), data('string', 'Ncl6', 'stomp', n, 6)])]
   }
 
+  function scripted(s, x, key, last) {
+    return [int('alev', s.count), int('aher', 1), int('achd', 0), ...placed(x, key, last), ...named(s.name, key, s.count), str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
+      str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', 'spell'),
+      ...each(s.count, (n) => [str('aub1', s.text(n), n), unreal('acdn', s.cool(n), n), int('amcs', s.cost, n), unreal('aran', s.range, n), unreal('aare', s.area(n), n), ...(s.aim === 1 ? [str('atar', 'air,ground,enemy,neutral,organic,mechanical', n)] : []),
+        data('unreal', 'Ncl1', 0, n, 1), data('int', 'Ncl2', s.aim === 3 ? 2 : s.aim, n, 2), data('int', 'Ncl3', s.aim === 3 ? 3 : 1, n, 3), data('unreal', 'Ncl4', 0, n, 4), data('int', 'Ncl5', 0, n, 5), data('string', 'Ncl6', s.order, n, 6)])]
+  }
+
   const used = new Map()
   const use = (spell, hero) => {
     if (used.has(spell)) throw new Error(`${hero} and ${used.get(spell)} share ${spell}`)
@@ -241,7 +266,7 @@ function build({ str, int, real, unreal }) {
     const ids = list.map((spell, x) => {
       use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
-      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(GEDDY[spell.slice(7)], x, key, last)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
       const name = mods.find((m) => m.id === 'anam').value
       use(name, hero)
@@ -259,4 +284,4 @@ const HERO_TEXT = {
   ANmo: (n) => `Calls a storm whose lightning strikes enemies in an area for ${40 + 20 * n} damage a bolt.`,
   ANch: (n) => `Takes over an enemy unit up to level ${5 + Math.floor(n / 2)}. Not heroes.`, ANtm: (n) => `Turns an enemy unit up to level ${5 + Math.floor(n / 2)} into gold. Not heroes.`,
 }
-module.exports = { cheeseLua, KITS, STOCK_KITS, STATS, build }
+module.exports = { cheeseLua, geddyLua, KITS, STOCK_KITS, STATS, build }

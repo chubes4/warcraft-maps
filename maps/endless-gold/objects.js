@@ -499,7 +499,7 @@ const lua = [
   `RANDOM_HERO = "${RANDOM_HERO}"`,
   `RANDOM_LEGEND = ${RANDOM_LEGEND}`,
   `BOOTS = "${BOOTS}"`,
-  `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(),
+  `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(), require('./kits').geddyLua(kits.O0GL.ids.split(',')),
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id))}`,
@@ -723,6 +723,24 @@ for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
     if (id === 'Edem') units.original.Edmm = [str('uabi', `${BODY_ABILITIES.Edem},${copy}`)]
   }
 }
+// Geddy Lee's aura (Matt): half the health of an Unholy Aura and half the mana of a Brilliance Aura, no speed. The game has
+// no such aura, so it is two: one shows and tells about both, the other is hidden. Own buffs, so it adds up with other auras.
+const RADIO = 'The Spirit of Radio'
+{
+  const half = (aura, id, n) => Math.round(spells[aura].find((m) => m.id === id && m.level === 2 * n - 1).value * 5000) / 10000
+  const part = (aura, buff, id, column, extra) => [
+    ...spells[aura].filter((m) => m.level <= AURA_RANKS && !['alev', 'alsk', 'atp1', 'aub1', 'arut', 'abuf', 'Uau1', id].includes(m.id)),
+    int('aher', 0), int('alev', AURA_RANKS), str('anam', RADIO), ...extra,
+    ...levels(AURA_RANKS, (n) => [str('abuf', buff, n), data('unreal', id, half(aura, id, n), n, column), ...(aura === 'AUau' ? [data('unreal', 'Uau1', 0, n, 1)] : []),
+      str('atp1', `${RADIO} - [|cffffcc00Rank ${n}|r]`, n),
+      str('aub1', `Friends nearby regain ${half('AUau', 'Uau2', n).toFixed(2)} more health and ${half('AHab', 'Hab1', n).toFixed(2)} more mana a second. Adds up with other auras. ${n < AURA_RANKS ? `Grows by itself at hero level ${n * 10}` : 'Fully grown'}.`, n)]).flat(),
+  ]
+  abilities.custom['A1AS:AHab'] = part('AHab', 'B0SM', 'Hab1', 1, [int('abpx', 1), int('abpy', 1)])
+  abilities.custom['A1AT:AUau'] = part('AUau', 'B0SH', 'Uau2', 2, [int('abpx', 0), int('abpy', -11)])
+  const geddy = units.custom[Object.keys(units.custom).find((key) => key.startsWith('O0GL:'))]
+  geddy.push(str('uabi', 'AInv,A1AS,A1AT'))
+  geddy.find((m) => m.id === 'utub').value += ` Has an aura, ${RADIO}, that restores health and mana and grows by itself up to level 50.`
+}
 
 // Every town hall has a Devotion Aura: 3 armor for the units around it, and 2 more per tier (Matt).
 // It has its own buff, so it adds up with the auras of heroes. A button row of -11 hides an icon, because
@@ -735,6 +753,7 @@ const HALLS = [ // with the normal game's abilities, for halls that do not have 
 ]
 const buffs = { original: {}, custom: {
   'B0HD:BHad': [str('ftip', 'Town Hall Devotion Aura'), str('fube', 'Near a town hall: 3, 5 or 7 more armor, by the tier of the hall.')],
+  'B0SM:BHab': [str('ftip', RADIO), str('fube', 'Mana comes back faster.')], 'B0SH:BUau': [str('ftip', RADIO), str('fube', 'Health comes back faster.')],
 } }
 const hidden = [int('abpx', 0), int('abpy', -11)]
 HALL_ARMOR.forEach((armor, n) => {
@@ -1010,4 +1029,4 @@ for (const key of Object.keys(units.custom)) {
 }
 for (const [id, stock] of Object.entries(SIZES)) units.original[id] = smaller(units.original[id] || [], stock)
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT'])}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
