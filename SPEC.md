@@ -16,7 +16,11 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).
 - One hero at a tier 1 town hall, two at tier 2, three at tier 3, custom races included (Chubes).
 - Heroes never share a model with a normal unit (Chubes).
-- Shops upgrade twice, at a tier 2 and a tier 3 town hall, and each level adds items (Matt): 3, then 7, then 10. Level 2 adds potions and one item, level 3 adds three strong items that differ by race. Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
+- Shops upgrade twice, at a tier 2 and a tier 3 town hall (Matt). Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
+  - Weapon and armor items grow with the shop level (Matt): claws +6 / +12 / +20, ring +3 / +6 / +10. (numbers proposed)
+  - Level 2 adds potions and one orb per race (Matt): 10 damage and an effect of its own. Human fire splash, Orc purge, Night Elf poison, Undead less armor, Blood Orc life steal, Naga chill, Murloc slow, Draenei stun, Pandaren critical hits. (effects and 600 gold proposed)
+  - Level 3 adds a Crown of Kings +7, and Belt +10 strength, Boots +10 agility, Mantle +10 intelligence (Matt). (1500 and 800 gold proposed)
+  - Each race keeps its healing and unit buffs (Matt). A shop has 12 buttons, so level 3 has room for two items of the race's own beside the three potions.
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Every hero has 10% more attributes, growth and starting health than in the normal game (Chubes). Spells are unchanged.
 - Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.

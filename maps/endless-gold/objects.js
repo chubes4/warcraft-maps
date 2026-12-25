@@ -486,45 +486,85 @@ const lua = [
   `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
 ].join('\n') + '\n'
 
-// Item shops (Matt): every race's shop upgrades at a tier 2 and a tier 3 town hall, and each level adds items.
-// Each entry is a shop, its race letter and what levels 1, 2 and 3 add. Level 3 has ten items.
-const POTIONS = ['phea', 'pman', 'stwp']
+// Item shops (Matt): every race's shop upgrades at a tier 2 and a tier 3 town hall.
+// Every level sells a stronger weapon and armor, level 2 adds potions and the race's orb, level 3 the crown and the three attribute items.
+// A shop has 12 buttons. Each entry: shop, race letter, name, then the race's own items at levels 1, 2 and 3 with their button.
+const POTIONS = { phea: [0, 1], pman: [1, 1], stwp: [2, 1] }
+const EXTRAS = { sreg: [0, 0], hslv: [0, 0], shea: [0, 0], pams: [0, 0], lgdh: [0, 0], shas: [1, 0], ssan: [1, 0], ajen: [1, 0], spre: [1, 0], rnec: [1, 0], rhth: [1, 0], kpin: [1, 0],
+  plcl: [0, 2], dust: [1, 2], mcri: [1, 2], skul: [1, 2], moon: [3, 2], gcel: [3, 2], bspd: [3, 2] }
 const SHOPS = [
-  ['hvlt', 'H', 'Arcane Vault', ['sreg', 'plcl', 'mcri'], 'tsct', ['ofir', 'ssan', 'hval']],
-  ['ovln', 'O', 'Voodoo Lounge', ['hslv', 'shas', 'dust'], 'rst1', ['oli2', 'tgrh', 'ajen']],
-  ['eden', 'E', 'Ancient of Wonders', ['moon', 'plcl', 'dust'], 'spre', ['oven', 'pams', 'belv']],
-  ['utom', 'U', 'Tomb of Relics', ['rnec', 'plcl', 'skul'], 'penr', ['ocor', 'shea', 'modt']],
-  ['oBsh', 'B', 'Fel Market', ['rnec', 'shas', 'dust'], 'rat6', ['odef', 'lgdh', 'modt']],
-  ['oNsh', 'N', 'Sunken Bazaar', ['sreg', 'plcl', 'dust'], 'rde1', ['ofro', 'pmna', 'rhth']],
-  ['oMsh', 'M', 'Shiny Things', ['hslv', 'shas', 'mcri'], 'bspd', ['evtl', 'desc', 'spsh']],
-  ['oDsh', 'D', 'Crystal Vault', ['hslv', 'plcl', 'dust'], 'cnob', ['kpin', 'ciri', 'spsh']],
-  ['oPsh', 'P', 'Wandering Market', ['sreg', 'shas', 'dust'], 'gcel', ['oli2', 'bgst', 'hcun']],
+  ['hvlt', 'H', 'Arcane Vault', ['sreg', 'plcl', 'mcri'], ['sreg', 'plcl', 'mcri'], ['sreg', 'ssan']],
+  ['ovln', 'O', 'Voodoo Lounge', ['hslv', 'shas', 'dust'], ['hslv', 'shas', 'dust'], ['hslv', 'ajen']],
+  ['eden', 'E', 'Ancient of Wonders', ['moon', 'plcl', 'dust'], ['moon', 'plcl', 'dust', 'spre'], ['pams', 'spre']],
+  ['utom', 'U', 'Tomb of Relics', ['rnec', 'plcl', 'skul'], ['rnec', 'plcl', 'skul'], ['shea', 'rnec']],
+  ['oBsh', 'B', 'Fel Market', ['shas', 'dust'], ['shas', 'dust'], ['lgdh', 'shas']],
+  ['oNsh', 'N', 'Sunken Bazaar', ['sreg', 'plcl', 'dust'], ['sreg', 'plcl', 'dust'], ['sreg', 'rhth']],
+  ['oMsh', 'M', 'Shiny Things', ['hslv', 'shas', 'mcri'], ['hslv', 'shas', 'mcri', 'bspd'], ['hslv', 'shas']],
+  ['oDsh', 'D', 'Crystal Vault', ['hslv', 'plcl', 'dust'], ['hslv', 'plcl', 'dust'], ['hslv', 'kpin']],
+  ['oPsh', 'P', 'Wandering Market', ['sreg', 'shas', 'dust'], ['sreg', 'shas', 'dust', 'gcel'], ['sreg', 'shas']],
 ]
-const shopId = (code, level) => `hV${code}${level}`
 const items = { original: {}, custom: {} }
+// Gear is [name, hotkey, icon, gold, button, tip, abilities]. An ability is [game ability, its values as type, field, column, value].
+const gear = (id, [name, key, icon, gold, [x, y], tip, gives]) => {
+  const ids = gives.map(([base, values], n) => {
+    const spell = `A${3 + n}${id.slice(2)}`
+    abilities.custom[`${spell}:${base}`] = values.map(([type, field, column, value]) => (column ? data(type, field, value, 1, column) : unreal(field, value, 1)))
+    return spell
+  })
+  items.custom[`${id}:ckng`] = [
+    str('unam', name), str('utip', `Buy ${name} [|cffffcc00${key}|r]`), str('utub', tip), str('ides', tip), str('uhot', key),
+    str('iico', `ReplaceableTextures\\CommandButtons\\${icon}.blp`), str('iabi', ids.join(',')), int('igol', gold), int('ilum', 0),
+    int('ubpx', x), int('ubpy', y), int('isto', 1), int('istr', 60), int('isst', 0),
+  ]
+  return id
+}
+const damage = (n) => ['AItn', [['int', 'Iatt', 1, n]]]
+const WEAPONS = [[6, 150], [12, 400], [20, 900]].map(([n, gold], i) =>
+  gear(`I0W${i + 1}`, [`Claws of Attack +${n}`, 'W', 'BTNClawsOfAttack', gold, [2, 0], `+${n} attack damage.`, [damage(n)]]))
+const ARMORS = [[3, 150], [6, 400], [10, 900]].map(([n, gold], i) =>
+  gear(`I0A${i + 1}`, [`Ring of Protection +${n}`, 'F', 'BTNRingGreen', gold, [3, 0], `+${n} armor.`, [['AId5', [['unreal', 'Idef', 1, n]]]]]))
+const attributes = (agi, int_, str_) => ['AIx5', [['int', 'Iagi', 1, agi], ['int', 'Iint', 2, int_], ['int', 'Istr', 3, str_]]]
+const FINEST = [
+  ['Crown of Kings +7', 'Z', 'BTNHelmutPurple', 1500, [0, 2], '+7 strength, agility and intelligence.', [attributes(7, 7, 7)]],
+  ['Belt of Giant Strength +10', 'B', 'BTNBelt', 800, [1, 2], '+10 strength.', [attributes(0, 0, 10)]],
+  ['Boots of Agility +10', 'G', 'BTNBoots', 800, [2, 2], '+10 agility.', [attributes(10, 0, 0)]],
+  ['Mantle of Intelligence +10', 'I', 'BTNMantleOfIntelligence', 800, [3, 2], '+10 intelligence.', [attributes(0, 10, 0)]],
+].map((g, i) => gear(`I0S${i + 1}`, g))
+// One orb per race: 10 damage and an effect of its own.
+const fire = (type, field, more = []) => [[type, field, 1, 10], ...more]
+const ORBS = {
+  H: ['Orb of Fire', 'BTNOrbOfFire', 'Attacks also burn enemies next to the target.', [['AIfb', fire('unreal', 'Idam')]]],
+  O: ['Orb of Lightning', 'BTNOrbOfLightning', 'Attacks have a chance to purge the target, which slows it and removes magic.', [['AIll', fire('unreal', 'Idam')]]],
+  E: ['Orb of Venom', 'BTNOrbOfVenom', 'Attacks poison the target for 8 seconds.', [['AIpb', fire('int', 'Idic')], ['Apo2', []]]],
+  U: ['Orb of Corruption', 'BTNOrbOfCorruption', 'Attacks lower the armor of the target by 5.', [['AIcb', fire('int', 'Idic', [['int', 'Iarp', 2, 5]])]]],
+  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for 25% of their damage.', [damage(10), ['AIva', [['unreal', 'Ivam', 1, 0.25]]]]],
+  N: ['Orb of Frost', 'BTNOrbOfFrost', 'Attacks chill the target, which slows its movement and attacks.', [['AIob', fire('unreal', 'Idam')]]],
+  M: ['Orb of the Tides', 'BTNOrbofSlowness', 'Attacks have a chance to slow the target.', [['AIsb', fire('unreal', 'Idam')]]],
+  D: ['Orb of Crystal', 'BTNOrbOfDeathOff', 'Attacks have a 10% chance to stun the target for 1 second and deal 25 more damage.',
+    [damage(10), ['AIbx', [['unreal', 'Hbh1', 1, 10], ['unreal', 'Hbh3', 3, 25], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
+  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 15% chance to deal double damage.', [damage(10), ['AIcs', [['unreal', 'Ocr1', 1, 15], ['unreal', 'Ocr2', 2, 2]]]]],
+}
+const orbId = (code) => `I0O${code}`
+for (const [code, [name, icon, effect, gives]] of Object.entries(ORBS)) gear(orbId(code), [name, 'O', icon, 600, [3, 1], `+10 attack damage. ${effect}`, gives])
+const shopId = (code, level) => `hV${code}${level}`
 const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
-POTIONS.forEach((id, x) => place(id, x, 1))
-for (const [id, code, name, first, extra, last] of SHOPS) {
-  place(extra, 3, 1)
-  last.forEach((item, x) => place(item, x, 2))
+for (const [id, [x, y]] of Object.entries({ ...POTIONS, ...EXTRAS })) place(id, x, y)
+for (const [id, code, name, ...extrasByLevel] of SHOPS) {
   const own = Object.keys(units.custom).find((key) => key.split(':')[0] === id)
   const base = own ? own.split(':')[1] : id
   const shop = own ? units.custom[own] : (units.original[id] ||= [])
   const scale = shop.filter((m) => m.id === 'usca').pop()?.value ?? 1
   const looks = [...shop]
-  const stock = [first, [...first, ...POTIONS, extra], [...first, ...POTIONS, extra, ...last]]
+  const stock = extrasByLevel.map((extras, i) => [...extras, WEAPONS[i], ARMORS[i], ...(i ? [...Object.keys(POTIONS), orbId(code)] : []), ...(i === 2 ? FINEST : [])])
+  if (stock[0].length > 11 || stock[1].length > 11 || stock[2].length > 12) throw new Error(name + ' sells more than fits')
   const level = (n) => [str('umki', stock[n - 1].join(',')), str('uupt', n < 3 ? shopId(code, n + 1) : '')]
   shop.push(...level(1), str('udep', [2, 3].map((n) => shopId(code, n)).join(',')))
   for (const n of [2, 3]) units.custom[`${shopId(code, n)}:${base}`] = [
-    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Adds potions and a new item. Needs a tier 2 town hall.' : 'Adds three powerful items. Needs a tier 3 town hall.'),
+    ...looks, ...label('Upgrade to', `${name} ${n}`, 'U', n === 2 ? 'Better weapon and armor items, potions and an orb. Needs a tier 2 town hall.' : 'The best weapon and armor items, a crown and three attribute items. Needs a tier 3 town hall.'),
     ...button(2, 2), str('ureq', `TWN${n}`), real('usca', Math.round(scale * (1 + 0.08 * (n - 1)) * 100) / 100), ...level(n), str('udep', n === 2 ? shopId(code, 3) : ''),
     int('ugol', n === 2 ? 230 : 480), int('ulum', n === 2 ? 80 : 230),
   ]
 }
-// These two place a building, so they cost gold only as well.
-items.original.tsct.push(int('igol', 40), int('ilum', 0))
-items.original.tgrh.push(int('igol', 695), int('ilum', 0))
-
 // Every building a player can build or upgrade to is done in 2 seconds.
 const BUILDINGS = [
   'htow', 'hkee', 'hcas', 'hhou', 'hbar', 'hbla', 'halt', 'harm', 'hars', 'hlum', 'hgra', 'hvlt', 'hwtw', 'hgtw', 'hctw', 'hatw',
