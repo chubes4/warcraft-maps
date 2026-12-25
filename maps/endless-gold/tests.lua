@@ -374,7 +374,7 @@ return {
       restart()
       start(1, "Co-op against waves", { "Human" }, { i })
       advance(211 + 120)
-      assert(#creepRoads(0) == base.ways and wave == 3)
+      assert(#creepRoads(0) == 1 and wave == 3)
       local per, kinds = {}, {}
       for _, a in ipairs(attackers) do
         per[a.road] = (per[a.road] or 0) + 1
@@ -410,7 +410,7 @@ return {
     advance(211)
     local a, b = attackers[1], attackers[2]
     local road = a.road
-    assert(road ~= b.road, "take turns")
+    assert(road == b.road, "one front in co-op")
     for step = 1, #road - 1 do
       a.unit.x, a.unit.y = road[step][1], road[step][2]; advance(1.1)
       assert(a.step == step + 1, "on to the next part")
@@ -526,7 +526,7 @@ return {
     research(0, "Rume", 3); advance(1); assert(techCount["9Rume"] == 3, "armies get their player's research")
   end,
 
-  ["alone you get both entrances, together one each"] = function()
+  ["alone every unit comes twice, together once each, all in front of the entrance"] = function()
     for i, base in ipairs(BASES) do
       local function spots(id)
         local found = {}
@@ -536,7 +536,7 @@ return {
       restart(); start(1, "Co-op against waves", { "Human" }, { i })
       train(0, "hfoo"); advance(211)
       local own = spots(0)
-      assert(#own == 2 and (own[1][1] ~= own[2][1] or own[1][2] ~= own[2][2]) == (base.ways > 1), "alone in " .. base.name)
+      assert(#own == 2, "alone in " .. base.name)
       for _, spot in ipairs(own) do
         local near = false
         for _, lane in ipairs(base.lanes) do near = near or lane[#lane - 1][1] == spot[1] and lane[#lane - 1][2] == spot[2] end
@@ -546,21 +546,20 @@ return {
       train(0, "hfoo"); train(1, "ogru"); advance(211)
       local a, b = spots(0), spots(1)
       assert(#a == 1 and #b == 1, "one each in " .. base.name)
-      assert((a[1][1] ~= b[1][1] or a[1][2] ~= b[1][2]) == (base.ways > 1), "their own entrance in " .. base.name)
-      razeBase(1); train(0, "hfoo"); releaseArmy(0, true); assert(#spots(0) == 3, "both entrances once the ally is out")
+      assert(a[1][1] == b[1][1] and a[1][2] == b[1][2], "side by side in " .. base.name)
+      local x, y = owned(9)[1].x - owned(10)[1].x, owned(9)[1].y - owned(10)[1].y
+      assert(math.abs(x) + math.abs(y) == 840, "a half each in " .. base.name)
+      razeBase(1); train(0, "hfoo"); releaseArmy(0, true); assert(#spots(0) == 3, "twice once the ally is out")
     end
   end,
 
   ["spawn points are marked, and change when an ally is out"] = function()
     local function marks() local n = 0; for _ in pairs(spawnMarks) do n = n + 1 end; return n end
-    start(1, "Co-op against waves", { "Human" }, { 2 }); assert(marks() == 2, "alone, both entrances")
+    start(1, "Co-op against waves", { "Human" }, { 2 }); assert(marks() == 1, "alone")
     restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 2, 2 })
-    assert(marks() == 2); local text = {}
-    for _, m in pairs(spawnMarks) do text[#text + 1] = m.text end
-    assert(text[1] ~= text[2], "one each")
-    razeBase(1); advance(2.1); assert(marks() == 2)
-    for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)), "both are yours now") end
-    restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 1, 1 }); assert(marks() == 2, "one each in a small base too")
+    assert(marks() == 1); for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)) .. " + " .. GetPlayerName(Player(1)), "both names") end
+    razeBase(1); advance(2.1); assert(marks() == 1)
+    for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)), "yours alone now") end
   end,
 
   ["armies have a limit and the rest wait"] = function()
@@ -703,8 +702,15 @@ return {
     assert(hero.skills.AOcr == 1, "learned spells are left alone")
   end,
 
-  ["every base has two entrances"] = function()
-    for _, base in ipairs(BASES) do assert(base.ways == 2 and #base.lanes == 2, base.name) end
+  ["every base has one entrance, and no two armies appear on top of each other"] = function()
+    for i, base in ipairs(BASES) do
+      assert(base.ways == 1 and #base.lanes == 1 and #base.fronts == 1, base.name)
+      for j = 1, i - 1 do
+        local a, b = base.lanes[1], BASES[j].lanes[1]; a, b = a[#a - 1], b[#b - 1]
+        assert(math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) > 25 * 128, base.name .. " and " .. BASES[j].name)
+      end
+    end
+    start(2, "1v1", { "Human", "Orc" }, { 9, 2 }); assert(#creepRoads(0) == 2, "both fortress gates in versus")
   end,
 
   ["creeps and armies use the same checkpoints"] = function()

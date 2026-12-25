@@ -105,28 +105,31 @@ const spread = (tiles, shape) => { // everything within reach of a set of tiles
   for (const k of tiles) { const [x, y] = point(k); for (const [i, j] of shape) to.add(key(x + i, y + j)) }
   return to
 }
-for (const b of BASES) {
+const RIM = disc(RING)
+const squares = new Set() // the open ground in front of the entrances, see below
+function makeRoom(b) {
   // The room inside the wall: land that is far enough from everybody else's.
   const own = new Set(), foreign = new Set()
   for (let x = LEFT - PAST; x < RIGHT + PAST; x++) for (let y = BOTTOM - PAST; y < TOP + PAST; y++) if (ownerAt(x, y) === b) own.add(key(x, y))
   for (const k of own) { const [x, y] = point(k); for (const [i, j] of STEPS) if (!own.has(key(x + i, y + j))) foreign.add(key(x + i, y + j)) }
   const near = spread(foreign, disc(ROAD + RING - 1))
+  for (const k of spread(squares, RIM)) near.add(k)
   let room = new Set([...own].filter((k) => !near.has(k)))
   // Drop spikes and fill nicks, so the cliffs run smoothly.
   for (let i = 0; i < 6; i++) {
     const count = (k) => { const [x, y] = point(k); return STEPS.filter(([p, q]) => room.has(key(x + p, y + q))).length }
-    const fill = [...spread(room, STEPS)].filter((k) => !room.has(k) && count(k) >= 3), drop = [...room].filter((k) => count(k) <= 1)
+    const fill = [...spread(room, STEPS)].filter((k) => !room.has(k) && count(k) >= 3 && !(squares.size && near.has(k))), drop = [...room].filter((k) => count(k) <= 1)
     fill.forEach((k) => room.add(k)); drop.forEach((k) => room.delete(k))
   }
   b.room = biggest(room)
+  b.wall = wallOf(b)
   assert(b.room.size > 500, b.name + ' has no room: ' + b.room.size)
 }
-const RIM = disc(RING)
 const wallOf = (b) => {
   const border = [...b.room].filter((k) => { const [x, y] = point(k); return !AROUND.every(([i, j]) => b.room.has(key(x + i, y + j))) })
   return new Set([...spread(border, RIM)].filter((k) => !b.room.has(k)))
 }
-for (const b of BASES) b.wall = wallOf(b)
+BASES.forEach(makeRoom)
 let walls = new Set(BASES.flatMap((b) => [...b.wall]))
 const inside = (b, x, y) => b.room.has(key(x, y)) // tiles of the map
 
@@ -174,24 +177,46 @@ const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
 
 const ramps = new Set() // map points that belong to a ramp
 const fortTile = (side, along, out) => { const [x, y] = { s: [along, -KING.h - 1 - out], w: [-KING.w - 1 - out, along] }[side]; return [x + KING.center[0], y + KING.center[1]] }
-const DOOR = [0, 4, 6, 8] // width of an entrance by level
+const DOOR = [0, 8, 10, 12] // width of an entrance by level
 const RAMP = 8 // length of straight wall for a ramp
 const doorMiddle = (g) => tileAt(g.side, g.edge, g.start + g.width / 2, 0)
 const foot = (s) => tileAt(s.side, s.edge, s.start + 4, 0)
+// One main entrance per base (Chubes), on the side of the middle of the map. In front of it the road opens into a square, where
+// the armies of the base appear. The land for it comes from whoever is across the road.
+const SQUARE = { along: 24, deep: 16 }, SQUARES_APART = 34
+const doorsFor = (b) => straights(b, DOOR[b.level] + 4, 2, true).map((d) => ({ ...d, start: d.start + 2, width: DOOR[b.level] }))
+  .filter((d) => KING.gates.every(([side, start, w]) => far(doorMiddle(d), fortTile(side, start + w / 2, 0)) > 55)) // not on the enemy's doorstep
+const squareOf = (d) => Array.from({ length: SQUARE.along * SQUARE.deep }, (_, i) =>
+  tileAt(d.side, d.edge, d.start + Math.floor((d.width - SQUARE.along) / 2) + (i % SQUARE.along), RING + Math.floor(i / SQUARE.along)))
+// The straight piece of room behind a door. The square of another base must not cut into it.
+const behind = (d) => Array.from({ length: (d.width + 4) * 7 }, (_, i) => key(...tileAt(d.side, d.edge, d.start - 2 + (i % (d.width + 4)), -1 - Math.floor(i / (d.width + 4)))))
+const squareMiddle = (d) => tileAt(d.side, d.edge, d.start + d.width / 2, RING + SQUARE.deep / 2)
+const onMap = ([x, y]) => x >= LEFT && x < RIGHT && y >= BOTTOM && y < TOP && !inFort(x, y)
+{
+  // The bases with the fewest places choose first.
+  const taken = [], kept = new Set(), cut = new Set()
+  const wishes = BASES.map((b) => [b, doorsFor(b).filter((d) => squareOf(d).filter(onMap).length > SQUARE.along * SQUARE.deep * 0.8)]).sort((p, q) => p[1].length - q[1].length)
+  for (const [b, doors] of wishes) {
+    // How much of the bases around it a square takes, in percent of their room. Small bases count for more that way.
+    const lost = (d) => BASES.reduce((sum, o) => sum + squareOf(d).filter((t) => o.room.has(key(...t)) || o.wall.has(key(...t))).length * 100 / o.room.size, 0)
+    const cutBy = (d) => spread(squareOf(d).map((t) => key(...t)), RIM)
+    const free = doors.filter((d) => taken.every((t) => far(squareMiddle(d), t) > SQUARES_APART) && !behind(d).some((k) => cut.has(k)))
+    assert(free.length, b.name + ' has no place for an entrance')
+    const score = (d) => far(squareMiddle(d), CENTER) + lost(d) * 3 + d.fill.length / 4
+    const best = free.map((d) => [score(d), d]).sort((p, q) => p[0] - q[0]).map(([, d]) => d).find((d) => ![...cutBy(d)].some((k) => kept.has(k)))
+    assert(best, b.name + ' would cut off another entrance')
+    for (const k of behind(best)) kept.add(k)
+    for (const k of cutBy(best)) cut.add(k)
+    b.main = best
+    taken.push(squareMiddle(best))
+  }
+  for (const b of BASES) for (const t of squareOf(b.main)) if (onMap(t)) squares.add(key(...t))
+  BASES.forEach(makeRoom)
+  walls = new Set(BASES.flatMap((b) => [...b.wall]))
+}
 for (const b of BASES) {
-  // Two entrances, far apart and on different sides where the shape allows it.
   const width = DOOR[b.level]
-  const doors = straights(b, width + 4, 2, true).map((d) => ({ ...d, start: d.start + 2, width }))
-    .filter((d) => KING.gates.every(([side, start, w]) => far(doorMiddle(d), fortTile(side, start + w / 2, 0)) > 55)) // not on the enemy's doorstep
-  let best = [-1]
-  doors.forEach((d, i) => {
-    for (const e of doors.slice(0, i)) {
-      const score = Math.min(far(doorMiddle(d), doorMiddle(e)), 45) + (d.side !== e.side ? 12 : 0) - (d.fill.length + e.fill.length) / 4
-      if (score > best[0]) best = [score, d, e]
-    }
-  })
-  assert(best[1], b.name + ' has no place for two entrances')
-  b.gates = best.slice(1)
+  b.gates = [b.main]
   for (const g of b.gates) g.fill.forEach((k) => b.room.add(k))
 
   // Ramps: one on both sides of each entrance, then more all the way around.
@@ -328,7 +353,7 @@ for (const b of BASES) {
   for (let x = LEFT; x < RIGHT; x++) {
     for (let y = BOTTOM; y < TOP; y++) {
       const k = key(x, y), away = all.get(k) ?? 99
-      if (away === 0 || rooms.has(k) || (doors.get(k) ?? 99) < 13 || inFort(x - 9, y - 9) || inFort(x + 9, y + 9) || inFort(x, y) || inFort(x + 9, y) || inFort(x, y + 9)) continue
+      if (away === 0 || squares.has(k) || rooms.has(k) || (doors.get(k) ?? 99) < 13 || inFort(x - 9, y - 9) || inFort(x + 9, y + 9) || inFort(x, y) || inFort(x + 9, y) || inFort(x, y + 9)) continue
       if (Math.hypot(x - CENTER[0], y - CENTER[1]) < 17) continue
       const others = [...byBase.values()].map((m) => m.get(k) ?? 99).sort((p, q) => p - q)
       const row = away <= 1 + (wave(x, y, 7, 3) > 0.45 ? 1 : 0) && wave(x, y, 9, 7) > -0.05 && others[1] >= 9
@@ -513,7 +538,7 @@ for (const b of [...BASES, KING]) {
   if (b !== KING) check(b.platforms.length >= 3, 'only ' + b.platforms.length + ' ramps')
   for (const k of b.wall || []) if (grid.get(k) === '^') check(reach.has(k), 'the wall is out of reach at ' + k)
   const count = b.halls.length
-  if (count) check(gates.length === 2, 'every base has two entrances (Chubes)')
+  if (count) check(gates.length === 1, 'every base has one entrance (Chubes)')
   b.halls.forEach((hall, n) => {
     for (const mine of b.mines[n]) {
       const d = Math.hypot(hall[0] - mine[0], hall[1] - mine[1])
@@ -613,7 +638,7 @@ for (const [name, starts] of [['lanes', [CENTER]], ['fronts', [RALLY]]]) {
   for (const b of BASES) {
     b[name] = b.gates.map(({ side, edge, start, width }) => {
       const at = (out) => tileAt(side, edge, start + Math.floor(width / 2), out)
-      const mouth = [2, 3, 4, 5, 6].map((out) => at(RING + out)).find((t) => cameFrom.has(key(...t))) // walls may curve toward the road
+      const mouth = [7, 6, 5, 4, 3, 2].map((out) => at(RING + out)).find((t) => cameFrom.has(key(...t))) // in the square, where the armies appear
       assert(mouth, b.name + ': no road to the ' + side + ' entrance')
       return [...trace(cameFrom, mouth), at(-3)]
     })

@@ -1010,8 +1010,10 @@ end
 function creepRoads(id)
   if not fortRoads[id] then
     fortRoads[id] = {}
-    for i, lane in ipairs(lanesOf(site[id])) do
-      local road = {}
+    -- One road for every gate of the fortress in use, so versus creeps still leave by both. A base has one entrance (Chubes).
+    local lanes = lanesOf(site[id])
+    for i = 1, math.max(#lanes, #kingLanes()) do
+      local road, lane = {}, lanes[(i - 1) % #lanes + 1]
       for _, spot in ipairs(kingLanes()[(i - 1) % #kingLanes() + 1]) do road[#road + 1] = spot end
       for n = 2, #lane do road[#road + 1] = lane[n] end
       fortRoads[id][i] = road
@@ -1099,7 +1101,7 @@ function followRoads()
         if a.step > last then a.road = nil end
         march(a)
       elseif a.step == last and not a.breaking and distanceTo(a.unit, a.road[last - 1]) > 900.0 and away > 1100.0 then
-        local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and wallNear(a.road[last - 1][1], a.road[last - 1][2], 1400.0, a.unit)
+        local wall = not IsUnitType(a.unit, UNIT_TYPE_FLYING) and wallNear(a.road[last - 1][1], a.road[last - 1][2], 2000.0, a.unit)
         if wall then
           a.breaking = true
           IssueTargetOrder(a.unit, "attack", wall)
@@ -1511,9 +1513,9 @@ function roommates(id)
   return ids
 end
 
--- Which entrances a player's units appear at. Alone: one unit at each of the two entrances closest to the
--- hall. Together: one entrance each, shared out so that both are as close to their own hall as possible.
--- A base with a single entrance uses that one for everything.
+-- Which entrances a player's units appear at. Every base has a single one now (Chubes), so it is used for everything:
+-- a player alone gets every unit twice there, two together one each. With more entrances they would be shared out,
+-- as close to each player's own hall as possible.
 function spawnEntrances(id)
   local base = site[id]
   local function gap(who, i)
@@ -1772,6 +1774,7 @@ function releaseArmy(id, newRound)
   local entrances = spawnEntrances(id)
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(id)
+  local placed = 0
   while #queued[id] > 0 and room >= #entrances do
     local order = table.remove(queued[id], 1)
     -- Units come out at every entrance, a titan at one of them in turn.
@@ -1781,7 +1784,19 @@ function releaseArmy(id, newRound)
       local road = armyRoad(id, entrance, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
-      local u = CreateUnit(Player(FOE + 1 + id), type, from[1], from[2], 270.0)
+      -- Outside they line up in rows. Allies who share a base get a half of the square each (Chubes: teams appear together).
+      local x, y = from[1], from[2]
+      if not muster then
+        placed = placed + 1
+        x, y = spread(from, placed)
+        if #roommates(id) > 1 then
+          local gate = lanesOf(site[id])[entrance]
+          local dx, dy = gate[#gate][1] - from[1], gate[#gate][2] - from[2] -- toward the entrance
+          local side = roommates(id)[1] == id and 420.0 or -420.0
+          if math.abs(dx) > math.abs(dy) then y = y + side else x = x + side end
+        end
+      end
+      local u = CreateUnit(Player(FOE + 1 + id), type, x, y, 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
       SetUnitUseFood(u, false) -- not from the army's own slot
       meals[u] = meal
@@ -2229,7 +2244,7 @@ function whereIs(base)
   return ns .. (ns ~= "" and ew ~= "" and "-" or "") .. ew
 end
 
-LEVELS = { "easy, narrow entrances", "medium, wider entrances", "hard, wide entrances" }
+LEVELS = { "easy, narrow entrance", "medium, wider entrance", "hard, wide entrance" }
 
 -- Flies the camera to a base and marks where halls (circles) and gold mines will stand.
 function preview(id, base)
@@ -2242,7 +2257,7 @@ function preview(id, base)
     PanCameraToTimedForPlayer(p, x, y, 0.5)
     PingMinimapForPlayer(p, x, y, LOOK_TIME + 2.0)
     tell(viewer, "|cffffcc00" .. base.name .. "|r: " .. whereIs(base) .. " of the map, " .. base.region .. ", "
-      .. LEVELS[base.level] .. ", " .. base.ways .. " entrances.")
+      .. LEVELS[base.level] .. ".")
     local function mark(spot, model)
       -- Only the viewer's game loads the model, so an opponent cannot see it.
       local path = GetLocalPlayer() == p and model or ""
