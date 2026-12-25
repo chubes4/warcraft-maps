@@ -60,6 +60,24 @@ const SPELLS = {
     text: (n) => `Races to a spot up to 1200 away: ${150 + 80 * n} damage to every enemy he runs over. His track burns for 6 seconds, ${25 + 15 * n} damage a second.` }),
   roses: ult('O0VW', 'Infrared Roses', 'BTNNatureTouchGrow', 3, { range: 800, area: () => 350, damage: (n) => 100 + 55 * n, splash: 250, waves: 8, seconds: 30,
     text: (n) => `Plants 8 roses that glow in the dark. For 30 seconds each one bursts when an enemy comes close: ${100 + 55 * n} damage to enemies within 250.` }),
+  // Ken Kesey (Chubes): his two novels, and the Acid Tests.
+  paint: own('Day-Glo Paint', 'BTNUnstableConcoction', 3, 'flamestrike', { hero: 'O0KK', cool: () => 9, cost: 90, range: 700, area: () => 300, damage: (n) => 60 + 45 * n, slow: 0.4, seconds: 4, cast: ['flamestrike', 'spot', 0],
+    text: (n) => `Empties the bucket over a spot: ${60 + 45 * n} damage to enemies within 300, who move 40% slower for 4 seconds.` }),
+  medication: own('Medication Time', 'BTNSleep', 3, 'silence', { hero: 'O0KK', cool: () => 16, cost: 100, range: 700, area: () => 350, less: (n) => 24 + n, seconds: 8, cast: ['silence', 'spot', 0],
+    text: (n) => `The nurse comes by with little paper cups. Enemies within 350 of a spot deal ${24 + n}% less damage for 8 seconds.` }),
+  inch: own('Never Give an Inch', 'BTNResistantSkin', 0, 'roar', { hero: 'O0KK', cool: () => 20, cost: 80, area: () => 500, heal: (n) => 4 + 3 * n, most: 10, seconds: 8, cast: ['roar', 'self', 0, 400],
+    text: (n) => `The worse the odds, the better he feels: for 8 seconds, heals ${4 + 3 * n} a second for every enemy within 500, up to 10 of them.` }),
+  acid: ult('O0KK', 'The Acid Test', 'BTNDizzy', 3, { range: 800, area: () => 600, damage: (n) => 40 + 30 * n, slow: 0.5, waves: 8,
+    text: (n) => `Can you pass it? For 8 seconds, enemies within 600 of a spot take ${40 + 30 * n} damage a second. Units forget the fight and wander about, heroes move at half speed.` }),
+  // Neal Cassady (Chubes): the hammer, the talking and the driving.
+  hammer: own('Hammer Flip', 'BTNStormHammer', 1, 'thunderbolt', { hero: 'O0CY', cool: () => 8, cost: 85, range: 650, area: () => 450, damage: (n) => 70 + 50 * n, most: 4, cast: ['thunderbolt', 'foe', 0],
+    text: (n) => `Flips his hammer at an enemy for ${70 + 50 * n} damage. It bounces to 3 more within 450.` }),
+  fastest: own('Fastest Man Alive', 'BTNWhirlwind', 0, 'roar', { hero: 'O0CY', cool: () => 22, cost: 80, haste: (n) => 30 + 2 * n, speed: 1.4, seconds: 10, cast: ['roar', 'self', 0, 500],
+    text: (n) => `Attacks ${30 + 2 * n}% faster and moves 40% faster for 10 seconds.` }),
+  talk: own('Nonstop Rap', 'BTNSpellSteal', 0, 'stomp', { hero: 'O0CY', cool: () => 18, cost: 90, area: () => 500, damage: (n) => 6 + 4 * n, slow: (n) => 19 + n, seconds: 8, cast: ['stomp', 'self', 0, 400],
+    text: (n) => `Talks for 8 seconds without a breath, wherever he goes. Enemies within 500 take ${6 + 4 * n} damage a second and attack ${19 + n}% slower.` }),
+  wheel: ult('O0CY', 'Cowboy Neal at the Wheel', 'BTNStaffOfTeleportation', 3, { range: 900, area: () => 250, damage: (n) => 250 + 130 * n, heal: (n) => 150 + 75 * n, stun: 1.5, heroStun: 0.75, speed: 1.5, seconds: 8,
+    text: (n) => `Furthur comes through, 1600 far. Enemies are off the bus: ${250 + 130 * n} damage and stunned for 1.5 seconds, heroes for 0.75. Friends are on the bus: healed for ${150 + 75 * n} and 50% faster for 8 seconds.` }),
 }
 
 // HERO_SPELLS for the script, by the id each spell got.

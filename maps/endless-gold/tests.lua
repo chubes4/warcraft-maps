@@ -1099,6 +1099,36 @@ local TESTS = {
     cast(jimmy, S.burger.id, { x = 300, y = 0 }); advance(0.3); assert(not dealt[foe], "still falling"); advance(0.5)
     assert(dealt[foe] == S.burger.damage[1] and foe.paused == 1 and not dealt[far] and not dealt[own], "lands"); advance(10)
     assert(foe.paused == 0 and own.life >= 1000 + 8 * 1000 * S.burger.share[1] / 100 and foe.life <= 1000, "lunch for friends")
+  end,
+
+  ["ken kesey's and neal cassady's spells"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local S, dealt, plain = HERO_SPELLS, {}, impl.UnitDamageTarget
+    local me, foe, hero, own, far
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    local function scene(type)
+      for _, u in ipairs({ me, foe, hero, own, far }) do RemoveUnit(u) end
+      me, foe, hero, own, far = unit(0, type, 0), unit(1, "hfoo", 200), unit(1, "Obla", 300), unit(0, "hfoo", 100), unit(1, "hfoo", 5000)
+      dealt, impl.UnitDamageTarget = {}, function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    end
+    local function lost(u) return dealt[u] or 0 end
+    local function clean(what) assert(lost(own) == 0 and lost(far) == 0 and (foe.paused or 0) == 0 and (hero.paused or 0) == 0, what) end
+    local function near(a, b) return math.abs(a - b) < 0.01 end
+    local spot = { x = 250, y = 0 }
+    scene("O0KK"); local speed = GetUnitMoveSpeed(foe); cast(me, S.paint.id, spot)
+    assert(lost(foe) == S.paint.damage[1] and lost(hero) == S.paint.damage[1] and near(GetUnitMoveSpeed(foe), speed * 0.6), "paint"); advance(5); assert(GetUnitMoveSpeed(foe) == speed, "it dries"); clean("paint")
+    scene("O0KK"); local before = hit(foe, own, 100, true); cast(me, S.medication.id, spot)
+    assert(near(hit(foe, own, 100, true), before * (1 - S.medication.less[1] / 100)), "medication time"); advance(9); assert(near(hit(foe, own, 100, true), before), "wears off")
+    scene("O0KK"); me.life = 1000; cast(me, S.inch.id); advance(9); assert(near(me.life, 1000 + 8 * 2 * S.inch.heal[1]), "an inch for each of the two"); clean("inch")
+    scene("O0KK"); foe.lastOrder = nil; cast(me, S.acid.id, spot); advance(1.1); assert(GetUnitMoveSpeed(hero) < GetUnitDefaultMoveSpeed(hero), "heroes are slow"); advance(10)
+    assert(lost(foe) == 8 * S.acid.damage[1] and lost(hero) == lost(foe) and GetUnitMoveSpeed(hero) == GetUnitDefaultMoveSpeed(hero), "the acid test"); clean("acid")
+    scene("O0CY"); cast(me, S.hammer.id, foe); advance(2); assert(lost(foe) == S.hammer.damage[1] and lost(hero) == S.hammer.damage[1], "the hammer bounces, once each"); clean("hammer")
+    scene("O0CY"); local pause = BlzGetUnitAttackCooldown(me, 0); cast(me, S.fastest.id); assert(near(BlzGetUnitAttackCooldown(me, 0), pause / (1 + S.fastest.haste[1] / 100)), "fastest man alive"); advance(11); assert(near(BlzGetUnitAttackCooldown(me, 0), pause), "slows down")
+    scene("O0CY"); pause = BlzGetUnitAttackCooldown(foe, 0); cast(me, S.talk.id); advance(1.1); assert(BlzGetUnitAttackCooldown(foe, 0) > pause, "they listen"); advance(10)
+    assert(lost(foe) == 8 * S.talk.damage[1] and near(BlzGetUnitAttackCooldown(foe, 0), pause), "nonstop rap"); clean("talk")
+    scene("O0CY"); own.life = 1000; cast(me, S.wheel.id, spot); advance(4)
+    assert(lost(foe) == S.wheel.damage[1] and lost(hero) == S.wheel.damage[1] and own.life == 1000 + S.wheel.heal[1], "on the bus or off the bus"); clean("wheel")
+    advance(9); assert(GetUnitMoveSpeed(own) == GetUnitDefaultMoveSpeed(own), "back to walking")
     impl.UnitDamageTarget = plain
   end,
 
@@ -1173,6 +1203,7 @@ local TESTS = {
     advance(20); assert(GetHeroStr(hero, false) == before + cup.points, "the second cup starts the time again")
     advance(cup.seconds); assert(GetHeroStr(hero, false) == before, "sober")
     hero.life = 100; use("cheese"); assert(hero.life == 1000, "full")
+    local bacon = wareOf("cheese"); hero.life = 100; advance(bacon.bites + 1); assert(math.abs(hero.life - 100 - bacon.bites * bacon.share * 1000) < 0.01, "bacon on every bite")
     use("miracle"); assert(undying[hero] and undying[friend] and not undying[foe], "friends only")
     advance(wareOf("miracle").seconds + 1); assert(not undying[hero] and not undying[friend], "over")
     use("truckin"); assert(friend.speed == 2 * ownSpeed(friend), "fast"); advance(wareOf("truckin").seconds + 1); assert(friend.speed == ownSpeed(friend), "slow again")
@@ -1297,7 +1328,7 @@ local TESTS = {
       end
     end
     assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1, "eleven shops")
-    assert(#ROCKERS == 20, "the Grateful Dead, seven guests and a cat")
+    assert(#ROCKERS == 22, "the Grateful Dead, seven guests, a cat and two Pranksters")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()

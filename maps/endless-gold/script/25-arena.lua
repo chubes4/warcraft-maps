@@ -85,6 +85,7 @@ function startArena()
   shop("n0RC", CANTINA_SPOT)
   shop("n0SL", LOUNGE_SPOT)
   shop("n0FB", BUS_SPOT)
+  placePranksters()
   for _, spot in ipairs(LEGEND_SPOTS) do shop("n0LI", spot) end
   for _, spot in ipairs(TAVERNS) do shop("n0TV", spot) end
   pillars = {}

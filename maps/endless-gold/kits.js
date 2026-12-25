@@ -33,6 +33,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0BF: ['script:bodyslam', 'script:coldone', 'again:ANdb', 'script:lastcall'], // The Big Fella: beers and body slams (Matt)
   O0LX: ['script:bytor', 'script:heart', 'script:working', 'script:suite'], // Alex Lifeson (Matt)
   O0JB: ['script:chalice', 'script:latitudes', 'script:buzz', 'script:burger'], // Jimmy Buffett (Chubes)
+  O0KK: ['script:paint', 'script:medication', 'script:inch', 'script:acid'], O0CY: ['script:hammer', 'script:fastest', 'script:talk', 'script:wheel'], // Ken Kesey and Neal Cassady (Chubes)
   // The Quilboar and later races: all scripted, see race-spells.js
   ...Object.fromEntries(Object.entries(raceSpells.KITS).map(([hero, list]) => [hero, list.map((spell) => 'script:' + spell)])),
 }

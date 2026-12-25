@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): everyone who was ever a member. Everyone else is in Rosa's Cantina (cantina: true). Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Everyone else is in Rosa's Cantina (cantina: true), and the two Pranksters are at Furthur (bus: true). Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -81,6 +81,12 @@ const LEGENDS = [
   { id: 'O0JB', base: 'Ofar', name: 'Jimmy', proper: 'Jimmy Buffett', key: 'M', x: 0, y: 2, cantina: true, file: 'jimmy', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 500, armor: 0, primary: 'AGI',
     weapon: { ua1c: 2.2 },
     stats: { ustr: 23, uagi: 30, uint: 17, ustp: 2.09, uagp: 2.65, uinp: 1.71, uhpm: 200 }, tip: 'Easygoing sailor with an acoustic guitar. Heals by himself, slips away and feeds his friends.' },
+  { id: 'O0KK', base: 'Otch', name: 'Kesey', proper: 'Ken Kesey', key: 'N', x: 1, y: 2, bus: true, file: 'kesey', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 3, primary: 'STR',
+    weapon: { ua1c: 2.35 },
+    stats: { ustr: 31, uagi: 11, uint: 21, ustp: 3.37, uagp: 1.81, uinp: 2.4, uhpm: 205 }, tip: 'Wrestler and writer with a bucket of paint, who wears down whole crowds.' },
+  { id: 'O0CY', base: 'Obla', name: 'Cassady', proper: 'Neal Cassady', key: 'C', x: 2, y: 2, bus: true, file: 'cassady', scale: 1.15, sound: 'HeroBladeMaster', speed: 340, range: 100, armor: 1, primary: 'AGI',
+    weapon: { ua1c: 1.75 },
+    stats: { ustr: 17, uagi: 28, uint: 18, ustp: 1.39, uagp: 2.85, uinp: 1.49, uhpm: 110 }, tip: 'The fastest man alive, with a sledgehammer. He drives the bus.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -492,6 +498,31 @@ portrait('Neil', [130, 20, 30], (x, y) =>
     : oval(x, y, 32, 36, 3, 4) ? [204, 152, 124] : pair(x, y, 4, 42, 5.5, 2.4) ? [92, 64, 44] : y > 11 && y < 24 && Math.abs(x - 32) < 15 ? (y > 19 ? [216, 170, 62] : (x + y) % 8 < 3 ? [190, 40, 40] : [28, 26, 36])
       : oval(x, y, 32, 35, 13, 17) ? [222, 176, 146] : oval(x, y, 32, 34, 16, 15) ? [88, 62, 44] : y > 50 && oval(x, y, 32, 64, 26, 14) ? [30, 30, 36] : null)
 
+// The two Pranksters (Chubes). Kesey: a wrestler, bald on top with sandy curls at the sides, a striped shirt, a big brush and a bucket of paint.
+const STRIPES = [[214, 44, 52], [244, 242, 236], [44, 84, 190], [244, 242, 236]]
+const glow = (seed) => texture(64, (x, y) => shade(DYE[Math.floor(rough(x, y, 64, seed) * 11.9) % 6], 1.05))
+const arm = (m, k, look, swing) => m.joint([0, k * 27, 86], { turns: beat(Y, -12, 8, { stand: 2, walk: 2, big: swing, flip: k > 0 }) }, () => {
+  sleeve(m, [0, k * 27, 87], 9.5, [4, k * 35, 74], 8.5).tube('skin', [[[4, k * 35, 74], 6.5], [[k > 0 ? 9 : 24, k * 34, k > 0 ? 54 : 73], 5.5]], 8).ball('skin', k > 0 ? [10, 35, 50] : [27, -33, 73], [5.5, 5.5, 5.5], 8, 5)
+  look()
+})
+person('EgKesey', player(321, [176, 140, 88], [240, 240, 236], [232, 228, 214], { shirt: texture(64, (x, y) => shade(STRIPES[(y >> 3) % 4], 0.85 + rough(x, y, 64, 330) * 0.25)), paint: glow(331), steel: plain([170, 174, 184], [230, 234, 242], 0.4, 332) }), {
+  wide: 1.25, head: (m) => { locks(m, 44, 6.5, (p) => p[2] < 0.35 && p[2] > -0.5, [13, 14, 14]); m.ball('ivory', [17, 0, 98.5], [2, 5, 1.6], 8, 4) },
+  play: (m) => {
+    arm(m, 1, () => { m.tube('steel', [[[10, 35, 26], 9], [[10, 35, 42], 11.5]], 14).tube('paint', [[[10, 35, 42], 10.6], [[10, 35, 43], 10.6]], 14).tube('dark', [[[10, 24, 42], 0.8], [[10, 35, 50], 0.8], [[10, 46, 42], 0.8]], 4); m.ball('paint', [21, 37, 36], [2, 4, 7], 7, 5) }, 2)
+    arm(m, -1, () => { m.tube('wood', [[[27, -33, 40], 2.4], [[27, -33, 104], 2.4]], 7).box('steel', [23, -44, 102], [31, -22, 109]).box('paint', [22, -45, 109], [32, -21, 124]) }, 6)
+    m.tube('team', [[[-2, 0, 45], 24], [[-2, 0, 49], 24]], 14)
+  },
+})
+// Cassady: lean, short dark hair, white T-shirt, blue jeans, and the hammer that he always flipped.
+person('EgCassady', player(341, [60, 42, 32], [236, 236, 232], [52, 76, 122], { steel: plain([110, 114, 124], [170, 176, 186], 0.4, 350) }), {
+  wide: 0.88, head: (m) => { locks(m, 44, 5.4, (p) => p[2] > -0.25, [12.5, 12.5, 14.5]); m.ball('hair', [9, 3, 122], [7, 9, 4.5], 8, 5).ball('ivory', [17, 0, 98.5], [2, 4.4, 1.4], 8, 4) },
+  play: (m) => {
+    arm(m, 1, () => {}, 2)
+    arm(m, -1, () => { m.tube('wood', [[[27, -33, 44], 2.3], [[27, -33, 112], 2.3]], 7).box('steel', [15, -39, 108], [39, -27, 121]) }, 6)
+    m.tube('team', [[[0, 0, 46], 16], [[0, 0, 50], 16]], 14)
+  },
+})
+
 const face = (x, y) => oval(x, y, 32, 34, 13, 16), rims = (x, y) => pair(x, y, 6.5, 31, 5.8, 5) && !pair(x, y, 6.5, 31, 4.6, 3.8), eyes = (x, y) => pair(x, y, 6, 31, 2.2, 1.9), nose = (x, y) => oval(x, y, 32, 37, 2.8, 3.6)
 const TAN = [224, 178, 148], NOSE = [206, 154, 126], INK = [22, 20, 24]
 const strands = (c, x, y, seed) => shade(c, 0.7 + hash(x >> 1, y >> 1, seed) * 0.5)
@@ -547,6 +578,9 @@ portrait('Buzz', [250, 120, 90], (x, y) => oval(x, y, 47, 17, 9, 9) ? (oval(x, y
   : y >= 19 && y < 37 && Math.abs(x - 28) < 18 * Math.sqrt(Math.max(0, 1 - ((y - 19) / 19) ** 2)) ? shade([120, 220, 130], 1.25 - (x - 14) * 0.015) : y >= 36 && y < 53 && Math.abs(x - 28) < 1.8 || oval(x, y, 28, 54, 12, 2.6) ? [220, 244, 240] : null)
 portrait('Burger', [60, 150, 210], (x, y) => oval(x, y, 32, 27, 23, 16) && y < 27 ? ((x * 7 + y * 13) % 41 < 3 ? [255, 244, 210] : shade([214, 138, 60], 1.2 - Math.hypot(x - 24, y - 16) * 0.018)) : y >= 27 && y < 30 && Math.abs(x - 32) < 24 ? [214, 48, 38] : y >= 30 && y < 33 + (x % 9 < 5 ? 1.5 : 0) && Math.abs(x - 32) < 25 ? [110, 196, 62]
   : y >= 33 && y < 36 + Math.max(0, 5 - Math.abs((x % 20) - 10)) && Math.abs(x - 32) < 24 ? [255, 190, 40] : y >= 34 && y < 43 && Math.abs(x - 32) < 23 ? shade([112, 62, 36], 0.7 + hash(x >> 1, y >> 1, 34) * 0.6) : y >= 43 && y < 53 && Math.abs(x - 32) < 23 - Math.max(0, y - 49) * 1.4 ? [206, 132, 58] : null)
+portrait('Kesey', [240, 130, 40], (x, y) => eyes(x, y) ? [40, 70, 110] : pair(x, y, 6, 27, 4, 1.2) ? [170, 134, 84] : nose(x, y) ? NOSE : oval(x, y, 32, 43, 6.5, 2.6) && y > 42 ? [250, 250, 246] : oval(x, y, 32, 32, 14, 19) ? TAN
+  : pair(x, y, 15, 32, 6.5, 11) ? strands([186, 148, 92], x, y, 25) : y > 50 && oval(x, y, 32, 66, 30, 16) ? STRIPES[(y >> 2) % 4] : null)
+simple('Cassady', [60, 130, 200], [66, 46, 36], [238, 238, 234], {})
 // José's ultimate: a cheese stick, half out of its wrapper.
 portrait('Cheese', [60, 90, 150], (x, y) => {
   const along = (x - 32) * 0.6 - (y - 32) * 0.8, off = (x - 32) * 0.8 + (y - 32) * 0.6

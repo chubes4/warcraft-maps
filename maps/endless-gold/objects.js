@@ -535,7 +535,7 @@ const lua = [
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LEGEND_LATE = { after = ${rockers.LEGEND_LATE.after}, STR = ${rockers.LEGEND_LATE.STR}, AGI = ${rockers.LEGEND_LATE.AGI}, INT = ${rockers.LEGEND_LATE.INT} }`,
   `LEGEND_MAIN = { ${rockers.LEGENDS.map((h) => `${h.id} = "${rockers.mainOf(h)}"`).join(', ')} }`,
-  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina).map((h) => h.id))}`,
+  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina && !h.bus).map((h) => h.id))}`,
   // By race, in the order of RACES in script/.
   `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
@@ -734,8 +734,8 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin,O0YW'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir,O0QS,O0SW,O0YM'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0JB,O0WR,O0DE,O0MC,O0TO,O0TM,Nbst,O0QC,O0SK'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU,Nbrn,O0TQ'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN,Nplh,O0SH,O0TS'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0KK,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin,O0YW'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir,O0QS,O0SW,O0YM'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0JB,O0CY,O0WR,O0DE,O0MC,O0TO,O0TM,Nbst,O0QC,O0SK'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU,Nbrn,O0TQ'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN,Nplh,O0SH,O0TS'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE,Nngs,O0YF,O0TY'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF,Nalc,O0QB'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
@@ -1061,7 +1061,7 @@ LEGENDS.forEach((l, i) => {
 })
 // The Kush Palace sells the whole Grateful Dead (legends.js), which fills the 11 places of a shop. Guests and items are next door.
 units.custom['n0LS:ngme'] = [
-  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => !h.cantina).map((h) => h.id).join(',')), str('usei', ''),
+  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => !h.cantina && !h.bus).map((h) => h.id).join(',')), str('usei', ''),
 ]
 // Rosa's Cantina (Chubes) has room for more heroes.
 units.custom['n0RC:ngme'] = [
@@ -1078,7 +1078,7 @@ const wares = require('./wares').build({ str, int, unreal, data })
 Object.assign(items.custom, wares.items)
 Object.assign(abilities.custom, wares.abilities)
 units.custom['n0FB:ngme'] = [
-  str('unam', 'Furthur'), str('umdl', require('./furthur').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNGoblinZeppelin.blp'), real('usca', 1), str('umki', ''), str('useu', ''), str('usei', wares.ids.join(',')),
+  str('unam', 'Furthur'), str('umdl', require('./furthur').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNGoblinZeppelin.blp'), real('usca', 1), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.bus).map((h) => h.id).join(',')), str('usei', wares.ids.join(',')),
 ]
 // The fountain in the middle (Matt). Unlike the game's own it can be destroyed. script/25-arena.lua does the healing.
 units.custom['n0FR:ngme'] = [
