@@ -1082,6 +1082,14 @@ local TESTS = {
     impl.AddSpecialEffectTarget, impl.UnitRemoveAbility = nil, nil
   end,
 
+  ["machine gun trey fires many weak shots"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local trey, foe = CreateUnit(Player(0), "O0TR", 0, 0, 0), CreateUnit(Player(1), "hfoo", 200, 0, 0)
+    local function lost(attack) foe.life, foe.maxLife = 1000, 1000; hit(trey, foe, 100, attack); return 1000 - foe.life end
+    assert(math.abs(lost(true) - 100 * HERO_DAMAGE * rockerDamage(trey) * RAPID_FIRE.O0TR) < 0.01, "attacks: " .. lost(true))
+    assert(math.abs(lost(false) - 100 * rockerDamage(trey)) < 0.01, "spells keep all of it")
+  end,
+
   ["jimmy buffett's four spells"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local S = HERO_SPELLS

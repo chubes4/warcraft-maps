@@ -10,12 +10,13 @@ function hero(id) {
   const key = Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))
   const h = { id, ...ATTACKS[key ? key.split(':')[1] : id] }
   for (const m of key ? objects.units.custom[key] : objects.units.original[id]) if (/^(ustr|uagi|uint|ustp|uagp|uinp|uhpm|udef|upra|ua1[cbds])$/.test(m.id)) h[m.id] = m.value
+  h.shot = LEGENDS.find((l) => l.id === id)?.shot || 1 // what the script leaves of each attack
   return h
 }
 function power(h, level) {
   const [str, agi, int] = [['ustr', 'ustp'], ['uagi', 'uagp'], ['uint', 'uinp']].map(([start, each]) => h[start] + h[each] * (level - 1))
   const armor = h.udef - 2 + 0.3 * agi, health = (h.uhpm + 25 * str) * (armor < 0 ? 1 / (2 - 0.94 ** -armor) : 1 + 0.06 * armor)
-  const damage = (h.ua1b + { STR: str, AGI: agi, INT: int }[h.upra] + h.ua1d * (h.ua1s + 1) / 2) * (1 + 0.02 * agi) / h.ua1c
+  const damage = (h.ua1b + { STR: str, AGI: agi, INT: int }[h.upra] + h.ua1d * (h.ua1s + 1) / 2) * h.shot * (1 + 0.02 * agi) / h.ua1c
   const bonus = LEGENDS.some((l) => l.id === h.id) ? 1 + Math.min(LEGEND_DAMAGE.most, LEGEND_DAMAGE.each * level) : 1
   return Math.sqrt(health * damage * bonus)
 }

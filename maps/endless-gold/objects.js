@@ -534,6 +534,7 @@ const lua = [
   require('./race-spells').lua((key) => { const [hero, list] = Object.entries(require('./race-spells').KITS).find(([, l]) => l.includes(key)); return kits[hero].ids.split(',')[list.indexOf(key)] }),
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LEGEND_LATE = { after = ${rockers.LEGEND_LATE.after}, STR = ${rockers.LEGEND_LATE.STR}, AGI = ${rockers.LEGEND_LATE.AGI}, INT = ${rockers.LEGEND_LATE.INT} }`,
+  `RAPID_FIRE = { ${rockers.LEGENDS.filter((h) => h.shot).map((h) => `${h.id} = ${h.shot}`).join(', ')} } -- the part of its damage that each attack keeps`,
   `LEGEND_MAIN = { ${rockers.LEGENDS.map((h) => `${h.id} = "${rockers.mainOf(h)}"`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina && !h.bus).map((h) => h.id))}`,
   // By race, in the order of RACES in script/.

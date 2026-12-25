@@ -36,8 +36,9 @@ const LEGENDS = [
     weapon: { ua1c: 2.2 },
     stats: { ustr: 28, uagi: 16, uint: 15, ustp: 3.16, uagp: 1.89, uinp: 1.58, uhpm: 185 }, tip: 'Tough blues singer who swings his microphone stand.' },
   { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 1, y: 1, cantina: true, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
-    weapon: { ua1c: 1.75 },
-    stats: { ustr: 15, uagi: 14, uint: 28, ustp: 1.68, uagp: 1.37, uinp: 3.37, uhpm: 105 }, tip: 'Caster with a fast guitar.' },
+    // Machine Gun Trey (Chubes): three times the shots of a normal guitar, a third of the damage each. The script takes the rest off.
+    weapon: { ua1c: 0.58, udp1: 0.1 }, shot: 0.33,
+    stats: { ustr: 15, uagi: 14, uint: 28, ustp: 1.68, uagp: 1.37, uinp: 3.37, uhpm: 105 }, tip: 'Machine Gun Trey: a caster who fires notes three times as fast as other guitarists. Each deals a third of the damage shown.' },
   { id: 'O0BK', base: 'Otch', name: 'Billy', proper: 'Bill Kreutzmann', key: 'K', x: 0, y: 1, file: 'billy', scale: 1.2, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 2, primary: 'STR',
     weapon: { ua1c: 1.9 },
     stats: { ustr: 25, uagi: 18, uint: 12, ustp: 2.79, uagp: 2, uinp: 1.26, uhpm: 170 }, tip: 'Steady drummer who holds the front line.' },
@@ -97,7 +98,7 @@ const start = (name, looks) => {
   return m.material('team', { team: true, twoSided: true })
 }
 // A back and forth movement: count swings between two angles in every animation. big makes attacks and spells wider.
-const beat = (axis, low, high, { stand = 3, walk = 2, big = 1, flip = false } = {}) => [[0, 3000, stand, 1], [...CLIPS.walk, walk, 1], [...CLIPS.attack, 2, big], [...CLIPS.spell, 4, big]].flatMap(([from, to, count, size]) =>
+const beat = (axis, low, high, { stand = 3, walk = 2, hit = 2, big = 1, flip = false } = {}) => [[0, 3000, stand, 1], [...CLIPS.walk, walk, 1], [...CLIPS.attack, hit, big], [...CLIPS.spell, 4, big]].flatMap(([from, to, count, size]) =>
   Array.from({ length: count * 2 + 1 }, (_, i) => [Math.round(from + ((to - from) * i) / count / 2), axis, (i % 2 === (flip ? 1 : 0) ? low : high) * size]))
 const Y = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1]
 const hover = (h) => [[0, 0], [1500, h], [3000, 0], [7000, 0], [7500, h], [8000, 0], [8500, 0], [8900, h], [9300, 0], [9500, 0], [10100, h * 2.5], [10700, 0]].map(([t, z]) => [t, [0, 0, z]])
@@ -123,8 +124,8 @@ const languedoc = (m) => {
   slab('dark', [[-7, -4.5], [-5.4, -4.5], [-5.4, 4.5], [-7, 4.5]], 29, 31.6); slab('dark', [[-20, -2], [-10, -3], [-10, 3], [-20, 2]], 29, 31)
 }
 // A guitar with its neck to the left, and the arms that play it. long makes it a bass.
-// thin: how thick the arms are, 1 for most. Thin arms also sit closer to the body.
-const guitar = (m, long = 0, thin = 1, body) => {
+// thin: how thick the arms are, 1 for most. Thin arms also sit closer to the body. hit: strokes per attack.
+const guitar = (m, long = 0, thin = 1, body, hit = 2) => {
   const near = (1 - thin) * 15
   const slab = (material, y, z, a, c, x0, x1) => { const ring = (x) => Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * 2 * Math.PI; return [x, y + Math.cos(t) * a, z + Math.sin(t) * c] }); m.solid(material, ring(x0), ring(x1)) }
   if (body) body(m)
@@ -136,7 +137,7 @@ const guitar = (m, long = 0, thin = 1, body) => {
   for (const o of [-1.4, 0, 1.4]) m.tube('brass', [[[32, -15, 55 + o], 0.4], [[30.5, 58 + long, 78.5 + long / 4 + o * 0.6], 0.4]], 3)
   m.tube('team', [[[22, -20, 66], 2.6], [[16, -6, 86], 2.6], [[0, 14, 98], 2.6], [[-18, 20, 86], 2.6]], 5) // the strap
   m.joint([0, 29, 88], { turns: beat(Z, -4, 5, { stand: 3 }) }, () => sleeve(m, [0, 27 - near, 89], 10 * thin, [7, 38 - near, 76], 9 * thin).tube('skin', [[[7, 38 - near, 76], 6.5 * thin], [[25, 44, 73], 5 * thin]], 8).ball('skin', [28, 45, 73], [5, 5, 5], 8, 5))
-  m.joint([0, -29, 88], { turns: beat(Y, -9, 9, { stand: 6, walk: 3, big: 3 }) }, () => sleeve(m, [0, near - 27, 89], 10 * thin, [4, near - 38, 72], 9 * thin).tube('skin', [[[4, near - 38, 72], 6.5 * thin], [[29, -20, 60], 5 * thin]], 8).ball('skin', [32, -17, 59], [5, 5, 5], 8, 5))
+  m.joint([0, -29, 88], { turns: beat(Y, -9, 9, { stand: hit * 3, walk: hit * 1.5, hit, big: hit > 2 ? 2 : 3 }) }, () => sleeve(m, [0, near - 27, 89], 10 * thin, [4, near - 38, 72], 9 * thin).tube('skin', [[[4, near - 38, 72], 6.5 * thin], [[29, -20, 60], 5 * thin]], 8).ball('skin', [32, -17, 59], [5, 5, 5], 8, 5))
 }
 
 // Jerry: grey cloud of hair, beard, glasses, black shirt and a guitar. Below the belt he is mist.
@@ -288,7 +289,8 @@ const print = (m, text, side, middle, low, size, thick) => [...text].forEach((c,
   for (const line of LETTERS[c]) m.tube('print', bent(line).map(([a, b]) => { const y = side * (middle + from + a * size), z = low + b * size; return [[side * (chest(y, z) + 0.5), y, z], thick] }), 4)
 })
 person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([240, 196, 36], [255, 222, 84], 0.4, 116), print: plain([24, 22, 20], [40, 36, 32], 0.3, 119), pants: plain([44, 72, 124], [76, 106, 160], 0.5, 117), wood: wood([124, 52, 30], 118, 5), edge: plain([236, 226, 196], [250, 244, 222], 0.3, 120) }, {
-  wide: SLIM, play: (m) => { guitar(m, 0, 0.7, languedoc); print(m, 'JAH', 1, 3.5, 80.8, 2, 0.65); print(m, 'VOLUNTEER', 1, 3.5, 75.6, 1.85, 0.55); print(m, 'JAH', -1, 0, 74, 2.9, 0.85); print(m, 'VOLUNTEER', -1, 0, 67, 1.9, 0.6) }, head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) },
+  wide: SLIM, play: (m) => { guitar(m, 0, 0.7, languedoc, 8); print(m, 'JAH', 1, 3.5, 80.8, 2, 0.65); print(m, 'VOLUNTEER', 1, 3.5, 75.6, 1.85, 0.55); print(m, 'JAH', -1, 0, 74, 2.9, 0.85); print(m, 'VOLUNTEER', -1, 0, 67, 1.9, 0.6) }, head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0)
+    for (const k of [-1, 1]) m.ball('edge', [16.9, k * 5.4, 111], [2, 3.3, 3.5], 8, 5).ball('print', [18.6, k * 5.4, 111], [0.9, 1.2, 1.3], 6, 4) } , // wide awake (Chubes)
 })
 
 // Things to play. sticks are two arms that drum, hands two arms on a keyboard.
@@ -537,7 +539,7 @@ portrait('Pigpen', [120, 60, 30], (x, y) =>
     : oval(x, y, 32, 28, 19, 19) || pair(x, y, 16, 44, 7, 17) ? strands([52, 42, 42], x, y, 15) : y > 50 && oval(x, y, 32, 66, 28, 16) ? [58, 78, 116] : null)
 const JAH = ['001010101', '001101101', '001111111', '101101101', '010101101'].map((row) => row.slice(0, 3) + '0' + row.slice(3, 6) + '0' + row.slice(6))
 portrait('Trey', [70, 60, 150], (x, y) =>
-  x > 20 && x < 43 && y > 53 && y < 64 && JAH[(y - 54) >> 1][(x - 21) >> 1] === '1' ? [24, 22, 20] : eyes(x, y) ? [50, 60, 60] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
+  x > 20 && x < 43 && y > 53 && y < 64 && JAH[(y - 54) >> 1][(x - 21) >> 1] === '1' ? [24, 22, 20] : pair(x, y, 6, 33, 1.3, 1.4) ? INK : pair(x, y, 6, 33, 4, 3.9) ? [250, 250, 244] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
     : oval(x + hash(y >> 1, 3, 17) * 4 - 2, y, 32, 27, 20, 19) ? strands([208, 104, 48], x, y, 18) : y > 51 && oval(x, y, 32, 66, 28, 16) ? [246, 204, 44] : null)
 
 // The other seven: hair around a face, with what is on it. long is how far the hair comes down.

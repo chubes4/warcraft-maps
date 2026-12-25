@@ -391,6 +391,12 @@ function afterStrike(source, target, amount, mine, id)
 end
 
 -- Heroes sold in the middle of the map deal more damage with every level, attacks and spells (Matt).
+function rapidFire(u) -- Machine Gun Trey (Chubes): many weak shots
+  local type = GetUnitTypeId(u)
+  for hero, part in pairs(RAPID_FIRE) do if type == FourCC(hero) then return part end end
+  return 1.0
+end
+
 function rockerDamage(u)
   if not IsUnitType(u, UNIT_TYPE_HERO) then return 1.0 end
   local type = GetUnitTypeId(u)
@@ -408,6 +414,7 @@ function onDamage()
   local attack, old = BlzGetEventIsAttack(), amount
   if attack and IsUnitType(source, UNIT_TYPE_HERO) and GetPlayerId(GetOwningPlayer(source)) < SLOTS then amount = amount * HERO_DAMAGE end
   amount = amount * rockerDamage(source)
+  if attack then amount = amount * rapidFire(source) end
   if attack and coldOne[source] then amount = amount * (1 + coldOne[source].more) end
   if attack and goldeneye[source] then
     local shot = amount
