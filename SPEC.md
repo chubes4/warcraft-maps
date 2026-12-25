@@ -40,7 +40,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Hero spells do not destroy trees (Matt). Flame Strike and Earthquake no longer touch them. Force of Nature has to use trees up, and they stand up again at once.
 - The loading screen shows the picture of the map in the middle, how the game works on its left and how to play on its right (Chubes; text in `loading.json`). It is laid out for wide screens, with large text.
 - Random race (Chubes). Who does not pick within 60 seconds plays Human, and everyone is told (proposed). Everyone starts in a random base of their own, one player per base, in both modes; there is no base menu (Chubes). Only allies are told who is where (proposed).
-- Every race's worker costs 50 gold (Matt).
+- Every race's worker costs 50 gold (Matt). Every worker moves at speed 242, 10% faster than before (Chubes).
 - No upper limit on food, no upkeep (proposed). Farms make the room. Every race's farm gives 10 food and upgrades by 10 up to 50. Each step costs the same gold as a new farm and no lumber (Matt).
 ### Map
 - The map is a star (Matt, Chubes): ten bases around the Kush Palace, each with its own straight stone road to it, all about equally long (63 to 69 tiles walking), and the fortress top right. There is no other way through, so everything collides in the middle, and who holds the palace blocks the roads. Each road narrows halfway, a choke point (proposed). Every base has one entrance at the end of its road (Chubes): 7 tiles wide in easy bases, 8 in medium, 10 in hard ones. All ten come up in both modes. It was a puzzle of 18 bases until v0.77.

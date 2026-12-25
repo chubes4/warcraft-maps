@@ -16,7 +16,7 @@ const REPAIR = 'R00R' // the script reads its level and sets workers' repair lev
 const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends'), racial = require('./racial')
 const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
-  int('ugol', 50), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
+  int('ugol', 50), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 242), int('uhpm', 240),
   str('uabi', abilities + ',Aeth'), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
 ]
 const hall = (abilities, researches, workers) => [
