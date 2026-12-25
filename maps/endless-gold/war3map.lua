@@ -79,6 +79,9 @@ isTower = {} -- towers that attack
 farmGold, farmsFree = {}, false -- the price of a farm upgrade by type, and whether the game forgets to charge it
 menuSwap = {} -- the twin of each worker, which has the other build menu
 watched = {} -- every hero a player summoned
+followers = {} -- units that players' heroes called, by unit: whose they are, the hero, and the spells the script casts
+following = {} -- the same units in the order they came. Looping over followers itself could differ between computers and split the game
+commanding = false -- true while the script gives followers orders, so that it can tell them from a player's
 lateAgility = {} -- by hero: the extra agility it already got
 isHall = {}
 powers = {} -- what each player's race upgrades do now, by name
@@ -566,16 +569,100 @@ end
 
 -- Every dancing bear that Jerry summons has a color of its own.
 BEAR_COLORS = { { 255, 70, 78 }, { 255, 150, 50 }, { 255, 222, 70 }, { 110, 220, 90 }, { 80, 155, 255 }, { 240, 115, 200 } }
-function startBears()
+function startSummons()
+  followers, following, commanding = {}, {}, false
   local summoned, n = CreateTrigger(), 0
   for _, id in ipairs(playing()) do TriggerRegisterPlayerUnitEvent(summoned, Player(id), EVENT_PLAYER_UNIT_SUMMON, nil) end
   TriggerAddAction(summoned, safe(function()
     local u = GetSummonedUnit()
+    follow(u, GetSummoningUnit())
     if GetUnitTypeId(u) ~= FourCC("n0DB") then return end
     n = n % #BEAR_COLORS + 1
     local c = BEAR_COLORS[n]
     SetUnitVertexColor(u, c[1], c[2], c[3], 255)
   end))
+  local ordered = CreateTrigger()
+  for _, id in ipairs(playing()) do
+    for _, event in ipairs({ EVENT_PLAYER_UNIT_ISSUED_ORDER, EVENT_PLAYER_UNIT_ISSUED_POINT_ORDER, EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER }) do
+      TriggerRegisterPlayerUnitEvent(ordered, Player(id), event, nil)
+    end
+  end
+  TriggerAddAction(ordered, safe(function()
+    local u = GetTriggerUnit()
+    local f = followers[u]
+    if commanding or not f or f.correcting then return end
+    f.correcting = true
+    after(0.0, function() -- the player's order only starts after this event
+      f.correcting = nil
+      if isAlive(u) then callBack(u, f) end
+    end)
+  end))
+  every(1.0, leadFollowers)
+end
+
+-- Nobody controls what heroes summon (Chubes). It stays with its hero and fights by itself, and an order from the player is
+-- replaced at once. It still belongs to the player: in versus the armies' slots are allied with the creeps and each other.
+-- Buildings stay as they are, and locusts already have a mind of their own.
+FOLLOW_NEAR, FOLLOW_FAR = 600.0, 1500.0
+
+function follow(u, hero)
+  if IsUnitType(u, UNIT_TYPE_STRUCTURE) or GetUnitAbilityLevel(u, FourCC("Aloc")) > 0 then return end
+  if not followers[u] then following[#following + 1] = u end
+  followers[u] = { id = GetPlayerId(GetOwningPlayer(u)), hero = hero, spells = spellsOf(u) }
+  command(function() autocast(u) end)
+end
+
+function command(fn)
+  local before = commanding
+  commanding = true
+  local ok, problem = pcall(fn)
+  commanding = before
+  if not ok then error(problem, 0) end
+end
+
+-- The hero that called it, or else the closest living one of the same player.
+function leaderOf(u, f)
+  if f.hero and isAlive(f.hero) and IsUnitType(f.hero, UNIT_TYPE_HERO) then return f.hero end
+  local best, away
+  for _, hero in ipairs(watched) do
+    if isAlive(hero) and GetPlayerId(GetOwningPlayer(hero)) == f.id then
+      local d = distanceTo(u, { GetUnitX(hero), GetUnitY(hero) })
+      if not best or d < away then best, away = hero, d end
+    end
+  end
+  return best
+end
+
+-- To its hero, attacking whatever is on the way. Without a living hero it fights where it stands.
+function callBack(u, f, order)
+  local hero = leaderOf(u, f) or u
+  command(function()
+    local x, y = GetUnitX(hero), GetUnitY(hero)
+    if not IssuePointOrder(u, order or "attack", x, y) then IssuePointOrder(u, "move", x, y) end -- owls cannot attack
+  end)
+end
+
+function leadFollowers()
+  if gameOver then return end
+  local living = {}
+  for _, u in ipairs(following) do
+    local f = followers[u]
+    if not isAlive(u) then
+      followers[u] = nil
+    else
+      living[#living + 1] = u
+      local hero = leaderOf(u, f)
+      local away = hero and distanceTo(u, { GetUnitX(hero), GetUnitY(hero) }) or 0.0
+      if away > FOLLOW_FAR then
+        callBack(u, f, "move") -- the hero left the fight
+      elseif away > FOLLOW_NEAR then
+        if #around(u, 700.0) == 0 then callBack(u, f) end
+      elseif hero and GetUnitCurrentOrder(u) == 0 and GetUnitCurrentOrder(hero) ~= 0 then
+        callBack(u, f)
+      end
+    end
+  end
+  following = living
 end
 
 function watchHero(u)
@@ -1528,6 +1615,7 @@ function raiseFallen(u, id)
     BlzSetUnitBaseDamage(risen, math.max(1, math.floor(damage / 2)), 0)
     UnitApplyTimedLife(risen, FourCC("BTLF"), RISEN_TIME)
     flash("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", risen)
+    if followers[u] or (not entry and owner == Player(id)) then follow(risen, followers[u] and followers[u].hero) end
     if not entry then return end
     local road
     if entry.road then
@@ -2001,6 +2089,17 @@ function castSpells()
       end
     end
   end
+  for _, u in ipairs(following) do
+    local f = followers[u]
+    if f and f.spells and isAlive(u) then
+      local foes, friends = around(u, 700.0)
+      if #foes > 0 then
+        command(function()
+          for _, spell in ipairs(f.spells) do if tryCast(u, spell, foes, friends) then break end end
+        end)
+      end
+    end
+  end
 end
 
 -- Food. An army belongs to another slot, so the script counts its food for the player who trained it (Matt).
@@ -2064,7 +2163,7 @@ function startArmies()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LI"), CENTER[1] - 832.0, CENTER[2], 270.0)
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0RC"), CENTER[1] + 832.0, CENTER[2], 270.0)
   startPalace()
-  startBears()
+  startSummons()
 end
 
 -- 1v1

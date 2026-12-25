@@ -523,6 +523,25 @@ return {
     assert(not summon(0, "nwna").color)
   end,
 
+  ["nobody controls what heroes summon"] = function()
+    start(2, "1v1", { "Human", "Orc" }); advance(1)
+    local hero = train(0, "Ofar")
+    hero.x, hero.y = 1000.0, 1000.0
+    local wolf = summon(0, "osw1", hero); wolf.x, wolf.y = 1000.0, 1000.0
+    assert(wolf.owner == Player(0), "still the player's")
+    IssuePointOrder(wolf, "move", -3000.0, -3000.0); assert(wolf.sent[2] == -3000.0)
+    advance(0.1); assert(wolf.sent[1] == "attack" and wolf.sent[2] == 1000.0, "goes back to the hero")
+    IssuePointOrder(hero, "move", 5.0, 5.0); advance(0.1); assert(hero.sent[2] == 5.0, "heroes obey")
+    hero.x = 2000.0; advance(1.1); assert(wolf.sent[1] == "attack" and wolf.sent[2] == 2000.0, "follows")
+    hero.x = 6000.0; advance(1.1); assert(wolf.sent[1] == "move" and wolf.sent[2] == 6000.0, "leaves a fight the hero left")
+    local other = train(0, "Obla"); other.x, other.y = 3000.0, 1000.0
+    hero.life = 0; advance(1.1); assert(wolf.sent[2] == 3000.0, "another hero when its own is dead")
+    other.life = 0; wolf.sent = nil; advance(2); assert(not wolf.sent, "stands and fights without one")
+    IssuePointOrder(wolf, "move", 9.0, 9.0); advance(0.1); assert(wolf.sent[2] == wolf.x, "still does not obey")
+    local tower = summon(0, "htow", hero); assert(not followers[tower], "buildings are left alone")
+    wolf.life = 0; advance(1.1); assert(not followers[wolf], "forgotten when dead")
+  end,
+
   ["jose's agility takes off after level 50"] = function()
     start(2, "1v1", { "Human", "Orc" })
     local cat, other = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(0), "Obla", 0, 0, 0)

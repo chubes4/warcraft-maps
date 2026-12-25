@@ -104,7 +104,10 @@ function impl.GetUnitY(u) return u.y end
 function impl.GetOwningPlayer(u) return u.owner end
 function impl.GetTriggerUnit() return dying end
 function impl.GetUnitCurrentOrder(u) return u.order end
-function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"); u.order = 1; return true end
+function impl.IssuePointOrder(u, order, x, y) assert(u.life > 0, "ordered a dead unit"); u.order = 1; u.sent = { order, x, y }
+  local t = trainers[u.owner.id .. EVENT_PLAYER_UNIT_ISSUED_POINT_ORDER]
+  if t then local before = dying; dying = u; run(t); dying = before end
+  return true end
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
@@ -126,7 +129,9 @@ function impl.GetSoldUnit() return sold end
 function buyHero(id, type) techCount[id .. type] = (techCount[id .. type] or 0) + 1
   sold = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[PLAYER_NEUTRAL_PASSIVE .. EVENT_PLAYER_UNIT_SELL]); return sold end
 function impl.GetSummonedUnit() return summoned end
-function summon(id, type) summoned = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_SUMMON]); return summoned end
+summoner = false
+function impl.GetSummoningUnit() return summoner or nil end
+function summon(id, type, by) summoner = by or false; summoned = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_SUMMON]); return summoned end
 function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end if t == UNIT_TYPE_RANGED_ATTACKER then return u.ranged or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 
