@@ -210,7 +210,7 @@ function build({ str, int, real, unreal, label, button }) {
     }
     const kinds = [...KINDS, { kind: 'Special', ...r.special }, r.support, ...SHARED]
     units[`${baseId(r)}:hwtw`] = [
-      ...label('Build', r.base[0], 'W', 'Does not attack. Upgrades into five kinds of tower with three tiers each.'), ...button(0, 0), ...own(r, 'base'),
+      ...label('Build', r.base[0], 'W', 'Does not attack. Upgrades into five kinds of tower with three tiers each.'), ...button(0, 0), ...own(r, 'base'), str('uico', icon(`BTNEg${r.code}base`)),
       int('ugol', BASE.gold), int('ulum', BASE.lumber), str('ureq', ''), str('uabi', 'Abds'), str('uupt', KEPT.map((i) => towerId(r, i, 0)).join(',')),
     ]
     kinds.forEach((k, line) => {

@@ -138,7 +138,7 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
-async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6, team = [200, 20, 20], ground = [70, 84, 48] }) {
+async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6, team = [200, 20, 20], ground = [70, 84, 48], grid = true }) {
   const S = 2, W = width * S, H = height * S // drawn twice as large, then averaged
   const color = new Float32Array(W * H * 3), depth = new Float32Array(W * H).fill(1e9)
   const front = unit(look.map((v, i) => v - eye[i])), right = unit(cross(front, [0, 0, 1])), up = cross(right, front)
@@ -151,7 +151,7 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
       const t = -eye[2] / ray[2]
       if (!(t > 0) || t > 6000) { color.set([28, 30, 38], n); continue }
       const gx = eye[0] + ray[0] * t, gy = eye[1] + ray[1] * t, near = (v, s) => Math.abs(v / s - Math.round(v / s)) * s < 1
-      const f = near(gx, 128) || near(gy, 128) ? 0.72 : near(gx, 64) || near(gy, 64) ? 0.88 : 1
+      const f = !grid ? 1 : near(gx, 128) || near(gy, 128) ? 0.72 : near(gx, 64) || near(gy, 64) ? 0.88 : 1
       color.set(ground.map((v) => v * f), n)
       depth[y * W + x] = t * dot(ray, front) + 0.5
     }
@@ -209,7 +209,7 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) sum += Math.min(255, color[((y * S + j) * W + x * S + i) * 3 + k])
     out[(y * width + x) * 3 + k] = sum / S / S
   }
-  return { image: png(width, height, out), backwards, faces }
+  return { image: png(width, height, out), rgb: out, backwards, faces }
 }
 
 module.exports = { scene, game, png }

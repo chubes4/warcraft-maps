@@ -35,10 +35,13 @@ const label = (verb, name, key, tip) => [
 // A gate is a hittable, walkable building. The script stands a real gate on top of it.
 // Every race has its own models (Matt), from defense-skins.js. look(n) gives the model of a level.
 const skins = require('./defense-skins')
+// Build menu icons (Matt), drawn from the models by scripts/icons.js, by race letter, shape and level. The game looks
+// for the dark version of a button that cannot be used under its own name, so each icon gets one with darker colors.
+const iconOf = (name) => `ReplaceableTextures\\CommandButtons\\BTNEg${name}.blp`
 const wallKind = ({ code, name, key, at, look, pathing, health, gold, lumber, abilities, tip }) =>
   [0, 1, 2].map((n) => [`h${code}${n + 1}:hwtw`, [
     ...label(n ? 'Upgrade to' : 'Build', `${name}${n ? ' ' + (n + 1) : ''}`, n ? 'U' : key, `${tip} ${health[n]} health, fortified armor.`),
-    ...(n ? button(0, 0) : button(...at)), str('uico', `ReplaceableTextures\\CommandButtons\\${['BTNStoneArchitecture', 'BTNSteelArmor', 'BTNArcaniteArmor'][n]}.blp`),
+    ...(n ? button(0, 0) : button(...at)), str('uico', iconOf(code + (n + 1))),
     int('ugol', gold * [1, 3, 7][n]), int('ulum', lumber * [1, 3, 7][n]), int('ubld', n ? 10 : 5), int('uhpm', health[n]),
     str('udty', 'fort'), str('uabi', ['Abds', abilities].filter(Boolean).join(',')),
     str('ureq', ['', 'TWN2', 'TWN3'][n]), str('uupt', n < 2 ? `h${code}${n + 2}` : ''),
@@ -64,6 +67,16 @@ const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0L
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
 Object.assign(imports, skins.files, require('./decorations').files)
+const ICONS = path.join(__dirname, 'icons')
+for (const file of fs.readdirSync(ICONS)) {
+  const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
+  for (let i = 156; i < 156 + 1024; i += 4) { // the palette: blue, green, red, alpha
+    const gray = (icon[i] + icon[i + 1] + icon[i + 2]) / 3
+    for (let c = 0; c < 3; c++) dark[i + c] = Math.round((icon[i + c] + gray) * 0.25)
+  }
+  imports['ReplaceableTextures\\CommandButtons\\' + file] = icon
+  imports['ReplaceableTextures\\CommandButtonsDisabled\\DIS' + file] = dark
+}
 const model = (race, name) => (n) => skins.fileOf(race, name + n)
 const WALLS = skins.RACES.flatMap((r) => [
   ...wallKind({ ...wall, code: r + 'H', name: 'Horizontal Wall (4x1)', key: 'E', at: [1, 0], look: model(r, 'wall'), pathing: PATHS + 'solid4x1.tga' }),
