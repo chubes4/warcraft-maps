@@ -13,7 +13,7 @@ const sub = (a, b) => a.map((v, i) => v - b[i])
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }
 const FILTER = { solid: 0, cutout: 1, blend: 2, glow: 3 } // glow adds light to what is behind it
-const STAND = [0, 3000], DEATH = [3500, 5500], OPEN = [6000, 6700]
+const STAND = [0, 3000], DEATH = [3500, 5500], OPEN = [6000, 6700], BIRTH = [7000, 9000]
 
 class Model {
   constructor(name) {
@@ -23,6 +23,7 @@ class Model {
     this.move = (p) => p
     this.doors = [] // { pivot, turn } for a door, or { pivot, parent, turns, moves, loop } for a joint
     this.clouds = []
+    this.birth = false // true for a building, which rises out of the ground while it is built
     this.door = 0 // 0 for parts that stand still, else the number of a door
   }
 
@@ -162,7 +163,7 @@ class Model {
     const extent = (e) => { e.min.set(min); e.max.set(max); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) ; return e }
     Object.assign(model, { version: 800, name: this.name, blendTime: 150 })
     extent(model.extent)
-    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.some((d) => !d.turns) ? [['Death Alternate', OPEN, 1]] : [])]) {
+    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.some((d) => !d.turns) ? [['Death Alternate', OPEN, 1]] : []), ...(this.birth ? [['Birth', BIRTH, 1]] : [])]) {
       const s = new Sequence()
       Object.assign(s, { name, nonLooping: once })
       s.interval.set(interval)
@@ -172,8 +173,8 @@ class Model {
     // One bone. When the building dies, everything sinks into the ground.
     const bone = new Bone(), sink = new Vector3Animation()
     Object.assign(bone, { name: 'Bone_Root', objectId: 0, parentId: -1, geosetId: -1, geosetAnimationId: -1 })
-    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1], OPEN[0], OPEN[1]],
-      values: [0, 0, 0, -max[2] - 20, 0, 0].map((z) => new Float32Array([0, 0, z])) })
+    Object.assign(sink, { name: 'KGTR', interpolationType: 1, frames: [STAND[0], STAND[1], DEATH[0], DEATH[1], OPEN[0], OPEN[1], BIRTH[0], BIRTH[1]],
+      values: [0, 0, 0, -max[2] - 20, 0, 0, -max[2] - 20, 0].map((z) => new Float32Array([0, 0, z])) })
     bone.animations.push(sink)
     model.bones.push(bone)
     model.pivotPoints.push(new Float32Array(3))
@@ -217,8 +218,8 @@ class Model {
       if (!look.pulse) return
       const fade = new GeosetAnimation(), alpha = new FloatAnimation(), [low, high] = look.pulse
       fade.geosetId = id
-      Object.assign(alpha, { name: 'KGAO', interpolationType: 1, frames: [STAND[0], (STAND[0] + STAND[1]) / 2, STAND[1], DEATH[0], DEATH[0] + 600, DEATH[1], OPEN[0], OPEN[1]],
-        values: [low, high, low, low, 0, 0, high, high].map((v) => Float32Array.of(v)) })
+      Object.assign(alpha, { name: 'KGAO', interpolationType: 1, frames: [STAND[0], (STAND[0] + STAND[1]) / 2, STAND[1], DEATH[0], DEATH[0] + 600, DEATH[1], OPEN[0], OPEN[1], BIRTH[0], BIRTH[1]],
+        values: [low, high, low, low, 0, 0, high, high, high, high].map((v) => Float32Array.of(v)) })
       fade.animations.push(alpha)
       model.geosetAnimations.push(fade)
     })
@@ -266,4 +267,4 @@ function check(bytes) {
   return found
 }
 
-module.exports = { Model, check, OPEN }
+module.exports = { Model, check, OPEN, BIRTH }

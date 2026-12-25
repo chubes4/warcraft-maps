@@ -489,22 +489,16 @@ const files = {}, TEXTURES = {}
 const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path] = t; files[path] = t.blp; return path }
 const COMMON = { ice: add('ice', veins([70, 150, 220], [236, 252, 255], 91)), cold: add('cold', halo([70, 160, 255])) }
 const LIGHT = { fire: { unlit: true, tile: 48 }, ice: { unlit: true, tile: 48 }, crystal: { unlit: true, tile: 56 }, glow: { filter: 'glow', twoSided: true, pulse: [0.45, 1] }, cold: { filter: 'glow', twoSided: true, pulse: [0.45, 1] } }
-// Gates are drawn by their doors. The building behind only takes hits and clicks, so its model is a speck in the ground
-// with a click box of the right size.
-const HIDDEN = {}
-for (const [name, x, y] of [['wide', 20, 128], ['deep', 128, 20]]) {
-  HIDDEN[name] = `${FOLDER}eg-gate-${name}.mdx`
-  files[HIDDEN[name]] = new Model('EgGate' + name).material('team', { team: true }).box('team', [-1, -1, -6], [1, 1, -4]).save({ click: [[-x, -y, 0], [x, y, 110]] })
-}
 const heights = [92, 106, 120], POST = 24, INNER = 128 - POST * 2
 
-// Models by race letter and name: wall1-3 (along x in the game), side1-3 (along y), stub1-3, gate1-3, base, and the kinds of tower with 1-3.
+// Models by race letter and name: wall1-3 (along x in the game), side1-3 (along y), stub1-3, gate1-3 (the door), gatewide1-3 and gatedeep1-3 (its building, along x and y), base, and the kinds of tower with 1-3.
 const MODELS = {}, launch = {}
 for (const [race, skin] of Object.entries(SKINS)) {
   const paths = { ...COMMON }, known = new Map()
   for (const [name, t] of Object.entries(skin.textures)) { if (!known.has(t)) known.set(t, add(`${race}-${name}`, t)); paths[name] = known.get(t) }
   const start = (name) => {
     const m = new Model(`Eg${race}${name}`)
+    m.birth = true
     for (const [part, path] of Object.entries(paths)) m.material(part, { texture: path, ...LIGHT[part] })
     return m.material('team', { team: true, twoSided: true })
   }
@@ -515,21 +509,32 @@ for (const [race, skin] of Object.entries(SKINS)) {
     make(wall)
     side.place(([x, y, z]) => [y, -x, z], () => make(side)) // the same wall turned a quarter, because buildings always face the same way
     skin.post(stub, 0, POST, high + 10, tier)
-    // Doors belong to no player, so a gate has no team color.
-    const team = gate.materials.get('team')
-    Object.assign(team, { team: false, texture: paths.metal, twoSided: true })
     const under = high - 12, width = 16, half = 128 - width * 2
-    for (const end of [-1, 1]) {
-      gate.place(([x, y, z]) => [x, end * (128 - width) + y, z], () => skin.post(gate, 0, width, high + 10, tier))
-      gate.leaf([0, end * half, 0], end * 84, () => {
-        const y = (v) => end * (half - v), slab = (material, x, a, b, low, up) => gate.box(material, [-x, Math.min(y(a), y(b)), low], [x, Math.max(y(a), y(b)), up])
-        slab('door', 5, 1, half - 1, 3, under - 2)
-        for (const z of [16, under - 24]) slab('metal', 7, 0, half * 0.86, z, z + 9)
-        slab('metal', 7, half - 7, half - 1, 3, under - 2)
-        if (tier > 1) for (const z of spread(tier, 30, under - 26)) both(gate, () => gate.tube('metal', [[[6, y(half * 0.45), z], 5], [[17, y(half * 0.45), z], 0]], 5))
-      })
+    // still: true for the building, which is only seen shut, while it is placed and built. The door that opens takes over then.
+    const makeGate = (gate, still) => {
+      // Doors belong to no player, so a gate has no team color.
+      const team = gate.materials.get('team')
+      Object.assign(team, { team: false, texture: paths.metal, twoSided: true })
+      for (const end of [-1, 1]) {
+        gate.place(([x, y, z]) => [x, end * (128 - width) + y, z], () => skin.post(gate, 0, width, high + 10, tier))
+        const leaf = () => {
+          const y = (v) => end * (half - v), slab = (material, x, a, b, low, up) => gate.box(material, [-x, Math.min(y(a), y(b)), low], [x, Math.max(y(a), y(b)), up])
+          slab('door', 5, 1, half - 1, 3, under - 2)
+          for (const z of [16, under - 24]) slab('metal', 7, 0, half * 0.86, z, z + 9)
+          slab('metal', 7, half - 7, half - 1, 3, under - 2)
+          if (tier > 1) for (const z of spread(tier, 30, under - 26)) both(gate, () => gate.tube('metal', [[[6, y(half * 0.45), z], 5], [[17, y(half * 0.45), z], 0]], 5))
+        }
+        if (still) leaf()
+        else gate.leaf([0, end * half, 0], end * 84, leaf)
+      }
+      skin.beam(gate, half, under, tier)
     }
-    skin.beam(gate, half, under, tier)
+    gate.birth = false
+    makeGate(gate, false)
+    const wide = start('GateWide' + tier), deep = start('GateDeep' + tier)
+    makeGate(wide, true)
+    deep.place(([x, y, z]) => [y, -x, z], () => makeGate(deep, true))
+    keep('gatewide' + tier, wide); keep('gatedeep' + tier, deep)
     keep('wall' + tier, wall); keep('side' + tier, side); keep('stub' + tier, stub); keep('gate' + tier, gate)
   }
   const tower = (name, tier, high, kind) => {
@@ -545,4 +550,4 @@ for (const [race, skin] of Object.entries(SKINS)) {
 }
 function fileOf(race, name) { return `${FOLDER}eg-${race.toLowerCase()}-${name}.mdx` }
 
-module.exports = { HIDDEN, MODELS, TEXTURES, KIND_NAMES, RACES: Object.keys(SKINS), files, fileOf, launch }
+module.exports = { MODELS, TEXTURES, KIND_NAMES, RACES: Object.keys(SKINS), files, fileOf, launch }

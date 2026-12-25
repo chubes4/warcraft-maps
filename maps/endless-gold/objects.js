@@ -85,8 +85,8 @@ const WALLS = skins.RACES.flatMap((r) => [
     health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
 ])
 const GATES = skins.RACES.flatMap((r) => [
-  ...wallKind({ ...gate, code: r + 'G', name: 'Horizontal Gate (4x1)', key: 'G', at: [0, 1], look: () => skins.HIDDEN.wide, pathing: PATHS + 'open4x1.tga' }),
-  ...wallKind({ ...gate, code: r + 'T', name: 'Vertical Gate (1x4)', key: 'T', at: [1, 1], look: () => skins.HIDDEN.deep, pathing: PATHS + 'open1x4.tga' }),
+  ...wallKind({ ...gate, code: r + 'G', name: 'Horizontal Gate (4x1)', key: 'G', at: [0, 1], look: model(r, 'gatewide'), pathing: PATHS + 'open4x1.tga' }),
+  ...wallKind({ ...gate, code: r + 'T', name: 'Vertical Gate (1x4)', key: 'T', at: [1, 1], look: model(r, 'gatedeep'), pathing: PATHS + 'open1x4.tga' }),
 ])
 // The doors, copied from the game's gates and named like their building with a B. The game turns them by the angle of the copied gate.
 const doorOf = (r, n, shape) => [
