@@ -14,7 +14,6 @@ SUMMON_XP = 1.2 -- twice, and 10% more
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
 MAX_DEFENDERS = 160 -- more on top of that while enemies are in a base, shared the same way, at most 40 each
 TREE_LIFE = 1000000.0
-MEET_WAIT = 120.0 -- how long the first allied units at the meeting point wait for the rest of their round
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
@@ -49,7 +48,6 @@ attackers = {}
 chooser = nil -- who picks the mode
 nextRoad = {} -- which entrance each player's last attacker was sent to
 fortRoads = {} -- the creeps' roads from the fortress to each player
-meetings = {} -- co-op: when the armies of a round began to gather at the rally point, and whether they left
 spawnMarks = {} -- circles and names where armies appear
 armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
@@ -1148,42 +1146,15 @@ end
 
 -- Every second. Moves attackers on to the next part of their road. A closed off entrance would make
 -- the game send them around to another one, so those who turn away break the wall instead.
--- Allied armies meet at the rally point and leave together (Matt), once everyone who marched with that round
--- is there or dead, or MEET_WAIT after the first one arrived. Whoever comes later walks on.
-function waitsForAllies(a)
-  if not a.round then return false end
-  local meeting = meetings[a.round]
-  if not meeting then
-    meeting = { left = MEET_WAIT }
-    meetings[a.round] = meeting
-  end
-  a.met = true
-  return not meeting.gone
-end
-
-function holdMeetings()
-  local coming = {}
-  for _, a in ipairs(attackers) do
-    if a.round and not a.met and isAlive(a.unit) then coming[a.round] = true end
-  end
-  for round, meeting in pairs(meetings) do
-    meeting.left = meeting.left - 1.0
-    if not coming[round] or meeting.left <= 0.0 then meeting.gone = true end
-  end
-end
-
 function followRoads()
   if gameOver then return end
-  holdMeetings()
   for _, a in ipairs(attackers) do
     if a.road and isAlive(a.unit) then
       local last = #a.road
       local away = distanceTo(a.unit, a.road[a.step])
       local close = GetUnitCurrentOrder(a.unit) == 0 and 900.0 or a.step == last and 300.0 or 450.0 -- a crowd can stop short
       if close < 900.0 and IsUnitType(a.unit, UNIT_TYPE_FLYING) then close = 250.0 end -- or they cut corners over trees and cliffs
-      local meets = a.round and a.step == a.meet
-      if meets then close = 1200.0 end -- a crowd
-      if away < close and not (meets and waitsForAllies(a)) then
+      if away < close then
         a.step = a.step + 1
         if a.step > last then a.road = nil end
         march(a)
@@ -1671,7 +1642,6 @@ end
 -- Creeps come out below the ramps of the fortress.
 function markCreepSpawns()
   for _, lane in ipairs(kingLanes()) do markSpawn(lane[1], "Enemy spawn", FOE) end
-  if mode == "co-op" then markSpawn(FRONT_LANE[1][#FRONT_LANE[1]], "Allied armies meet here", playing()[1]) end
 end
 
 -- Every titan costs more than the last (Chubes). The altar shows only the stand-in with the next price, one at a
@@ -1841,10 +1811,6 @@ function releaseArmy(id, newRound)
       if order.titan then raiseTitan(u, order.titan, math.max(1, wave)) end
       addAttacker(u, target, road, id)
       attackers[#attackers].titan = order.titan
-      if target == "king" then
-        attackers[#attackers].meet = #lanesOf(site[id])[1] - 1 + (enemy and 1 or 0)
-        attackers[#attackers].round = not enemy and wave or nil -- defenders do not hold up the others
-      end
       room = room - 1
     end
   end

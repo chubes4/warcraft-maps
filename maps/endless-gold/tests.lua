@@ -29,7 +29,7 @@ local function restart()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
   nextRoad, spawnMarks = {}, {}
-  fortRoads, meetings, roundDialog = {}, {}, nil
+  fortRoads, roundDialog = {}, nil
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
   scoreboard, scoreRows, watched = nil, {}, {}
@@ -755,28 +755,19 @@ return {
     assert(#spellsOf(shaman) == 1 and spellsOf(shaman)[1].order == "cripple", "creeps too")
   end,
 
-  ["allied armies meet between the bases and the king and leave together"] = function()
+  ["allied armies share a road to the king and never wait on it"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
     train(0, "hfoo"); train(1, "uabo"); advance(211)
-    local mine, theirs, RALLY = {}, {}, FRONT_LANE[1][#FRONT_LANE[1]]
-    for _, a in ipairs(attackers) do
-      if a.from == 0 then mine[#mine + 1] = a elseif a.from == 1 then theirs[#theirs + 1] = a end
-      if not a.from then local on = false; for _, s in ipairs(a.road) do on = on or s[1] == RALLY[1] and s[2] == RALLY[2] end; assert(on, "creeps pass it too") end
+    local mine, theirs
+    for _, a in ipairs(attackers) do if a.from == 0 then mine = a elseif a.from == 1 then theirs = a end end
+    for i = 0, 2 do
+      local x, y = mine.road[#mine.road - i], theirs.road[#theirs.road - i]
+      assert(x[1] == y[1] and x[2] == y[2], "the same road to the same gate")
     end
-    assert(#mine == 2 and #theirs == 2)
-    local function go(a) a.step = a.meet; a.unit.x, a.unit.y = RALLY[1], RALLY[2]; assert(a.road[a.meet][1] == RALLY[1] and a.road[a.meet][2] == RALLY[2], "the meeting point") end
-    go(mine[1]); go(mine[2]); advance(5); assert(mine[1].step == mine[1].meet, "waits for the ally")
-    go(theirs[1]); advance(3); assert(mine[1].step == mine[1].meet, "for all of them")
-    kill(theirs[2].unit); advance(3)
-    for _, a in ipairs({ mine[1], mine[2], theirs[1] }) do assert(a.step > a.meet, "then everyone leaves") end
-    for i = 1, 3 do
-      local x, y = mine[1].road[mine[1].meet + i], theirs[1].road[theirs[1].meet + i]
-      assert(x[1] == y[1] and x[2] == y[2], "on the same road to the same gate")
+    for step = 1, #mine.road - 1 do
+      mine.unit.x, mine.unit.y = mine.road[step][1], mine.road[step][2]; advance(2.2)
+      assert(not mine.road or mine.step > step, "walks on without the ally")
     end
-    train(0, "hfoo"); train(1, "uabo"); advance(60)
-    local late
-    for _, a in ipairs(attackers) do if a.from == 0 and a.round == wave then late = a end end
-    go(late); advance(100); assert(late.step == late.meet, "still waits"); advance(30); assert(late.step > late.meet, "nobody waits forever")
   end,
 
   ["co-op armies march on the king"] = function()
@@ -785,7 +776,6 @@ return {
     local u, mine = owned(10)[1], nil
     for _, a in ipairs(attackers) do if a.unit == u then mine = a end end
     assert(u.order == 1 and mine.target == "king", "attacks the king")
-    kill(owned(10)[2]) -- or the first would wait for it at the meeting point
     for _, spot in ipairs(mine.road) do u.x, u.y = spot[1], spot[2]; advance(2.2) end
     assert(not mine.road, "at the king's gate"); u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
     assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
