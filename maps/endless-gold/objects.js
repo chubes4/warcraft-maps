@@ -67,7 +67,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./dive-bar').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -635,7 +635,7 @@ for (const [spell, [id, tip, type, field, value]] of Object.entries(USED)) {
   items.original[id].push(str('utub', tip), str('ides', tip))
 }
 units.custom['n0TV:ngme'] = [
-  str('unam', 'Roadside Tavern'), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 0.9), str('umki', ''), str('useu', ''), str('usei', TAVERN.join(',')),
+  str('unam', 'Roadside Tavern'), str('umdl', require('./dive-bar').FILE), real('usca', 1), str('umki', ''), str('useu', ''), str('usei', TAVERN.join(',')),
 ]
 // Their own hotkeys are taken by other items here.
 for (const [id, name, key] of [['rwiz', 'Sobi Mask', 'Q'], ['rlif', 'Ring of Regeneration', 'L']]) items.original[id].push(str('uhot', key), str('utip', `Buy ${name} [|cffffcc00${key}|r]`))
