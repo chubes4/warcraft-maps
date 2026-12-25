@@ -856,15 +856,23 @@ local TESTS = {
     spirit.life = 0; advance(1.1); assert(not followers[spirit], "forgotten when dead")
   end,
 
-  ["jose's agility takes off after level 50"] = function()
-    start(2, "Free for all", { "Human", "Orc" })
-    local cat, other = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(0), "Obla", 0, 0, 0)
-    watchHero(cat); watchHero(other)
-    cat.agility, other.agility, cat.level, other.level = 30, 30, 50, 80
-    advance(3); assert(cat.agility == 30, "nothing extra up to 50")
-    cat.level = 51; advance(3); assert(cat.agility == 35, "once per level")
-    cat.level = 100; advance(3); assert(cat.agility == 280, "several levels at once")
-    assert(other.agility == 30, "only him")
+  ["heroes from the middle take off after level 50"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local field = { STR = "strength", AGI = "agility", INT = "intellect" }
+    local function hero(id) local u = CreateUnit(Player(0), FourCC(id), 0, 0, 0); u.strength, u.agility, u.intellect = 30, 30, 30; watched[#watched + 1] = u; return u end
+    local plain = hero("Obla"); plain.level = 80
+    local all = {}
+    for i, id in ipairs(ROCKERS) do all[i] = hero(id); all[i].level = 50 end
+    advance(3)
+    for _, u in ipairs(all) do assert(u.strength == 30 and u.agility == 30 and u.intellect == 30, "nothing extra up to 50"); u.level = 51 end
+    advance(3)
+    for i, u in ipairs(all) do
+      for main, name in pairs(field) do assert(u[name] == 30 + (LEGEND_MAIN[ROCKERS[i]] == main and LEGEND_LATE[main] or 0), "only the main attribute, once per level") end
+      u.level = 100
+    end
+    advance(3)
+    for i, u in ipairs(all) do local main = LEGEND_MAIN[ROCKERS[i]]; assert(u[field[main]] == 30 + 50 * LEGEND_LATE[main], "several levels at once") end
+    assert(plain.strength == 30 and plain.agility == 30 and plain.intellect == 30, "only them")
   end,
 
   ["heroes from the middle deal 1% more damage per level, up to 10%"] = function()

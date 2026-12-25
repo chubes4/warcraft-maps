@@ -135,7 +135,10 @@ function impl.GetHeroLevel(u) return u.level or 1 end
 function impl.SetHeroLevel(u, n) u.points = (u.points or 1) + n - (u.level or 1); u.level = n end
 function impl.BlzGetUnitArmor(u) return u.armor or 0 end
 function impl.BlzSetUnitArmor(u, n) u.armor = n end
-function impl.GetHeroStr(u) return 20 + 3 * ((u.level or 1) - 1) end
+function impl.GetHeroStr(u) return u.strength or 20 + 3 * ((u.level or 1) - 1) end
+function impl.SetHeroStr(u, v, permanent) assert(math.type(v) == "integer", "strength must be an integer"); u.strength = v end
+function impl.GetHeroInt(u) return u.intellect or 0 end
+function impl.SetHeroInt(u, v, permanent) assert(math.type(v) == "integer", "intelligence must be an integer"); u.intellect = v end
 function impl.GetHeroSkillPoints(u) return u.points or 1 end
 function impl.SelectHeroSkill(u, s) u.skills = u.skills or {}; u.skills[s] = (u.skills[s] or 0) + 1; u.points = (u.points or 1) - 1 end
 function impl.GetTrainedUnitType() return trainedType end

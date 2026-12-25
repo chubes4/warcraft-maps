@@ -80,12 +80,13 @@ if (fs.existsSync(objectsFile)) {
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 21)
-    // Every hero in the middle of the map is 12.5-15% stronger than a race hero of the same kind, and weaker than any titan (Matt).
+    // Every hero in the middle of the map is 12.5-15% stronger than a race hero of the same kind, and weaker than any titan even with the extra growth after level 50 (Matt).
+    for (const h of require('../maps/endless-gold/legends').LEGENDS) assert.equal(require('./hero-power').hero(h.id).upra, require('../maps/endless-gold/legends').mainOf(h), h.name)
     const { LEGENDS } = require('../maps/endless-gold/legends'), strength = require('./hero-power')
     assert.equal(strength.titans.length, objects.lua.match(/^RACE_HEROES = .*/m)[0].split('}, {').length)
     for (const level of strength.LEVELS) {
       const titan = Math.min(...strength.titans.map((t) => strength.against(t, level)))
-      for (const h of LEGENDS) { const x = strength.against(h.id, level); assert(x >= 1.125 && x <= 1.15 && x < titan, `${h.name}, level ${level}: ${x}. Run node scripts/fit-legends.js`) }
+      for (const h of LEGENDS) { const x = strength.against(h.id, level); assert(x >= 1.125 && x <= 1.15 && strength.late(h.id, level) < titan, `${h.name}, level ${level}: ${x}. Run node scripts/fit-legends.js`) }
     }
     // Rosa's Cantina sells everyone who was not in the Grateful Dead (Chubes).
     assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JC', 'O0LX', 'O0NP', 'O0TR'])

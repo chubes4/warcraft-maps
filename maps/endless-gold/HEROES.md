@@ -8,7 +8,7 @@ No two heroes share a spell, titans included, except that the Big Fella has the 
 
 ## Rock legends
 
-For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, everyone else in Rosa's Cantina. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, everyone else in Rosa's Cantina. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. After level 50 they gain 8 more strength, 5 more agility or 12 more intelligence per level, whichever is their main attribute. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | Trey (Trey Anastasio) | INT ranged | 20 (+1.95) | 19 (+1.4) | 24 (+2.95) | 120 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, You Enjoy Myself | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 20 (+1.6) | 25 (+2.5) | 14 (+1.6) | 150 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
 | Honest Abe (Abraham Lincoln) | STR melee | 28 (+2.9) | 14 (+1.8) | 19 (+2.15) | 170 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
-| José | AGI melee | 16 (+1.85) | 25 (+2.5, +7.5 after level 50) | 11 (+1.4) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
+| José | AGI melee | 16 (+1.85) | 25 (+2.5) | 11 (+1.4) | 445 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 | Geddy (Geddy Lee) | INT ranged | 20 (+1.8) | 18 (+1.4) | 25 (+3.2) | 120 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
 | Alex (Alex Lifeson) | STR ranged | 30 (+2.9) | 19 (+1.9) | 17 (+1.95) | 130 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
 | 007 (James Bond) | AGI ranged | 18 (+1.2) | 29 (+2.65) | 14 (+1.4) | 140 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |

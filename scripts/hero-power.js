@@ -1,7 +1,7 @@
 // How strong a hero is without spells, auras and items: the square root of toughness times damage per second.
 // Usage: node scripts/hero-power.js   lists the heroes from the middle of the map and the titans against the race heroes.
 const objects = require('../maps/endless-gold/objects')
-const { LEGENDS, LEGEND_DAMAGE } = require('../maps/endless-gold/legends')
+const { LEGENDS, LEGEND_DAMAGE, LEGEND_LATE } = require('../maps/endless-gold/legends')
 const ATTACKS = require('../maps/endless-gold/hero-attacks.json') // from scripts/hero-attacks.py
 const LEVELS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 75, 100]
 const list = (name) => objects.lua.match(new RegExp(`^${name} = .*`, 'm'))[0].match(/"\w{4}"/g).map((s) => s.slice(1, -1))
@@ -21,9 +21,14 @@ function power(h, level) {
 }
 const RACE = list('RACE_HEROES').map(hero)
 // Against the average race hero with the same main attribute, at the same level.
+// The same with the extra growth after level 50, for the heroes that have it.
+function late(id, level) {
+  const h = hero(id), main = { STR: 'ustr', AGI: 'uagi', INT: 'uint' }[h.upra]
+  return against(id, level, { ...h, [main]: h[main] + Math.max(0, level - LEGEND_LATE.after) * LEGEND_LATE[h.upra] })
+}
 function against(id, level, h = hero(id)) {
   const same = RACE.filter((r) => r.upra === h.upra)
   return power(h, level) / (same.reduce((sum, r) => sum + power(r, level), 0) / same.length)
 }
-module.exports = { LEVELS, hero, against, titans: Object.keys(objects.units.custom).map((k) => k.slice(0, 4)).filter((id) => /^O0T/.test(id) && !LEGENDS.some((h) => h.id === id) && objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'ustp')) }
-if (require.main === module) for (const [id, name] of [...LEGENDS.map((h) => [h.id, h.name]), ...module.exports.titans.map((t) => [t, 'titan'])]) console.log(id, name, LEVELS.map((l) => against(id, l).toFixed(3)).join(' '))
+module.exports = { LEVELS, hero, against, late, titans: Object.keys(objects.units.custom).map((k) => k.slice(0, 4)).filter((id) => /^O0T/.test(id) && !LEGENDS.some((h) => h.id === id) && objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'ustp')) }
+if (require.main === module) for (const [id, name] of [...LEGENDS.map((h) => [h.id, h.name]), ...module.exports.titans.map((t) => [t, 'titan'])]) console.log(id, name, LEVELS.map((l) => against(id, l).toFixed(3)).join(' '), name === 'titan' ? '' : `with late growth ${[60, 75, 100].map((l) => late(id, l).toFixed(2)).join(' ')}`)

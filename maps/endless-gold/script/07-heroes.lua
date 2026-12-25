@@ -246,15 +246,18 @@ function teachHeroes()
   end
 end
 
--- José's agility grows rapidly after level 50 (Matt), on top of his normal growth.
+-- Heroes from the middle of the map take off after level 50 (Matt): more of their main attribute, on top of the normal growth.
 function growLate(u)
-  for hero, late in pairs(LATE_AGILITY) do
+  for _, hero in ipairs(ROCKERS) do
     if GetUnitTypeId(u) == FourCC(hero) then
-      local due, got = math.max(0, GetHeroLevel(u) - late.after) * late.each, lateAgility[u] or 0
-      if due > got then
-        SetHeroAgi(u, GetHeroAgi(u, false) + due - got, true)
-        lateAgility[u] = due
-      end
+      local main = LEGEND_MAIN[hero]
+      local due, got = math.max(0, GetHeroLevel(u) - LEGEND_LATE.after) * LEGEND_LATE[main], lateGrowth[u] or 0
+      if due <= got then return end
+      if main == "STR" then SetHeroStr(u, GetHeroStr(u, false) + due - got, true)
+      elseif main == "AGI" then SetHeroAgi(u, GetHeroAgi(u, false) + due - got, true)
+      else SetHeroInt(u, GetHeroInt(u, false) + due - got, true) end
+      lateGrowth[u] = due
+      return
     end
   end
 end

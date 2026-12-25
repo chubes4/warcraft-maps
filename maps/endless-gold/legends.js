@@ -14,6 +14,10 @@ const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path
 // level, and far below a titan (Matt). `node scripts/hero-power.js` measures it, and the checks fail outside of it. Part of it is
 // 1% more damage per level, up to 10% (Matt; the script does it, attacks and spells).
 const LEGEND_DAMAGE = { each: 0.01, most: 0.1 }
+// After level 50 they all take off (Matt; José had it first): this much more of their main attribute per level, on top of the 12.5-15%.
+// Strength and intelligence add less power per point, so they get more. By level 100 that is 1.9 to 2.8 times a race hero, still below a titan.
+const LEGEND_LATE = { after: 50, STR: 8, AGI: 5, INT: 12 }
+const mainOf = (h) => h.primary || { Ofar: 'INT', Obla: 'AGI', Otch: 'STR' }[h.base]
 const LEGEND_GOLD = 1000
 const LEGENDS = [
   { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 3,
@@ -45,7 +49,7 @@ const LEGENDS = [
   { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 1, cantina: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 3, primary: 'STR',
     stats: { ustr: 28, uagi: 14, uint: 19, ustp: 3.05, uagp: 1.89, uinp: 2.26, uhpm: 170 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
   { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 2, primary: 'AGI',
-    stats: { ustr: 16, uagi: 25, uint: 11, ustp: 1.95, uagp: 2.63, uinp: 1.47, uhpm: 445 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },
+    stats: { ustr: 16, uagi: 25, uint: 11, ustp: 1.95, uagp: 2.63, uinp: 1.47, uhpm: 445 }, tip: 'Enormous black cat, slow and very hard to kill.' },
   { id: 'O0GL', base: 'Ofar', name: 'Geddy', proper: 'Geddy Lee', key: 'G', x: 2, y: 0, cantina: true, file: 'geddy', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
     stats: { ustr: 20, uagi: 18, uint: 25, ustp: 1.89, uagp: 1.47, uinp: 3.37, uhpm: 120 }, tip: 'Caster with a bass, whose four spells all deal damage.' },
   { id: 'O007', base: 'Ofar', name: '007', proper: 'James Bond', key: 'B', x: 3, y: 0, cantina: true, file: 'bond', scale: 1.15, sound: 'Rifleman', speed: 320, range: 700, armor: 1, primary: 'AGI',
@@ -491,10 +495,10 @@ portrait('Cheese', [60, 90, 150], (x, y) => {
 
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [
-    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Deals ${LEGEND_DAMAGE.each * 100}% more damage per level, up to ${LEGEND_DAMAGE.most * 100}%. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
+    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Deals ${LEGEND_DAMAGE.each * 100}% more damage per level, up to ${LEGEND_DAMAGE.most * 100}%. After level ${LEGEND_LATE.after}, gains ${LEGEND_LATE[mainOf(h)]} more ${{ STR: 'strength', AGI: 'agility', INT: 'intelligence' }[mainOf(h)]} per level. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
     str('umdl', `${FOLDER}eg-${h.file}.mdx`), str('uico', `ReplaceableTextures\\CommandButtons\\BTNEg${h.file[0].toUpperCase()}${h.file.slice(1)}.blp`), real('usca', h.scale), str('usnd', h.sound), int('umvs', h.speed), int('ua1r', h.range),
     ...Object.entries(h.weapon || {}).map(([f, v]) => (typeof v === 'string' ? str(f, v) : unreal(f, v))),
     ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, v) : int(f, v))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))
 }
-module.exports = { LEGENDS, LEGEND_GOLD, LEGEND_DAMAGE, files, TEXTURES, FOLDER, CLIPS, build }
+module.exports = { LEGENDS, LEGEND_GOLD, LEGEND_DAMAGE, LEGEND_LATE, mainOf, files, TEXTURES, FOLDER, CLIPS, build }
