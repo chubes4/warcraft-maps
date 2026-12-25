@@ -152,6 +152,15 @@ function impl.CreateTimer() local t = {}; timers[#timers + 1] = t; return t end
 function impl.TimerStart(t, delay, periodic, fn) t.due, t.every, t.fn = now + delay, periodic and delay, fn end
 function impl.DestroyTimer(t) t.fn = nil end
 function impl.CreateTimerDialog() return {} end
+function impl.CreateMultiboard() return { cells = {} } end
+function impl.MultiboardSetRowCount(b, n) b.rows = n end
+function impl.MultiboardSetColumnCount(b, n) b.columns = n end
+function impl.MultiboardSetTitleText(b, text) b.title = text end
+function impl.MultiboardGetItem(b, row, column)
+  assert(row >= 0 and row < b.rows and column >= 0 and column < b.columns, "no such cell")
+  return { board = b, key = row .. "," .. column }
+end
+function impl.MultiboardSetItemValue(item, text) item.board.cells[item.key] = text end
 function advance(seconds)
   local stop = now + seconds
   while true do

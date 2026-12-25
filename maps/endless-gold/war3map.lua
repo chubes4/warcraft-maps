@@ -19,6 +19,7 @@ TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
+LUMBER_INCOME = 20 -- lumber paid on top, as a percentage of the gold (Matt)
 WAVE_INCOME = 10 -- income grows this much each round
 REST_RANGE = 1000.0 -- units this near a town hall of their side recover
 REST_RATE = 0.03 -- part of their health and mana, every second
@@ -74,6 +75,8 @@ signs = {}
 markers = {}
 gameOver = false
 roundDialog = nil
+scoreboard = nil
+scoreRows = {} -- the player on each row of the scoreboard
 picture, spotlight = nil, nil -- the map picture shown while picking a base
 menuOpening = {}
 isTower = {} -- towers that attack
@@ -602,11 +605,14 @@ function floatText(p, x, y, text)
   SetTextTagLifespan(tag, 2.0)
 end
 
+-- The lumber that comes with a player's gold income, rounded down.
+function lumberIncome(id) return income[id] * LUMBER_INCOME // 100 end
+
 -- Everyone sees their own income in the title of the round timer.
 function showIncome()
   if not roundDialog then return end
   for _, id in ipairs(playing()) do
-    local title = "Round " .. (wave + 1) .. "  |cffffcc00+" .. income[id] .. " gold/min|r"
+    local title = "Round " .. (wave + 1) .. "  |cffffcc00+" .. income[id] .. " gold|r  |cff66cc66+" .. lumberIncome(id) .. " lumber|r"
     if GetLocalPlayer() == Player(id) then TimerDialogSetTitle(roundDialog, title) end
   end
 end
@@ -616,8 +622,82 @@ function payIncome()
   for _, id in ipairs(standing()) do
     local p = Player(id)
     SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + income[id])
-    tell(id, "|cffffcc00+" .. income[id] .. " gold|r income")
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, GetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER) + lumberIncome(id))
+    tell(id, "|cffffcc00+" .. income[id] .. " gold|r and |cff66cc66+" .. lumberIncome(id) .. " lumber|r income")
   end
+end
+
+-- The scoreboard (Matt). The game gives it a button that folds it up to its title, for each player alone.
+
+-- Each race's weapon and armor research. Two kinds show as 3/1, in the order of these lists.
+SCORE_RESEARCH = {
+  Human = { { "Rhme", "Rhra" }, { "Rhar", "Rhla" } }, Orc = { { "Rome", "Rora" }, { "Roar" } },
+  ["Night Elf"] = { { "Resm", "Resw" }, { "Rema", "Rerh" } }, Undead = { { "Rume", "Rura" }, { "Ruar", "Rucr" } },
+  ["Blood Orc"] = { { "R0BW" }, { "R0BA" } }, Naga = { { "R0NW" }, { "R0NA" } }, Murloc = { { "R0MW" }, { "R0MA" } },
+  Draenei = { { "R0DW" }, { "R0DA" } }, Pandaren = { { "R0PW" }, { "R0PA" } },
+}
+SCORE_COLUMNS = { { "Player", 0.09 }, { "Gold", 0.04 }, { "Lumber", 0.045 }, { "Food", 0.055 }, { "Weapons", 0.05 }, { "Armor", 0.045 }, { "Health", 0.04 }, { "Speed", 0.04 }, { "Heroes", 0.08 } }
+SCORE_COLORS = { { 255, 3, 3 }, { 60, 110, 255 }, { 28, 230, 185 }, { 150, 70, 200 }, { 255, 252, 1 }, { 254, 138, 14 }, { 32, 192, 0 }, { 229, 91, 176 } } -- of players 1 to 8
+
+function scoreCell(row, column, text, color)
+  local item = MultiboardGetItem(scoreboard, row, column)
+  MultiboardSetItemValue(item, text)
+  if color then MultiboardSetItemValueColor(item, color[1], color[2], color[3], 255) end
+  MultiboardReleaseItem(item)
+end
+
+function researchLevels(id, techs)
+  local levels = {}
+  for i, tech in ipairs(techs) do levels[i] = GetPlayerTechCount(Player(id), FourCC(tech), true) end
+  return table.concat(levels, "/")
+end
+
+-- The levels of a player's heroes, in the order they came. Fallen ones are gray. Titans fight for the army and do not count.
+function heroLevels(id)
+  local levels = {}
+  for _, u in ipairs(watched) do
+    if GetOwningPlayer(u) == Player(id) and GetHeroLevel(u) > 0 then
+      levels[#levels + 1] = isAlive(u) and "" .. GetHeroLevel(u) or "|cff808080" .. GetHeroLevel(u) .. "|r"
+    end
+  end
+  return levels[1] and table.concat(levels, ", ") or "-"
+end
+
+function updateScores()
+  MultiboardSetTitleText(scoreboard, wave == 0 and "Before round 1" or "Round " .. wave)
+  for row, id in ipairs(scoreRows) do
+    local values
+    if out[id] or not isPlaying(id) then
+      values = { "-", "-", "-", "-", "-", "-", "-", "out" }
+    else
+      local p, techs = Player(id), SCORE_RESEARCH[RACES[race[id]].name]
+      values = {
+        "+" .. income[id], "+" .. lumberIncome(id),
+        GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED) .. "/" .. GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP),
+        researchLevels(id, techs[1]), researchLevels(id, techs[2]), researchLevels(id, { "R0UH" }), researchLevels(id, { "R0US" }), heroLevels(id),
+      }
+    end
+    for column, text in ipairs(values) do scoreCell(row, column, text) end
+  end
+end
+
+function startScores()
+  scoreboard, scoreRows = CreateMultiboard(), playing()
+  MultiboardSetColumnCount(scoreboard, #SCORE_COLUMNS)
+  MultiboardSetRowCount(scoreboard, #scoreRows + 1)
+  MultiboardSetItemsStyle(scoreboard, true, false) -- text, no icons
+  for column, c in ipairs(SCORE_COLUMNS) do
+    for row = 0, #scoreRows do
+      local item = MultiboardGetItem(scoreboard, row, column - 1)
+      MultiboardSetItemWidth(item, c[2])
+      MultiboardReleaseItem(item)
+    end
+    scoreCell(0, column - 1, c[1], { 255, 204, 0 })
+  end
+  for row, id in ipairs(scoreRows) do scoreCell(row, 0, GetPlayerName(Player(id)), SCORE_COLORS[id + 1]) end
+  updateScores()
+  MultiboardDisplay(scoreboard, true)
+  every(1.0, updateScores)
 end
 
 -- Co-op
@@ -1655,6 +1735,7 @@ function beginMatch()
   every(30.0, fillMines)
   if mode == "co-op" then startCoop() else startVersus() end
   startRounds()
+  startScores()
   every(INCOME_EVERY, payIncome)
   every(5.0, pushAttackers)
   every(1.0, followRoads)

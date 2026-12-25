@@ -68,3 +68,4 @@
 - A neutral shop has 11 places, because one goes to choosing the customer. The Kush Palace is full. Not proven in game: 11 heroes showing in one shop, and item bonuses learned as hero spells (health, mana, sight, orbs).
 - The Legendary Shop is full too: eight items and three heroes make 11.
 - Units summoned by heroes are listed in `SUMMONS` in objects.js, which gives them every race's weapon and armor research. Add new summons there. A trained unit that an ultimate also calls needs a copy (`n0SR`, `n0SK`, `n0SU`), or the trained one counts two kinds of weapon research.
+- Scoreboard: a multiboard, filled once a second by `updateScores`. The game's own arrow on it minimizes it, for that player only. `SCORE_RESEARCH` lists each race's weapon and armor research; add a line for a new race. Not proven in game: whether the columns are wide enough, and how it sits below the round timer.

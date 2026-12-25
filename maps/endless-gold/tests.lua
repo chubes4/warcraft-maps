@@ -44,6 +44,7 @@ local function restart()
   versusRoads, roundDialog = {}, nil
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
+  scoreboard, scoreRows, watched = nil, {}, {}
   king, queued, bounty, fort, guards, toldToWait = nil, {}, {}, {}, {}, {}
 end
 
@@ -469,6 +470,30 @@ return {
     advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2600, "first pay")
     advance(180); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2900, "paid with wave 1")
     assert(income[0] == 110, "co-op income grows")
+  end,
+
+  ["income also pays a fifth of it in lumber"] = function()
+    start(1, "Co-op against waves", { "Human" })
+    local before = state(0, PLAYER_STATE_RESOURCE_LUMBER)
+    income[0] = 129; advance(61); assert(state(0, PLAYER_STATE_RESOURCE_LUMBER) == before + 25, "rounded down")
+  end,
+
+  ["the scoreboard follows every race"] = function()
+    for _, r in ipairs(RACES) do
+      restart()
+      start(2, "Co-op against waves", { r.name, "Human" })
+      local cells = scoreboard.cells
+      assert(scoreboard.rows == 3 and scoreboard.title == "Before round 1", "a row each")
+      assert(cells["1,1"] == "+100" and cells["1,2"] == "+20" and cells["1,8"] == "-", "income, no heroes yet")
+      local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); hero.level = 7; watchHero(hero)
+      techCount["0" .. SCORE_RESEARCH[r.name][2][1]] = 4; techCount["0R0UH"] = 2
+      advance(2)
+      assert(cells["1,5"]:sub(1, 1) == "4" and cells["1,6"] == "2" and cells["1,8"] == "7", "research and hero levels")
+      assert(cells["2,8"] == "-", "each their own")
+      hero.life = 0; advance(1); assert(cells["1,8"] == "|cff8080807|r", "a fallen hero is gray")
+      advance(210); assert(scoreboard.title == "Round 1", "the round")
+      out[1] = true; advance(1); assert(cells["2,8"] == "out", "a beaten player stays on the board")
+    end
   end,
 
   ["repair research reaches every worker, old and new"] = function()
