@@ -80,6 +80,10 @@ if (fs.existsSync(objectsFile)) {
       for (const id of objects.forges) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
       for (const id of objects.armyTypes) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
     }
+    // Towers use every tower research, and summoned units the weapon and armor research of every race.
+    for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
+    assert(['R0TD', 'R0TH', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
+    for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0UH']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }

@@ -89,7 +89,7 @@ const NONE = [255, 255, 255], RED = [255, 120, 120], BLUE = [140, 180, 255], GRE
 // Special attack and support tower. `more` changes the kind's numbers.
 const special = (key, art, more) => ({ key, icon: art, gold: 280, lumber: 160, attack: 'magic', weapon: 'missile', damage: 34, sides: 8, cooldown: 1, range: 850, targets: ALL, speed: 1200, ...more })
 const GOLD_BONUS = [25, 50, 100], GOLD_RANGE = [800, 900, 1000]
-const RESEARCH = ['R0TD', 'R0TH', 'R0TR'] // at every town hall
+const RESEARCH = ['R0TD', 'R0TH', 'R0TA', 'R0TR'] // at every town hall
 // The same for every race, apart from looks and multipliers.
 const SHARED = [
   { kind: 'Multishot', key: 'Z', icon: 'BTNImprovedBows', gold: 240, lumber: 120, attack: 'pierce', weapon: 'missile', damage: 18, sides: 4, cooldown: 1, range: 750, targets: ALL, speed: 1500, multishot: [2, 4, 6],
@@ -237,9 +237,9 @@ function build({ str, int, real, unreal, label, button }) {
         units[`${towerId(r, line, n)}:hgtw`] = [
           ...label('Upgrade to', n === 3 ? r.final : name + NUMERAL[n], n ? 'U' : k.key, `|cffffcc00${n === 3 ? 'Final tower' : k.kind}.|r ${tip}|n${dps} damage per second${k.splash || k.bounces ? ' to each target' : ''}, ${range} range.`),
           ...(n ? button(0, 1) : button(line % 4, line > 7 ? 0 : 1 + Math.floor(line / 4))), str('uico', icon(k.icon)), ...(skins.KIND_NAMES[line] ? own(r, skins.KIND_NAMES[line] + (n + 1)) : skin(model, tint, n)),
-          str('ureq', ['', 'TWN2', 'TWN3', 'TWN3'][n]), str('upgr', ['Rhac', 'Rgfo', ...RESEARCH].join(',')), str('uupt', n < top ? towerId(r, line, n + 1) : ''),
+          str('ureq', ['', 'TWN2', 'TWN3', 'TWN3'][n]), str('upgr', [...RESEARCH, 'Rhac', 'Rgfo'].join(',')), str('uupt', n < top ? towerId(r, line, n + 1) : ''),
           int('ugol', BASE.gold + price(k.gold)), int('ulum', BASE.lumber + price(k.lumber)), int('uhpm', Math.round(HEALTH[n] * r.health * (k.health || 1) / 10) * 10),
-          str('uabi', ['Abds', ...learned].join(',')), int('uaen', 1), unreal('uacq', range), int('uamn', k.minRange || 0),
+          str('uabi', ['Abds', ...learned].join(',')), unreal('udup', 1), int('uaen', 1), unreal('uacq', range), int('uamn', k.minRange || 0),
           str('ua1t', r.chaos && [0, 5].includes(line) ? 'chaos' : k.attack), str('ua1w', k.weapon), str('ua1g', k.targets),
           int('ua1b', damage), int('ua1d', 1), int('ua1s', sides), unreal('ua1c', k.cooldown), int('ua1r', range),
           str('ua1m', missile || ''), int('ua1z', k.speed),
@@ -250,9 +250,9 @@ function build({ str, int, real, unreal, label, button }) {
     })
   }
   // A damage level adds one damage die, which is about a tenth of any tower's damage at any tier.
-  const research = (name, key, art, x, levels, about, effect, step) => [
-    int('glvl', levels), int('gglb', 200), int('gglm', 100), int('glmb', 100), int('glmm', 50), int('gbpx', x), int('gbpy', 0),
-    str('gef1', effect), unreal('gba1', step), unreal('gmo1', step),
+  const research = (name, key, art, x, levels, about, effect, step, y = 0) => [
+    int('glvl', levels), int('gglb', 200), int('gglm', 100), int('glmb', 100), int('glmm', 50), int('gbpx', x), int('gbpy', y),
+    str('gef1', effect), ...(step ? [unreal('gba1', step), unreal('gmo1', step)] : []),
     ...Array.from({ length: levels }, (_, i) => i + 1).flatMap((n) => [
       str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n), str('gub1', about, n),
       str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n), str('gar1', icon(art), n),
@@ -260,6 +260,8 @@ function build({ str, int, real, unreal, label, button }) {
   ]
   upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 1)
   upgrades['R0TH:Rhme'] = research('Tower Health', 'H', 'BTNStoneArchitecture', 2, 100, 'Your towers have 10% more health per level.', 'rhpo', 0.1)
+  // Copied from an armor upgrade, so the game shows its level on the tower's armor icon. The step is the unit's own `udup`.
+  upgrades['R0TA:Rhar'] = research('Tower Armor', 'A', 'BTNHumanArmorUpThree', 1, 100, 'Your towers have 1 more armor per level.', 'rarm', 0, 2) // Chubes
   upgrades['R0TR:Rhme'] = research('Tower Range', 'N', 'BTNDwarvenLongRifle', 3, 10, 'Your towers reach 50 further per level.', 'ratr', 50) // Chubes
   return { units, abilities, upgrades }
 }

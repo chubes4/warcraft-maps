@@ -761,6 +761,19 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   addTo(mods, 'upgr', STOCK_UPGRADES[base]?.upgrades, [ARMY_SPEED, ARMY_HEALTH])
   armyTypes.push(id)
 }
+// What heroes and their ultimates summon fights with its owner's race upgrades too (Chubes). Any hero can belong to any
+// player, so these know the weapon and armor research of every race; a player only ever has their own.
+const RACE_RESEARCH = 'Rhar,Rhme,Roar,Rome,Rema,Resm,Ruar,Rume,R0BA,R0BW,R0NA,R0NW,R0MA,R0MW,R0DA,R0DW,R0PA,R0PW'.split(',')
+const SUMMONS = (
+  'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns nsgt nndr npn1 npn2 npn3 npn4 npn5 npn6 ' +
+  'nwna nba2 nbal nfel nqb1 nqb2 nqb3 nqbh nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ncea ngst nwlg ' +
+  'ngrk nsth nsel nhrq nfot ngir nenp n0DB'
+).split(' ')
+for (const id of SUMMONS) {
+  const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
+  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED, ARMY_HEALTH])
+}
+;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms makes room for Tower Armor
 const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
