@@ -72,7 +72,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Armies
 - Flyers follow the same roads and entrances as ground units (Chubes). Walls still do not stop them.
 - Every unit a player trains, apart from workers and heroes, marches on the enemy by itself and cannot be controlled (Chubes). There is no Summoning House.
-- Units that heroes summon cannot be controlled either (Chubes). (proposed) They stay with their hero, fight and cast by themselves, and go back when ordered elsewhere. If their hero dies they join the player's closest living hero.
+- Units that heroes summon join the uncontrollable army at once (Chubes): they march on the enemy from where they appear, and their kills pay gold but give the hero no experience, as with trained units. They come on top of the army's limit and pay the enemy no gold (proposed). The same goes for what titans and army units summon. Wards stay where they are put. (proposed) The three spirits of Storm, Earth, and Fire are the hero himself, so they stay near the player's other heroes, also without control.
 - They appear in rows on the square outside the main entrance (Chubes). Every trained unit comes twice, a titan once. With enemies inside the base, they appear at the town hall instead and fight those first (Chubes).
 - Units nobody controls, armies and creeps, cast their spells by themselves (Matt). Left out: Invisibility, Dispel Magic, shape changes, scouting spells and Defend.
 - Every spawn point has a circle and a name (Chubes): player color for armies, red text for creeps.

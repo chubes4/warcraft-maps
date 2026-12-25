@@ -39,7 +39,7 @@ function march(a)
   local x, y
   if not spot and a.target == "king" then spot = KING_SPOT end
   if spot then x, y = spot[1], spot[2] else x, y = home(a.goal or a.target) end
-  IssuePointOrder(a.unit, "attack", x, y)
+  if not IssuePointOrder(a.unit, "attack", x, y) then IssuePointOrder(a.unit, "move", x, y) end -- some summons cannot attack
 end
 
 -- Flyers keep to the roads as well (Chubes). When a base has fallen, they leave it by its road to the middle of the

@@ -103,10 +103,12 @@ BEAR_COLORS = { { 255, 70, 78 }, { 255, 150, 50 }, { 255, 222, 70 }, { 110, 220,
 function startSummons()
   followers, following, commanding = {}, {}, false
   local summoned, n = CreateTrigger(), 0
-  for _, id in ipairs(playing()) do TriggerRegisterPlayerUnitEvent(summoned, Player(id), EVENT_PLAYER_UNIT_SUMMON, nil) end
+  for _, id in ipairs(playing()) do
+    for _, owner in ipairs({ id, FOE + 1 + id }) do TriggerRegisterPlayerUnitEvent(summoned, Player(owner), EVENT_PLAYER_UNIT_SUMMON, nil) end
+  end
   TriggerAddAction(summoned, safe(function()
-    local u = GetSummonedUnit()
-    follow(u, GetSummoningUnit())
+    local u, summoner = GetSummonedUnit(), GetSummoningUnit()
+    after(0.0, function() enlist(u, summoner) end) -- the spell is not done with the unit during this event
     if GetUnitTypeId(u) ~= FourCC("n0DB") then return end
     n = n % #BEAR_COLORS + 1
     local c = BEAR_COLORS[n]
@@ -131,9 +133,38 @@ function startSummons()
   every(1.0, leadFollowers)
 end
 
--- Nobody controls what heroes summon (Chubes). It stays with its hero and fights by itself, and an order from the player is
--- replaced at once. It still belongs to the player: in versus the armies' slots are allied with the creeps and each other.
--- Buildings stay as they are, and locusts already have a mind of their own.
+-- What heroes, titans and army units summon joins the army right where it appears and marches on (Chubes). Like the army it
+-- belongs to the army's slot, so nobody controls it. Buildings stay the player's, and locusts have a mind of their own.
+function enlist(u, summoner)
+  if gameOver or not isAlive(u) or IsUnitType(u, UNIT_TYPE_STRUCTURE) or GetUnitAbilityLevel(u, FourCC("Aloc")) > 0 then return end
+  local id = GetPlayerId(GetOwningPlayer(u))
+  if id > FOE then
+    id = id - FOE - 1
+  else
+    for _, spirit in ipairs(SPIRITS) do if GetUnitTypeId(u) == FourCC(spirit) then return follow(u, summoner) end end
+    SetUnitUseFood(u, false)
+    SetUnitOwner(u, Player(FOE + 1 + id), false)
+    SetUnitColor(u, GetPlayerColor(Player(id)))
+  end
+  local target = mode == "co-op" and "king" or nextFoe(id)
+  if not target or GetUnitDefaultMoveSpeed(u) <= 0 then return end -- wards stand where they are
+  addAttacker(u, target, roadFrom(u, armyRoad(id, target)), id)
+  attackers[#attackers].risen = true
+end
+
+-- The rest of a road for a unit that joins it halfway: from the closest spot, or the one after it when that is not a way back.
+function roadFrom(u, road)
+  local first = 1
+  for n = 2, #road do if distanceTo(u, road[n]) < distanceTo(u, road[first]) then first = n end end
+  local here, next = road[first], road[first + 1]
+  if next and distanceTo(u, next) <= math.sqrt((next[1] - here[1]) ^ 2 + (next[2] - here[2]) ^ 2) then first = first + 1 end
+  local rest = table.move(road, first, #road, 1, {})
+  return #rest > 1 and rest or nil -- as good as there
+end
+
+-- The three spirits of Storm, Earth, and Fire are the hero himself, who comes back where they are. So they stay the player's
+-- and near his other heroes. They fight by themselves, and an order from the player is replaced at once.
+SPIRITS = { "npn1", "npn2", "npn3", "npn4", "npn5", "npn6" }
 FOLLOW_NEAR, FOLLOW_FAR = 600.0, 1500.0
 
 function follow(u, hero)

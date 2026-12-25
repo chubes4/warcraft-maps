@@ -166,8 +166,7 @@ function raiseFallen(u, id)
     BlzSetUnitBaseDamage(risen, math.max(1, math.floor(damage / 2)), 0)
     UnitApplyTimedLife(risen, FourCC("BTLF"), RISEN_TIME)
     flash("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", risen)
-    if followers[u] or (not entry and owner == Player(id)) then follow(risen, followers[u] and followers[u].hero) end
-    if not entry then return end
+    if not entry then return enlist(risen) end
     local road
     if entry.road then
       road = {}

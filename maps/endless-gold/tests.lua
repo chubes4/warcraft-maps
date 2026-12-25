@@ -689,23 +689,51 @@ return {
     assert(not summon(0, "nwna").color)
   end,
 
-  ["nobody controls what heroes summon"] = function()
+  ["what heroes summon joins the army where it appears"] = function()
+    start(2, "Free for all", { "Human", "Orc" }); advance(1)
+    local hero = train(0, "Ofar")
+    local road = armyRoad(0, 1)
+    local wolf = summon(0, "osw1", hero); wolf.x, wolf.y = road[2][1], road[2][2]
+    advance(0.1)
+    assert(wolf.owner == Player(9) and not followers[wolf], "the army's")
+    local a = attackers[#attackers]
+    assert(a.unit == wolf and a.target == 1 and a.from == 0 and a.risen, "marches, on top of the limit")
+    assert(wolf.sent[1] == "attack" and wolf.sent[2] == road[3][1] and wolf.sent[3] == road[3][2], "onwards, not back")
+    assert(not bounty[wolf], "pays no gold")
+    local own = summon(9, "uske", wolf); advance(0.1)
+    assert(own.owner == Player(9) and attackers[#attackers].unit == own, "so do summons of the army")
+    local tower = summon(0, "htow", hero); advance(0.1); assert(tower.owner == Player(0), "buildings are left alone")
+    local speed = impl.GetUnitDefaultMoveSpeed
+    impl.GetUnitDefaultMoveSpeed = function() return 0.0 end
+    local ward = summon(0, "osp1", hero); advance(0.1)
+    impl.GetUnitDefaultMoveSpeed = speed
+    assert(ward.owner == Player(9) and attackers[#attackers].unit ~= ward, "wards stay put")
+    local dead = summon(0, "osw1", hero); dead.life = 0; advance(0.1); assert(dead.owner == Player(0))
+  end,
+
+  ["summons march on the king in co-op"] = function()
+    start(1, "Co-op against waves", { "Human" }); advance(1)
+    local bear = summon(0, "n0DB", train(0, "Ofar")); advance(0.1)
+    assert(bear.owner == Player(9) and attackers[#attackers].target == "king" and bear.sent[1] == "attack")
+  end,
+
+  ["nobody controls the spirits of storm, earth, and fire"] = function()
     start(2, "Free for all", { "Human", "Orc" }); advance(1)
     local hero = train(0, "Ofar")
     hero.x, hero.y = 1000.0, 1000.0
-    local wolf = summon(0, "osw1", hero); wolf.x, wolf.y = 1000.0, 1000.0
-    assert(wolf.owner == Player(0), "still the player's")
-    IssuePointOrder(wolf, "move", -3000.0, -3000.0); assert(wolf.sent[2] == -3000.0)
-    advance(0.1); assert(wolf.sent[1] == "attack" and wolf.sent[2] == 1000.0, "goes back to the hero")
+    local spirit = summon(0, "npn1", hero); spirit.x, spirit.y = 1000.0, 1000.0; advance(0.1)
+    assert(spirit.owner == Player(0), "still the player's")
+    IssuePointOrder(spirit, "move", -3000.0, -3000.0); assert(spirit.sent[2] == -3000.0)
+    advance(0.1); assert(spirit.sent[1] == "attack" and spirit.sent[2] == 1000.0, "goes back to the hero")
     IssuePointOrder(hero, "move", 5.0, 5.0); advance(0.1); assert(hero.sent[2] == 5.0, "heroes obey")
-    hero.x = 2000.0; advance(1.1); assert(wolf.sent[1] == "attack" and wolf.sent[2] == 2000.0, "follows")
-    hero.x = 6000.0; advance(1.1); assert(wolf.sent[1] == "move" and wolf.sent[2] == 6000.0, "leaves a fight the hero left")
+    hero.x = 2000.0; advance(1.1); assert(spirit.sent[1] == "attack" and spirit.sent[2] == 2000.0, "follows")
+    hero.x = 6000.0; advance(1.1); assert(spirit.sent[1] == "move" and spirit.sent[2] == 6000.0, "leaves a fight the hero left")
     local other = train(0, "Obla"); other.x, other.y = 3000.0, 1000.0
-    hero.life = 0; advance(1.1); assert(wolf.sent[2] == 3000.0, "another hero when its own is dead")
-    other.life = 0; wolf.sent = nil; advance(2); assert(not wolf.sent, "stands and fights without one")
-    IssuePointOrder(wolf, "move", 9.0, 9.0); advance(0.1); assert(wolf.sent[2] == wolf.x, "still does not obey")
+    hero.life = 0; advance(1.1); assert(spirit.sent[2] == 3000.0, "another hero when its own is dead")
+    other.life = 0; spirit.sent = nil; advance(2); assert(not spirit.sent, "stands and fights without one")
+    IssuePointOrder(spirit, "move", 9.0, 9.0); advance(0.1); assert(spirit.sent[2] == spirit.x, "still does not obey")
     local tower = summon(0, "htow", hero); assert(not followers[tower], "buildings are left alone")
-    wolf.life = 0; advance(1.1); assert(not followers[wolf], "forgotten when dead")
+    spirit.life = 0; advance(1.1); assert(not followers[spirit], "forgotten when dead")
   end,
 
   ["jose's agility takes off after level 50"] = function()
