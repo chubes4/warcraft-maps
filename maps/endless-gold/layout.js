@@ -8,7 +8,6 @@ const assert = require('assert')
 const SIZE = 320 // the game wants a multiple of 32, so the edge takes what is left over
 const EDGE = { left: 13, right: 13, bottom: 11, top: 15 } // unplayable tiles
 const LEFT = EDGE.left - SIZE / 2, RIGHT = SIZE / 2 - EDGE.right, BOTTOM = EDGE.bottom - SIZE / 2, TOP = SIZE / 2 - EDGE.top
-const CELL = 58 // for telling north from south, and so on
 const RING = 6 // thickness of the wall. The outer tiles are cliff, the four between are the walkway.
 const ROAD = 6 // half the width of a road
 const BLOCK = 7 // size of a letter on the board
@@ -20,7 +19,7 @@ const CENTER = [0, -2] // the playable area is 2 tiles off center
 // everywhere, because the roads and walls take almost two blocks from each side.
 // The borders are bent and smoothed below, so bases come out as flowing blobs (Matt).
 // level: 1 easy, 2 medium, 3 hard. Harder bases have wider entrances (Matt).
-// double: made for two players. A second hall and mine have a place in every base.
+// double: once made for two players, now just roomier (Chubes: one player per base). Every base keeps the ground for a second hall free.
 // Tests and the start spots count on the order: 12 single bases, then 6 double ones.
 const { bases: BASES, board: BOARD } = require('./puzzle.json')
 
@@ -285,7 +284,7 @@ for (const b of BASES) {
     for (const [q, c] of sites) {
       const apart = far(p, q)
       if (apart < 17) continue
-      const score = (b.double ? a + c : a * 1.7 + c * 0.3) + Math.min(apart, 24)
+      const score = (a * 1.7 + c * 0.3) + Math.min(apart, 24)
       if (score > pair[0]) pair = [score, p, q]
     }
   }
@@ -705,9 +704,7 @@ const lua = [
   'TREES = ' + list(treeRows),
   'SNOW = ' + list(rectangles(pieces.filter((p) => p.owner && p.owner.region === 'winter').map((p) => key(p.i, p.j)))
     .map(([x0, y0, x1, y1]) => list([LEFT + x0 * BLOCK, BOTTOM + y0 * BLOCK, LEFT + x1 * BLOCK, BOTTOM + y1 * BLOCK].map((v) => v * T + '.0')))) + ' -- where it snows: left, bottom, right, top',
-  'MAP_SIZE = ' + SIZE * T + '.0',
   'VIEW = { left = ' + ((EDGE.left - SIZE / 2) * T + 512) + '.0, right = ' + ((SIZE / 2 - EDGE.right) * T - 512) + '.0, bottom = ' + ((EDGE.bottom - SIZE / 2) * T + 256) + '.0, top = ' + ((SIZE / 2 - EDGE.top) * T - 256) + '.0 } -- camera bounds',
-  'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
 module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, leafAt, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }

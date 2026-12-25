@@ -6,33 +6,21 @@ local function basesFor(double)
   return fitting
 end
 
--- The button on screen that starts with a text.
-local function shown(id, text)
-  for _, d in ipairs(dialogs) do
-    if d.shownTo == id then
-      for _, b in ipairs(d.buttons) do if b.text:sub(1, #text) == text then return b.text end end
-    end
-  end
-end
-local function look(id, base)
-  for _ = 1, 3 do
-    if not shown(id, base.name .. " (") then click(id, shown(id, "More bases")) end
-  end
-  click(id, shown(id, base.name .. " (") or base.name)
-  advance(LOOK_TIME)
-end
-local function take(id, base) look(id, base); click(id, "Take this base") end
-
 -- picks are numbers in the list of bases, one per player.
 local function start(humans, modeName, races, picks)
   picks = picks or { 1, 5, 2, 10, 11, 6, 7, 12 }
   HUMANS = humans
+  local plain = randomBase
+  randomBase = function(free, id)
+    for i, base in ipairs(free) do if base == BASES[picks[id + 1]] then return i end end
+    error("no free base for player " .. id)
+  end
   config(); main(); advance(1)
   click(0, modeName)
   for id = 0, humans - 1 do
     click(id, races[id % #races + 1])
-    take(id, BASES[picks[id + 1]])
   end
+  randomBase = plain
   assert(started, "match started")
 end
 
@@ -40,7 +28,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
-  seats, company, nextRoad, spawnMarks = {}, {}, {}, {}
+  nextRoad, spawnMarks = {}, {}
   fortRoads, meetings, roundDialog = {}, {}, nil
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
@@ -140,7 +128,7 @@ return {
     HUMANS = 1
     config(); main(); advance(1)
     assert(not hasButton("1v1"), "1v1 hidden")
-    click(0, "Co-op against waves"); click(0, "Undead"); take(0, BASES[3])
+    click(0, "Co-op against waves"); click(0, "Undead")
     advance(250); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
   end,
@@ -175,16 +163,6 @@ return {
     assert(t.life == 1000000)
     t.life = 0; fireDeath(t); assert(t.life == 1000000, "tree stands again")
     mines[1].resource = 5; advance(30); assert(mines[1].resource == 1000000, "mine refilled")
-  end,
-
-  ["co-op players share a double base with a mine each"] = function()
-    for i, base in ipairs(basesFor(true)) do
-      restart()
-      start(2, "Co-op against waves", { "Orc", "Blood Orc" }, { 12 + i, 12 + i })
-      advance(5)
-      assert(#mines == 2 and site[0] == base and site[1] == base, "shared " .. base.name)
-      checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2] }, base.name)
-    end
   end,
 
   ["rounds scale and special rounds land on time"] = function()
@@ -245,21 +223,6 @@ return {
     advance(2); assert(results[0] == "loss", "a wall is not a base")
   end,
 
-  ["every base is on the menu, and a full one leaves it"] = function()
-    HUMANS = 1
-    config(); main(); advance(1); click(0, "Co-op against waves"); click(0, "Human")
-    for _, base in ipairs(BASES) do look(0, base); click(0, "Look at another") end
-    restart(); HUMANS = 3
-    config(); main(); advance(1); click(0, "Co-op against waves")
-    for id = 0, 2 do click(id, "Human") end
-    take(0, BASES[13]); assert(shown(1, "Miller"), "others keep choosing")
-    look(1, BASES[14]); click(1, "Look at another")
-    assert(shown(1, "Kingsfork (") and shown(1, "Kingsfork ("):find("join Player 1"), "room for an ally")
-    take(1, BASES[13])
-    look(2, BASES[14]); click(2, "Look at another"); assert(not shown(2, "Kingsfork"), "full")
-    take(2, BASES[1]); assert(started and #mines == 3)
-  end,
-
   ["eight players in co-op"] = function()
     start(8, "Co-op against waves", { "Human", "Orc", "Naga" })
     assert(#mines == 8 and king.maxLife == 24000, "a mine each and a tougher king, got " .. king.maxLife)
@@ -284,80 +247,37 @@ return {
     assert(results[0] == "win" and results[7] == "loss", "last one wins")
   end,
 
-  ["allies can share every base, big or not"] = function()
-    for i, base in ipairs(BASES) do
-      restart()
-      start(2, "Co-op against waves", { "Orc", "Human" }, { i, i })
-      advance(5)
-      assert(#mines == 2 and seats[0] == 1 and seats[1] == 2, "shared " .. base.name)
-      checkSpots({ owned(0)[1], owned(1)[1], mines[1], mines[2] }, base.name)
-    end
-  end,
-
-  ["random race and base, alone or together"] = function()
+  ["everyone gets a random base of their own, without a menu"] = function()
     local plain = GetRandomInt
-    local function begin(humans, modeName)
-      restart(); HUMANS = humans
-      config(); main(); advance(1); click(0, modeName)
-    end
-    local function run()
-      for pick = 1, #RACES do
-        GetRandomInt = function(a, b) return math.min(b, pick) end
-        begin(1, "Co-op against waves"); click(0, "Random")
-        assert(race[0] == pick, "race " .. pick)
-        assert(not shown(0, "Random, build together"), "nobody to build with")
-        click(0, "Random"); assert(started and site[0] == BASES[pick])
+    local fine, problem = pcall(function()
+      for _, modeName in ipairs({ "Co-op against waves", "Versus, last one standing" }) do
+        for pick = 1, #BASES do
+          restart(); HUMANS = 8
+          GetRandomInt = function(a, b) return math.max(a, math.min(b, pick)) end
+          config(); main(); advance(1); click(0, modeName)
+          for id = 0, 7 do assert(not started); click(id, "Random") end
+          assert(started and site[0] == BASES[pick] and race[0] == math.min(pick, #RACES) and #mines == 8, "straight into the match")
+          for a = 0, 7 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
+        end
       end
-      GetRandomInt = function(a, b) return b end
-      begin(4, "Co-op against waves")
-      for id = 0, 3 do click(id, "Human") end
-      click(0, "Random"); assert(site[0] == BASES[18])
-      click(1, "Random, build together"); assert(site[1] == BASES[17], "not with someone who wants to be alone")
-      click(2, "Random, build together"); assert(site[2] == site[1] and seats[1] == 1 and seats[2] == 2, "together")
-      click(3, "Random, build together"); assert(site[3] == BASES[16] and started and #mines == 4, "a full base is left alone")
-      begin(2, "Co-op against waves")
-      for id = 0, 1 do click(id, "Human") end
-      take(0, BASES[3]); click(1, "Random, build together"); assert(site[1] == BASES[3] and started, "joins a teammate who chose")
-      begin(2, "1v1")
-      for id = 0, 1 do click(id, "Human") end
-      assert(not shown(0, "Random, build together"), "not against each other")
-      click(0, "Random"); click(1, "Random"); assert(site[0] ~= site[1] and started, "a base each")
-    end
-    local fine, problem = pcall(run)
+    end)
     GetRandomInt = plain
     assert(fine, problem)
   end,
 
-  ["two players who take the last place at once do not both get it"] = function()
-    HUMANS = 3
-    config(); main(); advance(1); click(0, "Co-op against waves")
-    for id = 0, 2 do click(id, "Human") end
-    for id = 0, 2 do click(id, shown(id, BASES[1].name)) end
-    advance(LOOK_TIME)
-    for id = 0, 2 do click(id, "Take this base") end
-    assert(site[0] == BASES[1] and site[1] == BASES[1] and not site[2] and not started, "two in, one out")
-    assert(seats[0] == 1 and seats[1] == 2 and not shown(2, BASES[1].name), "and the full base is off the list")
-    take(2, BASES[2]); assert(started and #mines == 3)
-  end,
-
-  ["a player who leaves while picking gives the place back"] = function()
+  ["a player who leaves while others pick a race holds nobody up"] = function()
     HUMANS = 4
     config(); main(); advance(1); click(0, "Co-op against waves")
-    for id = 0, 3 do click(id, "Human") end
-    take(0, BASES[1]); take(1, BASES[1])
-    look(3, BASES[2])
-    leave(0); leave(3)
-    assert(not site[0] and not started)
-    take(2, BASES[1])
-    assert(started and seats[1] == 2 and seats[2] == 1, "the free hall, not the taken one")
-    advance(120); assert(not site[3] and #mines == 2, "old timers of leavers do nothing")
+    click(0, "Human"); click(1, "Human"); leave(0); click(2, "Human"); assert(not started, "one still picks")
+    leave(3); assert(started and not site[0] and not site[3] and #mines == 2)
+    advance(120); assert(#mines == 2, "old timers of leavers do nothing")
   end,
 
   ["the next player picks the mode when the host leaves"] = function()
     HUMANS = 3
     config(); main(); advance(1); leave(0)
     click(1, "Co-op against waves")
-    click(1, "Orc"); click(2, "Orc"); take(1, BASES[1]); take(2, BASES[1])
+    click(1, "Orc"); click(2, "Orc")
     assert(started and #mines == 2)
     advance(60); assert(mode == "co-op")
   end,
@@ -452,18 +372,6 @@ return {
     end
   end,
 
-  ["two players cannot take the same base"] = function()
-    HUMANS = 2
-    config(); main(); advance(1); click(0, "1v1")
-    click(0, "Orc"); click(1, "Orc")
-    look(0, BASES[3]); look(1, BASES[3])
-    click(0, "Take this base"); click(1, "Take this base")
-    assert(not started, "second player must pick again")
-    look(1, BASES[4]); click(1, "Look at another"); assert(not started, "looking is not taking")
-    take(1, BASES[4]); assert(#signs == 0 and #fog == 0, "signs are gone")
-    assert(started and site[1] == BASES[4])
-  end,
-
   ["income pays every minute, with the rounds"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
     advance(59); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500, "nothing early")
@@ -526,7 +434,7 @@ return {
     research(0, "Rume", 3); advance(1); assert(techCount["9Rume"] == 3, "armies get their player's research")
   end,
 
-  ["alone every unit comes twice, together once each, all in front of the entrance"] = function()
+  ["every unit comes twice, in front of the entrance"] = function()
     for i, base in ipairs(BASES) do
       local function spots(id)
         local found = {}
@@ -542,24 +450,13 @@ return {
         for _, lane in ipairs(base.lanes) do near = near or lane[#lane - 1][1] == spot[1] and lane[#lane - 1][2] == spot[2] end
         assert(near, "right outside an entrance")
       end
-      restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { i, i })
-      train(0, "hfoo"); train(1, "ogru"); advance(211)
-      local a, b = spots(0), spots(1)
-      assert(#a == 1 and #b == 1, "one each in " .. base.name)
-      assert(a[1][1] == b[1][1] and a[1][2] == b[1][2], "side by side in " .. base.name)
-      local x, y = owned(9)[1].x - owned(10)[1].x, owned(9)[1].y - owned(10)[1].y
-      assert(math.abs(x) + math.abs(y) == 840, "a half each in " .. base.name)
-      razeBase(1); train(0, "hfoo"); releaseArmy(0, true); assert(#spots(0) == 3, "twice once the ally is out")
     end
   end,
 
-  ["spawn points are marked, and change when an ally is out"] = function()
-    local function marks() local n = 0; for _ in pairs(spawnMarks) do n = n + 1 end; return n end
-    start(1, "Co-op against waves", { "Human" }, { 2 }); assert(marks() == 1, "alone")
-    restart(); start(2, "Co-op against waves", { "Human", "Orc" }, { 2, 2 })
-    assert(marks() == 1); for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)) .. " + " .. GetPlayerName(Player(1)), "both names") end
-    razeBase(1); advance(2.1); assert(marks() == 1)
-    for _, m in pairs(spawnMarks) do assert(m.text == GetPlayerName(Player(0)), "yours alone now") end
+  ["spawn points are marked until their player is out"] = function()
+    start(2, "Co-op against waves", { "Human", "Orc" })
+    assert(spawnMarks[0] and spawnMarks[1], "one each")
+    razeBase(1); advance(2.1); assert(spawnMarks[0] and not spawnMarks[1], "yours stays")
   end,
 
   ["armies have a limit and the rest wait"] = function()

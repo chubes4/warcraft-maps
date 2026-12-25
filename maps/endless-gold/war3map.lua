@@ -9,7 +9,6 @@ WAVE_EVERY = 60.0
 START_GOLD = 2500
 START_LUMBER = 500
 PICK_TIME = 30.0
-LOOK_TIME = 4.0 -- how long you see a base before the question comes back
 CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times, and 10% more (Matt)
 SUMMON_XP = 1.2 -- twice, and 10% more
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
@@ -44,8 +43,6 @@ race = {}
 site = {}
 income = {}
 out = {}
-seats = {} -- which hall of a double base each player has
-company = {} -- "alone" or "together" for players who took a random base
 mines = {}
 wave = 0
 attackers = {}
@@ -71,14 +68,10 @@ gates = {}
 isWall = {} -- unit types that are walls or gates
 isGate = {}
 started = false
-fog = {} -- shows the map while bases are being picked
-signs = {}
-markers = {}
 gameOver = false
 roundDialog = nil
 scoreboard = nil
 scoreRows = {} -- the player on each row of the scoreboard
-picture, spotlight = nil, nil -- the map picture shown while picking a base
 menuOpening = {}
 isTower = {} -- towers that attack
 farmGold, farmsFree = {}, false -- the price of a farm upgrade by type, and whether the game forgets to charge it
@@ -109,11 +102,8 @@ function after(delay, fn)
   end))
 end
 
--- Each player's own hall in the base. Two co-op players can share a base.
-function seat(id) return seats[id] or 1 end
-
 function home(id)
-  local spot = site[id].halls[seat(id)]
+  local spot = site[id].halls[1]
   return spot[1], spot[2]
 end
 
@@ -234,7 +224,7 @@ function createBase(id)
   local p, r = Player(id), RACES[race[id]]
   local hx, hy = home(id)
   if r.blight then SetBlight(p, hx, hy, 1536.0, true) end
-  local spot = site[id].mines[seat(id)][1]
+  local spot = site[id].mines[1][1]
   mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
   CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)
   for i = 1, 6 do
@@ -1584,40 +1574,10 @@ end
 
 -- Armies. Every unit a player trains, apart from workers and heroes, marches on the enemy by itself.
 
--- Players who still live in the same base.
-function roommates(id)
-  local ids = {}
-  for _, other in ipairs(standing()) do if site[other] == site[id] then ids[#ids + 1] = other end end
-  return ids
-end
-
--- Which entrances a player's units appear at. Every base has a single one now (Chubes), so it is used for everything:
--- a player alone gets every unit twice there, two together one each. With more entrances they would be shared out,
--- as close to each player's own hall as possible.
-function spawnEntrances(id)
-  local base = site[id]
-  local function gap(who, i)
-    local hall, road = base.halls[seats[who]], lanesOf(base)[i]
-    local dx, dy = hall[1] - road[#road - 1][1], hall[2] - road[#road - 1][2]
-    return math.sqrt(dx * dx + dy * dy)
-  end
-  if #lanesOf(base) == 1 then return #roommates(id) > 1 and { 1 } or { 1, 1 } end
-  local mate
-  for _, other in ipairs(roommates(id)) do if other ~= id then mate = other end end
-  local best, pick
-  for i = 1, #lanesOf(base) do
-    for j = 1, #lanesOf(base) do
-      local cost = gap(id, i) + gap(mate or id, j)
-      if i ~= j and (not best or cost < best) then best, pick = cost, { i, j } end
-    end
-  end
-  return mate and { pick[1] } or pick
-end
-
 -- From just outside the player's entrance to the enemy: through the rally point to the king's gate in co-op,
 -- through the middle of the map to one of the enemy's entrances in versus.
-function armyRoad(id, entrance, target)
-  local way, road = lanesOf(site[id])[entrance], {}
+function armyRoad(id, target)
+  local way, road = lanesOf(site[id])[1], {}
   for i = #way - 1, 1, -1 do road[#road + 1] = way[i] end
   if target == "king" then
     local lane = kingLanes()[1]
@@ -1646,37 +1606,19 @@ function markSpawn(spot, text, owner)
 end
 
 function updateSpawnMarks()
-  local spots, order = {}, {}
-  for _, id in ipairs(standing()) do
-    local seen = {}
-    for _, entrance in ipairs(spawnEntrances(id)) do
-      local lane = lanesOf(site[id])[entrance]
-      local spot = lane[#lane - 1]
-      local place = spot[1] .. "," .. spot[2]
-      if not seen[place] then
-        seen[place] = true
-        if not spots[place] then
-          spots[place] = { spot = spot, owner = id, text = GetPlayerName(Player(id)) }
-          order[#order + 1] = place
-        else -- a base with one entrance, shared by two
-          spots[place].text = spots[place].text .. " + " .. GetPlayerName(Player(id))
-        end
-      end
-    end
-  end
-  for place, mark in pairs(spawnMarks) do
-    if not spots[place] or spots[place].text ~= mark.text then
+  for id, mark in pairs(spawnMarks) do
+    if out[id] or not isPlaying(id) then
       DestroyEffect(mark.circle)
       DestroyTextTag(mark.name)
-      spawnMarks[place] = nil
+      spawnMarks[id] = nil
     end
   end
-  for _, place in ipairs(order) do
-    local s = spots[place]
-    if not spawnMarks[place] then
-      spawnMarks[place] = markSpawn(s.spot, s.text .. "'s army", s.owner)
-      spawnMarks[place].text = s.text
-      PingMinimapForPlayer(Player(s.owner), s.spot[1], s.spot[2], 6.0)
+  for _, id in ipairs(standing()) do
+    if not spawnMarks[id] then
+      local lane = lanesOf(site[id])[1]
+      local spot = lane[#lane - 1]
+      spawnMarks[id] = markSpawn(spot, GetPlayerName(Player(id)) .. "'s army", id)
+      PingMinimapForPlayer(Player(id), spot[1], spot[2], 6.0)
     end
   end
 end
@@ -1849,30 +1791,22 @@ function releaseArmy(id, newRound)
   local room = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then room = room - 1 end end
   if enemy then room = room + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
-  local entrances = spawnEntrances(id)
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(id)
   local placed = 0
-  while #queued[id] > 0 and room >= #entrances do
+  while #queued[id] > 0 and room >= 2 do
     local order = table.remove(queued[id], 1)
-    -- Units come out at every entrance, a titan at one of them in turn.
-    local ways = order.titan and { entrances[titansBought[id] % #entrances + 1] } or entrances
-    local type, meal = order.type, { id = id, food = order.food, left = #ways, worth = (order.free or order.titan) and 0 or order.price / #ways }
-    for _, entrance in ipairs(ways) do
-      local road = armyRoad(id, entrance, target)
+    local copies = order.titan and 1 or 2 -- every unit comes twice, a titan once
+    local type, meal = order.type, { id = id, food = order.food, left = copies, worth = (order.free or order.titan) and 0 or order.price / copies }
+    for _ = 1, copies do
+      local road = armyRoad(id, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
-      -- Outside they line up in rows. Allies who share a base get a half of the square each (Chubes: teams appear together).
+      -- Outside they line up in rows.
       local x, y = from[1], from[2]
       if not muster then
         placed = placed + 1
         x, y = spread(from, placed)
-        if #roommates(id) > 1 then
-          local gate = lanesOf(site[id])[entrance]
-          local dx, dy = gate[#gate][1] - from[1], gate[#gate][2] - from[2] -- toward the entrance
-          local side = roommates(id)[1] == id and 420.0 or -420.0
-          if math.abs(dx) > math.abs(dy) then y = y + side else x = x + side end
-        end
       end
       local u = CreateUnit(Player(FOE + 1 + id), type, x, y, 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
@@ -1883,7 +1817,7 @@ function releaseArmy(id, newRound)
       addAttacker(u, target, road, id)
       attackers[#attackers].titan = order.titan
       if target == "king" then
-        attackers[#attackers].meet = #lanesOf(site[id])[entrance] - 1 + (enemy and 1 or 0)
+        attackers[#attackers].meet = #lanesOf(site[id])[1] - 1 + (enemy and 1 or 0)
         attackers[#attackers].round = not enemy and wave or nil -- defenders do not hold up the others
       end
       room = room - 1
@@ -2108,10 +2042,10 @@ end
 function beginMatch()
   if started or #playing() == 0 then return end
   for _, id in ipairs(playing()) do
-    if not race[id] or not site[id] then return end
+    if not race[id] then return end
   end
   started = true
-  hideBases()
+  dealBases()
   local function relate(a, b, state)
     SetPlayerAllianceStateBJ(Player(a), Player(b), state)
     SetPlayerAllianceStateBJ(Player(b), Player(a), state)
@@ -2162,7 +2096,6 @@ function beginMatch()
 end
 
 function chooseRaces()
-  showBases()
   for _, id in ipairs(playing()) do
     local options = {}
     for i, r in ipairs(RACES) do options[i] = r end
@@ -2173,224 +2106,29 @@ function chooseRaces()
         tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
       end
       race[id] = choice
-      chooseSite(id, 1)
+      beginMatch()
     end)
   end
 end
 
--- While bases are being picked, the whole map is visible and every base has its name above it.
--- Who has already taken a base.
-function peopleIn(base)
-  local ids = {}
-  for id = 0, SLOTS - 1 do if site[id] == base then ids[#ids + 1] = id end end
-  return ids
-end
+-- The game gives every computer the same random numbers, so all of them deal the same bases.
+function randomBase(free) return GetRandomInt(1, #free) end
 
--- In co-op a base has room for two. In versus every base holds one player.
-function seatsLeft(base)
-  return (mode == "co-op" and #base.halls or 1) - #peopleIn(base)
-end
-
--- The only place that gives out bases. The game runs clicks and timers one by one, in the same order on
--- every computer, so checking and taking in one go means two players can never get the same hall.
-function takeSite(id, base)
-  if started or site[id] or not isPlaying(id) or seatsLeft(base) < 1 then return false end
-  local others = peopleIn(base)
-  seats[id] = others[1] and seats[others[1]] == 1 and 2 or 1
-  site[id] = base
-  local text = GetPlayerName(Player(id)) .. " starts at " .. base.name
-  if others[1] then text = text .. " with " .. GetPlayerName(Player(others[1])) end
-  for _, other in ipairs(playing()) do
-    if mode == "co-op" then tell(other, text .. ".") end
-  end
-  beginMatch()
-  return true
-end
-
--- Players who do not choose get a base of their own.
-function takeEmptySite(id)
-  for _, base in ipairs(BASES) do
-    if #peopleIn(base) == 0 then return takeSite(id, base) end
-  end
-end
-
--- A random empty base, or together: a place beside a teammate. Those who asked for company come first, and
--- nobody is put with a player who chose to be random on their own. With no one to join, the next one joins here.
-function takeRandomSite(id, together)
-  local empty, waiting, alone = {}, {}, {}
-  for _, base in ipairs(BASES) do
-    local people = peopleIn(base)
-    if #people == 0 then
-      empty[#empty + 1] = base
-    elseif seatsLeft(base) > 0 and company[people[1]] ~= "alone" then
-      local list = company[people[1]] == "together" and waiting or alone
-      list[#list + 1] = base
-    end
-  end
-  local from = empty
-  if together and #waiting > 0 then from = waiting elseif together and #alone > 0 then from = alone end
-  local base = from[GetRandomInt(1, #from)]
-  company[id] = together and "together" or "alone"
-  preview(id, base)
-  return takeSite(id, base)
-end
-
-function middleOf(base)
-  local a, b = base.halls[1], base.halls[#base.halls]
-  return (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-end
-
-function showBases()
-  createPicture()
+-- Everyone starts in a random base of their own (Chubes). Only allies hear who is where.
+function dealBases()
+  local free = {}
+  for i, base in ipairs(BASES) do free[i] = base end
   for _, id in ipairs(playing()) do
-    fog[#fog + 1] = CreateFogModifierRect(Player(id), FOG_OF_WAR_VISIBLE, bj_mapInitialPlayableArea, true, false)
-    FogModifierStart(fog[#fog])
-  end
-  for i, base in ipairs(BASES) do
-    do
-      local x, y = middleOf(base)
-      local sign = CreateTextTag()
-      SetTextTagText(sign, i .. ". " .. base.name, 0.04)
-      SetTextTagPos(sign, x - 300.0, y + 500.0, 150.0)
-      SetTextTagColor(sign, 255, 220, 0, 255)
-      SetTextTagPermanent(sign, true)
-      SetTextTagVisibility(sign, true)
-      signs[#signs + 1] = sign
+    local base = table.remove(free, randomBase(free, id))
+    site[id] = base
+    for _, other in ipairs(playing()) do
+      if other == id then
+        tell(id, "You start at |cffffcc00" .. base.name .. "|r.")
+      elseif mode == "co-op" then
+        tell(other, GetPlayerName(Player(id)) .. " starts at " .. base.name .. ".")
+      end
     end
   end
-end
-
--- The picture of the map, left of the menu, with the number of every base. Each player sees it while picking.
-PICTURE = { left = 0.005, top = 0.52, size = 0.235 }
-
-function onPicture(base)
-  local x, y = middleOf(base)
-  return PICTURE.left + (x / MAP_SIZE + 0.5) * PICTURE.size, PICTURE.top - (0.5 - y / MAP_SIZE) * PICTURE.size
-end
-
-function createPicture()
-  local root = BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0)
-  picture = BlzCreateFrameByType("BACKDROP", "MapPicture", root, "", 0)
-  BlzFrameSetSize(picture, PICTURE.size, PICTURE.size)
-  BlzFrameSetAbsPoint(picture, FRAMEPOINT_TOPLEFT, PICTURE.left, PICTURE.top)
-  BlzFrameSetTexture(picture, "war3mapImported\\overview.blp", 0, true)
-  spotlight = BlzCreateFrameByType("BACKDROP", "MapSpotlight", picture, "", 0)
-  BlzFrameSetSize(spotlight, 0.022, 0.018)
-  BlzFrameSetTexture(spotlight, "ReplaceableTextures\\TeamColor\\TeamColor00.blp", 0, true)
-  BlzFrameSetVisible(spotlight, false)
-  for i, base in ipairs(BASES) do
-    local x, y = onPicture(base)
-    local number = BlzCreateFrameByType("TEXT", "MapNumber", picture, "", i)
-    BlzFrameSetSize(number, 0.03, 0.016)
-    BlzFrameSetAbsPoint(number, FRAMEPOINT_CENTER, x, y)
-    BlzFrameSetTextAlignment(number, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    BlzFrameSetText(number, "|cffffee66" .. i .. "|r")
-    BlzFrameSetEnable(number, false) -- clicks go through it
-  end
-  BlzFrameSetVisible(picture, false)
-end
-
--- Only changes what this player sees. base is the one to point out, if any.
-function showPicture(id, base)
-  if GetLocalPlayer() ~= Player(id) then return end
-  BlzFrameSetVisible(picture, true)
-  BlzFrameSetVisible(spotlight, base ~= nil)
-  if base then
-    local x, y = onPicture(base)
-    BlzFrameSetAbsPoint(spotlight, FRAMEPOINT_CENTER, x, y)
-  end
-end
-
-function clearMarkers(id)
-  for _, marker in ipairs(markers[id] or {}) do DestroyEffect(marker) end
-  markers[id] = {}
-end
-
-function hideBases()
-  if picture then BlzFrameSetVisible(picture, false) end
-  for _, f in ipairs(fog) do DestroyFogModifier(f) end
-  for _, sign in ipairs(signs) do DestroyTextTag(sign) end
-  for id = 0, SLOTS - 1 do clearMarkers(id) end
-  fog, signs = {}, {}
-end
-
-function whereIs(base)
-  local x, y = middleOf(base)
-  local ns = y > CELL * 0.55 and "north" or y < -CELL * 0.55 and "south" or ""
-  local ew = x > CELL * 0.55 and "east" or x < -CELL * 0.55 and "west" or ""
-  if ns == "" and ew == "" then return "center" end
-  return ns .. (ns ~= "" and ew ~= "" and "-" or "") .. ew
-end
-
-LEVELS = { "easy, narrow entrance", "medium, wider entrance", "hard, wide entrance" }
-
--- Flies the camera to a base and marks where halls (circles) and gold mines will stand.
-function preview(id, base)
-  local x, y = middleOf(base)
-  clearMarkers(id)
-  showPicture(id, base)
-  for _, viewer in ipairs({ id }) do
-    local p = Player(viewer)
-    SetCameraFieldForPlayer(p, CAMERA_FIELD_TARGET_DISTANCE, math.min(6000.0, math.max(4000.0, math.max(base.half[1], base.half[2]) * 1.4)), 0.5)
-    PanCameraToTimedForPlayer(p, x, y, 0.5)
-    PingMinimapForPlayer(p, x, y, LOOK_TIME + 2.0)
-    tell(viewer, "|cffffcc00" .. base.name .. "|r: " .. whereIs(base) .. " of the map, " .. base.region .. ", "
-      .. LEVELS[base.level] .. ".")
-    local function mark(spot, model)
-      -- Only the viewer's game loads the model, so an opponent cannot see it.
-      local path = GetLocalPlayer() == p and model or ""
-      markers[id][#markers[id] + 1] = AddSpecialEffect(path, spot[1], spot[2])
-    end
-    for i = 1, mode == "co-op" and #base.halls or 1 do
-      local hall = base.halls[i]
-      mark(hall, "buildings\\other\\CircleOfPower\\CircleOfPower.mdl")
-      mark(base.mines[i][1], "buildings\\other\\GoldMine\\GoldMine.mdl")
-    end
-  end
-end
-
--- Every base is on offer in both modes, six per page, because more buttons may not fit on screen.
-function chooseSite(id, page)
-  showPicture(id)
-  local options, pages = {}, math.ceil(#BASES / 6)
-  for i = page * 6 - 5, math.min(page * 6, #BASES) do
-    local base = BASES[i]
-    if seatsLeft(base) > 0 then
-      local ally = peopleIn(base)[1]
-      local with = ally and ", join " .. GetPlayerName(Player(ally)) or ""
-      options[#options + 1] = { name = base.name .. " (" .. i .. ", " .. whereIs(base) .. (base.big and ", big" or "") .. with .. ")", base = base }
-    end
-  end
-  options[#options + 1] = { name = "Random", key = "R", random = "alone" }
-  if mode == "co-op" and #playing() > 1 then options[#options + 1] = { name = "Random, build together", key = "T", random = "together" } end
-  options[#options + 1] = { name = "More bases (" .. page .. " of " .. pages .. ")" }
-  ask(id, "Choose a base to look at", options, function(choice, idle)
-    if idle then return takeEmptySite(id) end
-    local base, random = options[choice].base, options[choice].random
-    if random then return takeRandomSite(id, random == "together") end
-    if not base then return chooseSite(id, page % pages + 1) end
-    if seatsLeft(base) < 1 then return siteFull(id, page, base) end
-    preview(id, base)
-    after(LOOK_TIME, function() confirmSite(id, page, base) end)
-  end)
-end
-
--- Someone else can fill a base while a player looks at it.
-function siteFull(id, page, base)
-  tell(id, base.name .. " was just taken. Pick another.")
-  chooseSite(id, page)
-end
-
-function confirmSite(id, page, base)
-  if not isPlaying(id) then return end
-  if seatsLeft(base) < 1 then return siteFull(id, page, base) end
-  ask(id, "Start at " .. base.name .. "?", { { name = "Take this base", key = "T" }, { name = "Look at another", key = "L" } }, function(choice, idle)
-    if choice == 2 then
-      chooseSite(id, page)
-    elseif not takeSite(id, base) then
-      if idle then takeEmptySite(id) else siteFull(id, page, base) end
-    end
-  end)
 end
 
 function chooseMode()
@@ -2413,8 +2151,6 @@ function watchLeavers()
     TriggerAddAction(left, safe(function()
       say(GetPlayerName(Player(id)) .. " left the game.")
       if started then return knockOut(id) end
-      site[id], seats[id], company[id] = nil, nil, nil -- free the place in the base
-      clearMarkers(id)
       if mode then beginMatch() elseif id == chooser then chooseMode() end
     end))
   end
