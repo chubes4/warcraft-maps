@@ -91,7 +91,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### No caps
 - Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
-- Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Numbers grow by the normal step.
+- Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
 ### Blood Orcs
 - Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).

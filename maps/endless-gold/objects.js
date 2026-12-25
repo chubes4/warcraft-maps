@@ -228,8 +228,8 @@ const HEROES = 'Hamg,Hblm,Hmkg,Hpal,Obla,Ofar,Oshd,Otch,Edem,Ekee,Emoo,Ewar,Ucrl
 const TIER_HALLS = [1, 2].map((n) => [['hkee', 'hcas'], ['ostr', 'ofrt'], ['etoa', 'etoe'], ['unp1', 'unp2'], ...OTHER_HALLS.map((h) => h.slice(1))]
   .flatMap((halls) => halls.slice(n - 1)))
 const misc = [
-  // Heroes reach level 100. Level 2 takes 200 experience and every level after it 300 more.
-  '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=0', 'NeedHeroXPFormulaC=300',
+  // Heroes reach level 100. Level 2 takes 200 experience. Every level after it takes 300 more, plus 2 for each level reached (Matt: slower by the end).
+  '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=2', 'NeedHeroXPFormulaC=300',
   // No food cap (the script raises it further) and no upkeep.
   'FoodCeiling=999', 'UpkeepUsage=100000', 'UpkeepGoldTax=0', 'UpkeepLumberTax=0',
   '[HERO]', `DependencyOr=${[...HEROES, ...CUSTOM_HEROES, ...ROCKERS].join(',')}`,
