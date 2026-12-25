@@ -1,10 +1,10 @@
 // Usage: node scripts/check.js <map folder name>
-// ONLY=<words> runs just the tests with those words in their name. A test can print with note(text).
+// ONLY=<words> runs just the tests with those words in their name, separated by |. DEBUG=1 prints more. A test can print with note(text).
 // Reads the built .w3x back, then plays the map's tests.lua in a fake engine on real Lua (WebAssembly).
 const fs = require('fs')
 const path = require('path')
 const assert = require('assert')
-const { LuaFactory } = require('wasmoon')
+const { runLua, runTests } = require('./run-tests')
 const { InfoTranslator, UnitsTranslator, DoodadsTranslator, ObjectsTranslator } = require('wc3maptranslator')
 const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').default
 
@@ -286,34 +286,15 @@ const globals = api.globals.map((n) => `G["${n}"] = "${n}"`).join('\n')
 const engine = fs.readFileSync(path.join(__dirname, 'fake-engine.lua'), 'utf8')
 const tests = fs.readFileSync(path.join(dir, 'tests.lua'), 'utf8')
 
-const factory = new LuaFactory()
-async function runLua(chunks) {
-  const lua = await factory.createEngine()
-  try {
-    let result
-    for (const chunk of chunks) result = lua.doStringSync(chunk)
-    return result || ''
-  } finally {
-    lua.global.close()
-  }
-}
-
 const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27', 'PLAYER_NEUTRAL_AGGRESSIVE = 24',
   // Catch typos, but let a script declare a global as nil at the top level.
   `NIL_GLOBALS = { dying = true, trained = true, spell = true, killer = true, ${[...script.matchAll(/^(\w+) = nil$/gm)].map((m) => `${m[1]} = true`).join(', ')} }`,
   'setmetatable(_G, { __index = function(_, k) if not NIL_GLOBALS[k] then error("unknown global " .. tostring(k), 2) end end })',
   script]
-const load = `DEBUG = ${process.env.DEBUG_RACE || "false"}; TESTS = (function() ${tests}\nend)()`
+const load = `DEBUG = ${process.env.DEBUG ? 'true' : 'false'}; TESTS = (function() ${tests}\nend)()`
 async function main() {
   // Every file is whole by itself, so a syntax error names its file and line.
   await runLua(scriptParts.map(({ name, text }) => `assert(load([==========[\n${text}]==========], "@${name}"))`))
-  const names = await runLua([...setup, load,
-    'local n = {}; for k in pairs(TESTS) do n[#n + 1] = k end; table.sort(n); return table.concat(n, "\\n")'])
-  for (const name of names.split('\n').filter((n) => n.includes(process.env.ONLY || ''))) {
-    const start = Date.now()
-    const notes = await runLua([...setup, load, `NOTES = ''; local ok, err = pcall(TESTS[ [[${name}]] ]); if not ok then error(tostring(err) .. "\\n" .. NOTES, 0) end return NOTES`])
-    if (notes) console.log(notes.trimEnd())
-    console.log(`ok: ${name} (${Date.now() - start} ms)`)
-  }
+  await runTests([...setup, load], process.env.ONLY)
 }
 main().catch((e) => { console.error(e); process.exit(1) })

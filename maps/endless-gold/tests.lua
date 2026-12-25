@@ -65,7 +65,86 @@ local function razeBase(id)
   advance(1)
 end
 
-return {
+-- A whole match of 28 minutes for a computer player of one race.
+local function computerMatch(n)
+  local order, dice = IssueImmediateOrderById, GetRandomInt
+  local roll, structures = 7, {}
+  for _, plan in ipairs(COMPUTER_PLANS) do
+    for _, a in ipairs(plan.army) do STRUCTURES[a.id] = true end
+    STRUCTURES[plan.altar], STRUCTURES[plan.forge] = true, true
+    for _, list in ipairs({ plan.halls, plan.farms, plan.towers }) do for i, type in ipairs(list) do structures[type], STRUCTURES[type] = i, true end end
+  end
+  restart(); techCount = {}
+  GetRandomInt = function(a, b) return b == #RACES and n or a end
+  HUMANS = 1; SEATED = { [1] = true }; config(); main(); advance(1)
+  click(0, "Free for all"); click(0, "Human")
+  assert(race[1] == n)
+  GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
+  local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
+  techCount["1" .. plan.halls[1]] = 1
+  for _, hero in ipairs(ALL_HEROES) do HEROES[hero] = true end
+  -- What the game does with an order: takes the money, and finishes two seconds later.
+  IssueImmediateOrderById = function(u, id)
+    if u.owner.id ~= 1 or not (COMPUTER_PRICES[id] or COMPUTER_TECHS[id] or titanSold[id]) then return order(u, id) end
+    local gold, lumber = purse(1)
+    local tech, level = COMPUTER_TECHS[id], techCount["1" .. id] or 0
+    local cost = tech and { tech[1] + tech[2] * level, tech[3] + tech[4] * level } or COMPUTER_PRICES[id] or { armyUnits[id], 0 }
+    if HEROES[id] and made.heroes == 0 then cost = { 0, 0 } end
+    if cost[1] > gold or cost[2] > lumber then return false end
+    if not tech and not structures[id] and (state(1, PLAYER_STATE_RESOURCE_FOOD_USED) or 0) + 2 > (state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) or 0) then return false end
+    if made.types then made.types[id] = (made.types[id] or 0) + 1 end
+    SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, gold - cost[1]); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, lumber - cost[2])
+    spent = spent + cost[1]
+    if tech then techCount["1" .. id] = level + 1; made.research = made.research + 1
+    elseif structures[id] then u.type = id; techCount["1" .. id] = 1
+    else
+      after(0.5, function() train(1, id) end)
+      if HEROES[id] then made.heroes = made.heroes + 1; techCount["1" .. id] = 1
+      elseif titanSold[id] then made.titans = made.titans + 1
+      elseif id == RACES[n].worker then made.workers = made.workers + 1
+      else made.units = made.units + 1 end
+    end
+    return true
+  end
+  local lowest = math.huge -- gold in the last five minutes
+  for minute = 1, 28 do
+    for _ = 1, 6 do
+      advance(10)
+      SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 150)
+      SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, select(2, purse(1)) + 80)
+      local cap = 12; for _, u in ipairs(owned(1)) do for i, f in ipairs(plan.farms) do if u.type == f then cap = cap + 10 * i end end end
+      SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_CAP, cap)
+    end
+    local marching = {}
+    for _, a in ipairs(attackers) do marching[#marching + 1] = a.unit end
+    for i, u in ipairs(marching) do if i % 9 == 0 and isAlive(u) then kill(u) end end -- the war goes on
+    if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' food ' .. state(1, PLAYER_STATE_RESOURCE_FOOD_USED) .. '/' .. state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
+    if minute > 23 then lowest = math.min(lowest, purse(1)) end
+    if minute == 4 then assert(made.units >= 2 and wave > 0, "an army for the first rounds: " .. made.units) end
+  end
+  local who, count = RACES[n].name, {}
+  if DEBUG then local l = {}; for k, v in pairs(made.types) do l[#l+1] = k .. '=' .. v end table.sort(l); note(table.concat(l, ' ')) end
+  for _, u in ipairs(owned(1)) do count[u.type] = (count[u.type] or 0) + 1 end
+  assert(count[plan.halls[3]] == 1 and count[plan.altar] == 1 and count[plan.forge] == 1, who .. " grows its base")
+  for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
+  assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
+  for _, id in ipairs({ "R0TD", "R0TH", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
+  local single = 0
+  for _, r in ipairs(plan.research) do if r.kind == "units" and made.types[r.id] then single = single + 1 end end
+  assert(single >= 4, who .. " researches for single units: " .. single)
+  local kinds, elite = 0, false
+  for _, a in ipairs(plan.army) do for _, type in ipairs(a.units) do
+    if made.types[type] then kinds = kinds + 1; elite = elite or COMPUTER_TIERS[type] == 3 end
+  end end
+  assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
+  assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
+  assert(lowest < 4000, who .. " does not hoard, though it may save up for a moment: " .. lowest)
+  note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
+  IssueImmediateOrderById, GetRandomInt = order, dice
+  SEATED = {}
+end
+
+local TESTS = {
   ["a big fight does not do all its work in one frame"] = function()
     start(4, "Free for all", { "Human", "Undead", "Orc", "Night Elf" }); advance(1)
     local level = impl.GetUnitAbilityLevel
@@ -109,17 +188,21 @@ return {
     assert(#attackers == 2 * waveSize(1), "wave 1 size")
     advance(58); assert(wave == 1, "no early wave 2")
     advance(2); assert(wave == 2, "wave 2 at 5:00")
-    advance(60 * 40); assert(wave == 42, "still going at wave 42, got " .. wave)
+    advance(60 * 18); assert(wave == 20, "still going at wave 20, got " .. wave)
     assert(#attackers <= MAX_WAVE_UNITS, "unit cap")
-    local grown = 12000 * 1.05 ^ 42
-    assert(king.level == 43 and king.maxLife == math.floor(grown + 42 * 3 * 25), "king grows and levels")
-    for _, spell in ipairs(KING_SPELLS) do assert(king.skills[spell] >= 10, "king learns " .. spell) end
+    local grown = 12000 * 1.05 ^ 20
+    assert(king.level == 21 and king.maxLife == math.floor(grown + 20 * 3 * 25), "king grows and levels")
+    for _, spell in ipairs(KING_SPELLS) do assert(king.skills[spell] >= 3, "king learns " .. spell) end
     local towers, keep = 0, 0
     for _, u in ipairs(owned(FOE)) do
-      if u.type == "n0CT" then towers = towers + 1; assert(u.maxLife == math.floor(100 * 1.05 ^ 42), "towers grow too") end
+      if u.type == "n0CT" then towers = towers + 1; assert(u.maxLife == math.floor(100 * 1.05 ^ 20), "towers grow too") end
       if u.type == "n0CK" then keep = keep + 1 end
     end
-    assert(towers == 16 and keep == 1 and #guards == 17, "full fortress")
+    assert(towers == 12 and keep == 1 and #guards == 13, "a tower every five rounds, a guard every three")
+    -- Skips rounds, because playing them all takes most of a minute.
+    wave = 29; advance(60); assert(wave == 30 and fortTowers[14] and #guards == 14, "the last guard")
+    wave = 39; advance(60); assert(wave == 40 and fortTowers[16], "the last tower")
+    wave = 44; advance(60); assert(wave == 45 and #fortTowers == 16 and #guards == 14, "nothing after the last ones")
     assert(not next(results), "endless")
   end,
 
@@ -234,86 +317,6 @@ return {
     restart(); HUMANS = 1; SEATED = { [4] = true }; config(); main(); advance(1)
     click(0, "Co-op against waves"); click(0, "Human")
     assert(started and #playing() == 1 and #mines == 1, "not in co-op"); SEATED = {}
-  end,
-
-  ["a computer player of every race builds, trains, researches and hires heroes"] = function()
-    local order, dice = IssueImmediateOrderById, GetRandomInt
-    local roll, structures = 7, {}
-    for _, plan in ipairs(COMPUTER_PLANS) do
-      for _, a in ipairs(plan.army) do STRUCTURES[a.id] = true end
-      STRUCTURES[plan.altar], STRUCTURES[plan.forge] = true, true
-      for _, list in ipairs({ plan.halls, plan.farms, plan.towers }) do for i, type in ipairs(list) do structures[type], STRUCTURES[type] = i, true end end
-    end
-    for n = DEBUG or 1, DEBUG or #RACES do
-      restart(); techCount = {}
-      GetRandomInt = function(a, b) return b == #RACES and n or a end
-      HUMANS = 1; SEATED = { [1] = true }; config(); main(); advance(1)
-      click(0, "Free for all"); click(0, "Human")
-      assert(race[1] == n)
-      GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
-      local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
-      techCount["1" .. plan.halls[1]] = 1
-      for _, hero in ipairs(ALL_HEROES) do HEROES[hero] = true end
-      -- What the game does with an order: takes the money, and finishes two seconds later.
-      IssueImmediateOrderById = function(u, id)
-        if u.owner.id ~= 1 or not (COMPUTER_PRICES[id] or COMPUTER_TECHS[id] or titanSold[id]) then return order(u, id) end
-        local gold, lumber = purse(1)
-        local tech, level = COMPUTER_TECHS[id], techCount["1" .. id] or 0
-        local cost = tech and { tech[1] + tech[2] * level, tech[3] + tech[4] * level } or COMPUTER_PRICES[id] or { armyUnits[id], 0 }
-        if HEROES[id] and made.heroes == 0 then cost = { 0, 0 } end
-        if cost[1] > gold or cost[2] > lumber then return false end
-        if not tech and not structures[id] and (state(1, PLAYER_STATE_RESOURCE_FOOD_USED) or 0) + 2 > (state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) or 0) then return false end
-        if made.types then made.types[id] = (made.types[id] or 0) + 1 end
-        SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, gold - cost[1]); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, lumber - cost[2])
-        spent = spent + cost[1]
-        if tech then techCount["1" .. id] = level + 1; made.research = made.research + 1
-        elseif structures[id] then u.type = id; techCount["1" .. id] = 1
-        else
-          after(0.5, function() train(1, id) end)
-          if HEROES[id] then made.heroes = made.heroes + 1; techCount["1" .. id] = 1
-          elseif titanSold[id] then made.titans = made.titans + 1
-          elseif id == RACES[n].worker then made.workers = made.workers + 1
-          else made.units = made.units + 1 end
-        end
-        return true
-      end
-      local lowest = math.huge -- gold in the last five minutes
-      for minute = 1, 28 do
-        for _ = 1, 6 do
-          advance(10)
-          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 150)
-          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, select(2, purse(1)) + 80)
-          local cap = 12; for _, u in ipairs(owned(1)) do for i, f in ipairs(plan.farms) do if u.type == f then cap = cap + 10 * i end end end
-          SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_CAP, cap)
-        end
-        local marching = {}
-        for _, a in ipairs(attackers) do marching[#marching + 1] = a.unit end
-        for i, u in ipairs(marching) do if i % 9 == 0 and isAlive(u) then kill(u) end end -- the war goes on
-        if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' food ' .. state(1, PLAYER_STATE_RESOURCE_FOOD_USED) .. '/' .. state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
-        if minute > 23 then lowest = math.min(lowest, purse(1)) end
-        if minute == 4 then assert(made.units >= 2 and wave > 0, "an army for the first rounds: " .. made.units) end
-      end
-      local who, count = RACES[n].name, {}
-      if DEBUG then local l = {}; for k, v in pairs(made.types) do l[#l+1] = k .. '=' .. v end table.sort(l); note(table.concat(l, ' ')) end
-      for _, u in ipairs(owned(1)) do count[u.type] = (count[u.type] or 0) + 1 end
-      assert(count[plan.halls[3]] == 1 and count[plan.altar] == 1 and count[plan.forge] == 1, who .. " grows its base")
-      for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
-      assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
-      for _, id in ipairs({ "R0TD", "R0TH", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
-      local single = 0
-      for _, r in ipairs(plan.research) do if r.kind == "units" and made.types[r.id] then single = single + 1 end end
-      assert(single >= 4, who .. " researches for single units: " .. single)
-      local kinds, elite = 0, false
-      for _, a in ipairs(plan.army) do for _, type in ipairs(a.units) do
-        if made.types[type] then kinds = kinds + 1; elite = elite or COMPUTER_TIERS[type] == 3 end
-      end end
-      assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
-      assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
-      assert(lowest < 4000, who .. " does not hoard, though it may save up for a moment: " .. lowest)
-      note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
-    end
-    IssueImmediateOrderById, GetRandomInt = order, dice
-    SEATED = {}
   end,
 
   ["research for a unit reaches its army, and those marching switch the new spell on"] = function()
@@ -466,7 +469,7 @@ return {
     assert(#mines == 8 and king.maxLife == 48000, "a mine each and a tougher king, got " .. king.maxLife)
     for i, a in ipairs(mines) do for j = 1, i - 1 do assert(a.x ~= mines[j].x or a.y ~= mines[j].y) end end
     advance(211); assert(#attackers == 8 * waveSize(1), "creeps for everyone")
-    advance(60 * 12); local per = {}
+    advance(60 * 6); local per = {}
     for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
     for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
     train(7, "hfoo"); advance(60); assert(#owned(16) == 2 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
@@ -627,7 +630,7 @@ return {
     for _, base in ipairs(BASES) do
       for _, hall in ipairs(base.halls) do assert(math.sqrt((hall[1] - KING_SPOT[1]) ^ 2 + (hall[2] - KING_SPOT[2]) ^ 2) > 5500, base.name .. " is too close to the king") end
     end
-    advance(211 + 60 * 25)
+    advance(211 + 60 * 5)
     for _, a in ipairs(attackers) do
       assert(a.unit.x > 5000 and a.unit.y > 5000, "creeps come from the enemy base")
     end
@@ -1592,3 +1595,9 @@ return {
     end
   end,
 }
+
+-- One test for each race, so they can run at the same time.
+for n, r in ipairs(RACES) do
+  TESTS["a computer player of the " .. r.name .. " builds, trains, researches and hires heroes"] = function() computerMatch(n) end
+end
+return TESTS

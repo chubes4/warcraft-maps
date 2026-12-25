@@ -20,15 +20,20 @@ reset()
 print = function(s) printed[#printed + 1] = s end
 function FourCC(s) assert(#s == 4, "bad id " .. s); return s end
 
+-- The scripts call these millions of times in a long match, so the usual counts are written out.
 function api(name, count)
-  G[name] = function(...)
+  local nilOk = NIL_OK[name]
+  local function complain(...)
     local n = select("#", ...)
-    if n ~= count then error(name .. " takes " .. count .. " arguments, got " .. n, 2) end
-    if not NIL_OK[name] then
-      for i = 1, n do if (select(i, ...)) == nil then error(name .. " argument " .. i .. " is nil", 2) end end
-    end
+    if n ~= count then error(name .. " takes " .. count .. " arguments, got " .. n, 3) end
+    for i = 1, n do if (select(i, ...)) == nil then error(name .. " argument " .. i .. " is nil", 3) end end
+  end
+  G[name] = function(...)
+    local a, b, c, d = ...
+    if select("#", ...) ~= count or not nilOk and (count > 4 or count > 0 and a == nil or count > 1 and b == nil or count > 2 and c == nil or count > 3 and d == nil) then complain(...) end
     calls[name] = (calls[name] or 0) + 1
-    if impl[name] then return impl[name](...) end
+    local run = impl[name]
+    if run then return run(...) end
     return 0
   end
 end
@@ -174,8 +179,16 @@ end
 function impl.FirstOfGroup(g) return g[1] end
 function impl.GroupRemoveUnit(g, u) for i, v in ipairs(g) do if v == u then table.remove(g, i); return end end end
 
-function impl.CreateTimer() local t = {}; timers[#timers + 1] = t; return t end
-function impl.TimerStart(t, delay, periodic, fn) t.due, t.every, t.fn = now + delay, periodic and delay, fn end
+-- Only running timers are in the list, in the order they were made: when two are due together, the older one goes first.
+timerCount = 0
+function impl.CreateTimer() timerCount = timerCount + 1; return { made = timerCount } end
+function impl.TimerStart(t, delay, periodic, fn)
+  t.due, t.every, t.fn = now + delay, periodic and delay, fn
+  if t.listed then return end
+  local i = #timers + 1
+  while i > 1 and timers[i - 1].made > t.made do i = i - 1 end
+  table.insert(timers, i, t); t.listed = true
+end
 function impl.DestroyTimer(t) t.fn = nil end
 function impl.CreateTimerDialog() return {} end
 function impl.CreateMultiboard() return { cells = {} } end
@@ -190,9 +203,14 @@ function impl.MultiboardSetItemValue(item, text) item.board.cells[item.key] = te
 function advance(seconds)
   local stop = now + seconds
   while true do
-    local nextTimer
-    for _, t in ipairs(timers) do
-      if t.fn and t.due <= stop and (not nextTimer or t.due < nextTimer.due) then nextTimer = t end
+    local nextTimer, kept = nil, 0
+    for i = 1, #timers do
+      local t = timers[i]
+      timers[i] = nil
+      if t.fn then
+        kept = kept + 1; timers[kept] = t
+        if t.due <= stop and (not nextTimer or t.due < nextTimer.due) then nextTimer = t end
+      else t.listed = nil end
     end
     if not nextTimer then break end
     now = nextTimer.due

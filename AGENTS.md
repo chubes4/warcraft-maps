@@ -9,6 +9,16 @@ Source for Warcraft III maps, built by script into `.w3x` files.
 - Warcraft III does not run on this server. Check builds by script, then ask for a playtest.
 - Keep the map spec in `SPEC.md` up to date: add requests as they come in and move them to Built when done.
 
+## Tests
+GitHub runs every test before it releases, and a failed test means no release. Do not run them all here too.
+
+- While you work, run only the tests of what you change: `node scripts/build.js endless-gold && ONLY="walls|the scoreboard" node scripts/check.js endless-gold`. The words are parts of test names, separated by `|`.
+- Before you push, run the build and those tests once. Then push. GitHub runs the rest.
+- Run the whole suite (`npm test`) here only when you change the test engine or `scripts/check.js`.
+- If the release run fails, read it, fix it and push again. `main` must not stay broken, because no map is released until it passes.
+- Extend a test that is already there before you add one. A new test is for something that broke or could break without anybody noticing, not for every number. Remove tests of things that are gone.
+- Keep a test under two seconds. To reach a late round, set `wave` instead of playing every round. `DEBUG=1` prints how a computer player's match went.
+
 ## Releases
 - Each map has its own version, in `maps/<map>/package.json`. Every push to `main` runs GitHub Actions: Homeboy releases the maps whose folder changed, as `<map>-vX.Y.Z` with the `.w3x` attached, and updates that map's `CHANGELOG.md`.
 - Only commits that touch `maps/<map>/` count. A change in `scripts/` alone does not release a map.

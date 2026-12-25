@@ -15,20 +15,25 @@ const shade = (c, f) => c.map((v) => Math.max(0, Math.min(255, v * f)))
 
 // 256 colors that fit the picture: keeps splitting the group with the widest range of a color.
 function palette(colors) {
-  const groups = [colors]
+  // The widest range in a group of colors, and which color it is. Measured once for each group.
+  const measure = (g) => {
+    let widest = 0, channel = 0
+    if (g.length > 1) for (let c = 0; c < 3; c++) {
+      let low = 255, high = 0
+      for (const p of g) { if (p[c] < low) low = p[c]; if (p[c] > high) high = p[c] }
+      if (high - low > widest) { widest = high - low; channel = c }
+    }
+    return [widest, channel]
+  }
+  const groups = [colors], ranges = [measure(colors)]
   while (groups.length < 256) {
-    let best = [0]
-    groups.forEach((g, i) => {
-      if (g.length < 2) return
-      for (let c = 0; c < 3; c++) {
-        let low = 255, high = 0
-        for (const p of g) { low = Math.min(low, p[c]); high = Math.max(high, p[c]) }
-        if (high - low > best[0]) best = [high - low, i, c]
-      }
-    })
-    if (!best[0]) break
-    const [, i, c] = best, g = groups[i].sort((p, q) => p[c] - q[c]), half = g.length >> 1
-    groups.splice(i, 1, g.slice(0, half), g.slice(half))
+    let i = 0
+    for (let n = 1; n < groups.length; n++) if (ranges[n][0] > ranges[i][0]) i = n
+    const [widest, c] = ranges[i]
+    if (!widest) break
+    const g = groups[i].sort((p, q) => p[c] - q[c]), half = g.length >> 1, parts = [g.slice(0, half), g.slice(half)]
+    groups.splice(i, 1, ...parts)
+    ranges.splice(i, 1, ...parts.map(measure))
   }
   return groups.map((g) => [0, 1, 2].map((c) => Math.round(g.reduce((s, p) => s + p[c], 0) / g.length)))
 }
@@ -44,9 +49,18 @@ function texture(size, paint) {
   }
   const colors = palette(levels[0].slice()), known = new Map()
   const index = (p) => {
-    const k = p.join()
-    if (!known.has(k)) known.set(k, colors.reduce((best, c, i) => { const d = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 + (c[2] - p[2]) ** 2; return d < best[0] ? [d, i] : best }, [1e9, 0])[1])
-    return known.get(k)
+    const [r, g, b] = p, k = r << 16 | g << 8 | b
+    let found = known.get(k)
+    if (found === undefined) {
+      let least = 1e9
+      found = 0
+      for (let i = 0; i < colors.length; i++) {
+        const c = colors[i], x = c[0] - r, y = c[1] - g, z = c[2] - b, d = x * x + y * y + z * z
+        if (d < least) { least = d; found = i }
+      }
+      known.set(k, found)
+    }
+    return found
   }
   return { size, rgb: levels[0], blp: blp(size, size, colors, levels.map((l) => Buffer.from(l.map(index)))) }
 }
