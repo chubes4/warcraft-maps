@@ -270,6 +270,31 @@ person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: p
   },
 })
 
+// José: a very fat, bear-sized, very black cat on four stubby legs, with big yellow-green eyes. No collar (Chubes).
+// His tail never stops.
+{
+  const m = start('EgJose', { fur: plain([12, 12, 15], [30, 29, 36], 0.5, 241), head: plain([12, 12, 15], [30, 29, 36], 0.5, 249), pale: plain([120, 116, 128], [150, 146, 158], 0.4, 242), eye: plain([186, 212, 60], [232, 246, 120], 0.3, 243), dark: plain([4, 4, 6], [10, 10, 12], 0.3, 244), nose: plain([196, 120, 136], [224, 150, 164], 0.3, 245), ear: plain([120, 78, 90], [150, 100, 112], 0.3, 246), shine: plain([250, 250, 250], [255, 255, 255], 0.2, 247) })
+  m.joint([0, 0, 0], { moves: hover(3) }, () => {
+    m.ball('fur', [-14, 0, 53], [58, 54, 46], 18, 12).ball('fur', [-34, 0, 51], [42, 57, 43], 16, 11).ball('fur', [22, 0, 56], [32, 42, 38], 14, 10)
+    for (const k of [-1, 1]) for (const [x, front] of [[28, true], [-34, false]]) m.joint([x, k * 26, 30], { turns: beat(Y, -24, 24, { stand: 0, flip: (k > 0) === front, big: front ? 1.6 : 0.2 }).filter(([t]) => t >= 7000) }, () =>
+      m.tube('fur', [[[x, k * 26, 38], 16], [[x + 1, k * 26, 18], 12], [[x + 1, k * 26, 6], 11]], 10).ball('fur', [x + 8, k * 26, 7], [14, 11, 8], 10, 7)
+        .ball('nose', [x + 21, k * 26 - 5, 6], [2, 2.4, 2.4], 6, 4).ball('nose', [x + 22, k * 26, 7], [2, 2.4, 2.4], 6, 4).ball('nose', [x + 21, k * 26 + 5, 6], [2, 2.4, 2.4], 6, 4))
+    m.joint([-60, 0, 58], { turns: beat(Z, -18, 18, { stand: 2, walk: 2, big: 1.5 }) }, () => m.tube('fur', [[[-62, 0, 56], 10], [[-82, 0, 60], 9.5], [[-94, 0, 78], 9], [[-97, 0, 100], 9], [[-88, 0, 117], 8.5], [[-76, 0, 121], 6]], 10))
+    m.joint([30, 0, 78], { turns: beat(X, -6, 6, { stand: 1, walk: 2, big: 2 }) }, () => {
+      m.ball('head', [44, 0, 98], [32, 39, 31], 18, 12)
+      for (const k of [-1, 1]) {
+        m.ball('head', [58, k * 18, 87], [17, 18, 14], 12, 8).ball('head', [72, k * 5, 87], [6, 6.5, 5], 10, 6)
+        m.ball('eye', [68, k * 16, 101], [6, 10.5, 11], 14, 9).ball('dark', [72.6, k * 15, 101], [2.6, 7, 8.6], 12, 8).ball('shine', [75, k * 15 + 2.6, 105], [1.4, 2.6, 2.7], 7, 5).ball('shine', [75, k * 15 - 2.4, 98], [1.1, 1.2, 1.2], 6, 4)
+        m.tube('head', [[[42, k * 23, 116], 14], [[41, k * 29, 141], 2]], 8).tube('ear', [[[50, k * 23, 117], 9], [[44.5, k * 28.4, 135], 1]], 6)
+        for (const c of [-1, 0, 1]) m.tube('pale', [[[74, k * 10, 87 + c * 1.5], 0.9], [[70, k * 46, 87 + c * 7], 0.3]], 4)
+        m.tube('nose', [[[78, 0, 86], 0.9], [[77.5, k * 3.5, 83], 0.9], [[76, k * 7.5, 84.5], 0.7]], 5)
+      }
+      m.ball('nose', [78, 0, 90], [2.6, 4.2, 2.6], 8, 6)
+    })
+  })
+  files[`${FOLDER}eg-jose.mdx`] = m.save({ click: [[-76, -56, 0], [82, 56, 140]] })
+}
+
 // Their faces for the buttons, and a grey copy for when the button is off.
 const oval = (x, y, a, b, c, d) => Math.hypot((x - a) / c, (y - b) / d) < 1
 const portrait = (name, back, paint) => {
