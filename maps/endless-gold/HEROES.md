@@ -102,74 +102,74 @@ One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any
 
 **Fel Warlord (Gorrak Bloodfist)**: Melee tank.
 - Spells: Cleaving Attack, Howl of Terror, Berserk. Ultimate: Doom. Self-growing aura: Vampiric Aura.
-- STR hero, melee, speed 243. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
+- STR hero, melee, speed 243. STR 29 (+3.41), AGI 14 (+1.76), INT 15 (+1.43).
 
 **Blood Warlock (Mazguul the Drinker)**: Caster.
 - Spells: Life Drain, Soul Burn, Rain of Fire. Ultimate: Rain of Chaos. Self-growing aura: Brilliance Aura.
-- INT hero, ranged, speed 288. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
+- INT hero, ranged, speed 288. STR 19 (+2.2), AGI 14 (+0.99), INT 25 (+3.41).
 
 **Wolf Rider (Ruk Redfang)**: Fast hunter.
 - Spells: Net, Envenomed Blade, Pillage. Ultimate: Warband. Self-growing aura: Endurance Aura.
-- AGI hero, melee, speed 288. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
+- AGI hero, melee, speed 288. STR 22 (+2.42), AGI 25 (+2.42), INT 11 (+1.76).
 
 ## Naga
 
 **Sea Witch (Lady Serathis)**: Ranged caster.
 - Spells: Forked Lightning, Frost Arrows, Mana Shield. Ultimate: Tornado. Self-growing aura: Trueshot Aura.
-- INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
+- INT hero, ranged, speed 300. STR 17 (+1.87), AGI 20 (+1.54), INT 22 (+3.19).
 
 **Abyssal Champion (Warlord Kazj)**: Melee tank.
 - Spells: Hardened Scales, Taunt, Shell Guard. Ultimate: Wake the Hydra. Self-growing aura: Devotion Aura.
-- STR hero, melee, speed 280. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
+- STR hero, melee, speed 280. STR 31 (+3.74), AGI 10 (+1.1), INT 18 (+1.76).
 
 **Tide Oracle (Oracle Nerissa)**: Support caster.
 - Spells: Healing Spray, Cyclone, Watery Minion. Ultimate: Monsoon. Self-growing aura: Brilliance Aura.
-- INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
+- INT hero, ranged, speed 300. STR 20 (+2.42), AGI 15 (+1.1), INT 23 (+3.08).
 
 ## Murloc
 
 **Murloc Chieftain (King Mrgl)**: Melee tank.
 - Spells: Battle Roar, Thick Slime, Big Claws. Ultimate: Stampede. Self-growing aura: Endurance Aura.
-- STR hero, melee, speed 290. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
+- STR hero, melee, speed 290. STR 26 (+2.97), AGI 18 (+2.31), INT 14 (+1.32).
 
 **Night Stalker (Glrrk the Unseen)**: Assassin.
 - Spells: Crippling Venom, Vanish, Feeding Frenzy. Ultimate: Brood Call. Self-growing aura: Unholy Aura.
-- AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
+- AGI hero, melee, speed 320. STR 18 (+1.98), AGI 28 (+2.86), INT 13 (+1.76).
 
 **Tide Shaman (Old Blrgl)**: Caster.
 - Spells: Mudslow, Stasis Trap, Lightning Shield. Ultimate: Transmute. Self-growing aura: Brilliance Aura.
-- INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
+- INT hero, ranged, speed 300. STR 18 (+2.2), AGI 18 (+1.32), INT 23 (+3.08).
 
 ## Draenei
 
 **Elder Sage (Sage Oronaar)**: Fast fighter.
 - Spells: Spirit Link, Faerie Fire, Elder Wisdom. Ultimate: Nether Flight. Self-growing aura: Endurance Aura.
-- AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
+- AGI hero, melee, speed 320. STR 19 (+1.98), AGI 21 (+2.42), INT 19 (+2.2).
 
 **Exarch (Exarch Maladaar)**: Holy melee tank.
 - Spells: Mending Light, Inner Fire, Anti-magic Shell. Ultimate: Judgment. Self-growing aura: Devotion Aura.
-- STR hero, melee, speed 270. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
+- STR hero, melee, speed 270. STR 25 (+2.97), AGI 11 (+1.21), INT 22 (+2.42).
 
 **Far Seer of Argus (Seer Nobundis)**: Caster.
 - Spells: Silence, Mana Flare, Polymorph. Ultimate: Charm. Self-growing aura: Thorns Aura.
-- INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
+- INT hero, ranged, speed 300. STR 15 (+1.76), AGI 17 (+1.1), INT 26 (+3.74).
 
 ## Pandaren
 
 **Brewmaster (Master Tao Goldpaw)**: Melee tank.
 - Spells: Breath of Fire, Drunken Haze, Drunken Brawler. Ultimate: Storm, Earth, And Fire. Self-growing aura: Devotion Aura.
-- STR hero, melee, speed 290. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
+- STR hero, melee, speed 290. STR 28 (+3.19), AGI 15 (+1.87), INT 15 (+1.54).
 
 **Ember Monk (Lian of the Embers)**: Fast fighter.
 - Spells: Incinerate, Bloodlust, Liquid Fire. Ultimate: Volcano. Self-growing aura: Thorns Aura.
-- AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
+- AGI hero, melee, speed 320. STR 21 (+2.53), AGI 24 (+2.31), INT 13 (+1.76).
 
 **Mist Sage (Sage Mei Stillwater)**: Support caster.
 - Spells: Rejuvenation, Dispel Magic, Healing Ward. Ultimate: Mist Walkers. Self-growing aura: Brilliance Aura.
-- INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
+- INT hero, ranged, speed 300. STR 21 (+2.53), AGI 17 (+1.21), INT 21 (+2.86).
 
 ## Worth deciding
 
-- **Twins:** all 15 custom heroes borrow their stats from three Orc heroes. Tanks copy the Tauren Chieftain, fighters the Blademaster and casters the Far Seer, so the Sea Witch and the Blood Warlock have the same attributes.
+- **Attributes:** the 15 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
 - **Numbers of heroes:** the four original races have four heroes to pick from, the custom races three.
 - **Blood Orcs:** their heroes deal chaos damage, but hit about 13% weaker and walk 10% slower.

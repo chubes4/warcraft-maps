@@ -51,7 +51,7 @@ if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)
   // No two heroes share a spell. Checks the finished units, so a list set anywhere else counts too.
   if (objects.heroKits) {
-    const { KITS, STOCK_KITS } = require(path.join(dir, 'kits.js')), owner = {}
+    const { KITS, STOCK_KITS, STATS } = require(path.join(dir, 'kits.js')), owner = {}
     for (const hero of [...Object.keys(KITS), ...Object.keys(STOCK_KITS)]) {
       const own = Object.keys(objects.units.custom).find((k) => k.startsWith(hero + ':'))
       const list = (own ? objects.units.custom[own] : objects.units.original[hero]).find((m) => m.id === 'uhab')?.value || STOCK_KITS[hero]
@@ -64,6 +64,10 @@ if (fs.existsSync(objectsFile)) {
       }
     }
     assert.equal(Object.keys(owner).length, 160)
+    // Custom heroes differ, but nobody gets more attributes than another.
+    const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
+    for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
+    assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }

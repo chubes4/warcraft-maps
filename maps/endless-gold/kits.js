@@ -27,13 +27,22 @@ const STOCK_KITS = {
   Udea: 'AUdc,AUdp,AUau,AUan', Udre: 'AUcs,AUsl,AUav,AUin', Ulic: 'AUfn,AUfu,AUdr,AUdd', Ucrl: 'AUim,AUts,AUcb,AUls',
 }
 
-// Summoning ultimates: [name, icon, plural, how many at level 1]. One more every third level.
+// Summoning ultimates: [name, icon, plural, how many at level 1]. Twice as many at level 10. The counts even out health times
+// damage: about 500 for a normal hero and 650 for a titan, as the square root of total health times damage a second.
 const ARMIES = {
-  orai: ['Warband', 'Raider', 'Raiders', 4], nahy: ['Wake the Hydra', 'GreenHydra', 'Ancient Hydras', 1], nsgt: ['Brood Call', 'Spider', 'Giant Spiders', 4],
-  nndr: ['Nether Flight', 'NetherDragon', 'Nether Dragons', 1], nwna: ['Mist Walkers', 'Wendigo', 'Ancient Wendigos', 3], hkni: ['Silver Hand', 'Knight', 'Knights', 5],
-  owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 4], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 2], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 2],
-  nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 3], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
-  nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 2], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
+  orai: ['Warband', 'Raider', 'Raiders', 6], nahy: ['Wake the Hydra', 'GreenHydra', 'Ancient Hydras', 2], nsgt: ['Brood Call', 'Spider', 'Giant Spiders', 6],
+  nndr: ['Nether Flight', 'NetherDragon', 'Nether Dragons', 2], nwna: ['Mist Walkers', 'Wendigo', 'Ancient Wendigos', 2], hkni: ['Silver Hand', 'Knight', 'Knights', 5],
+  owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
+  nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
+  nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
+}
+
+// Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
+// Everyone starts with 53 in total and gains 6 per level, like the heroes of the normal game, so nobody is simply better.
+const STATS = {
+  O0FW: [26, 13, 14, 3.1, 1.6, 1.3], O0NC: [28, 9, 16, 3.4, 1, 1.6], O0MC: [24, 16, 13, 2.7, 2.1, 1.2], O0DX: [23, 10, 20, 2.7, 1.1, 2.2], O0PB: [25, 14, 14, 2.9, 1.7, 1.4],
+  O0WR: [20, 23, 10, 2.2, 2.2, 1.6], O0MN: [16, 25, 12, 1.8, 2.6, 1.6], O0DE: [17, 19, 17, 1.8, 2.2, 2], O0PE: [19, 22, 12, 2.3, 2.1, 1.6],
+  O0BW: [17, 13, 23, 2, 0.9, 3.1], O0NS: [15, 18, 20, 1.7, 1.4, 2.9], O0NO: [18, 14, 21, 2.2, 1, 2.8], O0MS: [16, 16, 21, 2, 1.2, 2.8], O0DF: [14, 15, 24, 1.6, 1, 3.4], O0PM: [19, 15, 19, 2.3, 1.1, 2.6],
 }
 
 // Changes to spells of the game's other heroes, some of which are free or harm friends in the campaign.
@@ -41,6 +50,7 @@ const CHANGES = {
   ANfd: { name: 'Judgment', cool: (n) => 63 - 3 * n, cost: 150, targets: 'air,ground,enemy,neutral,nonhero,structure,ancient,nonancient' },
   ANrc: { cool: (n) => 155 - 5 * n, cost: 200 }, ANdp: { cool: (n) => 155 - 5 * n, cost: 200 },
   ANmo: { cool: (n) => 93 - 3 * n, cost: 200, data: { Esf1: [1, (n) => 40 + 20 * n] } },
+  ANhs: { cool: () => 12, cost: 75 }, // no cooldown at all in the campaign
   ANvc: { targets: 'ground,structure,notself,debris' },
   ANch: { data: { Nch1: [1, (n) => 5 + Math.floor(n / 2)] } }, ANtm: { data: { Ntm3: [3, (n) => 5 + Math.floor(n / 2)] } },
 }
@@ -48,7 +58,7 @@ const CHANGES = {
 const upTo = (max, v) => Math.min(max, v), pct = (v) => `${Math.round(v * 100)}%`
 const hold = (n) => Math.min(n, 3) // stuns and holds stop getting longer at level 3
 const down = (from, to) => (n) => from - (from - to) * (n - 1) / (NORMAL - 1)
-const bloodlust = (n) => upTo(0.75, 0.16 + 0.04 * n), chance = (n) => upTo(50, 19 + n), slow = (n) => upTo(0.6, 0.27 + 0.03 * n)
+const bloodlust = (n) => upTo(0.75, 0.16 + 0.04 * n), chance = (n) => upTo(40, 19 + n), slow = (n) => upTo(0.6, 0.27 + 0.03 * n)
 // Unit spells as hero spells. Anything not listed keeps the unit spell's value. Data letters are the game's columns.
 const UNITS = {
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
@@ -60,18 +70,18 @@ const UNITS = {
   Adef: { name: 'Shell Guard', icon: 'BTNDefend', A: (n) => Math.max(0.2, 0.62 - 0.02 * n), C: (n) => Math.max(0.1, 0.31 - 0.01 * n), F: (n) => upTo(60, 29 + n), text: (n) => `While on, piercing attacks deal ${pct(Math.max(0.2, 0.62 - 0.02 * n))} damage and may bounce back, but this hero walks ${pct(Math.max(0.1, 0.31 - 0.01 * n))} slower.` },
   Acyc: { name: 'Cyclone', icon: 'BTNCyclone', cool: down(20, 10), cost: 100, dur: (n) => 5 + 5 * hold(n), hero: (n) => 2 + hold(n), text: (n) => `Lifts a unit into the air for ${5 + 5 * hold(n)} seconds, or a hero for ${2 + hold(n)}.` },
   Arel: { name: 'Thick Slime', icon: 'BTNRingSkull', A: (n) => 3 * n, text: (n) => `Restores ${3 * n} health a second.` },
-  AIat: { name: 'Big Claws', icon: 'BTNClawsOfAttack', A: (n) => 5 * n, text: (n) => `Adds ${5 * n} attack damage.` },
+  AIat: { name: 'Big Claws', icon: 'BTNClawsOfAttack', A: (n) => 8 * n, text: (n) => `Adds ${8 * n} attack damage.` },
   Aspo: { name: 'Crippling Venom', icon: 'PASBTNSlowPoison', hero: 3, A: (n) => 4 * n, B: (n) => slow(n), C: 0.25, text: (n) => `Attacks deal ${4 * n} damage a second and slow the target's movement by ${pct(slow(n))}.` },
   Aivs: { name: 'Vanish', icon: 'BTNInvisibility', cool: 15, dur: (n) => upTo(120, 15 + 5 * n), hero: (n) => upTo(120, 15 + 5 * n), targets: 'air,ground,organic,friend,self,nonsapper,neutral', text: (n) => `Makes a friend invisible for ${upTo(120, 15 + 5 * n)} seconds, until it attacks or casts.` },
   AIsx: { name: 'Feeding Frenzy', icon: 'BTNGlove', A: (n) => upTo(0.75, 0.12 + 0.03 * n), text: (n) => `Attacks ${pct(upTo(0.75, 0.12 + 0.03 * n))} faster.` },
   Aslo: { name: 'Mudslow', icon: 'BTNSlowOn', auto: true, cool: 3, dur: 20, hero: 8, A: slow, B: 0.25, text: (n) => `Slows an enemy's movement by ${pct(slow(n))} and attacks by 25%.` },
   Asta: { name: 'Stasis Trap', icon: 'BTNStasisTrap', cool: down(30, 15), hero: (n) => 1 + 0.5 * hold(n), C: (n) => upTo(600, 385 + 15 * n), D: (n) => 3 + hold(n), text: (n) => `Hides a trap that stuns enemies within ${upTo(600, 385 + 15 * n)} for ${3 + hold(n)} seconds, heroes for ${1 + 0.5 * hold(n)}.` },
-  Alsh: { name: 'Lightning Shield', icon: 'BTNLightningShield', cool: 8, A: (n) => 20 * n, text: (n) => `Lightning around a unit deals ${20 * n} damage a second to everyone beside it.` },
+  Alsh: { name: 'Lightning Shield', icon: 'BTNLightningShield', cool: 8, A: (n) => 12 + 8 * n, text: (n) => `Lightning around a unit deals ${12 + 8 * n} damage a second to everyone beside it.` },
   Aspl: { name: 'Spirit Link', icon: 'BTNSpiritLink', cool: 10, dur: 30, hero: 30, B: (n) => 3 + Math.ceil(n / 2), text: (n) => `Links ${3 + Math.ceil(n / 2)} friends for 30 seconds. They share half of the damage they take.` },
-  Afae: { name: 'Faerie Fire', icon: 'BTNFaerieFireOn', auto: true, dur: 30, hero: 15, A: (n) => 2 + 2 * n, text: (n) => `Lowers an enemy's armor by ${2 + 2 * n} and reveals it.` },
+  Afae: { name: 'Faerie Fire', icon: 'BTNFaerieFireOn', auto: true, dur: 30, hero: 15, A: (n) => 3 + n, text: (n) => `Lowers an enemy's armor by ${3 + n} and reveals it.` },
   Aamk: { name: 'Elder Wisdom', icon: 'BTNStatUp', attributes: (n) => 2 * n, text: (n) => `Adds ${2 * n} strength, agility and intelligence.` },
   Ahea: { name: 'Mending Light', icon: 'BTNHealOn', auto: true, cool: 3, cost: 20, A: (n) => 50 * n, text: (n) => `Heals a friend for ${50 * n}.` },
-  Ainf: { name: 'Inner Fire', icon: 'BTNInnerFireOn', auto: true, A: (n) => upTo(0.75, 0.07 + 0.03 * n), B: (n) => 3 + 2 * n, text: (n) => `Gives a friend ${pct(upTo(0.75, 0.07 + 0.03 * n))} more damage and ${3 + 2 * n} armor for 60 seconds.` },
+  Ainf: { name: 'Inner Fire', icon: 'BTNInnerFireOn', auto: true, A: (n) => upTo(0.75, 0.07 + 0.03 * n), B: (n) => 4 + n, text: (n) => `Gives a friend ${pct(upTo(0.75, 0.07 + 0.03 * n))} more damage and ${4 + n} armor for 60 seconds.` },
   Aams: { name: 'Anti-magic Shell', icon: 'BTNAntiMagicShell', cool: 20, dur: (n) => upTo(90, 10 + 5 * n), hero: (n) => upTo(90, 10 + 5 * n), text: (n) => `Spells cannot touch the target for ${upTo(90, 10 + 5 * n)} seconds.` },
   Amfl: { name: 'Mana Flare', icon: 'BTNManaFlare', A: (n) => 2 + n, C: (n) => 60 + 30 * n, D: (n) => 30 + 20 * n, text: (n) => `Enemies that cast nearby are burned for up to ${60 + 30 * n} damage, heroes up to ${30 + 20 * n}.` },
   Aply: { name: 'Polymorph', icon: 'BTNPolymorph', cool: down(30, 15), cost: 150, dur: (n) => 15 * hold(n), hero: (n) => 15 * hold(n), A: (n) => 5 + Math.floor(n / 5), text: (n) => `Turns a unit up to level ${5 + Math.floor(n / 5)} into a sheep for ${15 * hold(n)} seconds. Not heroes.` },
@@ -81,20 +91,20 @@ const UNITS = {
   Adsm: { name: 'Dispel Magic', icon: 'BTNDispelMagic', area: (n) => upTo(400, 190 + 10 * n), B: (n) => 200 * n, targets: 'air,ground,ward,invu,vuln', text: (n) => `Removes magic from an area and deals ${200 * n} damage to summoned units.` },
   Ahwd: { name: 'Healing Ward', icon: 'BTNHealingWard', cool: down(30, 15), cost: 100, dur: (n) => upTo(60, 13 + 2 * n), hero: (n) => upTo(60, 13 + 2 * n), text: (n) => `Places a ward that heals friends around it for ${upTo(60, 13 + 2 * n)} seconds.` },
   ANde: { name: 'Hammer of Justice', icon: 'PASBTNDemolish', B: (n) => 1.25 + 0.25 * n, text: (n) => `Attacks on buildings deal ${1.25 + 0.25 * n} times the damage.` },
-  Arpl: { name: "Light's Grace", icon: 'BTNReplenishHealthOn', auto: true, A: (n) => 15 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), text: (n) => `Heals up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby for ${15 * n}.` },
+  Arpl: { name: "Light's Grace", icon: 'BTNReplenishHealthOn', auto: true, A: (n) => 8 + 2 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), text: (n) => `Heals up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby for ${8 + 2 * n}.` },
   Aprg: { name: 'Purge', icon: 'BTNPurge', cool: down(12, 6), dur: (n) => 5 + hold(n), hero: (n) => 2 + hold(n), C: (n) => 400 * n, targets: 'air,ground,ward,vuln,invu', text: (n) => `Removes magic and slows the target for ${5 + hold(n)} seconds, heroes for ${2 + hold(n)}. Deals ${400 * n} damage to summoned units.` },
   Auhf: { name: 'Demon Blood', icon: 'BTNUnholyFrenzy', cool: 5, dur: 30, hero: 30, A: (n) => upTo(1, 0.37 + 0.03 * n), text: (n) => `The target attacks ${pct(upTo(1, 0.37 + 0.03 * n))} faster for 30 seconds, but loses 4 health a second.` },
   AIcb: { name: 'Gorehowl', icon: 'BTNOrbOfCorruption', A: (n) => 5 * n, B: (n) => 2 + n, text: (n) => `Adds ${5 * n} attack damage, and attacks lower the target's armor by ${2 + n}.` },
-  ANpa: { name: 'Strangling Seed', icon: 'BTNParasiteOn', auto: true, A: (n) => 10 * n, UnitID: 'efon', text: (n) => `Deals ${10 * n} damage a second for 30 seconds. A Treant grows from a unit that dies with it. Not heroes.` },
+  ANpa: { name: 'Strangling Seed', icon: 'BTNParasiteOn', auto: true, A: (n) => 5 * n, UnitID: 'efon', text: (n) => `Deals ${5 * n} damage a second for 30 seconds. A Treant grows from a unit that dies with it. Not heroes.` },
   Acrs: { name: 'Curse', icon: 'BTNCurseOn', auto: true, dur: 60, hero: 30, A: (n) => upTo(0.6, 0.18 + 0.02 * n), text: (n) => `An enemy misses ${pct(upTo(0.6, 0.18 + 0.02 * n))} of its attacks.` },
   Aap3: { name: 'Disease Cloud', icon: 'PASBTNPlagueCloud', B: (n) => 2 * n, text: (n) => `Enemies nearby fall ill and lose ${2 * n} health a second.` },
-  Awar: { name: 'Pulverize', icon: 'PASBTNSmash', A: chance, B: (n) => 20 + 40 * n, text: (n) => `Attacks have a ${chance(n)}% chance to deal ${20 + 40 * n} damage to everyone around.` },
+  Awar: { name: 'Pulverize', icon: 'PASBTNSmash', A: chance, B: (n) => 40 + 20 * n, text: (n) => `Attacks have a ${chance(n)}% chance to deal ${40 + 20 * n} damage to everyone around.` },
   Acri: { name: 'Cripple', icon: 'BTNCripple', cost: 100, dur: 30, hero: 8, A: (n) => slow(n), B: (n) => slow(n), C: (n) => slow(n), text: (n) => `Lowers an enemy's movement, attack speed and damage by ${pct(slow(n))}.` },
   Afbk: { name: 'Feedback', icon: 'PASBTNFeedBack', A: (n) => 10 + 10 * n, C: (n) => 4 * n, E: (n) => 10 * n, text: (n) => `Attacks burn ${10 + 10 * n} mana, or ${4 * n} from heroes, and deal that much more damage.` },
   AIva: { name: 'Life Steal', icon: 'BTNMaskOfDeath', A: (n) => upTo(0.75, 0.13 + 0.02 * n), text: (n) => `Attacks heal this hero for ${pct(upTo(0.75, 0.13 + 0.02 * n))} of the damage.` },
   Apsh: { name: 'Phase Shift', icon: 'BTNPhaseShiftOn', auto: true, cool: down(6.5, 4), dur: (n) => upTo(2.5, 1.4 + 0.1 * n), hero: (n) => upTo(2.5, 1.4 + 0.1 * n), text: (n) => `Leaves the world for ${upTo(2.5, 1.4 + 0.1 * n).toFixed(1)} seconds to avoid harm.` },
   AId1: { name: 'Ancient Shell', icon: 'BTNRingGreen', A: (n) => 1.5 * n, text: (n) => `Adds ${1.5 * n} armor.` },
-  Amls: { name: 'Pincer Grip', icon: 'BTNMagicLariet', cool: 20, dur: (n) => 4 + 2 * hold(n), hero: (n) => 1 + hold(n), A: (n) => 25 * n, targets: 'air,ground,enemy,neutral,organic', text: (n) => `Holds a unit for ${4 + 2 * hold(n)} seconds, or a hero for ${1 + hold(n)}, and deals ${25 * n} damage a second.` },
+  Amls: { name: 'Pincer Grip', icon: 'BTNMagicLariet', cool: 20, dur: (n) => 4 + 2 * hold(n), hero: (n) => 1 + hold(n), A: (n) => 15 * n, targets: 'air,ground,enemy,neutral,organic', text: (n) => `Holds a unit for ${4 + 2 * hold(n)} seconds, or a hero for ${1 + hold(n)}, and deals ${15 * n} damage a second.` },
   AIrm: { name: 'Crystal Core', icon: 'BTNSobiMask', A: (n) => 0.5 * n, text: (n) => `Mana comes back ${50 * n}% faster.` },
 }
 
@@ -142,7 +152,7 @@ function build({ str, int, real, unreal }) {
   }
 
   function army(unit, x, key) {
-    const [name, picture, plural, first] = ARMIES[unit], count = (n) => first + Math.floor((n - 1) / 3)
+    const [name, picture, plural, first] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
     return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
       ...each(ULTIMATE, (n) => [str('aub1', `Calls ${count(n)} ${count(n) === 1 ? plural.replace(/s$/, '') : plural} for 60 seconds.`, n), unreal('acdn', 155 - 5 * n, n), int('amcs', 150, n), unreal('aran', 800, n), unreal('aare', 200, n),
         unreal('adur', 60, n), unreal('ahdu', 60, n), str('abuf', 'BOsf', n), data('string', 'Osf1', unit, n, 0), data('int', 'Osf2', count(n), n, 2)])]
@@ -172,9 +182,10 @@ function build({ str, int, real, unreal }) {
   return { abilities, kits }
 }
 const HERO_TEXT = {
+  ANhs: (n) => `Sprays healing over an area, ${25 + 15 * n} health a wave. 12 second cooldown.`,
   ANfd: (n) => `Deals ${500 + 125 * (n - 1)} damage to a unit or building. Not heroes.`,
   ANrc: () => 'Calls several Infernals down from the sky.', ANdp: () => 'Opens a portal that Doom Guards and Fel Stalkers walk out of.',
   ANmo: (n) => `Calls a storm whose lightning strikes enemies in an area for ${40 + 20 * n} damage a bolt.`,
   ANch: (n) => `Takes over an enemy unit up to level ${5 + Math.floor(n / 2)}. Not heroes.`, ANtm: (n) => `Turns an enemy unit up to level ${5 + Math.floor(n / 2)} into gold. Not heroes.`,
 }
-module.exports = { KITS, STOCK_KITS, build }
+module.exports = { KITS, STOCK_KITS, STATS, build }

@@ -618,10 +618,12 @@ for (const [ids, normal] of HALLS) {
 // Every hero is 10% stronger than in the normal game (Chubes): attributes, what they gain per level, and
 // starting health. Attributes drive health, mana, damage, armor and attack speed.
 const HERO_POWER = 1.1
+const { STATS } = require('./kits') // the custom heroes' own attributes
 const HERO_STATS = require('./hero-stats.json') // from scripts/hero-stats.py
 for (const id of [...HEROES, ...CUSTOM_HEROES]) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
-  const mods = own ? units.custom[own] : (units.original[id] ||= []), stats = HERO_STATS[own ? own.split(':')[1] : id]
+  const mods = own ? units.custom[own] : (units.original[id] ||= []), stats = { ...HERO_STATS[own ? own.split(':')[1] : id] }
+  if (own) ['ustr', 'uagi', 'uint', 'ustp', 'uagp', 'uinp'].forEach((name, i) => { stats[name] = STATS[id][i] })
   for (const [name, value] of Object.entries(stats)) {
     if (!value) continue
     if (mods.some((m) => m.id === name)) throw new Error(id + ' already sets ' + name)
