@@ -59,6 +59,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Endless until the enemy king dies. Lost when all players' buildings are gone; walls and gates do not count.
 - King's fortress (Chubes: raised, beefy and threatening): a rampart two tiers high around a terrace one tier up, with the king's keep two tiers up in the middle. Two gatehouses with ramps, south and west. The ramps of the keep are out of line with them, so attackers cross the terrace under fire. Obelisks, torches and dead bodies.
 - (numbers proposed) A Black Citadel with 8,000 health that shoots, eight Citadel Towers and six guards from the start. One more tower every fifth round up to sixteen, one more guard every third round up to sixteen, among them Infernals and Frost Wyrms. The king is a real hero (Chubes): he gains at least one level a round, learns Carrion Swarm, Vampiric Aura, Bash and Inferno, and casts them at attackers. All gain 5% health and 3% damage per round, compounding, without end.
+- The enemy king starts with 12,000 health, 10 armor and about 110 damage (stronger, Matt; numbers proposed).
+- His base is a hornet's nest (Chubes): breaking a part of it sends a big wave at once and makes him, his towers and his guards stronger for good. It should be really hard to win. (triggers and numbers proposed) Five things do it, once each: two towers down at the gates, on the terrace or on the keep, the Black Citadel destroyed, and the king below half health. Each gives 25% health, 20% damage and 3 armor, five levels for the king, and 10% health and damage for all later creeps. The wave is half again as many units as a normal round, up to 120 in all, with 50% more health and 25% more damage.
 ### Versus
 - Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line.
 - Single bases, one mine each. Won when the opponent's base falls.
@@ -99,16 +101,16 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Gates stay open until a ground enemy is within 700, open again when none is within 900, and can be locked. A closing gate waits up to 2 seconds for friends in the doorway. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
 - Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. Units summoned by heroes also get their owner's weapon, armor, health and attack speed research (Chubes). It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
-- Three upgrades that only one race has (Chubes), in its forge, to push what the race is good at. Three levels each, for a tier 1, 2 and 3 town hall. They work for trained units and for units heroes summon, not for heroes, workers or towers. (upgrades, values and prices proposed) 500 gold and 200 lumber, then 1250 and 400, then 2000 and 600. All values are in `maps/endless-gold/racial.js`.
-  - Human: Shield Wall (less damage from ranged attackers), Field Medics (healing everywhere), Royal Treasury (more income).
-  - Orc: Brutal Strikes (double damage hits), Berserker Rage (more damage when hurt), Spoils of War (more gold per kill).
-  - Night Elf: Blessing of Elune (more damage, twice as much at night), Elusive Grace (dodging), Gift of the Forest (the fallen heal those around them).
-  - Undead: Vampiric Hunger (life steal), Endless Legion (the fallen rise as skeletons), Corpse Burst (the fallen explode).
-  - Blood Orc: Fel Frenzy (more damage dealt, a little more taken), Bloodbath (kills heal), Demonfire (attacks burn enemies nearby).
-  - Naga: Crushing Depths (enemies hit take more damage), Numbing Cold (enemies hit deal less), Coral Thorns (melee attackers are hurt).
-  - Murloc: Overflowing Eggs (a second unit for free), Strength in Numbers (more damage the bigger the army), Back to the Tide (gold back for the fallen).
-  - Draenei: Crystal Barrier (stops an attack every few seconds), Light of the Naaru (attacks heal friends), Unbroken (each unit survives one killing blow).
-  - Pandaren: Flowing Strikes (every fourth attack hits harder), Iron Brew (less damage above half health), Master's Teachings (more hero experience).
+- Two upgrades that only one race has (Chubes; two instead of three, Matt), in its forge, to push what the race is good at. Three levels each, for a tier 1, 2 and 3 town hall. They work for trained units and for units heroes summon, not for heroes, workers or towers. (upgrades, values and prices proposed) 500 gold and 200 lumber, then 1250 and 400, then 2000 and 600. All values are in `maps/endless-gold/racial.js`.
+  - Human: Shield Wall (less damage from ranged attackers), Field Medics (healing everywhere).
+  - Orc: Brutal Strikes (double damage hits), Berserker Rage (more damage when hurt).
+  - Night Elf: Blessing of Elune (more damage, twice as much at night), Elusive Grace (dodging).
+  - Undead: Vampiric Hunger (life steal), Endless Legion (the fallen rise as skeletons).
+  - Blood Orc: Fel Frenzy (more damage dealt, a little more taken), Bloodbath (kills heal).
+  - Naga: Crushing Depths (enemies hit take more damage), Numbing Cold (enemies hit deal less).
+  - Murloc: Overflowing Eggs (a second unit for free), Strength in Numbers (more damage the bigger the army).
+  - Draenei: Crystal Barrier (stops an attack every few seconds), Light of the Naaru (attacks heal friends).
+  - Pandaren: Flowing Strikes (every fourth attack hits harder), Iron Brew (less damage above half health).
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. Every unit armor upgrade, of every race, also adds 3% health a level (Matt; number proposed), on top of the separate Unit Health research. The normal price step continues.
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step. Auras and passives grow slowly (Matt) and every level adds the same (Chubes), from the normal game's level 1 to a set value at level 30: `EVEN` in `scripts/hero-spells.py` and `even` in `kits.js` (numbers proposed). Passives that add a plain amount, such as damage or health, keep their steps.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.

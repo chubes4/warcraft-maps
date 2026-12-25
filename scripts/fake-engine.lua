@@ -54,7 +54,7 @@ function impl.GetPlayerStructureCount(p)
 end
 
 function impl.CreateUnit(p, t, x, y)
-  local hp = t == "U00K" and 6000 or 100
+  local hp = t == "U00K" and 12000 or 100
   local u = { owner = p, type = t, x = x, y = y, life = hp, maxLife = hp, damage = { [0] = 10, [1] = 0 }, order = 0 }
   units[#units + 1] = u
   return u
@@ -112,6 +112,8 @@ function impl.GetHeroAgi(u, bonus) return u.agility or 0 end
 function impl.SetHeroAgi(u, v, permanent) assert(math.type(v) == "integer", "agility must be an integer"); u.agility = v end
 function impl.GetHeroLevel(u) return u.level or 1 end
 function impl.SetHeroLevel(u, n) u.points = (u.points or 1) + n - (u.level or 1); u.level = n end
+function impl.BlzGetUnitArmor(u) return u.armor or 0 end
+function impl.BlzSetUnitArmor(u, n) u.armor = n end
 function impl.GetHeroStr(u) return 20 + 3 * ((u.level or 1) - 1) end
 function impl.GetHeroSkillPoints(u) return u.points or 1 end
 function impl.SelectHeroSkill(u, s) u.skills = u.skills or {}; u.skills[s] = (u.skills[s] or 0) + 1; u.points = (u.points or 1) - 1 end

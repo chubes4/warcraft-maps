@@ -293,9 +293,9 @@ const units = {
       str('unam', 'Black Citadel'), int('uhpm', 8000), unreal('udef', 15), int('ua1b', 150), int('ua1r', 1000), unreal('uacq', 1000), real('usca', 1.2),
       int('uclr', 255), int('uclg', 140), int('uclb', 140),
     ],
-    // A real hero. 20 strength is worth 500 health and 20 damage, so he starts at 6000 and about 70.
+    // A real hero. 20 strength is worth 500 health and 20 damage, so he starts at 12000 and about 110.
     'U00K:Ubal': [
-      str('unam', 'Enemy King'), str('upro', 'Enemy King'), int('upru', 1), int('uhpm', 5500), unreal('udef', 5), int('ua1b', 50),
+      str('unam', 'Enemy King'), str('upro', 'Enemy King'), int('upru', 1), int('uhpm', 11500), unreal('udef', 10), int('ua1b', 90),
       int('ustr', 20), unreal('ustp', 3), int('uint', 40), str('uhab', KING_SPELLS.join(',')), str('uabi', 'ACce'),
     ],
   },

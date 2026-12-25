@@ -60,6 +60,9 @@ meals = {} -- the food an army unit holds
 spelled, castClock = {}, 0.0 -- when a unit may get the same spell again
 king = nil
 kingCasts = 0
+fury = 0 -- how often the enemy king's base was provoked
+provoked = {}
+fortTowers = {} -- by their place in FORT_TOWERS
 guards = {}
 fort = {} -- the king, his towers and his guards
 gates = {}
@@ -80,8 +83,7 @@ isHall = {}
 powers = {} -- what each player's race upgrades do now, by name
 racialClock = 0.0
 armySize = {} -- living army units of each player
-soaked, numbed, barrier, unbroken, strikes = {}, {}, {}, {}, {} -- what race upgrades did to a unit
-racialDamage = false -- damage by a race upgrade does not set off others
+soaked, numbed, barrier, strikes = {}, {}, {}, {} -- what race upgrades did to a unit
 
 -- Helpers
 
@@ -713,7 +715,7 @@ function floatText(p, x, y, text)
 end
 
 -- The lumber that comes with a player's gold income, rounded down.
-function goldIncome(id) return math.floor(income[id] * (1 + power(id, "treasury")) + 0.001) end
+function goldIncome(id) return income[id] end
 function lumberIncome(id) return goldIncome(id) * LUMBER_INCOME // 100 end
 
 -- Everyone sees their own income in the title of the round timer.
@@ -869,6 +871,7 @@ function addToFort(type, x, y, gold)
   fort[#fort + 1] = part
   bounty[u] = gold
   growPart(part)
+  BlzSetUnitArmor(u, BlzGetUnitArmor(u) + FURY_ARMOR * fury)
   return u
 end
 
@@ -878,7 +881,7 @@ function addGuard(n)
 end
 
 function addTower(n)
-  addToFort("n0CT", KING_SPOT[1] + FORT_TOWERS[n][1] * FORT_SCALE, KING_SPOT[2] + FORT_TOWERS[n][2] * FORT_SCALE, 60)
+  fortTowers[n] = addToFort("n0CT", KING_SPOT[1] + FORT_TOWERS[n][1] * FORT_SCALE, KING_SPOT[2] + FORT_TOWERS[n][2] * FORT_SCALE, 60)
 end
 
 function createKing()
@@ -887,7 +890,7 @@ function createKing()
   guards = { { unit = king, x = x, y = y } }
   levelKing()
   every(5.0, kingCast)
-  addToFort("n0CK", x + 512.0, y + 512.0, 150)
+  citadel = addToFort("n0CK", x + 512.0, y + 512.0, 150)
   for n = 1, 8 do addTower(n) end
   for n = 1, 6 do addGuard(n) end
   local died = CreateTrigger()
@@ -898,6 +901,58 @@ function createKing()
     for _, id in ipairs(playing()) do winners[id] = true end
     finish(winners)
   end))
+end
+
+-- The fortress is a hornet's nest (Chubes): every loss that hurts makes everything in it stronger for good, and sends
+-- a big wave at once. Five things do, once each: two towers down at the gates, on the terrace or on the keep, the Black
+-- Citadel destroyed, and the king at half health.
+FURY_HEALTH, FURY_DAMAGE, FURY_ARMOR, FURY_LEVELS = 1.25, 1.2, 3.0, 5
+FURY_CREEPS = 1.1 -- health and damage of all later creeps
+SWARM_UNITS, SWARM_HEALTH, SWARM_DAMAGE = 120, 1.5, 1.25 -- units shared by everyone, on top of MAX_WAVE_UNITS
+TOWER_TIERS = {
+  { name = "The gate towers have fallen!", 1, 2, 3, 4 },
+  { name = "The terrace towers have fallen!", 8, 9, 10, 11, 12, 13, 14, 15, 16 },
+  { name = "The towers of the keep have fallen!", 5, 6, 7 },
+}
+
+function watchFort()
+  if gameOver or not isAlive(king) then return end
+  for i, tier in ipairs(TOWER_TIERS) do
+    local built, lost = 0, 0
+    for _, n in ipairs(tier) do
+      if fortTowers[n] then
+        built = built + 1
+        if not isAlive(fortTowers[n]) then lost = lost + 1 end
+      end
+    end
+    if lost >= math.min(2, built) then provoke(i, tier.name) end
+  end
+  if not isAlive(citadel) then provoke("citadel", "The Black Citadel has fallen!") end
+  if GetUnitState(king, UNIT_STATE_LIFE) < GetUnitState(king, UNIT_STATE_MAX_LIFE) / 2 then provoke("king", "The enemy king is wounded!") end
+end
+
+function provoke(cause, news)
+  if provoked[cause] then return end
+  provoked[cause] = true
+  fury = fury + 1
+  levelKing()
+  for _, part in ipairs(fort) do
+    if isAlive(part.unit) then
+      growPart(part)
+      BlzSetUnitArmor(part.unit, BlzGetUnitArmor(part.unit) + FURY_ARMOR)
+    end
+  end
+  say("|cffff4040" .. news .. " The enemy grows stronger for good, and a swarm is coming!|r")
+  sendSwarm()
+end
+
+-- Half again as many as a normal round and tougher, out of the fortress along the roads of the creeps.
+function sendSwarm()
+  local slots, n = {}, math.max(1, wave)
+  local size = math.min(waveSize(n) * 3 // 2, SWARM_UNITS // math.max(1, #standing()))
+  for _, id in ipairs(standing()) do
+    for i = 1, size do sendCreep(id, WAVE_UNITS[(i - 1) % waveTypes(n) + 1], slots, SWARM_HEALTH, SWARM_DAMAGE) end
+  end
 end
 
 -- Stops players from luring the king out of his base.
@@ -931,18 +986,18 @@ function growPart(part)
   local gained = BlzGetUnitMaxHP(u)
   -- A hero gets 25 health per strength from the game, which setting the total would undo.
   local levels = part.strength and (GetHeroStr(u, false) - part.strength) * 25 or 0
-  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * 1.05 ^ wave + levels, 1000000000.0)))
+  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * 1.05 ^ wave * FURY_HEALTH ^ fury + levels, 1000000000.0)))
   gained = BlzGetUnitMaxHP(u) - gained
   SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_LIFE) + gained)
   if part.damage > 0 then
-    BlzSetUnitBaseDamage(u, math.floor(math.min(part.damage * 1.03 ^ wave, 1000000000.0)), 0)
+    BlzSetUnitBaseDamage(u, math.floor(math.min(part.damage * 1.03 ^ wave * FURY_DAMAGE ^ fury, 1000000000.0)), 0)
   end
 end
 
--- The king is a hero: at least level 1 plus the round, more if he earns it by killing.
+-- The king is a hero: at least level 1 plus the round and what fury adds, more if he earns it by killing.
 function levelKing()
   if not isAlive(king) then return end
-  local level = math.min(1 + wave, 100)
+  local level = math.min(1 + wave + FURY_LEVELS * fury, 100)
   if GetHeroLevel(king) < level then SetHeroLevel(king, level, wave > 0) end
   learnSpells(king, KING_SPELLS)
 end
@@ -1206,6 +1261,17 @@ function pushAttackers()
   attackers = living
 end
 
+-- Creeps come out of the enemy base, at the start of the road to this entrance.
+function sendCreep(id, kind, slots, health, damage)
+  local road, n = takeTurn(nextRoad, id, creepRoads(id)), math.max(1, wave)
+  slots[road[1][1]] = (slots[road[1][1]] or 0) + 1
+  local x, y = spread(road[1], slots[road[1][1]])
+  local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
+  strengthen(u, waveHealth(n) * health * FURY_CREEPS ^ fury, waveDamage(n) * damage * FURY_CREEPS ^ fury)
+  bounty[u] = creepBounty(n)
+  addAttacker(u, id, road)
+end
+
 function spawnWave()
   if gameOver then return end
   wave = wave + 1
@@ -1220,14 +1286,7 @@ function spawnWave()
     for _, kind in ipairs(byType(wave)) do
       if (marching[id] or 0) >= most then break end
       marching[id] = (marching[id] or 0) + 1
-      -- Creeps come out of the enemy base, at the start of the road to this entrance.
-      local road = takeTurn(nextRoad, id, creepRoads(id))
-      slots[road[1][1]] = (slots[road[1][1]] or 0) + 1
-      local x, y = spread(road[1], slots[road[1][1]])
-      local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
-      strengthen(u, waveHealth(wave), waveDamage(wave))
-      bounty[u] = creepBounty(wave)
-      addAttacker(u, id, road)
+      sendCreep(id, kind, slots, 1.0, 1.0)
     end
     income[id] = income[id] + WAVE_INCOME
   end
@@ -1258,7 +1317,8 @@ end
 function startCoop()
   createKing()
   every(3.0, recallGuards)
-  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door. He grows stronger every round.")
+  every(1.0, watchFort)
+  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door. He grows stronger every round, and every time you break a part of his base.")
 end
 
 -- Gold for kills
@@ -1287,7 +1347,7 @@ function addExperience(u, killer, id)
   end
   DestroyGroup(g)
   local summoned = GetPlayerId(GetOwningPlayer(u)) > FOE
-  local extra = (1 + (summoned and SUMMON_XP or CREEP_XP)) * (1 + power(id, "teaching")) - 1 -- the game gives the 1 itself
+  local extra = (1 + (summoned and SUMMON_XP or CREEP_XP)) - 1 -- the game gives the 1 itself
   for _, h in ipairs(heroes) do
     AddHeroXP(h, math.floor(xp * extra / #heroes + 0.5), true)
   end
@@ -1304,7 +1364,6 @@ function onKill()
   if id > FOE then id = id - FOE - 1 end -- kills by an army pay its owner
   if id >= SLOTS or not IsUnitEnemy(u, Player(id)) then return end
   addExperience(u, killer, id)
-  gold = gold + math.ceil(gold * power(id, "spoils"))
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
   floatText(p, GetUnitX(u), GetUnitY(u), "+" .. gold)
@@ -1316,7 +1375,7 @@ function startBounty()
   TriggerAddAction(died, safe(onKill))
 end
 
--- Race upgrades (Chubes): three per race, in the forge. racial.js has their names, prices and values.
+-- Race upgrades (Chubes, Matt): two per race, in the forge. racial.js has their names, prices and values.
 -- They work for units without control, units heroes summon, and everything else that is no hero, worker or building.
 
 NUMB_TIME = 4.0
@@ -1357,34 +1416,21 @@ function flash(model, u)
   DestroyEffect(AddSpecialEffect(model, GetUnitX(u), GetUnitY(u)))
 end
 
--- Living units around a spot, buildings not counted: the enemies of a player, or without one the units that player id
--- and their army own. Armies are allies of each other, also in versus, so they do not hurt one another.
-function unitsNear(x, y, range, id, foesOf)
+-- Living units around a spot that a player and their army own, without heroes and buildings.
+function unitsNear(x, y, range, id)
   local found, g = {}, CreateGroup()
   GroupEnumUnitsInRange(g, x, y, range, nil)
   local u = FirstOfGroup(g)
   while u do
-    if isAlive(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
-      local owner = GetPlayerId(GetOwningPlayer(u))
-      if foesOf then
-        if IsUnitEnemy(u, foesOf) and owner <= FOE + SLOTS then found[#found + 1] = u end
-      elseif (owner == id or owner == FOE + 1 + id) and not IsUnitType(u, UNIT_TYPE_HERO) then
-        found[#found + 1] = u
-      end
+    local owner = GetPlayerId(GetOwningPlayer(u))
+    if (owner == id or owner == FOE + 1 + id) and isAlive(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_HERO) then
+      found[#found + 1] = u
     end
     GroupRemoveUnit(g, u)
     u = FirstOfGroup(g)
   end
   DestroyGroup(g)
   return found
-end
-
--- Damage that ignores armor, credited to a unit.
-function hurt(source, target, amount)
-  local before = racialDamage
-  racialDamage = true
-  UnitDamageTarget(source, target, amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-  racialDamage = before
 end
 
 function marked(marks, u)
@@ -1436,20 +1482,15 @@ function afterStrike(source, target, amount, mine, id)
   if mine.leech and not building and isAlive(source) then
     heal(source, mine.leech * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE)))
   end
-  if mine.splash then
-    for _, u in ipairs(unitsNear(GetUnitX(target), GetUnitY(target), 200.0, id, GetOwningPlayer(source))) do
-      if u ~= target then hurt(source, u, amount * mine.splash) end
-    end
-  end
   if mine.light and chance(mine.light) then
     flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", source)
-    for _, u in ipairs(unitsNear(GetUnitX(source), GetUnitY(source), 300.0, id, nil)) do heal(u, amount) end
+    for _, u in ipairs(unitsNear(GetUnitX(source), GetUnitY(source), 300.0, id)) do heal(u, amount) end
   end
 end
 
 -- Runs just before damage counts, after armor.
 function onDamage()
-  if racialDamage or gameOver then return end
+  if gameOver then return end
   local source, target, amount = GetEventDamageSource(), BlzGetEventDamageTarget(), GetEventDamage()
   if not source or amount <= 0 or not IsUnitEnemy(target, GetOwningPlayer(source)) then return end
   local attack, old = BlzGetEventIsAttack(), amount
@@ -1464,19 +1505,10 @@ function onDamage()
   amount = amount * (1 + marked(soaked, target)) * (1 - marked(numbed, source))
   if theirs then
     amount = defend(target, source, amount, theirs, attack)
-    if theirs.unbroken and not unbroken[target] and amount >= GetUnitState(target, UNIT_STATE_LIFE) - 0.405 then
-      unbroken[target] = true
-      amount = 0
-      SetUnitState(target, UNIT_STATE_LIFE, GetUnitState(target, UNIT_STATE_MAX_LIFE) * theirs.unbroken)
-      flash("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", target)
-    end
   end
   if amount ~= old then BlzSetEventDamage(amount) end
   if amount <= 0 or not attack then return end
   if mine then afterStrike(source, target, amount, mine, id) end
-  if theirs and theirs.thorns and not IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and not IsUnitType(source, UNIT_TYPE_STRUCTURE) then
-    hurt(target, source, amount * theirs.thorns)
-  end
 end
 
 -- A skeleton takes the place of a fallen unit and goes on along its road.
@@ -1508,7 +1540,7 @@ function raiseFallen(u, id)
 end
 
 function racialDeath(u, killer)
-  soaked[u], numbed[u], barrier[u], unbroken[u], strikes[u] = nil, nil, nil, nil, nil
+  soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
   if gameOver then return end
   local slayer = killer and IsUnitEnemy(u, GetOwningPlayer(killer)) and powersOf(killer)
   if slayer and slayer.bloodbath and isAlive(killer) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
@@ -1516,22 +1548,8 @@ function racialDeath(u, killer)
   end
   local mine, id = powersOf(u)
   if not mine then return end
-  local x, y, life = GetUnitX(u), GetUnitY(u), GetUnitState(u, UNIT_STATE_MAX_LIFE)
-  if mine.gift then
-    flash("Abilities\\Spells\\NightElf\\Rejuvenation\\RejuvenationTarget.mdl", u)
-    for _, friend in ipairs(unitsNear(x, y, 400.0, id, nil)) do heal(friend, life * mine.gift) end
-  end
-  if mine.refund and meals[u] and meals[u].worth > 0 then
-    local p, back = Player(id), math.floor(meals[u].worth * mine.refund + 0.5)
-    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + back)
-    floatText(p, x, y, "+" .. back)
-  end
   if GetUnitTypeId(u) ~= FourCC(RISEN) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and chance(mine.legion or 0) then
     raiseFallen(u, id)
-  end
-  if mine.burst then
-    flash("Objects\\Spawnmodels\\Undead\\UndeadLargeDeathExplode\\UndeadLargeDeathExplode.mdl", u)
-    for _, foe in ipairs(unitsNear(x, y, 250.0, id, GetOwningPlayer(u))) do hurt(u, foe, life * mine.burst) end
   end
 end
 
@@ -1559,8 +1577,8 @@ function tendArmies()
 end
 
 function startRacial()
-  powers, armySize, racialClock, racialDamage = {}, {}, 0.0, false
-  soaked, numbed, barrier, unbroken, strikes = {}, {}, {}, {}, {}
+  powers, armySize, racialClock = {}, {}, 0.0
+  soaked, numbed, barrier, strikes = {}, {}, {}, {}
   local damaged = CreateTrigger()
   for id = 0, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(damaged, Player(id), EVENT_PLAYER_UNIT_DAMAGED, nil) end
   TriggerAddAction(damaged, safe(onDamage))
