@@ -984,4 +984,18 @@ for (const file of fs.readdirSync(ICONS)) {
   }
 }
 
+// Every unit is 10% smaller than its normal or chosen size (Chubes): heroes, workers, armies, creeps, summons, titans and
+// the kings. Buildings and shops are not. Only the model changes, not the space a unit takes up or its reach.
+const UNIT_SIZE = 0.9
+const SIZES = require('./stock-sizes.json') // the game's own, from scripts/stock-sizes.py
+const smaller = (mods, stock) => {
+  const size = mods.filter((m) => m.id === 'usca').pop()?.value ?? stock
+  return [...mods.filter((m) => m.id !== 'usca'), real('usca', Math.round(size * UNIT_SIZE * 1000) / 1000)]
+}
+for (const key of Object.keys(units.custom)) {
+  const stock = SIZES[key.split(':')[1]]
+  if (stock) units.custom[key] = smaller(units.custom[key], stock)
+}
+for (const [id, stock] of Object.entries(SIZES)) units.original[id] = smaller(units.original[id] || [], stock)
+
 module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

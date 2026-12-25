@@ -105,6 +105,10 @@ if (fs.existsSync(objectsFile)) {
     const heroIds = [...LEGENDS, ...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes)].map((h) => h.id)
     for (const id of [...'Hamg,Hmkg,Hpal,Hblm,Obla,Ofar,Otch,Oshd,Edem,Edmm,Ekee,Emoo,Udea,Ulic,Udre,Ucrl,O0FW,O0BW,O0WR'.split(','), ...heroIds, ...TOWERS.flatMap((r) => [r.worker, `w${r.code}00`])]) assert.equal(blinks(id), 1, `${id} and Blink`)
     assert.equal(blinks('Ewar'), 0)
+    // Units are 10% smaller (Chubes), whether the size is the game's or ours. Buildings and shops are not.
+    const sizeOf = (key) => (objects.units.custom[key] || objects.units.original[key]).filter((m) => m.id === 'usca').map((m) => m.value)
+    for (const [key, size] of [['hfoo', 0.9], ['Hpal', 0.9], ['nsgg', 1.35], ['nska', 0.9], ['U00K:Ubal', 1.44], ['O0TH:Otch', 1.62], ['oM00:opeo', 0.72], ['wM00:opeo', 0.72], ['n0LS:ngme', 1], ['tH11:hgtw', 1]]) assert.deepEqual(sizeOf(key), [size], key)
+    assert(!objects.BUILDINGS.some((id) => require('../maps/endless-gold/stock-sizes.json')[id]), 'a building shrinks')
     // Workers build a tower that attacks (Chubes). It upgrades into its next tier and four other kinds, which all cost more.
     for (const { code, worker } of TOWERS) {
       const valueOf = (id, field) => Object.entries(objects.units.custom).find(([key]) => key.startsWith(id + ':'))[1].find((m) => m.id === field)?.value

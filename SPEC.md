@@ -26,6 +26,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
 - Every hero has 10% more attributes, growth and starting health than in the normal game (Chubes). Spells are unchanged.
 - Attacks of players' heroes, rock legends included, do 10% more damage on top of that (Chubes). Not spells, titans or the enemy king. The script adds it when a hit lands, so the damage shown on the hero does not include it.
+- Every unit looks 10% smaller (Chubes): heroes, workers, armies, creeps, summons, titans and the kings. Buildings do not. The space a unit takes up, its speed and its range stay the same.
 - Every hero, titan and rock legend gains 5% less of each attribute per level than that (Chubes).
 - Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.
 - Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
