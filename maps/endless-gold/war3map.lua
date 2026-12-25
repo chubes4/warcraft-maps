@@ -51,7 +51,8 @@ versusRoads = {} -- the creeps' roads to each player in versus
 spawnMarks = {} -- circles and names where armies appear
 armyTurn = {} -- which enemy entrance each army's last unit was sent to
 armyUnits = {} -- price of every unit that marches on its own, by type
-queued = {} -- units each player has trained that still wait for round 1 or for room
+toldToWait = {} -- players who know that their army waits for the next round
+queued = {} -- units each player has trained that still wait for the next round or for room
 bounty = {} -- gold for killing a unit
 meals = {} -- the food an army unit holds
 spelled, castClock = {}, 0.0 -- when a unit may get the same spell again
@@ -952,7 +953,7 @@ function spawnWave()
   for _, a in ipairs(attackers) do
     if not a.from then marching[a.target] = (marching[a.target] or 0) + 1 end
   end
-  releaseArmies()
+  releaseArmies(true)
   for _, id in ipairs(standing()) do
     for _, kind in ipairs(byType(wave)) do
       if (marching[id] or 0) >= most then break end
@@ -1194,8 +1195,9 @@ function onTrained(id)
   showIncome()
   queued[id][#queued[id] + 1] = { type = type, food = food }
   releaseArmy(id)
-  if #queued[id] == 1 then
-    tell(id, wave == 0 and "Your army marches when round 1 starts." or "Your army is at its limit. New units march as others fall.")
+  if #queued[id] > 0 and not toldToWait[id] then
+    toldToWait[id] = true
+    tell(id, "Your army waits and marches together when the next round starts. If enemies enter your base, it comes out at once to defend.")
   end
 end
 
@@ -1275,15 +1277,17 @@ function musterSpot(id)
   return { x, y - 336.0 }
 end
 
-function releaseArmy(id)
-  if wave == 0 or gameOver or #queued[id] == 0 then return end
+-- Trained units wait and march together with the next round, unless an enemy is inside the base (Chubes).
+function releaseArmy(id, newRound)
+  if gameOver or #queued[id] == 0 then return end
+  local enemy = invader(id)
+  if not newRound and not enemy then return end
   local target = mode == "co-op" and "king" or nextFoe(id)
   if not target then return end
   local room = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do if a.from == id and isAlive(a.unit) then room = room - 1 end end
   local entrances = spawnEntrances(id)
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
-  local enemy = invader(id)
   local muster = enemy and musterSpot(id)
   while #queued[id] > 0 and room >= #entrances do
     local order = table.remove(queued[id], 1)
@@ -1303,8 +1307,11 @@ function releaseArmy(id)
   end
 end
 
-function releaseArmies()
-  for _, id in ipairs(standing()) do releaseArmy(id) end
+function releaseArmies(newRound)
+  for _, id in ipairs(standing()) do
+    releaseArmy(id, newRound)
+    if newRound and #queued[id] > 0 then tell(id, "Your army is at its limit. " .. #queued[id] .. " trainings wait for a later round.") end
+  end
 end
 
 -- Nobody controls armies and creeps, so they use their spells by themselves (Matt). Spells the game can
@@ -1458,7 +1465,7 @@ function startArmies()
     TriggerRegisterPlayerUnitEvent(researched, Player(id), EVENT_PLAYER_UNIT_RESEARCH_FINISH, nil)
     TriggerAddAction(researched, safe(function() shareResearch(id) end))
   end
-  every(1.0, releaseArmies)
+  every(1.0, function() releaseArmies(false) end)
   spawnMarks = {}
   updateSpawnMarks()
   every(1.0, updateSpawnMarks)

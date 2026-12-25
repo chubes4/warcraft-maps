@@ -43,7 +43,7 @@ local function restart()
   seats, company, nextRoad, spawnMarks = {}, {}, {}, {}
   versusRoads, roundDialog = {}, nil
   meals, spelled, castClock = {}, {}, 0.0
-  king, queued, bounty, fort, guards = nil, {}, {}, {}, {}
+  king, queued, bounty, fort, guards, toldToWait = nil, {}, {}, {}, {}, {}
 end
 
 -- Halls and mines are 512 wide, so nothing may stand within 256 of their middle, and trees are 128 wide.
@@ -261,7 +261,7 @@ return {
     advance(60 * 12); local per = {}
     for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
     for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
-    train(7, "hfoo"); advance(1); assert(#owned(16) == 2 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
+    train(7, "hfoo"); advance(60); assert(#owned(16) == 2 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
     kill(king); for id = 0, 7 do assert(results[id] == "win") end
   end,
 
@@ -467,7 +467,8 @@ return {
     assert(income[0] == BASE_INCOME + math.ceil(price * ARMY_INCOME) and income[1] == BASE_INCOME, "only the trainer earns, at once")
     assert(#owned(9) == 0 and count(0, "uabo") == 0 and count(0, "Udea") == 1, "armies wait for round 1, heroes stay")
     advance(211); assert(#owned(9) == 2, "alone, every unit comes twice")
-    train(0, "uabo"); assert(#owned(9) == 4, "at once after round 1")
+    train(0, "uabo"); advance(30); assert(#owned(9) == 2 and #queued[0] == 1, "waits for the next round")
+    advance(30); assert(wave == 2 and #owned(9) == 4 and #queued[0] == 0, "marches with round 2")
     for _, a in ipairs(attackers) do
       if a.from then
         assert(a.from == 0 and a.target == 1 and a.unit.owner.id == 9 and a.unit.order == 1, "attacks the enemy on its own")
@@ -500,7 +501,7 @@ return {
       local a, b = spots(0), spots(1)
       assert(#a == 1 and #b == 1, "one each in " .. base.name)
       assert((a[1][1] ~= b[1][1] or a[1][2] ~= b[1][2]) == (base.ways > 1), "their own entrance in " .. base.name)
-      razeBase(1); train(0, "hfoo"); assert(#spots(0) == 3, "both entrances once the ally is out")
+      razeBase(1); train(0, "hfoo"); releaseArmy(0, true); assert(#spots(0) == 3, "both entrances once the ally is out")
     end
   end,
 
@@ -521,9 +522,10 @@ return {
     for _ = 1, 40 do train(0, "hfoo") end
     advance(211); assert(#owned(9) == 30 and #queued[0] == 25, "30 each with eight players")
     for i = 1, 4 do kill(owned(9)[i], owned(FOE)[1]) end
-    advance(1.1); local alive = 0
+    advance(1.1); assert(#queued[0] == 25, "room alone does not start a march")
+    advance(60); local alive = 0
     for _, u in ipairs(owned(9)) do if u.life > 0 then alive = alive + 1 end end
-    assert(alive == 30 and #queued[0] == 23, "the next march as others fall")
+    assert(alive == 30 and #queued[0] == 23, "the next march with the next round")
   end,
 
   ["rock legends cost gold and count as heroes"] = function()
@@ -650,8 +652,12 @@ return {
     assert(#fresh == 2, "still two")
     for _, u in ipairs(fresh) do assert(u.x == hall.x and u.y == hall.y - 336, "at the hall") end
     assert(attackers[#attackers].road[1][1] == creep.x, "fights the invader first")
-    creep.life = 0; train(0, "hfoo")
-    assert(owned(9)[3].y ~= hall.y - 336, "outside again once it is clear")
+    creep.life = 0; train(0, "hfoo"); advance(3)
+    assert(#owned(9) == 2 and #queued[0] == 1, "waits again once it is clear")
+    local second = CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0); advance(1.1)
+    assert(#owned(9) == 4 and #queued[0] == 0, "those who wait come out when an enemy gets in")
+    second.life = 0; train(0, "hfoo"); releaseArmies(true)
+    assert(owned(9)[5].y ~= hall.y - 336, "outside again with the round")
   end,
 
   ["units and heroes recover near a town hall"] = function()
