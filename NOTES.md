@@ -55,4 +55,4 @@
 - Two sessions can work on this repo at once. Use `git worktree add` in `/srv/peon/home` for your own copy, and link `node_modules` into it.
 - Titans (`titans.js`) are left out of `[HERO]` in `war3mapMisc.txt`, so that they take no hero place, and need `TWN3,HERO`. Their spells are copies with their own buttons and Q, W, E, R. `teachHeroes` doubles their experience and raises the self-growing auras once a second. Not proven in game: the fourth place, the `HERO` requirement, hero spells working as unit abilities (the auras), and how the models look and sound at their new sizes.
 - Shop items (`SHOPS`, `ORBS`, `FINEST` in `objects.js`) are copies of `ckng` with their own abilities. Not proven in game: shops showing every item (11 and the upgrade, then 12), and the Draenei and Pandaren orbs, which use the item versions of Bash and Critical Strike.
-- Boots of Speed add 522 movement speed and count on the game's own limit of 522. Not proven in game.
+- Boots of Speed add 522 movement speed and count on the game's own limit, `MaxUnitSpeed`, which is 400 by default and not changed here. Not proven in game.
