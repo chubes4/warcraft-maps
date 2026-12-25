@@ -4,43 +4,43 @@
  "description": "Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing.",
  "recommendedPlayers": "1-8",
  "file": "endless-gold.w3x",
- "size": 320,
+ "size": 288,
  "startLocations": [
   [
-   128,
-   -6784
+   2176,
+   -6656
   ],
   [
-   5376,
-   -3456
+   7296,
+   -384
   ],
   [
-   -7552,
-   -256
+   -7680,
+   1536
   ],
   [
-   1280,
-   11264
+   -384,
+   6528
   ],
   [
-   11520,
-   -8448
+   14080,
+   -3968
   ],
   [
-   -16768,
-   8576
+   -10112,
+   6784
   ],
   [
-   -7296,
-   -14976
+   -6272,
+   -12416
   ],
   [
-   12672,
-   1920
+   14080,
+   5632
   ],
   [
-   14848,
-   14592
+   13184,
+   12928
   ]
  ]
 }

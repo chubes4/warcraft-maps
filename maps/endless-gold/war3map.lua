@@ -942,7 +942,7 @@ end
 
 -- Co-op
 
-FORT_SCALE = 25.0 / 21.0 -- the spots below were measured in a fortress of 21 tiles, and layout.js makes it 25
+FORT_SCALE = 23.0 / 21.0 -- the spots below were measured in a fortress of 21 tiles, and layout.js makes it 23
 -- The fortress. Spots are counted from the king, in the middle of the keep. Eight towers stand from the
 -- start: two at each gatehouse, three on the keep, and one on the terrace between the gates. Then one more every five rounds.
 FORT_TOWERS = {
@@ -955,7 +955,7 @@ FORT_TOWERS = {
 FORT_AIR_TOWERS = {
   { 704.0, 0.0 }, { 0.0, 704.0 }, { -1152.0, -1856.0 }, { -1856.0, -1152.0 }, { 1856.0, -640.0 }, { -640.0, 1856.0 },
 }
-FORT_REACH = 3600.0 -- enemies this close to the king, along x and y, are in his base: walls, gates and the ramps outside
+FORT_REACH = 3350.0 -- enemies this close to the king, along x and y, are in his base: walls, gates and the ramps outside
 -- Six guards from the start, one more every third round: type and post.
 FORT_GUARDS = {
   { "uabo", 640.0, -2176.0 }, { "uabo", 896.0, -2176.0 }, { "uabo", -2176.0, 640.0 }, { "uabo", -2176.0, 896.0 },
@@ -2325,7 +2325,7 @@ function startArmies()
   every(1.0, updateSpawnMarks)
   markCreepSpawns()
   markCheckpoints()
-  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3600.0, true)
+  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3350.0, true)
   decorateFort()
   decorateMap()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
