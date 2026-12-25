@@ -842,14 +842,12 @@ end
 
 -- The scoreboard (Matt). The game gives it a button that folds it up to its title, for each player alone.
 
--- Each race's weapon and armor research. Two kinds show as 3/1, in the order of these lists.
+-- Each race's attack and defense research.
 SCORE_RESEARCH = {
-  Human = { { "Rhme", "Rhra" }, { "Rhar", "Rhla" } }, Orc = { { "Rome", "Rora" }, { "Roar" } },
-  ["Night Elf"] = { { "Resm", "Resw" }, { "Rema", "Rerh" } }, Undead = { { "Rume", "Rura" }, { "Ruar", "Rucr" } },
-  ["Blood Orc"] = { { "R0BW" }, { "R0BA" } }, Naga = { { "R0NW" }, { "R0NA" } }, Murloc = { { "R0MW" }, { "R0MA" } },
-  Draenei = { { "R0DW" }, { "R0DA" } }, Pandaren = { { "R0PW" }, { "R0PA" } },
+  Human = { "Rhme", "Rhar" }, Orc = { "Rome", "Roar" }, ["Night Elf"] = { "Resm", "Rema" }, Undead = { "Rume", "Ruar" },
+  ["Blood Orc"] = { "R0BW", "R0BA" }, Naga = { "R0NW", "R0NA" }, Murloc = { "R0MW", "R0MA" }, Draenei = { "R0DW", "R0DA" }, Pandaren = { "R0PW", "R0PA" },
 }
-SCORE_COLUMNS = { { "Player", 0.09 }, { "Gold", 0.04 }, { "Lumber", 0.045 }, { "Food", 0.055 }, { "Weapons", 0.05 }, { "Armor", 0.045 }, { "Health", 0.04 }, { "Speed", 0.04 }, { "Heroes", 0.08 } }
+SCORE_COLUMNS = { { "Player", 0.09 }, { "Gold", 0.04 }, { "Lumber", 0.045 }, { "Food", 0.055 }, { "Attack", 0.05 }, { "Defense", 0.055 }, { "Agility", 0.05 }, { "Heroes", 0.08 } }
 SCORE_COLORS = { { 255, 3, 3 }, { 60, 110, 255 }, { 28, 230, 185 }, { 150, 70, 200 }, { 255, 252, 1 }, { 254, 138, 14 }, { 32, 192, 0 }, { 229, 91, 176 } } -- of players 1 to 8
 
 function scoreCell(row, column, text, color)
@@ -859,11 +857,7 @@ function scoreCell(row, column, text, color)
   MultiboardReleaseItem(item)
 end
 
-function researchLevels(id, techs)
-  local levels = {}
-  for i, tech in ipairs(techs) do levels[i] = GetPlayerTechCount(Player(id), FourCC(tech), true) end
-  return table.concat(levels, "/")
-end
+function researchLevel(id, tech) return "" .. GetPlayerTechCount(Player(id), FourCC(tech), true) end
 
 -- The levels of a player's heroes, in the order they came. Fallen ones are gray. Titans fight for the army and do not count.
 function heroLevels(id)
@@ -881,13 +875,13 @@ function updateScores()
   for row, id in ipairs(scoreRows) do
     local values
     if out[id] or not isPlaying(id) then
-      values = { "-", "-", "-", "-", "-", "-", "-", "out" }
+      values = { "-", "-", "-", "-", "-", "-", "out" }
     else
       local p, techs = Player(id), SCORE_RESEARCH[RACES[race[id]].name]
       values = {
         "+" .. goldIncome(id), "+" .. lumberIncome(id),
         GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED) .. "/" .. GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP),
-        researchLevels(id, techs[1]), researchLevels(id, techs[2]), researchLevels(id, { "R0UH" }), researchLevels(id, { "R0US" }), heroLevels(id),
+        researchLevel(id, techs[1]), researchLevel(id, techs[2]), researchLevel(id, "R0US"), heroLevels(id),
       }
     end
     for column, text in ipairs(values) do scoreCell(row, column, text) end
@@ -1694,7 +1688,7 @@ function forgeArmies()
   local known = forged
   forged = {}
   for _, id in ipairs(standing()) do
-    local tech = SCORE_RESEARCH[RACES[race[id]].name][1][1]
+    local tech = SCORE_RESEARCH[RACES[race[id]].name][1]
     if tech:sub(1, 2) == "R0" then
       local level = GetPlayerTechCount(Player(id), FourCC(tech), true)
       for _, owner in ipairs({ id, FOE + 1 + id }) do

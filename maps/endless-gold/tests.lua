@@ -425,15 +425,15 @@ return {
       start(2, "Co-op against waves", { r.name, "Human" })
       local cells = scoreboard.cells
       assert(scoreboard.rows == 3 and scoreboard.title == "Before round 1", "a row each")
-      assert(cells["1,1"] == "+100" and cells["1,2"] == "+20" and cells["1,8"] == "-", "income, no heroes yet")
+      assert(cells["1,1"] == "+100" and cells["1,2"] == "+20" and cells["1,7"] == "-", "income, no heroes yet")
       local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); hero.level = 7; watchHero(hero)
-      techCount["0" .. SCORE_RESEARCH[r.name][2][1]] = 4; techCount["0R0UH"] = 2
+      techCount["0" .. SCORE_RESEARCH[r.name][2]] = 4; techCount["0R0US"] = 2
       advance(2)
-      assert(cells["1,5"]:sub(1, 1) == "4" and cells["1,6"] == "2" and cells["1,8"] == "7", "research and hero levels")
-      assert(cells["2,8"] == "-", "each their own")
-      hero.life = 0; advance(1); assert(cells["1,8"] == "|cff8080807|r", "a fallen hero is gray")
+      assert(cells["1,5"] == "4" and cells["1,6"] == "2" and cells["1,7"] == "7", "research and hero levels")
+      assert(cells["2,7"] == "-", "each their own")
+      hero.life = 0; advance(1); assert(cells["1,7"] == "|cff8080807|r", "a fallen hero is gray")
       advance(210); assert(scoreboard.title == "Round 1", "the round")
-      out[1] = true; advance(1); assert(cells["2,8"] == "out", "a beaten player stays on the board")
+      out[1] = true; advance(1); assert(cells["2,7"] == "out", "a beaten player stays on the board")
     end
   end,
 
@@ -470,7 +470,7 @@ return {
   ["weapon research of the new races reaches their units"] = function()
     for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc" }) do
       start(2, "1v1", { name, "Human" }); advance(1)
-      local tech = SCORE_RESEARCH[name][1][1]
+      local tech = SCORE_RESEARCH[name][1]
       local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
       local foe, hero = CreateUnit(Player(10), "hfoo", 0, 0, 0), CreateUnit(Player(0), "Hpal", 0, 0, 0)
       HEROES.Hpal = true

@@ -12,7 +12,6 @@ const RACES = [
     worker: { name: "Mur'gul Slave", model: CREEP + 'MurgulSlave\\MurgulSlave', icon: 'MurgalSlave', scale: 1 },
     shop: ['Sunken Bazaar', OTHER + 'FountainOfMana\\FountainOfMana', 'Merchant', 0.65, [150, 190, 255]],
     farm: { name: 'Coral Bed', gold: 150, lumber: 40, health: 550 },
-    weapons: ['Coral Blades', 'NagaWeaponUp'], armor: ['Coral Scales', 'NagaArmorUp'],
     buildings: {
       hall: [['Temple of Tides', 'High Temple of Tides', 'Grand Temple of Tides'], NAGA + 'TempleofTides\\TempleofTides', 'TempleOfTides', 1],
       barracks: ['Spawning Grounds', NAGA + 'SpawningGrounds\\SpawningGrounds', 'SpawningGrounds', 1],
@@ -48,7 +47,6 @@ const RACES = [
     worker: { name: 'Murloc Gatherer', model: CREEP + 'Murloc\\Murloc', icon: 'Murloc', scale: 0.8 },
     shop: ['Shiny Things', OTHER + 'ElvenFishVillageBuilding2\\ElvenFishVillageBuilding2', 'Merchant', 1],
     farm: { name: 'Fishing Hut', gold: 80, lumber: 20, health: 350 },
-    weapons: ['Sharpened Fins', 'MurlocWeaponUp'], armor: ['Thick Slime', 'MurlocArmorUp'],
     buildings: {
       hall: [['Murloc Village', 'Murloc Town', 'Murloc Kingdom'], OTHER + 'MurlocHut1\\MurlocHut1', 'GenericCreepBuilding', 2.3],
       barracks: ['Spawning Hut', OTHER + 'MurlocHut0\\MurlocHut0', 'GenericCreepBuilding', 1.8],
@@ -83,7 +81,6 @@ const RACES = [
     worker: { name: 'Draenei Laborer', model: UNITS + 'other\\Dranai\\Dranai', icon: 'Dranai', scale: 0.8 },
     shop: ['Crystal Vault', OTHER + 'MagicVault\\MagicVault', 'MagicVault', 0.85],
     farm: { name: 'Crystal Shrine', gold: 100, lumber: 30, health: 700 },
-    weapons: ['Crystal Weapons', 'DraeneiWeaponUp'], armor: ['Crystal Plating', 'DraeneiArmorUp'],
     buildings: {
       hall: [['Draenei Haven', 'Draenei Refuge', 'Draenei Citadel'], OTHER + 'ArcaneObservatory\\ArcaneObservatory', 'ArcaneObservatory', 0.8],
       barracks: ['Draenei Barracks', OTHER + 'MageTower\\MageTower', 'MageTower', 0.9],
@@ -118,7 +115,6 @@ const RACES = [
     worker: { name: 'Red Panda Farmhand', model: CREEP + 'FurbolgPanda\\FurbolgPanda', icon: 'FurbolgPanda', scale: 0.7 },
     shop: ['Wandering Market', OTHER + 'Marketplace\\Marketplace', 'Marketplace', 0.85],
     farm: { name: 'Rice Granary', gold: 110, lumber: 25, health: 600 },
-    weapons: ['Tempered Staves', 'PandarenWeaponUp'], armor: ['Padded Robes', 'PandarenArmorUp'],
     buildings: {
       hall: [['Brewhouse', 'Great Brewhouse', 'Grand Brewhouse'], OTHER + 'Tavern\\Tavern', 'Tavern', 1.15],
       barracks: ['Training Hall', OTHER + 'Mercenary\\Mercenary', 'MercenaryCamp', 0.75],
@@ -162,8 +158,8 @@ const PARTS = {
   lodge: ['osld', 'sl', 'S', 1, 1, 'TWN2'], elite: ['otto', 'to', 'T', 2, 1, 'TWN3,FORGE'],
 }
 
-function build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook, kits }) {
-  const units = {}, upgrades = {}, farms = []
+function build({ str, int, real, unreal, label, button, hall, worker, farm, HERO_TIERS, workerLook, kits }) {
+  const units = {}, farms = []
   const skin = ([, model, art, scale, tint = [255, 255, 255]]) => [
     str('umdl', model), str('uico', icon(art)), real('usca', scale), str('uani', ''), str('ushb', ''),
     int('uclr', tint[0]), int('uclg', tint[1]), int('uclb', tint[2]),
@@ -229,12 +225,8 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
         ...(h.missile ? [str('ua1m', `Abilities\\Weapons\\${h.missile}.mdl`)] : []),
       ]
     })
-    // One weapon research covers melee and ranged, so it costs more than an Orc one.
-    upgrades[`${weaponsId(r)}:Rome`] = [...endless([r.weapons[0], 'W'], icon('OrcMeleeUpOne'), 1),
-      int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)]
-    upgrades[`${armorId(r)}:Roar`] = [...endless([r.armor[0], 'A'], icon('HumanArmorUpOne'), 1), int('gbpx', 1), int('gbpy', 0)]
   }
-  return { units, upgrades, farms }
+  return { units, farms }
 }
 
 module.exports = { RACES, build, hallIds, workerId }

@@ -51,7 +51,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Rounds, both modes
 - Every player gets the same number of units each round, a mix of types (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
 - Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 3:30 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus army income. It also pays lumber, 20% of the gold (Matt).
-- A scoreboard shows the round and, for every player, income, food, weapon, armor, health and attack speed research, and hero levels. It can be minimized (Matt). In versus, everyone sees everyone's (proposed). Not confirmed in the game.
+- A scoreboard shows the round and, for every player, income, food, attack, defense and agility research, and hero levels. It can be minimized (Matt). In versus, everyone sees everyone's (proposed). Not confirmed in the game.
 - Units per player 6 / 15 / 25 / 30 (max) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.
 - Creeps pay 3 gold, +1 every three rounds. Army units also pay a tenth of their price.
@@ -105,7 +105,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
 - Gates stay open until a ground enemy is within 700, open again when none is within 900, and can be locked. A closing gate waits up to 2 seconds for friends in the doorway. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
-- Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. Units summoned by heroes also get their owner's weapon, armor, health and attack speed research (Chubes). It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
+- Every race's forge sells the same three upgrades for units (Matt): Unit Attack (100 levels, each adding what a normal weapon level adds), Unit Defense (100 levels, each a normal armor level and 8% health) and Unit Agility (20 levels, each 5% attack speed and 5 move speed). (numbers and prices proposed) One of each covers every unit a race trains, melee, ranged and casters, and the units heroes summon (Chubes); not heroes or workers. They replace the separate melee, ranged, armor, leather, health and attack speed research. Upgrades that unlock a unit's ability stay where they were.
 - Two upgrades that only one race has (Chubes; two instead of three, Matt), in its forge, to push what the race is good at. Three levels each, for a tier 1, 2 and 3 town hall. They work for trained units and for units heroes summon, not for heroes, workers or towers. (upgrades, values and prices proposed) 500 gold and 200 lumber, then 1250 and 400, then 2000 and 600. All values are in `maps/endless-gold/racial.js`.
   - Human: Shield Wall (less damage from ranged attackers), Field Medics (healing everywhere).
   - Orc: Brutal Strikes (double damage hits), Berserker Rage (more damage when hurt).
@@ -116,17 +116,15 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - Murloc: Overflowing Eggs (a second unit for free), Strength in Numbers (more damage the bigger the army).
   - Draenei: Crystal Barrier (stops an attack every few seconds), Light of the Naaru (attacks heal friends).
   - Pandaren: Flowing Strikes (every fourth attack hits harder), Iron Brew (less damage above half health).
-- Weapon and armor upgrades: 100 levels, each adding what a normal level adds. Every unit armor upgrade, of every race, also adds 3% health a level (Matt; number proposed), on top of the separate Unit Health research. The normal price step continues.
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step. Auras and passives grow slowly (Matt) and every level adds the same (Chubes), from the normal game's level 1 to a set value at level 30: `EVEN` in `scripts/hero-spells.py` and `even` in `kits.js` (numbers proposed). Passives that add a plain amount, such as damage or health, keep their steps.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
 ### Blood Orcs
 - Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Heroes: Fel Warlord, Blood Warlock, Wolf Rider. Spells are in `maps/endless-gold/HEROES.md`.
-- Own army research (numbers proposed): Fel Weapons and Demonhide (100 levels each). Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
+- Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
 ### Naga, Murloc, Draenei, Pandaren
-- All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)
-- One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
+- All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, and the game's own models. (numbers proposed)
 - Naga: few, strong and expensive. Couatl flyers, Hydras, Royal Guards. Heroes: Sea Witch, Abyssal Champion, Tide Oracle.
 - Murloc: cheap, weak and fast to train, most cost 1 food. No flyers; Spitters hit air. Heroes: Murloc Chieftain, Night Stalker, Tide Shaman.
 - Draenei: slow, tough and heavily armored, with healers. No flyers; Harbingers hit air. Heroes: Elder Sage, Exarch, Far Seer of Argus.

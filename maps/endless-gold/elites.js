@@ -4,7 +4,7 @@
 // Fields: base is the game unit that gives model, sounds and missile. plus and sides are the damage roll: plus + 1 to sides.
 // Every weapon research level adds one more roll of `sides`. Spells the script has to cast are in SPELLS in war3map.lua.
 const AIR = 'ground,structure,debris,air,item,ward'
-const [HM, HR, OM, OR, EM, EW, UM, UR] = ['Rhme,Rhar', 'Rhra,Rhla', 'Rome,Roar', 'Rora,Roar', 'Resm,Rema', 'Resw,Rerh', 'Rume,Ruar', 'Rura,Rucr']
+const [HM, HR, OM, OR, EM, EW, UM, UR] = ['Rhme,Rhar', 'Rhme,Rhar', 'Rome,Roar', 'Rome,Roar', 'Resm,Rema', 'Resm,Rema', 'Rume,Ruar', 'Rume,Ruar']
 const own = (code) => `R0${code}W,R0${code}A`
 const ELITES = [
   { at: 'hbar', base: 'hcth', name: 'Captain of the Guard', key: 'C', gold: 700, hp: 1900, armor: 7, plus: 52, sides: 14, cooldown: 1.2, scale: 1.4, up: HM, abilities: 'ACav', tip: 'Melee fighter. Nearby allies get more armor.' },

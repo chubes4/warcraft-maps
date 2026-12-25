@@ -9,7 +9,7 @@ const path = require('path')
 
 const LUMBER = 'Rhlh' // the Human lumber upgrade, opened to every race
 const GOLD = 'R00G'
-const ARMY_HEALTH = 'R0UH', ARMY_SPEED = 'R0US'
+const ARMY_SPEED = 'R0US' // Unit Agility
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
@@ -248,7 +248,7 @@ const misc = [
 // Later co-op waves. A slow, armored abomination that breaks walls and towers.
 const PLATED = 'n00F'
 
-const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook, kits })
+const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, HERO_TIERS, workerLook, kits })
 const defenses = towers.build({ str, int, real, unreal, label, button })
 const KING_SPELLS = ['AUcs', 'AUav', 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
 const units = {
@@ -263,11 +263,11 @@ const units = {
     // Argl accepts carried gold and lumber. These halls normally take lumber only.
     ...same(['unpl', 'unp1', 'unp2'], hall('Abgl,Argl', [], 'uaco')),
     ...same(['etol', 'etoa', 'etoe'], hall('Aeat,Aro1,Abdl,Atol,Argl', ['Renb'], 'ewsp')),
-    ofor: [str('ures', 'Rome,Roar,Rora,Rosp')],
+    ofor: [str('ures', 'Rome,Roar,Rosp')],
     ...Object.fromEntries(FARMS.map((f) => [f.base, farm(f, 1)])),
-    ugrv: [str('ures', 'Rume,Ruar,Rura,Rucr')],
+    ugrv: [str('ures', 'Rume,Ruar')],
     hlum: [str('ures', 'Rhac')], // gathering is researched at the town hall
-    edob: [str('ures', 'Resm,Rema,Resw,Rerh,Reuv'), str('uabi', 'Abds,Arlm')],
+    edob: [str('ures', 'Resm,Rema,Reuv'), str('uabi', 'Abds,Arlm')],
   },
   custom: {
     ...defenses.units,
@@ -339,40 +339,6 @@ const TIERS = {
   Rupc: ['TWN3'],
 }
 
-// Weapon and armor upgrades have 100 levels, each adding what a normal level adds.
-// The game's own cost step keeps applying. Prices are what paces research, which takes 2 seconds.
-const ENDLESS = {
-  Rhme: ['Swords', 'S'], Rhra: ['Gunpowder', 'G'], Rhar: ['Plating', 'P'], Rhla: ['Leather Armor', 'A'],
-  Rome: ['Melee Weapons', 'M'], Rora: ['Ranged Weapons', 'R'], Roar: ['Armor', 'A'],
-  Resm: ['Strength of the Moon', 'M'], Resw: ['Strength of the Wild', 'W'], Rema: ['Moon Armor', 'A'], Rerh: ['Reinforced Hides', 'H'],
-  Rume: ['Unholy Strength', 'S'], Rura: ['Creature Attack', 'A'], Ruar: ['Unholy Armor', 'U'], Rucr: ['Creature Carapace', 'C'],
-}
-function endless([name, key], icon, from = 4) { return [
-  int('glvl', 100),
-  ...Array.from({ length: 100 }, (_, i) => i + 1).flatMap((n) => [
-    str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n),
-    str('gub1', `Level ${n}. Every level adds as much as the first.`, n), str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n),
-    ...(n >= from ? [str('gar1', icon, n)] : []),
-  ]),
-] }
-const LAST_ICON = {
-  Rhme: 'ReplaceableTextures\\CommandButtons\\BTNArcaniteMelee.blp',
-  Rhra: 'ReplaceableTextures\\CommandButtons\\BTNHumanMissileUpThree.blp',
-  Rhar: 'ReplaceableTextures\\CommandButtons\\BTNHumanArmorUpThree.blp',
-  Rhla: 'ReplaceableTextures\\CommandButtons\\BTNLeatherUpgradeThree.blp',
-  Rome: 'ReplaceableTextures\\CommandButtons\\BTNOrcMeleeUpThree.blp',
-  Rora: 'ReplaceableTextures\\CommandButtons\\BTNArcaniteRanged.blp',
-  Roar: 'ReplaceableTextures\\CommandButtons\\BTNArcaniteArmor.blp',
-  Resm: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedStrengthOfTheMoon.blp',
-  Resw: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedStrengthOfTheWild.blp',
-  Rema: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedMoonArmor.blp',
-  Rerh: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedReinforcedHides.blp',
-  Rume: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedUnholyStrength.blp',
-  Rura: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedCreatureAttack.blp',
-  Ruar: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedUnholyArmor.blp',
-  Rucr: 'ReplaceableTextures\\CommandButtons\\BTNAdvancedCreatureCarapace.blp',
-}
-
 const art = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
 const repeated = (name, key, icon, count, about) => [
   int('glvl', count),
@@ -384,20 +350,10 @@ const repeated = (name, key, icon, count, about) => [
 
 const upgrades = {
   original: { [LUMBER]: gathering('Lumber Gathering', 'L', 'BTNHumanLumberUpgrade1', 1, 1, [100, 75], [50, 50]),
-    ...Object.fromEntries(Object.entries(ENDLESS).map(([id, u]) => [id, endless(u, LAST_ICON[id])])),
     ...Object.fromEntries(Object.entries(TIERS).map(([id, needs]) => [id, needs.map((need, i) => str('greq', need, i + 1))])) },
   custom: {
-    ...more.upgrades,
     ...defenses.upgrades,
     ...racial.build({ str, int, unreal, art }),
-    // Blood Orc army research. One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
-    'R0BW:Rome': [...endless(['Fel Weapons', 'W'], art('OrcMeleeUpThree'), 1), int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)],
-    'R0BA:Roar': [...endless(['Demonhide', 'A'], art('LeatherUpgradeThree'), 1), int('gbpx', 1), int('gbpy', 0)],
-    // Every race's army units (Chubes), in every forge.
-    [`${ARMY_SPEED}:Rhlh`]: [int('gbpx', 0), int('gbpy', 2), ...repeated('Unit Attack Speed', 'D', 'Glove', 20, () => 'Your units, but not heroes, attack 5% faster per level.'),
-      int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rats'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
-    [`${ARMY_HEALTH}:Rhlh`]: [int('gbpx', 1), int('gbpy', 2), ...repeated('Unit Health', 'E', 'Periapt', 100, () => 'Your units, but not heroes, have 5% more health per level.'),
-      int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rhpo'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
     [`${GOLD}:Rhlh`]: [
       ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),
       str('gef1', 'rmin'), unreal('gba1', 5), unreal('gmo1', 5),
@@ -410,14 +366,29 @@ const upgrades = {
   },
 }
 
-// Unit armor research of every race also raises health (Matt), on top of the separate Unit Health research.
-const ARMOR_HEALTH = 0.03
-const ARMOR_RESEARCH = ['Rhar', 'Rhla', 'Roar', 'Rema', 'Rerh', 'Ruar', 'Rucr', 'R0BA:Roar', ...races.RACES.map((r) => `R0${r.code}A:Roar`)]
-for (const key of ARMOR_RESEARCH) {
-  const mods = upgrades[key.includes(':') ? 'custom' : 'original'][key]
-  for (const m of mods) if (m.id === 'gub1') m.value = `Level ${m.level}. Every level adds armor and ${ARMOR_HEALTH * 100}% health.`
-  mods.push(str('gef2', 'rhpo'), unreal('gba2', ARMOR_HEALTH), unreal('gmo2', ARMOR_HEALTH))
+// Three upgrades for all units of a race, the same for every race (Matt): attack, defense (armor and health) and agility
+// (attack speed and move speed). Attack and defense are the race's own melee weapon and armor research from the game, so
+// the game shows them in a unit's attack and armor box. What the game sells beside those (ranged weapons, leather) is gone.
+const ARMY_RESEARCH = {
+  H: ['Rhme', 'Rhar'], O: ['Rome', 'Roar'], E: ['Resm', 'Rema'], U: ['Rume', 'Ruar'],
+  ...Object.fromEntries(['B', ...races.RACES.map((r) => r.code)].map((code) => [code, [`R0${code}W`, `R0${code}A`]])),
 }
+const RETIRED = ['Rhra', 'Rhla', 'Rora', 'Resw', 'Rerh', 'Rura', 'Rucr']
+const DEFENSE_HEALTH = 0.08, ATTACK_SPEED = 0.05, MOVE_SPEED = 5
+const ATTACK_ICON = { H: 'ArcaniteMelee', E: 'AdvancedStrengthOfTheMoon', U: 'AdvancedUnholyStrength' }
+const DEFENSE_ICON = { H: 'HumanArmorUpThree', E: 'AdvancedMoonArmor', U: 'AdvancedUnholyArmor', O: 'ArcaniteArmor', B: 'LeatherUpgradeThree' }
+const priced = (gold, goldMore, lumber, lumberMore) => [int('gglb', gold), int('gglm', goldMore), int('glmb', lumber), int('glmm', lumberMore)]
+for (const [code, [attack, defense]] of Object.entries(ARMY_RESEARCH)) {
+  const own = attack.startsWith('R0'), put = (id, base, mods) => { if (own) upgrades.custom[`${id}:${base}`] = mods; else upgrades.original[id] = mods }
+  put(attack, 'Rome', [...repeated('Unit Attack', 'A', ATTACK_ICON[code] || 'OrcMeleeUpThree', 100, () => 'All your units, but not heroes, deal more damage. Every level adds as much as the first.'),
+    ...priced(150, 75, 100, 125), int('gbpx', 0), int('gbpy', 0)])
+  put(defense, 'Roar', [...repeated('Unit Defense', 'D', DEFENSE_ICON[code] || 'HumanArmorUpThree', 100, () => `All your units, but not heroes, have more armor and ${DEFENSE_HEALTH * 100}% more health per level.`),
+    ...priced(200, 100, 100, 100), int('gbpx', 1), int('gbpy', 0), str('gef2', 'rhpo'), unreal('gba2', DEFENSE_HEALTH), unreal('gmo2', DEFENSE_HEALTH)])
+}
+upgrades.custom[`${ARMY_SPEED}:Rhlh`] = [
+  ...repeated('Unit Agility', 'G', 'BootsOfSpeed', 20, () => `All your units, but not heroes, attack ${ATTACK_SPEED * 100}% faster and move ${MOVE_SPEED} faster per level.`),
+  ...priced(150, 75, 100, 75), int('gbpx', 0), int('gbpy', 1), str('gef1', 'rats'), unreal('gba1', ATTACK_SPEED), unreal('gmo1', ATTACK_SPEED), str('gef2', 'rmvx'), unreal('gba2', MOVE_SPEED), unreal('gmo2', MOVE_SPEED),
+]
 
 // Ability data. The last number is the data column, which the file format wants for ability-specific fields.
 const data = (type, id, value, level, column) => ({ id, type, level, column, value })
@@ -891,8 +862,8 @@ for (const id of blinkers) {
   list.value += id === 'Emoo' ? ',A0BL' : ',A0BK'
 }
 
-// Health and attack speed research (Chubes): sold by every forge, used by every unit a building trains and by the
-// forms those change into. Heroes and workers do not get it.
+// Army research: sold by every forge, used by every unit a building trains, casters too, and by the forms those change
+// into. Heroes and workers do not get it.
 const STOCK_UPGRADES = require('./stock-upgrades.json') // from scripts/stock-costs.py
 const FORMS = ['edcm', 'edtm', 'ehpr', 'hrtt', 'ubsp', 'ucrm', 'ugrm', 'ospw']
 const FORGES = ['hbla', 'ofor', 'edob', 'ugrv', ...towers.TOWERS.filter((r) => r.worker.startsWith('o') && r.worker !== 'opeo').map((r) => `o${r.code}fo`)]
@@ -908,16 +879,22 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   const [id, base = id] = key.split(':'), mods = table[key]
   if (FORGES.includes(id)) {
     if (!mods.some((m) => m.id === 'ures')) mods.push(str('ures', STOCK_UPGRADES[id].researches))
-    addTo(mods, 'ures', '', [ARMY_SPEED, ARMY_HEALTH, ...racial.idsOf(id)])
+    const sold = mods.find((m) => m.id === 'ures')
+    sold.value = sold.value.split(',').filter((up) => !RETIRED.includes(up)).join(',')
+    addTo(mods, 'ures', '', [ARMY_SPEED, ...racial.idsOf(id)])
   }
   if (isBuilding(base) || !(trainable.has(id) || FORMS.includes(id)) || WORKERS.includes(id) || /^[A-Z]/.test(base)) continue
   if (!(base in STOCK_UPGRADES) && !mods.some((m) => m.id === 'upgr')) throw new Error('no upgrades known for ' + key)
-  addTo(mods, 'upgr', STOCK_UPGRADES[base]?.upgrades, [ARMY_SPEED, ARMY_HEALTH])
+  const known = (mods.find((m) => m.id === 'upgr')?.value ?? STOCK_UPGRADES[base].upgrades).split(',').filter(Boolean)
+  const code = (id.match(/^n([A-Z])\wT$/) || [])[1] || Object.keys(ARMY_RESEARCH).find((race) => ARMY_RESEARCH[race].some((up) => known.includes(up))) || base[0].toUpperCase()
+  if (!ARMY_RESEARCH[code]) throw new Error('no race known for ' + key)
+  const others = known.filter((up) => !RETIRED.includes(up) && !Object.values(ARMY_RESEARCH).flat().includes(up))
+  table[key] = [...mods.filter((m) => m.id !== 'upgr'), str('upgr', [...others, ...ARMY_RESEARCH[code], ARMY_SPEED].join(','))]
   armyTypes.push(id)
 }
 // What heroes and their ultimates summon fights with its owner's race upgrades too (Chubes). Any hero can belong to any
 // player, so these know the weapon and armor research of every race; a player only ever has their own.
-const RACE_RESEARCH = 'Rhar,Rhme,Roar,Rome,Rema,Resm,Ruar,Rume,R0BA,R0BW,R0NA,R0NW,R0MA,R0MW,R0DA,R0DW,R0PA,R0PW'.split(',')
+const RACE_RESEARCH = Object.values(ARMY_RESEARCH).flat()
 const SUMMONS = (
   'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns nsgt nndr npn1 npn2 npn3 npn4 npn5 npn6 ' +
   'nwna nba2 nbal nfel nqb1 nqb2 nqb3 nqbh nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ncea ngst nwlg ' +
@@ -928,7 +905,7 @@ const SUMMONS = (
 for (const [id, base] of [['n0SR', 'orai'], ['n0SK', 'okod'], ['n0SU', 'hrif']]) units.custom[`${id}:${base}`] = [int('ufoo', 0)]
 for (const id of SUMMONS) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
-  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED, ARMY_HEALTH])
+  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED])
 }
 // Building health and armor research works for everything a player can build (Chubes). Ancients would gain 5 armor a level.
 for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
@@ -1005,4 +982,4 @@ for (const file of fs.readdirSync(ICONS)) {
   }
 }
 
-module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + racial.lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

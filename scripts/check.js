@@ -92,13 +92,13 @@ if (fs.existsSync(objectsFile)) {
         assert(v.length === count && step !== 0 && v.every((x, n) => Math.abs(x - v[0] - step * n) < 0.0002), `${base} ${id} is uneven: ${v}`)
       }
     }
-    // Every race can research unit health and attack speed, and its units use it.
+    // Every race's forge sells one attack, one defense and one agility upgrade, and all its units use exactly those (Matt).
     const listOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).find((m) => m.id === name).value.split(',') }
     assert.equal(objects.forges.length, 9)
-    for (const up of ['R0UH', 'R0US']) {
-      for (const id of objects.forges) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
-      for (const id of objects.armyTypes) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
-    }
+    const army = Object.values(objects.ARMY_RESEARCH).flat(), only = (list) => list.filter((up) => army.includes(up) || objects.RETIRED.includes(up) || up === 'R0US' || up === 'R0UH').sort().join()
+    const sets = Object.values(objects.ARMY_RESEARCH).map((pair) => [...pair, 'R0US'].sort().join())
+    assert.deepEqual(objects.forges.map((id) => only(listOf(id, 'ures'))).sort(), [...sets].sort())
+    for (const id of objects.armyTypes) assert(sets.includes(only(listOf(id, 'upgr'))), `${id} has ${only(listOf(id, 'upgr'))}`)
     // Every hero a player controls and every worker has exactly one Blink. The Warden learns hers.
     const blinks = (id) => listOf(id, 'uabi').filter((x) => ['A0BK', 'A0BL'].includes(x)).length
     const { TOWERS } = require('../maps/endless-gold/towers')
@@ -124,6 +124,13 @@ if (fs.existsSync(objectsFile)) {
     for (const [file] of pictures) if (/BTNEg(-|[A-Z][A-Z]\d|[A-Z][a-z]+\d\.)/.test(file)) assert(shown.includes(file), `${file} is not used`)
     for (const r of letters) for (const k of KIND_NAMES) for (const n of [1, 2, 3]) assert(shown.some((v) => v.endsWith(`BTNEg${r}${k}${n}.blp`)), `no icon for tower ${r} ${k} ${n}`)
     assert.equal(new Set(pictures.map(([, data]) => data.toString('latin1'))).size, pictures.length, 'two icons are the same picture')
+    const allUnits = { ...objects.units.original, ...Object.fromEntries(Object.entries(objects.units.custom).map(([key, mods]) => [key.split(':')[0], mods])) }
+    for (const [at, mods] of Object.entries(allUnits)) { // the race of whoever trains it, not of the unit it was copied from
+      const code = /^o[A-Z]/.test(at) ? at[1] : at[0].toUpperCase()
+      if (!/^[houe]/.test(at) || !objects.ARMY_RESEARCH[code]) continue
+      for (const id of (mods.filter((m) => m.id === 'utra').pop()?.value || '').split(',')) if (objects.armyTypes.includes(id))
+        assert(objects.ARMY_RESEARCH[code].every((up) => listOf(id, 'upgr').includes(up)), `${id} from ${at} has another race's research`)
+    }
     // Two upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
     const stockSpots = { Rosp: '2,0', Reuv: '2,0' }
@@ -151,11 +158,11 @@ if (fs.existsSync(objectsFile)) {
       assert.equal(mods.find((m) => m.id === 'udup').value, 1, id)
     }
     assert(['R0TD', 'R0TH', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
-    for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0UH']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
+    for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0US']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
     // Whatever a hero's ultimate calls uses the owner's research. Titans always belong to their own race, so theirs may be trained units.
     const titans = require('../maps/endless-gold/titans')
     for (const [hero, kit] of Object.entries(KITS)) for (const spell of kit) if (spell.startsWith('army:') && !titans.TITANS.some((t) => titans.titanId(t) === hero))
-      for (const up of ['Rhme', 'Rhar', 'R0BW', 'R0NA', 'R0UH', 'R0US']) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
+      for (const up of ['Rhme', 'Rhar', 'R0BW', 'R0NA', 'R0US']) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
     for (const t of titans.TITANS) for (const id of titans.sales(t)) assert.equal(objects.units.custom[`${id}:hfoo`].find((m) => m.id === 'ufoo').value, 0, `${id} uses food`)
     // Every farm step has the price of a new farm, and units say what income they add.
     const valueOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).filter((m) => m.id === name).pop().value }
