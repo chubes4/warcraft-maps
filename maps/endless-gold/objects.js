@@ -66,14 +66,14 @@ const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0L
 Object.assign(imports, skins.files, require('./decorations').files)
 const model = (race, name) => (n) => skins.fileOf(race, name + n)
 const WALLS = skins.RACES.flatMap((r) => [
-  ...wallKind({ ...wall, code: r + 'H', name: 'Wall 4x1', key: 'E', at: [1, 0], look: model(r, 'wall'), pathing: PATHS + 'solid4x1.tga' }),
-  ...wallKind({ ...wall, code: r + 'V', name: 'Wall 1x4', key: 'V', at: [2, 0], look: model(r, 'side'), pathing: PATHS + 'solid1x4.tga' }),
-  ...wallKind({ ...wall, code: r + 'S', name: 'Wall Stub 1x1', key: 'F', at: [3, 0], look: model(r, 'stub'), pathing: PATHS + 'solid1x1.tga',
+  ...wallKind({ ...wall, code: r + 'H', name: 'Horizontal Wall (4x1)', key: 'E', at: [1, 0], look: model(r, 'wall'), pathing: PATHS + 'solid4x1.tga' }),
+  ...wallKind({ ...wall, code: r + 'V', name: 'Vertical Wall (1x4)', key: 'V', at: [2, 0], look: model(r, 'side'), pathing: PATHS + 'solid1x4.tga' }),
+  ...wallKind({ ...wall, code: r + 'S', name: 'Wall Stub (1x1)', key: 'F', at: [3, 0], look: model(r, 'stub'), pathing: PATHS + 'solid1x1.tga',
     health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
 ])
 const GATES = skins.RACES.flatMap((r) => [
-  ...wallKind({ ...gate, code: r + 'G', name: 'Gate 4x1', key: 'G', at: [0, 1], look: () => skins.HIDDEN.wide, pathing: PATHS + 'open4x1.tga' }),
-  ...wallKind({ ...gate, code: r + 'T', name: 'Gate 1x4', key: 'T', at: [1, 1], look: () => skins.HIDDEN.deep, pathing: PATHS + 'open1x4.tga' }),
+  ...wallKind({ ...gate, code: r + 'G', name: 'Horizontal Gate (4x1)', key: 'G', at: [0, 1], look: () => skins.HIDDEN.wide, pathing: PATHS + 'open4x1.tga' }),
+  ...wallKind({ ...gate, code: r + 'T', name: 'Vertical Gate (1x4)', key: 'T', at: [1, 1], look: () => skins.HIDDEN.deep, pathing: PATHS + 'open1x4.tga' }),
 ])
 // The doors, copied from the game's gates and named like their building with a B. The game turns them by the angle of the copied gate.
 const doorOf = (r, n, shape) => [

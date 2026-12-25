@@ -76,7 +76,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - Slowing towers also slow everything around them from tier 2.
   - Tower research at every town hall applies to all of a player's towers: damage (about +10% a level) and health (+10%), 100 levels each.
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
-- Walls 4x1 and 1x4, stubs 1x1, gates 4x1 and 1x4, in build squares (Matt). Same prices and health for every race. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
+- Horizontal (4x1) and Vertical (1x4) Walls and Gates, and 1x1 Wall Stubs, in build squares, named that way in the game (Matt). Same prices and health for every race. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
 - Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
