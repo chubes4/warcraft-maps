@@ -620,6 +620,14 @@ function decorateFort()
   put("Doodads\\LordaeronSummer\\Props\\SkullPile\\SkullPile1.mdl", -1280.0, 1280.0, 1.5)
 end
 
+-- Only for looks (decorations.js): the giant bud above the shop, and a stealie in a ring of dancing bears.
+function decorateMap()
+  local bud = AddSpecialEffect("war3mapImported\\eg-kush.mdx", CENTER[1], CENTER[2])
+  BlzSetSpecialEffectZ(bud, BlzGetLocalSpecialEffectZ(bud) + 330.0)
+  AddSpecialEffect("war3mapImported\\eg-stealie.mdx", BEAR_SPOT[1], BEAR_SPOT[2])
+  AddSpecialEffect("war3mapImported\\eg-bears.mdx", BEAR_SPOT[1], BEAR_SPOT[2])
+end
+
 -- Remembers a unit's own health and damage, so it can grow from them every round.
 function addToFort(type, x, y, gold)
   local u = CreateUnit(Player(FOE), FourCC(type), x, y, 270.0)
@@ -1452,6 +1460,7 @@ function startArmies()
   markCheckpoints()
   SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3600.0, true)
   decorateFort()
+  decorateMap()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
 end
 

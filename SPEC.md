@@ -38,7 +38,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - An elevated wall runs all the way around every base (Matt), 6 tiles thick, with ramps on the inside beside the entrances and further along, for towers and repairs. Rows of forest stand between road and wall in places.
 - The playable map is 294 by 294 tiles, 20% larger than before (Chubes): bases, entrances, walls, roads and the fortress all grew. Mines stay as close to their halls as before, so gold comes in as fast. The file is 320 by 320, because the game wants a multiple of 32.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base). The regions run into each other at their edges (Matt).
-- The outline of a giant pot leaf is painted on the ground around the Legendary Shop, visible on the minimap (Chubes). Cosmetic only.
+- A giant pot leaf is painted on the ground around the Legendary Shop, green with a frosted edge and dark veins, and bright on the minimap (Chubes, Matt). A giant bud with smoke floats and turns above the shop. Cosmetic only.
+- Black Muddy River, once The Quarry, is a large, hard base (Matt; the song name is Chubes'). Six dancing bears (Matt) march around a giant stealie (Chubes) in its middle. Cosmetic only: buildings can stand on them.
 - The six largest bases are marked "big" in the list. The sign over each base has the same number as the list and the picture.
 ### Rounds, both modes
 - Each round splits evenly over the entrances of every base in play, with a mix of unit types at each (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.

@@ -5,8 +5,8 @@
 // the game's x direction is y in the model.
 const { parsers, utils } = require('mdx-m3-viewer-th')
 const D = 'mdx-m3-viewer-th/dist/cjs/parsers/mdlx/'
-const [Geoset, Material, Layer, Texture, Sequence, Bone, CollisionShape, GeosetAnimation, Attachment] =
-  ['geoset', 'material', 'layer', 'texture', 'sequence', 'bone', 'collisionshape', 'geosetanimation', 'attachment'].map((f) => require(D + f).default)
+const [Geoset, Material, Layer, Texture, Sequence, Bone, CollisionShape, GeosetAnimation, Attachment, ParticleEmitter2] =
+  ['geoset', 'material', 'layer', 'texture', 'sequence', 'bone', 'collisionshape', 'geosetanimation', 'attachment', 'particleemitter2'].map((f) => require(D + f).default)
 const { FloatAnimation, Vector3Animation, Vector4Animation } = require(D + 'animations')
 
 const sub = (a, b) => a.map((v, i) => v - b[i])
@@ -21,7 +21,8 @@ class Model {
     this.materials = new Map() // name to { texture, team, filter, unlit, twoSided, tile, pulse }
     this.meshes = new Map() // one per material
     this.move = (p) => p
-    this.doors = [] // { pivot, turn }
+    this.doors = [] // { pivot, turn } for a door, or { pivot, parent, turns, moves, loop } for a joint
+    this.clouds = []
     this.door = 0 // 0 for parts that stand still, else the number of a door
   }
 
@@ -32,6 +33,24 @@ class Model {
     this.door = this.doors.length
     make()
     this.door = 0
+    return this
+  }
+
+  // Everything added inside make() moves around pivot, on top of what it is part of. Joints can hold joints.
+  // turns: [time, axis, degrees], moves: [time, [x, y, z]]. Times are within STAND, or within loop (in ms) for a
+  // movement with a length of its own.
+  joint(pivot, { turns = [], moves = [], loop }, make) {
+    const parent = this.door, from = this.move(pivot), along = (v) => sub(this.move(pivot.map((p, i) => p + v[i])), from)
+    this.doors.push({ pivot: from, parent, loop, turns: turns.map(([t, axis, angle]) => [t, unit(along(axis)), angle]), moves: moves.map(([t, v]) => [t, along(v)]) })
+    this.door = this.doors.length
+    make()
+    this.door = parent
+    return this
+  }
+
+  // Puffs that rise from a square around a point and fade out. Texture black at the edge, because it only adds light.
+  smoke(texture, at, { width, speed, life, rate, sizes, color, alpha }) {
+    this.clouds.push({ texture, at: this.move(at), width, speed, life, rate, sizes, color, alpha })
     return this
   }
 
@@ -143,7 +162,7 @@ class Model {
     const extent = (e) => { e.min.set(min); e.max.set(max); e.boundsRadius = Math.hypot(...max.map((v, i) => Math.max(v, -min[i]))) ; return e }
     Object.assign(model, { version: 800, name: this.name, blendTime: 150 })
     extent(model.extent)
-    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.length ? [['Death Alternate', OPEN, 1]] : [])]) {
+    for (const [name, interval, once] of [['Stand', STAND, 0], ['Death', DEATH, 1], ...(this.doors.some((d) => !d.turns) ? [['Death Alternate', OPEN, 1]] : [])]) {
       const s = new Sequence()
       Object.assign(s, { name, nonLooping: once })
       s.interval.set(interval)
@@ -158,7 +177,17 @@ class Model {
     bone.animations.push(sink)
     model.bones.push(bone)
     model.pivotPoints.push(new Float32Array(3))
-    this.doors.forEach(({ pivot, turn }, i) => {
+    this.doors.forEach(({ pivot, turn, parent, turns, moves, loop }, i) => {
+      if (turns) {
+        const limb = new Bone(), clock = loop ? model.globalSequences.push(loop) - 1 : -1
+        Object.assign(limb, { name: 'Bone_Joint' + (i + 1), objectId: i + 1, parentId: parent, geosetId: -1, geosetAnimationId: -1 })
+        const track = (Kind, name, keys, value) => keys.length && limb.animations.push(Object.assign(new Kind(), { name, interpolationType: 1, globalSequenceId: clock, frames: keys.map((k) => k[0]), values: keys.map(value) }))
+        track(Vector3Animation, 'KGTR', moves, ([, v]) => Float32Array.from(v))
+        track(Vector4Animation, 'KGRT', turns, ([, axis, angle]) => { const a = (angle * Math.PI) / 360; return Float32Array.from([...axis.map((v) => v * Math.sin(a)), Math.cos(a)]) })
+        model.bones.push(limb)
+        model.pivotPoints.push(new Float32Array(pivot))
+        return
+      }
       const hinge = new Bone(), swing = new Vector4Animation(), half = (turn * Math.PI) / 360
       Object.assign(hinge, { name: 'Bone_Door' + (i + 1), objectId: i + 1, parentId: 0, geosetId: -1, geosetAnimationId: -1 })
       Object.assign(swing, { name: 'KGRT', interpolationType: 1, frames: [STAND[0], DEATH[0], OPEN[0], OPEN[0] + 500, OPEN[1]],
@@ -200,6 +229,18 @@ class Model {
     middle.attachmentId = 0
     model.attachments.push(middle)
     model.collisionShapes.push(click)
+    this.clouds.forEach((c, i) => {
+      const puff = node(new ParticleEmitter2(), 'Smoke' + (i + 1)), texture = new Texture()
+      model.pivotPoints[puff.objectId].set(c.at)
+      Object.assign(texture, { path: c.texture, wrapMode: 0 })
+      Object.assign(puff, { flags: 0x9000, speed: c.speed, variation: 0.3, latitude: 25, gravity: 0, lifeSpan: c.life, emissionRate: c.rate, width: c.width, length: c.width, filterMode: 1, rows: 1, columns: 1,
+        headOrTail: 0, tailLength: 1, timeMiddle: 0.4, textureId: model.textures.push(texture) - 1 })
+      puff.segmentColors.forEach((s) => s.set(c.color))
+      puff.segmentAlphas.set([0, c.alpha, 0])
+      puff.segmentScaling.set(c.sizes)
+      for (const interval of [...puff.headIntervals, ...puff.tailIntervals]) interval.set([0, 0, 1])
+      model.particleEmitters2.push(puff)
+    })
     return model
   }
 

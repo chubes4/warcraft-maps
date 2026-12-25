@@ -10,7 +10,7 @@
   {"piece": "h", "name": "Twin Oaks", "region": "desert", "level": 1, "cut": 3},
   {"piece": "i", "name": "Highwatch", "region": "autumn", "level": 2, "cut": 5},
   {"piece": "j", "name": "The Long Meadow", "region": "autumn", "level": 3, "cut": 1},
-  {"piece": "k", "name": "The Quarry", "region": "desert", "level": 2, "cut": 2},
+  {"piece": "k", "name": "Black Muddy River", "region": "desert", "level": 3, "cut": 2},
   {"piece": "l", "name": "Cliffside", "region": "badlands", "level": 3, "cut": 4},
   {"piece": "m", "name": "Kingsfork", "region": "felwood", "level": 1, "double": true},
   {"piece": "n", "name": "Crossroads", "region": "forest", "level": 2, "double": true},

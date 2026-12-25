@@ -432,7 +432,7 @@ for (const b of [...BASES, KING]) {
   }
 }
 // Patches come from a few overlapping waves, so they look natural and never change between builds.
-// The outline of a giant pot leaf around the shop (Chubes). Only paint on the ground: nothing stands or moves
+// A giant pot leaf around the shop (Chubes, Matt): frosted edge, green inside, dark veins, teeth along the sides. Only paint on the ground: nothing stands or moves
 // differently because of it. The game's minimap shows it too, because build.js draws that from the ground.
 const LEAF = [CENTER[0], CENTER[1] - 6] // where the seven leaflets meet
 const LEAFLETS = [[90, 31], [57, 27], [123, 27], [24, 21], [156, 21], [-12, 13], [192, 13]] // direction, length
@@ -441,13 +441,26 @@ const inLeaf = (x, y) => {
   if (Math.abs(dx) <= 0.5 && dy <= 0 && dy >= -11) return true // the stem
   return LEAFLETS.some(([angle, length]) => {
     const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), t = (dx * c + dy * s) / length
-    return t >= 0 && t <= 1 && Math.abs(dy * c - dx * s) <= length * 0.17 * Math.sin(Math.PI * t ** 0.8) + 0.3
+    const teeth = 1.12 - 0.34 * ((t * length / 4.5) % 1) // wide at the start of each tooth
+    return t >= 0 && t <= 1 && Math.abs(dy * c - dx * s) <= length * 0.17 * Math.sin(Math.PI * t ** 0.8) * teeth + 0.3
   })
 }
 const onLeafEdge = (x, y) => STEPS.some(([i, j]) => inLeaf(x + i, y + j) !== inLeaf(x, y))
+const onVein = (x, y) => LEAFLETS.some(([angle, length]) => {
+  const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), dx = x - LEAF[0], dy = y - LEAF[1], t = (dx * c + dy * s) / length
+  return t >= 0 && t < 0.88 && Math.abs(dy * c - dx * s) <= 0.55
+})
+// Which part of the leaf a tile is: edge, vein, green or null. Bare ground stays around the shop.
+function leafAt(x, y) {
+  if (onLeafEdge(x, y)) return 'edge'
+  if (!inLeaf(x, y) || Math.hypot(x - CENTER[0], y - CENTER[1]) < 3.5) return null
+  return onVein(x, y) ? 'vein' : 'green'
+}
+const LEAF_GROUND = { edge: 'Wsnw', vein: 'Cgrs', green: 'Lgrs' } // snow stands out on every ground there
 
 function groundAt(x, y) {
-  if (onLeafEdge(x, y)) return GROUND.indexOf('Wsnw') // snow stands out on every ground there
+  const leaf = leafAt(x, y)
+  if (leaf) return GROUND.indexOf(LEAF_GROUND[leaf])
   const { ground } = regionAt(x, y)
   const patch = Math.sin(x / 2.3 + Math.sin(y / 3.1) * 2) + Math.sin(y / 2.7 + Math.sin(x / 3.7) * 2)
   if (worn.has(key(x, y)) || Math.hypot(x - CENTER[0], y - CENTER[1]) < 7) return GROUND.indexOf(ground[2])
@@ -624,6 +637,15 @@ function rectangles(tiles) {
   return done
 }
 
+// Room for the stealie and the bears: the open spot closest to the middle of their base.
+const BEARS = BASES.find((b) => b.name === 'Black Muddy River')
+const BEAR_SPOT = (() => {
+  const solid = [...BEARS.halls, ...BEARS.mines.flat()].map(([x, y]) => [x + BEARS.center[0], y + BEARS.center[1]])
+  const open = [...BEARS.room].map(point).filter((p) => solid.every((s) => far(p, s) > 8) && disc(5).every(([i, j]) => BEARS.room.has(key(p[0] + i, p[1] + j)) && !grid.has(key(p[0] + i, p[1] + j))))
+  assert(open.length, 'no room for the bears')
+  return open.sort((p, q) => far(p, BEARS.center) - far(q, BEARS.center))[0]
+})()
+
 const lua = [
   'BASES = {',
   ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', big = ' + b.big + ', ways = ' + b.gates.length +
@@ -638,6 +660,7 @@ const lua = [
   '}',
   'KING_LANES = ' + roadList(kingLanes),
   'KING_SPOT = ' + spot(KING, [0, 0]),
+  'BEAR_SPOT = ' + list(BEAR_SPOT.map((v) => v * T + '.0')),
   'CENTER = ' + list(CENTER.map((v) => v * T + '.0')),
   'TREES = ' + list(treeRows),
   'SNOW = ' + list(rectangles(pieces.filter((p) => p.owner && p.owner.region === 'winter').map((p) => key(p.i, p.j)))
@@ -647,7 +670,7 @@ const lua = [
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, leafAt, BEAR_SPOT, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = SIZE / 2; y >= -SIZE / 2; y -= 2) {

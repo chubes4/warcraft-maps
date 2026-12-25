@@ -91,13 +91,15 @@ const GROUND_COLORS = {
 }
 function minimap(W = 256) {
   const names = layout ? layout.GROUND : ['Lgrs']
-  const palette = [[0, 0, 0], [24, 44, 24], [92, 86, 80], ...names.map((name) => GROUND_COLORS[name])]
+  const LEAF = { edge: [226, 255, 214], vein: [20, 92, 24], green: [56, 176, 44] } // brighter than the ground itself
+  const palette = [[0, 0, 0], [24, 44, 24], [92, 86, 80], ...names.map((name) => GROUND_COLORS[name]), ...Object.values(LEAF)]
   const pixels = Buffer.alloc(W * W)
   for (let py = 0; py < W; py++) {
     for (let px = 0; px < W; px++) {
       const x = Math.floor((px / W) * SIZE), y = SIZE - 1 - Math.floor((py / W) * SIZE)
       const thing = layout && layout.grid.get((x - SIZE / 2) + ',' + (y - SIZE / 2))
-      const ground = 3 + (layout ? layout.groundAt(x - SIZE / 2, y - SIZE / 2) : 0)
+      const leaf = layout && layout.leafAt && layout.leafAt(x - SIZE / 2, y - SIZE / 2)
+      const ground = leaf ? 3 + names.length + Object.keys(LEAF).indexOf(leaf) : 3 + (layout ? layout.groundAt(x - SIZE / 2, y - SIZE / 2) : 0)
       pixels[py * W + px] = !inside(x, y) ? 0 : thing === 'T' ? 1 : thing === '#' || thing === 'x' ? 2 : ground
     }
   }

@@ -63,7 +63,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files)
+Object.assign(imports, skins.files, require('./decorations').files)
 const model = (race, name) => (n) => skins.fileOf(race, name + n)
 const WALLS = skins.RACES.flatMap((r) => [
   ...wallKind({ ...wall, code: r + 'H', name: 'Wall 4x1', key: 'E', at: [1, 0], look: model(r, 'wall'), pathing: PATHS + 'solid4x1.tga' }),
