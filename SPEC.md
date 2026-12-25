@@ -67,7 +67,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - With players' units or armies inside his base, up to the ramps outside, new creeps appear in front of the king and fight them before they march, as the players' armies do at home (Chubes). Otherwise they appear at the enemy spawn mark.
 - Against flyers (Chubes: his base was weak there): six Citadel Spires from the start, two beside the king and four around the terrace, which hit only flyers. (numbers proposed: 120 splash damage, 1200 range, they grow like his other towers, and losing them does not anger him). All Crypt Fiends of the enemy throw webs that pull flyers down (Chubes). The king himself hits flyers too (Chubes), with 250 range instead of 100 (proposed).
 ### Free for all (`versus` in the code)
-- Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line. Enemy armies that meet on the road fight each other first (Matt). Creeps and armies ignore each other in this mode.
+- Every player for themselves, one per base. The last one standing wins. Armies attack the next living player in line. Enemy armies that meet on the road fight each other first (Matt). They fight the creeps they meet too, in both modes (Matt).
 - Single bases, one mine each. Won when the opponent's base falls.
 ### Armies
 - Flyers follow the same roads and entrances as ground units (Chubes). Walls still do not stop them.

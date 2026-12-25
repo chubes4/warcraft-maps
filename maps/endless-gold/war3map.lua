@@ -2635,7 +2635,7 @@ function beginMatch()
   for id = 0, SLOTS - 1 do
     local army = FOE + 1 + id
     relate(id, FOE, foes)
-    relate(army, FOE, together and foes or bj_ALLIANCE_ALLIED)
+    relate(army, FOE, foes) -- armies fight the creeps they meet, in both modes (Matt)
     for other = 0, SLOTS - 1 do
       relate(id, FOE + 1 + other, (together or other == id) and friends or foes)
       if other > id then

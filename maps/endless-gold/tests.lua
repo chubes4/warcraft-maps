@@ -187,14 +187,16 @@ return {
     assert(results[0] == "win" and results[1] == "loss")
   end,
 
-  ["armies fight each other in Free for all, not in co-op"] = function()
+  ["armies fight creeps in both modes, and each other only in Free for all"] = function()
     start(3, "Free for all", { "Orc", "Human" })
     local mine, theirs = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0), CreateUnit(Player(FOE + 3), "hfoo", 100, 0, 0)
     assert(IsUnitEnemy(mine, Player(FOE + 3)) and IsUnitEnemy(theirs, Player(FOE + 1)), "hostile both ways")
     assert(not IsUnitEnemy(mine, Player(0)) and IsUnitEnemy(theirs, Player(0)), "own army stays a friend")
+    assert(IsUnitEnemy(mine, Player(FOE)), "creeps are enemies of armies")
     restart(); start(2, "Co-op against waves", { "Orc", "Human" })
     mine = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0)
     assert(not IsUnitEnemy(mine, Player(FOE + 2)), "co-op armies are allies")
+    assert(IsUnitEnemy(mine, Player(FOE)), "creeps are enemies in co-op too")
   end,
 
   ["Free for all is won when the opponent leaves"] = function()
@@ -482,7 +484,7 @@ return {
         assert(math.abs(goal[1] - BASES[2].halls[1][1]) < 6000 and math.abs(goal[2] - BASES[2].halls[1][2]) < 6000, "ends at the enemy")
       end
     end
-    assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-8"] == bj_ALLIANCE_ALLIED)
+    assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-8"] == bj_ALLIANCE_UNALLIED)
     research(0, "Rume", 3); advance(1); assert(techCount["9Rume"] == 3, "armies get their player's research")
   end,
 
