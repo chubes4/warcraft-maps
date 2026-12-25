@@ -431,6 +431,28 @@ function onCheese()
   end)
 end
 
+-- Holy Light on an undead enemy also hurts the undead around it (Chubes). The game hurts the target itself.
+function onHolyLight()
+  if GetSpellAbilityId() ~= FourCC("AHhb") then return end
+  local u, target = GetTriggerUnit(), GetSpellTargetUnit()
+  if not target or not IsUnitEnemy(target, GetOwningPlayer(u)) then return end
+  local hit, g = {}, CreateGroup()
+  GroupEnumUnitsInRange(g, GetUnitX(target), GetUnitY(target), HOLY_LIGHT.range, nil)
+  local other = FirstOfGroup(g)
+  while other do
+    if other ~= target and isAlive(other) and IsUnitType(other, UNIT_TYPE_UNDEAD) and not IsUnitType(other, UNIT_TYPE_STRUCTURE)
+      and IsUnitEnemy(other, GetOwningPlayer(u)) then hit[#hit + 1] = other end
+    GroupRemoveUnit(g, other)
+    other = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  local amount = HOLY_LIGHT.damage * math.max(1, GetUnitAbilityLevel(u, FourCC("AHhb")))
+  for _, enemy in ipairs(hit) do
+    DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", enemy, "origin"))
+    UnitDamageTarget(u, enemy, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+  end
+end
+
 function nearestWall(u) return wallNear(GetUnitX(u), GetUnitY(u), 500.0, u) end
 
 -- The enemy wall or gate of u that is closest to a spot.
@@ -738,6 +760,7 @@ function startBuildings()
     TriggerAddAction(cast, safe(function()
       onLock()
       onCheese()
+      onHolyLight()
       swapMenu(id)
     end))
   end

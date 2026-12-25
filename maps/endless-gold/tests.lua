@@ -617,6 +617,22 @@ return {
     assert(far.life == before and own.life == mine, "nobody else")
   end,
 
+  ["holy light hurts the undead around its target"] = function()
+    start(2, "Free for all", { "Human", "Undead" })
+    local paladin = CreateUnit(Player(0), "Hpal", 0, 0, 0)
+    local function unit(owner, x, undead)
+      local u = CreateUnit(Player(owner), "hfoo", x, 0, 0)
+      u.life, u.maxLife, u.undead = 5000, 5000, undead
+      return u
+    end
+    local target, near, living, far, own = unit(1, 400, true), unit(1, 600, true), unit(1, 500, false), unit(1, 900, true), unit(0, 450, true)
+    cast(paladin, "AHhb", target)
+    assert(near.life == 5000 - HOLY_LIGHT.damage, "undead near the target")
+    assert(target.life == 5000 and living.life == 5000 and far.life == 5000 and own.life == 5000, "nobody else, and the game itself hurts the target")
+    cast(paladin, "AHhb", own)
+    assert(near.life == 5000 - HOLY_LIGHT.damage, "not when it heals")
+  end,
+
   ["the kush palace stands in the middle"] = function()
     start(1, "Co-op against waves", { "Human" })
     local found

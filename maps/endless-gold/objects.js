@@ -399,6 +399,11 @@ const each = (values, make) => values.flatMap((v, i) => make(v, i + 1))
 const levels = (count, make) => Array.from({ length: count }, (_, i) => make(i + 1))
 // Hero spells past level 3, from scripts/hero-spells.py.
 const spells = require('./hero-spells.json')
+// Holy Light also hurts the undead around an undead target (Chubes). The game hurts the target itself, for half of what the
+// spell heals. onHolyLight in the script gives the same to the others.
+const HOLY_LIGHT = { range: 300, heal: (n) => 200 * n }
+spells.AHhb = [...spells.AHhb.filter((m) => m.id !== 'aub1'), ...levels(30, (n) =>
+  str('aub1', `Heals a friendly living unit for ${HOLY_LIGHT.heal(n)}, or deals ${HOLY_LIGHT.heal(n) / 2} damage to an enemy undead unit and to all enemy undead within ${HOLY_LIGHT.range} of it.`, n))]
 // Repair for each race. Ability level 1 is normal, and each research level adds one.
 // Speed is +50% and cost +25% of the normal value per level.
 const REPAIRS = {
@@ -495,6 +500,7 @@ const lua = [
   `RANDOM_LEGEND = ${RANDOM_LEGEND}`,
   `BOOTS = "${BOOTS}"`,
   `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(),
+  `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id))}`,
   // By race, in the order of RACES in war3map.lua.

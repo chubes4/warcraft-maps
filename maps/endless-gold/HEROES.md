@@ -52,6 +52,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 
 **Paladin**: Holy melee tank and healer.
 - Spells: Holy Light, Divine Shield, Devotion Aura. Ultimate: Resurrection.
+- Holy Light on an undead enemy also hurts all enemy undead within 300 of it, for the same damage: 100 per level (Chubes: splash; numbers proposed).
 - STR hero, melee, speed 270. STR 24 (+2.82), AGI 14 (+1.57), INT 19 (+1.88).
 
 **Archmage**: Ranged caster and summoner.

@@ -81,6 +81,7 @@ function impl.GetConstructingStructure() return trained end
 function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); return trained end
 function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
 function impl.GetSpellAbilityId() return spell end
+function impl.GetSpellTargetUnit() return spellTarget end
 function impl.GetUnitFoodUsed(u) return 2 end
 keys = {}
 function impl.UnitAddAbility() return true end
@@ -88,7 +89,7 @@ selected = {}
 function impl.IsUnitSelected(u, p) return selected[u] == true end
 function impl.SelectUnit(u, on) selected[u] = on or nil end
 function impl.ForceUIKey(key) keys[#keys + 1] = key end
-function cast(u, id) spell = id; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
+function cast(u, id, target) spell, spellTarget = id, target; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
 function impl.GetPlayerId(p) return p.id end
 function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "-" .. p.id] == bj_ALLIANCE_UNALLIED end
 function impl.IssueTargetOrder(u, order, t) u.order, u.victim, u.spell = 1, t, order; return true end
@@ -132,7 +133,7 @@ function impl.GetSummonedUnit() return summoned end
 summoner = false
 function impl.GetSummoningUnit() return summoner or nil end
 function summon(id, type, by) summoner = by or false; summoned = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_SUMMON]); return summoned end
-function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end if t == UNIT_TYPE_RANGED_ATTACKER then return u.ranged or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
+function impl.IsUnitType(u, t) if t == UNIT_TYPE_HERO then return HEROES[u.type] or false end if t == UNIT_TYPE_FLYING then return FLYERS[u.type] or false end if t == UNIT_TYPE_RANGED_ATTACKER then return u.ranged or false end if t == UNIT_TYPE_UNDEAD then return u.undead or false end return t == UNIT_TYPE_STRUCTURE and STRUCTURES[u.type] or false end
 function impl.SetResourceAmount(u, v) u.resource = v end
 
 function impl.CreateDestructable(t, x, y) local d = { type = t, life = 50, x = x, y = y }
