@@ -58,7 +58,7 @@ function beginMatch()
   for _, id in ipairs(playing()) do
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
     SetPlayerTechMaxAllowed(Player(id), FourCC(RANDOM_HERO), 1)
-    titansBought[id], titanOut[id], titanRest[id] = 0, false, 0
+    titansBought[id], titanOut[id], titanRest[id] = 0, 0, 0
     priceTitans(id)
   end
   every(1.0, checkTitans)

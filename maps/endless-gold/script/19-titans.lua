@@ -1,12 +1,21 @@
--- One titan at a time (Chubes): bought and waiting for the round, or alive.
-function hasTitan(id)
-  for _, order in ipairs(queued[id]) do if order.titan then return true end end
-  for _, a in ipairs(attackers) do if a.titan and a.from == id and isAlive(a.unit) then return true end end
-  return false
+-- A player's titans, bought and waiting for the round or alive, and how many of them are at the highest level.
+TITAN_TOP = 100
+function countTitans(id)
+  local n, top = 0, 0
+  for _, order in ipairs(queued[id]) do if order.titan then n = n + 1 end end
+  for _, a in ipairs(attackers) do
+    if a.titan and a.from == id and isAlive(a.unit) then
+      n = n + 1
+      if GetHeroLevel(a.unit) >= TITAN_TOP then top = top + 1 end
+    end
+  end
+  return n, top
 end
 
+-- One titan at a time, and a second one beside a titan of level 100 (Chubes).
 function canBuyTitan(id)
-  return heroLimit(id) >= 3 and titanRest[id] <= 0 and not hasTitan(id)
+  local n, top = countTitans(id)
+  return heroLimit(id) >= 3 and titanRest[id] <= 0 and (n == 0 or (n == 1 and top == 1))
 end
 
 -- Every titan costs more than the last (Chubes). The altar shows only the stand-in with the next price, one at a
@@ -24,16 +33,19 @@ end
 -- Every second: a tier 3 town hall was finished or lost, a titan died, or the wait after that is over.
 function checkTitans()
   if gameOver then return end
-  for _, id in ipairs(playing()) do
-    local out = hasTitan(id)
-    if titanOut[id] and not out then
+  for _, id in ipairs(standing()) do
+    local n, top = countTitans(id)
+    local room = n == 0 or (n == 1 and top == 1)
+    if n < titanOut[id] then
       titanRest[id] = TITAN_REST
-      tell(id, "Your titan has fallen. You can summon another in " .. TITAN_REST // 60 .. " minutes.")
+      tell(id, "Your titan has fallen." .. (room and " You can summon another in " .. TITAN_REST // 60 .. " minutes." or ""))
     elseif titanRest[id] > 0 then
       titanRest[id] = titanRest[id] - 1
-      if titanRest[id] == 0 and heroLimit(id) >= 3 then tell(id, "You can summon a titan again.") end
+      if titanRest[id] == 0 and canBuyTitan(id) then tell(id, "You can summon a titan again.") end
+    elseif n == 1 and not titansOpen[id] and canBuyTitan(id) then
+      tell(id, "Your titan has reached level " .. TITAN_TOP .. ". You can summon a second one.")
     end
-    titanOut[id] = out
+    titanOut[id] = n
     if titansOpen[id] ~= canBuyTitan(id) then priceTitans(id) end
   end
 end
@@ -70,7 +82,7 @@ function onTrained(id)
   local titan = titanSold[type]
   if titan then
     titansBought[id] = titansBought[id] + 1
-    titanOut[id] = true
+    titanOut[id] = titanOut[id] + 1
   end
   queued[id][#queued[id] + 1] = { type = titan and FourCC(titan) or type, food = food, price = price, titan = titan }
   if titan then priceTitans(id) end
