@@ -251,7 +251,7 @@ function build({ str, int, real, unreal, label, button }) {
   }
   // A damage level adds one damage die, which is about a tenth of any tower's damage at any tier.
   const research = (name, key, art, x, levels, about, effect, step) => [
-    int('glvl', levels), int('gglb', 200), int('gglm', 100), int('glmb', 100), int('glmm', 50), int('gtib', 45), int('gtim', 0), int('gbpx', x), int('gbpy', 0),
+    int('glvl', levels), int('gglb', 200), int('gglm', 100), int('glmb', 100), int('glmm', 50), int('gbpx', x), int('gbpy', 0),
     str('gef1', effect), unreal('gba1', step), unreal('gmo1', step),
     ...Array.from({ length: levels }, (_, i) => i + 1).flatMap((n) => [
       str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n), str('gub1', about, n),

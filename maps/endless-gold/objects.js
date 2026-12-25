@@ -295,7 +295,7 @@ const units = {
 const GATHER_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 const gathering = (name, key, icon, x, y, gold, lumber, about = (n) => `Workers carry ${10 + n * 5} ${name.toLowerCase().split(' ')[0]} per trip.`) => [
   int('glvl', 8), int('gglb', gold[0]), int('gglm', gold[1]), int('glmb', lumber[0]), int('glmm', lumber[1]),
-  int('gtib', 40), int('gtim', 10), int('gbpx', x), int('gbpy', y),
+  int('gbpx', x), int('gbpy', y),
   ...GATHER_LEVELS.flatMap((n) => [
     str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n),
     str('gub1', about(n), n), str('ghk1', key, n),
@@ -321,7 +321,7 @@ const TIERS = {
 }
 
 // Weapon and armor upgrades have 100 levels, each adding what a normal level adds.
-// The game's own cost step keeps applying. Research time stays at a minute.
+// The game's own cost step keeps applying. Prices are what paces research, which takes 2 seconds.
 const ENDLESS = {
   Rhme: ['Swords', 'S'], Rhra: ['Gunpowder', 'G'], Rhar: ['Plating', 'P'], Rhla: ['Leather Armor', 'A'],
   Rome: ['Melee Weapons', 'M'], Rora: ['Ranged Weapons', 'R'], Roar: ['Armor', 'A'],
@@ -329,7 +329,7 @@ const ENDLESS = {
   Rume: ['Unholy Strength', 'S'], Rura: ['Creature Attack', 'A'], Ruar: ['Unholy Armor', 'U'], Rucr: ['Creature Carapace', 'C'],
 }
 function endless([name, key], icon, from = 4) { return [
-  int('glvl', 100), int('gtib', 60), int('gtim', 0),
+  int('glvl', 100),
   ...Array.from({ length: 100 }, (_, i) => i + 1).flatMap((n) => [
     str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n),
     str('gub1', `Level ${n}. Every level adds as much as the first.`, n), str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n),
@@ -356,7 +356,7 @@ const LAST_ICON = {
 
 const art = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
 const bloodResearch = (name, key, icon, count, about) => [
-  int('glvl', count), int('gtib', 60), int('gtim', 0),
+  int('glvl', count),
   ...Array.from({ length: count }, (_, i) => i + 1).flatMap((n) => [
     str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n),
     str('gub1', about(n), n), str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n), str('gar1', art(icon), n),
@@ -663,6 +663,18 @@ for (const table of [abilities.original, abilities.custom]) for (const key of Ob
 const quick = (mods) => [...mods.filter((m) => m.id !== 'ubld'), int('ubld', 2)]
 for (const id of BUILDINGS) units.original[id] = quick(units.original[id] || [])
 for (const id of Object.keys(units.custom)) if (BUILDINGS.includes(id.split(':')[1])) units.custom[id] = quick(units.custom[id])
+
+// Research takes 2 seconds at every level too (Chubes), the game's own upgrades included.
+const RESEARCHES = (
+  'Recb Redc Redt Reeb Reec Rehs Reht Reib Rema Remg Remk Renb Repb Repm Rerh Rers Resc Resi ' +
+  'Resm Resw Reuv Rews Rgfo Rguv Rhac Rhan Rhar Rhcd Rhde Rhfc Rhfl Rhfs Rhgb Rhhb Rhla Rhlh ' +
+  'Rhme Rhpm Rhpt Rhra Rhri Rhrt Rhse Rhss Rhst Rnam Rnat Rnen Rnsb Rnsi Rnsw Roar Robf Robk ' +
+  'Robs Roen Rolf Rome Ropg Ropm Rora Rorb Rosp Rost Rotr Rovs Rowd Rows Rowt Ruac Ruar Ruba ' +
+  'Rubu Rucr Ruex Rufb Rugf Rume Rune Rupc Rupm Rura Rusf Rusl Rusm Rusp Ruwb Rwdm '
+).trim().split(' ')
+const fast = (mods) => [...mods.filter((m) => !['gtib', 'gtim'].includes(m.id)), int('gtib', 2), int('gtim', 0)]
+for (const id of new Set([...RESEARCHES, ...Object.keys(upgrades.original)])) upgrades.original[id] = fast(upgrades.original[id] || [])
+for (const key of Object.keys(upgrades.custom)) upgrades.custom[key] = fast(upgrades.custom[key])
 
 // Matt's price rule: placing a building or training a unit costs gold only. Half of the lumber price moves
 // into the gold price. Upgrading a building still costs its usual gold and lumber, and so does research.
