@@ -54,7 +54,8 @@ if (info.loadingScreen.path) {
   assert.equal(file(picture).readUInt32LE(24), 1, 'the loading picture has no smaller copies')
 }
 const script = file('war3map.lua').toString()
-assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))
+const scriptParts = require('./map-script')(dir)
+assert(script.endsWith(scriptParts.map((part) => part.text).join('')))
 const objectsFile = path.join(dir, 'objects.js')
 if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)
@@ -265,6 +266,8 @@ const setup = [engine, stubs, globals, 'PLAYER_NEUTRAL_PASSIVE = 27',
   script]
 const load = `DEBUG = ${process.env.DEBUG_RACE || "false"}; TESTS = (function() ${tests}\nend)()`
 async function main() {
+  // Every file is whole by itself, so a syntax error names its file and line.
+  await runLua(scriptParts.map(({ name, text }) => `assert(load([==========[\n${text}]==========], "@${name}"))`))
   const names = await runLua([...setup, load,
     'local n = {}; for k in pairs(TESTS) do n[#n + 1] = k end; table.sort(n); return table.concat(n, "\\n")'])
   for (const name of names.split('\n').filter((n) => n.includes(process.env.ONLY || ''))) {

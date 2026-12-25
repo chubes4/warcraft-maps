@@ -1,0 +1,214 @@
+-- Choosing mode, race and base
+
+function ask(id, title, options, onPick)
+  local dialog, done = DialogCreate(), false
+  local function pick(choice, idle)
+    if done then return end
+    done = true
+    if not isPlaying(id) then return end -- left with this dialog open
+    DialogDisplay(Player(id), dialog, false)
+    onPick(choice, idle)
+  end
+  DialogSetMessage(dialog, title)
+  for i, option in ipairs(options) do
+    local clicked = CreateTrigger()
+    TriggerRegisterDialogButtonEvent(clicked, DialogAddButton(dialog, option.name, option.key and string.byte(option.key) or 0))
+    TriggerAddAction(clicked, safe(function() pick(i) end))
+  end
+  DialogDisplay(Player(id), dialog, true)
+  after(PICK_TIME, function() pick(1, true) end)
+end
+
+function beginMatch()
+  if started or #people() == 0 then return end
+  for _, id in ipairs(playing()) do
+    if not race[id] then return end
+  end
+  started = true
+  dealBases()
+  local function relate(a, b, state)
+    SetPlayerAllianceStateBJ(Player(a), Player(b), state)
+    SetPlayerAllianceStateBJ(Player(b), Player(a), state)
+  end
+  local friends, foes = bj_ALLIANCE_ALLIED_VISION, bj_ALLIANCE_UNALLIED
+  local together = mode == "co-op"
+  for id = 0, SLOTS - 1 do
+    local army = FOE + 1 + id
+    relate(id, FOE, foes)
+    relate(army, FOE, foes) -- armies fight the creeps they meet, in both modes (Matt)
+    for other = 0, SLOTS - 1 do
+      relate(id, FOE + 1 + other, (together or other == id) and friends or foes)
+      if other > id then
+        relate(id, other, together and friends or foes)
+        relate(army, FOE + 1 + other, together and bj_ALLIANCE_ALLIED or foes) -- armies that meet on the road fight (Matt)
+      end
+    end
+    income[id] = BASE_INCOME
+    queued[id] = {}
+    SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)
+  end
+  startBuildings()
+  startArmies()
+  startBounty()
+  startRacial()
+  MeleeStartingHeroLimit()
+  watched, trainingHero = {}, {}
+  -- The game's own limit of three heroes is off: it seemed to count a titan (Chubes). limitHeroes does it.
+  for _, id in ipairs(playing()) do SetPlayerTechMaxAllowed(Player(id), FourCC("HERO"), -1) end
+  for _, id in ipairs(playing()) do
+    for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
+    SetPlayerTechMaxAllowed(Player(id), FourCC(RANDOM_HERO), 1)
+    titansBought[id], titanOut[id], titanRest[id] = 0, false, 0
+    priceTitans(id)
+  end
+  every(1.0, checkTitans)
+  SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
+  for _, id in ipairs(playing()) do createBase(id) end
+  fillMines()
+  every(30.0, fillMines)
+  if mode == "co-op" then startCoop() else startVersus() end
+  startRounds()
+  startScores()
+  startComputers()
+  every(INCOME_EVERY, payIncome)
+  every(5.0, pushAttackers)
+  every(1.0, followRoads)
+  every(CAST_EVERY, castSpells)
+  every(1.0, checkBases)
+  isHall = {}
+  for _, r in ipairs(RACES) do isHall[FourCC(r.hall)] = true end
+  for _, tier in ipairs(TIER_HALLS) do for _, hall in ipairs(tier) do isHall[FourCC(hall)] = true end end
+  every(1.0, restUnits)
+end
+
+function chooseRaces()
+  for _, id in ipairs(people()) do
+    local options = {}
+    for i, r in ipairs(RACES) do options[i] = r end
+    options[#options + 1] = { name = "Random", key = "R" }
+    ask(id, "Choose your race", options, function(choice, idle)
+      if idle then say(GetPlayerName(Player(id)) .. " did not pick a race in time and plays |cffffcc00" .. RACES[choice].name .. "|r.") end
+      if choice > #RACES then
+        choice = GetRandomInt(1, #RACES)
+        tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
+      end
+      race[id] = choice
+      beginMatch()
+    end)
+  end
+end
+
+-- The game gives every computer the same random numbers, so all of them deal the same bases.
+function randomBase(free) return GetRandomInt(1, #free) end
+
+-- Everyone starts in a random base of their own (Chubes). Only allies hear who is where.
+function dealBases()
+  local free = {}
+  for i, base in ipairs(BASES) do free[i] = base end
+  for _, id in ipairs(playing()) do
+    local base = table.remove(free, randomBase(free, id))
+    site[id] = base
+    for _, other in ipairs(playing()) do
+      if other == id then
+        tell(id, "You start at |cffffcc00" .. base.name .. "|r.")
+      elseif mode == "co-op" then
+        tell(other, GetPlayerName(Player(id)) .. " starts at " .. base.name .. ".")
+      end
+    end
+  end
+end
+
+function chooseMode()
+  local ids = people()
+  if #ids == 0 then return end
+  chooser = ids[1]
+  local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" } }
+  if #ids + #seatedComputers() >= 2 then
+    modes[2] = { name = "Free for all", key = "F", mode = "versus" }
+  else
+    say("For Free for all, add players or computers in the lobby.")
+  end
+  if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
+  ask(ids[1], "Choose a mode", modes, function(choice)
+    mode = modes[choice].mode
+    if mode == "versus" then
+      seatComputers()
+    elseif #seatedComputers() > 0 then
+      say("Computer players only join Free for all.")
+    end
+    chooseRaces()
+  end)
+end
+
+-- Computer players that the host put in the lobby.
+function seatedComputers()
+  local ids = {}
+  for id = 0, SLOTS - 1 do
+    if GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(id)) == MAP_CONTROL_COMPUTER then ids[#ids + 1] = id end
+  end
+  return ids
+end
+
+-- The only computer players are those from the lobby (Chubes). A slot nobody took has no base.
+function seatComputers()
+  for n, id in ipairs(seatedComputers()) do
+    bots[id] = newComputer()
+    race[id] = GetRandomInt(1, #RACES)
+    SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ")")
+  end
+end
+
+function watchLeavers()
+  for id = 0, SLOTS - 1 do
+    local left = CreateTrigger()
+    TriggerRegisterPlayerEvent(left, Player(id), EVENT_PLAYER_LEAVE)
+    TriggerAddAction(left, safe(function()
+      say(GetPlayerName(Player(id)) .. " left the game.")
+      if started then return knockOut(id) end
+      if mode then beginMatch() elseif id == chooser then chooseMode() end
+    end))
+  end
+end
+
+function main()
+  SetCameraBounds(
+    VIEW.left + GetCameraMargin(CAMERA_MARGIN_LEFT), VIEW.bottom + GetCameraMargin(CAMERA_MARGIN_BOTTOM),
+    VIEW.right - GetCameraMargin(CAMERA_MARGIN_RIGHT), VIEW.top - GetCameraMargin(CAMERA_MARGIN_TOP),
+    VIEW.left + GetCameraMargin(CAMERA_MARGIN_LEFT), VIEW.top - GetCameraMargin(CAMERA_MARGIN_TOP),
+    VIEW.right - GetCameraMargin(CAMERA_MARGIN_RIGHT), VIEW.bottom + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+  SetDayNightModels(
+    "Environment\\DNC\\DNCLordaeron\\DNCLordaeronTerrain\\DNCLordaeronTerrain.mdl",
+    "Environment\\DNC\\DNCLordaeron\\DNCLordaeronUnit\\DNCLordaeronUnit.mdl")
+  NewSoundEnvironment("Default")
+  SetAmbientDaySound("LordaeronSummerDay")
+  SetAmbientNightSound("LordaeronSummerNight")
+  SetMapMusic("Music", true, 0)
+  InitBlizzard()
+  for id = 0, FOE do SetPlayerColor(Player(id), ConvertPlayerColor(id)) end -- the lobby lets people change it
+  safe(createForests)()
+  safe(startSnow)()
+  safe(watchLeavers)()
+  after(1.0, chooseMode)
+end
+
+START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, [7] = 9 }
+
+function config()
+  SetMapName("Endless Gold")
+  SetMapDescription("Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing.")
+  SetPlayers(SLOTS + 1)
+  SetTeams(2)
+  SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)
+  for id = 0, FOE do
+    local p = Player(id)
+    local spot = START_BASES[id] and BASES[START_BASES[id]].halls[1] or KING_SPOT
+    DefineStartLocation(id, spot[1], spot[2])
+    SetPlayerStartLocation(p, id)
+    ForcePlayerStartLocation(p, id)
+    SetPlayerColor(p, ConvertPlayerColor(id))
+    SetPlayerRacePreference(p, id == FOE and RACE_PREF_UNDEAD or RACE_PREF_HUMAN)
+    SetPlayerRaceSelectable(p, false)
+    SetPlayerController(p, id == FOE and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER)
+    SetPlayerTeam(p, id == FOE and 1 or 0)
+  end
+end

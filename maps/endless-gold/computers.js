@@ -1,5 +1,5 @@
 // What the computer players of Free for all (Chubes) know about each race: what to build, train and research, and the prices.
-// It is read from the finished object data, so a change to a race reaches them too. The script (war3map.lua) does the thinking.
+// It is read from the finished object data, so a change to a race reaches them too. The script (script/) does the thinking.
 const STOCK_HEROES = require('./stock-icons.json').unit
 const TITANS = require('./titans')
 

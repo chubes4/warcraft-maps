@@ -25,7 +25,7 @@ const titanId = (t) => `O0T${t.code}`
 const saleId = (t, n) => `n${t.code}${n.toString(36)}T`
 const sales = (t) => Array.from({ length: TITAN_PRICES }, (_, n) => saleId(t, n))
 
-// How the script casts each spell. Spells left out are passive or cast themselves. Same fields as SPELLS in war3map.lua.
+// How the script casts each spell. Spells left out are passive or cast themselves. Same fields as SPELLS in script/.
 const CASTS = {
   Aprg: ['purge', 'foe', 15], Acri: ['cripple', 'foe', 30], Amls: ['magicleash', 'foe', 30], ANfb: ['firebolt', 'foe', 8], ANab: ['acidbomb', 'foe', 12],
   Auhf: ['unholyfrenzy', 'friend', 45], ANsq: ['summonquillbeast', 'self', 25], ANsw: ['summonwareagle', 'self', 70], ANlm: ['slimemonster', 'self', 32],

@@ -1,0 +1,82 @@
+-- Food. An army belongs to another slot, so the script counts its food for the player who trained it (Matt).
+-- Two units from one training share its food, which comes back when both are dead.
+function useFood(id, amount)
+  local p = Player(id)
+  local used = GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED)
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED, used + amount)
+  if amount ~= 0 and GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED) == used then -- the game refused, so take room away instead
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP, GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_CAP) - amount)
+  end
+end
+
+function freeFood(u)
+  for _, meal in ipairs(meals[u] or {}) do
+    meal.left = meal.left - 1
+    if meal.left == 0 then useFood(meal.id, -meal.food) end
+  end
+  meals[u] = nil
+end
+
+-- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
+-- Research reaches the army when it finishes (shareResearch). This catches any the game did not report, every second.
+function checkResearch(id)
+  local pair, missed = SCORE_RESEARCH[RACES[race[id]].name], false
+  local techs = { pair[1], pair[2], "R0US" }
+  for _, u in ipairs(RACIAL) do techs[#techs + 1] = u.id end
+  for _, name in ipairs(techs) do
+    local tech, army = FourCC(name), Player(FOE + 1 + id)
+    local level = GetPlayerTechCount(Player(id), tech, true)
+    if GetPlayerTechCount(army, tech, true) ~= level then
+      SetPlayerTechResearched(army, tech, level)
+      missed = true
+    end
+  end
+  if missed then updatePowers(id) end
+end
+
+function shareResearch(id)
+  local tech = GetResearched()
+  after(0.1, function()
+    SetPlayerTechResearched(Player(FOE + 1 + id), tech, GetPlayerTechCount(Player(id), tech, true))
+    updatePowers(id)
+  end)
+end
+
+function startArmies()
+  armyUnits, armyTurn = {}, {}
+  for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end
+  for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
+  for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end
+  for _, titan in ipairs(TITANS) do
+    for _, sale in ipairs(TITAN_SALES[titan]) do titanSold[FourCC(sale)] = titan end
+  end
+  for _, spell in ipairs(TITAN_SPELLS) do SPELLS[#SPELLS + 1] = spell end
+  for _, id in ipairs(playing()) do
+    local trained, researched = CreateTrigger(), CreateTrigger()
+    TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
+    TriggerAddAction(trained, safe(function()
+      if trainingHero[id] then trainingHero[id][GetTriggerUnit()] = nil end
+      if GetUnitTypeId(GetTrainedUnit()) == FourCC(RANDOM_HERO) then return drawHero(id) end
+      watchHero(GetTrainedUnit())
+      onTrained(id)
+    end))
+    TriggerRegisterPlayerUnitEvent(researched, Player(id), EVENT_PLAYER_UNIT_RESEARCH_FINISH, nil)
+    TriggerAddAction(researched, safe(function() shareResearch(id) end))
+  end
+  every(1.0, function() releaseArmies(false) end)
+  spawnMarks = {}
+  updateSpawnMarks()
+  every(1.0, updateSpawnMarks)
+  markCreepSpawns()
+  markCheckpoints()
+  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3350.0, true)
+  decorateFort()
+  decorateMap()
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LI"), CENTER[1] - 832.0, CENTER[2], 270.0)
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0RC"), CENTER[1] + 832.0, CENTER[2], 270.0)
+  startPalace()
+  startSummons()
+  SetPlayerTechResearched(Player(FOE), FourCC("Ruwb"), 1) -- his Crypt Fiends throw webs (Chubes)
+end
+

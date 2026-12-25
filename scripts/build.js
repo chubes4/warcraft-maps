@@ -15,7 +15,7 @@ const objects = fs.existsSync(objectsFile) ? require(objectsFile) : null
 const layoutFile = path.join(dir, 'layout.js') // trees, ledges and base positions
 const layout = fs.existsSync(layoutFile) ? require(layoutFile) : null
 // objects.lua holds tables the script shares with the object data, such as send income.
-const script = Buffer.from(((objects && objects.lua) || '') + ((layout && layout.lua) || '') + fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8'))
+const script = Buffer.from(((objects && objects.lua) || '') + ((layout && layout.lua) || '') + require('./map-script')(dir).map((part) => part.text).join(''))
 
 const SIZE = def.size || 64 // tiles
 const EDGE = (layout && layout.EDGE) || { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles

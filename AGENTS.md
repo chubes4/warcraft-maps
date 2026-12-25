@@ -3,6 +3,7 @@
 Source for Warcraft III maps, built by script into `.w3x` files.
 
 - Keep map source as text in git. The build script generates the `.w3x`.
+- The Lua script of `endless-gold` is split by topic into `maps/endless-gold/script/`. The build joins the files by name into `war3map.lua`. Put new code in the file of its topic, or in a new file with a number in front.
 - One folder per map under `maps/`. Built files go in `dist/` (ignored by git).
 - Do not post or name `.w3x` builds by hand. Push to `main`, let the release run, and link the GitHub release (Chubes). `$OUTBOX` is for pictures and other files.
 - Warcraft III does not run on this server. Check builds by script, then ask for a playtest.

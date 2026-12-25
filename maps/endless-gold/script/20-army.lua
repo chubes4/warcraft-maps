@@ -1,0 +1,161 @@
+-- Every second. Units and heroes near a town hall of their side, at any tier, get health and mana back.
+function restUnits()
+  if gameOver then return end
+  local halls, resting = {}, {}
+  for _, id in ipairs(standing()) do
+    for _, owner in ipairs({ id, FOE + 1 + id }) do -- the player and their army
+      local g = CreateGroup()
+      GroupEnumUnitsOfPlayer(g, Player(owner), nil)
+      local u = FirstOfGroup(g)
+      while u do
+        if isAlive(u) then
+          if isHall[GetUnitTypeId(u)] then halls[#halls + 1] = u end
+          if not IsUnitType(u, UNIT_TYPE_STRUCTURE) then resting[#resting + 1] = u end
+        end
+        GroupRemoveUnit(g, u)
+        u = FirstOfGroup(g)
+      end
+      DestroyGroup(g)
+    end
+  end
+  for _, u in ipairs(resting) do
+    for _, hall in ipairs(halls) do
+      if not IsUnitEnemy(hall, GetOwningPlayer(u)) and distanceTo(u, { GetUnitX(hall), GetUnitY(hall) }) <= REST_RANGE then
+        local life, mana = GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_MAX_MANA)
+        SetUnitState(u, UNIT_STATE_LIFE, math.min(life, GetUnitState(u, UNIT_STATE_LIFE) + life * REST_RATE))
+        SetUnitState(u, UNIT_STATE_MANA, math.min(mana, GetUnitState(u, UNIT_STATE_MANA) + mana * REST_RATE))
+        break
+      end
+    end
+  end
+end
+
+-- True inside the wall of a base. Bases have all kinds of shapes, so each is a list of rectangles.
+function inBase(base, x, y)
+  for _, r in ipairs(base.rooms) do
+    if x >= r[1] and y >= r[2] and x < r[3] and y < r[4] then return true end
+  end
+  return false
+end
+
+-- An enemy inside the player's base, buildings not counted.
+function invader(id)
+  local base, found = site[id], nil
+  local x, y, w, h = base.middle[1], base.middle[2], base.half[1], base.half[2]
+  local g = CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, math.sqrt(w * w + h * h), nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if not found and isAlive(u) and IsUnitEnemy(u, Player(id)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+      and inBase(base, GetUnitX(u), GetUnitY(u)) then found = u end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return found
+end
+
+-- In front of the player's town hall, or of another building once that has fallen.
+function musterSpot(id)
+  local x, y = home(id)
+  local g, best, bestDistance = CreateGroup(), nil, 0.0
+  GroupEnumUnitsOfPlayer(g, Player(id), nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if IsUnitType(u, UNIT_TYPE_STRUCTURE) and isAlive(u) and not isWall[GetUnitTypeId(u)] then
+      local away = distanceTo(u, { x, y })
+      if not best or away < bestDistance then best, bestDistance = u, away end
+    end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  if best then x, y = GetUnitX(best), GetUnitY(best) end
+  return { x, y - 336.0 }
+end
+
+-- Trained units wait and march together with the next round, unless an enemy is inside the base (Chubes).
+function releaseArmy(id, newRound)
+  if gameOver or #queued[id] == 0 then return end
+  local enemy = invader(id)
+  if not newRound and not enemy then return end
+  local target = mode == "co-op" and "king" or nextFoe(id)
+  if not target then return end
+  local most, alive = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing())), 0
+  for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then alive = alive + 1 end end
+  local room = math.min(most - alive, math.max(ALWAYS_ROOM, math.floor(most * CROWDED) - alive))
+  if enemy then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
+  local groups, size = packArmy(id, room)
+  if size > 1 and newRound then tell(id, "Your army is large, so it marches as fewer, stronger units. Each one counts for up to " .. size .. ".") end
+  -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
+  local muster = enemy and musterSpot(id)
+  local placed = 0
+  for _, group in ipairs(groups) do
+    for first = 1, #group.meals, group.titan and 1 or size do
+      local stands = group.titan and 1 or math.min(size, #group.meals - first + 1)
+      local road = armyRoad(id, target)
+      local from = muster or road[1]
+      if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
+      -- Outside they line up in rows.
+      local x, y = from[1], from[2]
+      if not muster then
+        placed = placed + 1
+        x, y = spread(from, placed)
+      end
+      local u = CreateUnit(Player(FOE + 1 + id), group.type, x, y, 270.0)
+      SetUnitColor(u, GetPlayerColor(Player(id)))
+      SetUnitUseFood(u, false) -- not from the army's own slot
+      meals[u] = table.move(group.meals, first, first + stands - 1, 1, {})
+      bounty[u] = armyBounty(wave, group.price) * stands
+      if stands > 1 then packUnit(u, stands) end
+      if group.titan then raiseTitan(u, group.titan, math.max(1, wave)) end
+      addAttacker(u, target, road, id)
+      attackers[#attackers].titan = group.titan
+    end
+  end
+  if size > 1 then forgeArmies() end
+end
+
+-- Takes waiting trainings and sorts them by type, in the order they were trained. Every unit comes twice, a titan once.
+-- When they do not all fit, each unit stands for several of its type, so nobody waits and the map stays readable (Chubes).
+-- Returns the groups and how many units one stands for. Trainings stay in the queue only when there is no room for their type.
+function packArmy(id, room)
+  local groups, byType, waiting = {}, {}, {}
+  for _, order in ipairs(queued[id]) do
+    local group = not order.titan and byType[order.type]
+    if not group and #groups < room then
+      group = { type = order.type, titan = order.titan, price = order.price, meals = {} }
+      groups[#groups + 1] = group
+      if not order.titan then byType[order.type] = group end
+    end
+    if group then
+      local copies = order.titan and 1 or 2
+      local meal = { id = id, food = order.food, left = copies, worth = (order.free or order.titan) and 0 or order.price / copies }
+      for _ = 1, copies do group.meals[#group.meals + 1] = meal end
+    else
+      waiting[#waiting + 1] = order
+    end
+  end
+  queued[id] = waiting
+  local size, units = 0, nil
+  repeat
+    size, units = size + 1, 0
+    for _, group in ipairs(groups) do units = units + (group.titan and 1 or math.ceil(#group.meals / size)) end
+  until units <= room or #groups == 0
+  return groups, size
+end
+
+-- One unit with the health of several. forgeArmies gives it their damage.
+function packUnit(u, stands)
+  packed[u] = stands
+  strengthen(u, stands, 1.0)
+end
+
+function releaseArmies(newRound)
+  if newRound then raiseTitans() end
+  for _, id in ipairs(standing()) do
+    releaseArmy(id, newRound)
+    if newRound and #queued[id] > 0 then tell(id, "Your army is at its limit. " .. #queued[id] .. " trainings wait for a later round.") end
+  end
+end
+

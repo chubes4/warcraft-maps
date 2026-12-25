@@ -1,6 +1,6 @@
 // Two upgrades that only one race has, sold in its forge (Chubes, Matt). Three levels each, one per town hall tier.
 // The game has no upgrade fields for most of this, so the objects are only buttons with a price. The script does the
-// work (see "Race upgrades" in war3map.lua), with the values from here. Shares are fractions: 0.1 is 10%.
+// work (see "Race upgrades" in script/), with the values from here. Shares are fractions: 0.1 is 10%.
 const PRICE = { gold: [500, 750], lumber: [200, 200] } // first level, and more for each next one
 const pct = (v) => `${Math.round(v * 1000) / 10}%`
 

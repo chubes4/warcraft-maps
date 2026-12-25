@@ -1,0 +1,111 @@
+-- Helpers
+
+-- Warcraft hides Lua errors, so show them on screen for playtests.
+function safe(fn)
+  return function()
+    local ok, err = pcall(fn)
+    if not ok then print("|cffff4040Script error:|r " .. tostring(err)) end
+  end
+end
+
+function after(delay, fn)
+  local t = CreateTimer()
+  TimerStart(t, delay, false, safe(function()
+    DestroyTimer(t)
+    fn()
+  end))
+end
+
+function home(id)
+  local spot = site[id].halls[1]
+  return spot[1], spot[2]
+end
+
+function tell(id, text)
+  DisplayTimedTextToPlayer(Player(id), 0.0, 0.0, 10.0, text)
+end
+
+function every(delay, fn)
+  TimerStart(CreateTimer(), delay, true, safe(fn))
+end
+
+function say(text)
+  DisplayTimedTextToForce(GetPlayersAll(), 12.0, text)
+end
+
+function isAlive(u)
+  return GetUnitState(u, UNIT_STATE_LIFE) > 0.405
+end
+
+-- A computer player (Chubes): bots[id] is what it remembers. The host seats them in the lobby.
+bots = {}
+
+function isPlaying(id)
+  return bots[id] ~= nil or isPerson(id)
+end
+
+function isPerson(id)
+  return GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_PLAYING
+    and GetPlayerController(Player(id)) == MAP_CONTROL_USER
+end
+
+function playing()
+  local ids = {}
+  for id = 0, SLOTS - 1 do
+    if isPlaying(id) then ids[#ids + 1] = id end
+  end
+  return ids
+end
+
+function people()
+  local ids = {}
+  for id = 0, SLOTS - 1 do
+    if isPerson(id) then ids[#ids + 1] = id end
+  end
+  return ids
+end
+
+function standing()
+  local ids = {}
+  for _, id in ipairs(playing()) do
+    if not out[id] then ids[#ids + 1] = id end
+  end
+  return ids
+end
+
+-- Winning and losing
+
+function finish(winners)
+  if gameOver then return end
+  gameOver = true
+  for _, id in ipairs(people()) do
+    if winners[id] then
+      CustomVictoryBJ(Player(id), true, true)
+    else
+      CustomDefeatBJ(Player(id), "Your base has fallen.")
+    end
+  end
+end
+
+function knockOut(id)
+  if not started or gameOver or out[id] then return end
+  out[id] = true
+  local left, person = standing(), false
+  for _, other in ipairs(left) do person = person or not bots[other] end
+  if not person then -- computer players do not play on by themselves
+    finish({})
+  elseif mode == "versus" and #left == 1 then
+    finish({ [left[1]] = true })
+  else
+    say(GetPlayerName(Player(id)) .. " has fallen!")
+  end
+end
+
+-- Walls and gates alone do not keep a player alive.
+function checkBases()
+  if gameOver then return end
+  for _, id in ipairs(standing()) do
+    if not findBuilding(id) then knockOut(id) end
+  end
+end
+

@@ -3,7 +3,7 @@
 // For its price an elite is about as strong as the best normal units. What it adds is that strength in one body, better damage and a spell.
 // Fields: base is the game unit that gives model, sounds and missile. plus and sides are the damage roll: plus + 1 to sides.
 // model, sound and missile replace what the base looks and sounds like. Icons without a name here are drawn by scripts/icons.js.
-// Every weapon research level adds one more roll of `sides`. Spells the script has to cast are in SPELLS in war3map.lua.
+// Every weapon research level adds one more roll of `sides`. Spells the script has to cast are in SPELLS in script/.
 const AIR = 'ground,structure,debris,air,item,ward'
 const [HM, HR, OM, OR, EM, EW, UM, UR] = ['Rhme,Rhar', 'Rhme,Rhar', 'Rome,Roar', 'Rome,Roar', 'Resm,Rema', 'Resm,Rema', 'Rume,Ruar', 'Rume,Ruar']
 const own = (code) => `R0${code}W,R0${code}A`

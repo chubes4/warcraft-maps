@@ -383,7 +383,7 @@ const priced = (gold, goldMore, lumber, lumberMore) => [int('gglb', gold), int('
 for (const [code, [attack, defense]] of Object.entries(ARMY_RESEARCH)) {
   const own = attack.startsWith('R0'), put = (id, base, mods) => { if (own) upgrades.custom[`${id}:${base}`] = mods; else upgrades.original[id] = mods }
   put(attack, 'Rome', [...repeated('Unit Attack', 'A', ATTACK_ICON[code] || 'OrcMeleeUpThree', 100, () => 'All your units, but not heroes, deal more damage. Every level adds as much as the first.'),
-    unreal('gba1', 0), unreal('gmo1', 0), // no effect of its own: the script adds the damage (forgeArmies in war3map.lua)
+    unreal('gba1', 0), unreal('gmo1', 0), // no effect of its own: the script adds the damage (forgeArmies in script/)
     ...priced(150, 75, 100, 125), int('gbpx', 0), int('gbpy', 0)])
   put(defense, 'Roar', [...repeated('Unit Defense', 'D', DEFENSE_ICON[code] || 'HumanArmorUpThree', 100, () => `All your units, but not heroes, have more armor and ${DEFENSE_HEALTH * 100}% more health per level.`),
     ...priced(200, 100, 100, 100), int('gbpx', 1), int('gbpy', 0), str('gef2', 'rhpo'), unreal('gba2', DEFENSE_HEALTH), unreal('gmo2', DEFENSE_HEALTH)])
@@ -505,7 +505,7 @@ const lua = [
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina).map((h) => h.id))}`,
-  // By race, in the order of RACES in war3map.lua.
+  // By race, in the order of RACES in script/.
   `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
   titans.lua(kits, require('./kits').KITS),
