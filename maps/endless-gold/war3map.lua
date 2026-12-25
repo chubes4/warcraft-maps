@@ -12,6 +12,8 @@ PICK_TIME = 30.0
 CREEP_XP = 0.65 -- extra hero experience on top of the normal amount: 1.5 times, and 10% more (Matt)
 SUMMON_XP = 1.2 -- twice, and 10% more
 MAX_ARMY_UNITS = 240 -- marching at once, shared by everyone still playing, at most 80 each
+CROWDED = 0.5 -- above this part of the limit, waiting units join into fewer, stronger ones
+ALWAYS_ROOM = 10 -- units that still come out every round above that, until the limit
 MAX_DEFENDERS = 160 -- more on top of that while enemies are in a base, shared the same way, at most 40 each
 TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
@@ -60,7 +62,9 @@ titanRest = {} -- seconds until each player can buy one again
 TITAN_REST = 120 -- after a titan dies
 queued = {} -- units each player has trained that still wait for the next round or for room
 bounty = {} -- gold for killing a unit
-meals = {} -- the food an army unit holds
+meals = {} -- the food an army unit holds: a list, one for each training in it
+packed = {} -- how many normal units one unit stands for, when that is more than one
+trainingHero = {} -- altars that train a hero now, by player
 spelled, castClock = {}, 0.0 -- when a unit may get the same spell again
 king = nil
 kingCasts = 0
@@ -511,13 +515,28 @@ function heroLimit(id)
   return tier
 end
 
+-- Only the player's own heroes count. Titans, summons and stand-ins never do (Chubes), so this does not ask the game.
+function ownedHeroes(id)
+  local n = 0
+  for _, u in ipairs(watched) do
+    if GetUnitTypeId(u) ~= 0 and GetPlayerId(GetOwningPlayer(u)) == id then n = n + 1 end
+  end
+  for altar in pairs(trainingHero[id] or {}) do -- only counts, so the order does not matter
+    if isAlive(altar) then n = n + 1 end
+  end
+  return n
+end
+
 function limitHeroes(id)
-  local isHero, heroes = false, 0
+  local isHero = false
   for _, hero in ipairs(ALL_HEROES) do
     if GetTrainedUnitType() == FourCC(hero) then isHero = true end
-    heroes = heroes + GetPlayerTechCount(Player(id), FourCC(hero), false)
   end
-  if not isHero or heroes <= heroLimit(id) then return end
+  if not isHero then return end
+  trainingHero[id] = trainingHero[id] or {}
+  trainingHero[id][GetTriggerUnit()] = true
+  local heroes = ownedHeroes(id)
+  if heroes <= heroLimit(id) then return end
   cancelHero(id, heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall.")
 end
 
@@ -564,8 +583,8 @@ function startPalace()
     for _, hero in ipairs(ROCKERS) do isRocker = isRocker or GetUnitTypeId(u) == FourCC(hero) end
     if not isRocker then return end
     local p = GetOwningPlayer(u)
-    local id, heroes = GetPlayerId(p), 0
-    for _, hero in ipairs(ALL_HEROES) do heroes = heroes + GetPlayerTechCount(p, FourCC(hero), false) end
+    local id = GetPlayerId(p)
+    local heroes = ownedHeroes(id) + 1
     local gold, free = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), GetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS) < (tokens[id] or 0)
     if free then SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, tokens[id]) end
     local reason
@@ -748,6 +767,9 @@ function startBuildings()
     local training = CreateTrigger()
     TriggerRegisterPlayerUnitEvent(training, Player(id), EVENT_PLAYER_UNIT_TRAIN_START, nil)
     TriggerAddAction(training, safe(function() limitHeroes(id) end))
+    local stopped = CreateTrigger()
+    TriggerRegisterPlayerUnitEvent(stopped, Player(id), EVENT_PLAYER_UNIT_TRAIN_CANCEL, nil)
+    TriggerAddAction(stopped, safe(function() if trainingHero[id] then trainingHero[id][GetTriggerUnit()] = nil end end))
   end
   every(0.5, moveGates)
   every(2.0, updateRepair)
@@ -1198,7 +1220,12 @@ function byType(n)
 end
 
 function waveSize(n)
-  return math.min(5 + n, 30)
+  return math.min(5 + n, 20)
+end
+
+-- Late rounds stop getting more crowded (Chubes). Instead each creep counts for more, up to one and a half.
+function wavePack(n)
+  return math.min(5 + n, 30) / waveSize(n)
 end
 
 -- Compounds forever. The unit count stops at 30 so the game stays smooth.
@@ -1397,8 +1424,9 @@ function sendCreep(id, kind, slots, health, damage)
     road = { { GetUnitX(slots.enemy), GetUnitY(slots.enemy) }, table.unpack(road) }
   end
   local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
-  strengthen(u, waveHealth(n) * health * FURY_CREEPS ^ fury, waveDamage(n) * damage * FURY_CREEPS ^ fury)
-  bounty[u] = creepBounty(n)
+  strengthen(u, waveHealth(n) * wavePack(n) * health * FURY_CREEPS ^ fury, waveDamage(n) * wavePack(n) * damage * FURY_CREEPS ^ fury)
+  bounty[u] = math.floor(creepBounty(n) * wavePack(n))
+  packed[u] = wavePack(n)
   addAttacker(u, id, road)
 end
 
@@ -1464,7 +1492,7 @@ end
 
 -- Heroes near a kill get extra experience on top of what the game gives them. As in the normal game,
 -- it is split between them, and kills by towers give none.
-function addExperience(u, killer, id)
+function addExperience(u, killer, id, stands)
   if GetPlayerId(GetOwningPlayer(killer)) ~= id or IsUnitType(killer, UNIT_TYPE_STRUCTURE) then return end
   local xp, heroes, g = 25, {}, CreateGroup() -- the game's own amount per level
   for level = 2, GetUnitLevel(u) do xp = xp + 5 * level + 5 end
@@ -1477,7 +1505,7 @@ function addExperience(u, killer, id)
   end
   DestroyGroup(g)
   local summoned = GetPlayerId(GetOwningPlayer(u)) > FOE
-  local extra = (1 + (summoned and SUMMON_XP or CREEP_XP)) - 1 -- the game gives the 1 itself
+  local extra = stands * (1 + (summoned and SUMMON_XP or CREEP_XP)) - 1 -- the game gives the 1 itself
   for _, h in ipairs(heroes) do
     AddHeroXP(h, math.floor(xp * extra / #heroes + 0.5), true)
   end
@@ -1487,13 +1515,13 @@ function onKill()
   local u, killer = GetTriggerUnit(), GetKillingUnit()
   racialDeath(u, killer)
   freeFood(u)
-  local gold = bounty[u]
-  bounty[u] = nil
+  local gold, stands = bounty[u], packed[u] or 1
+  bounty[u], packed[u] = nil, nil
   if not gold or not killer or gameOver then return end
   local id = GetPlayerId(GetOwningPlayer(killer))
   if id > FOE then id = id - FOE - 1 end -- kills by an army pay its owner
   if id >= SLOTS or not IsUnitEnemy(u, Player(id)) then return end
-  addExperience(u, killer, id)
+  addExperience(u, killer, id, stands)
   local p = Player(id)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
   floatText(p, GetUnitX(u), GetUnitY(u), "+" .. gold)
@@ -1684,37 +1712,51 @@ function racialDeath(u, killer)
   end
 end
 
--- Weapon research of the new races. In v0.45 it did nothing for Pandaren units, for no reason visible in the map's data.
--- So the script adds the damage itself, every second: each level is worth one more average roll of the unit's damage die,
--- which is what a normal weapon upgrade adds. Every unit of the player and their army counts, summoned ones too.
+-- Attack research of every race, and tower damage. The game's own weapon upgrades add one more damage die a level, and a
+-- die can always roll a 1: the most a unit can deal climbs and the least hardly moves (Chubes). So the research has no
+-- effect of its own, and the script adds solid damage every second: an average roll of the die for each level, which moves
+-- both numbers by the same amount, and ATTACK_EXTRA on top for units. Summoned units count too. Heroes do not.
+-- A unit that stands for several (packed) gets the damage of all of them.
+function forgeUnit(u, level, extra)
+  local stands, state = packed[u] or 1, forged[u] or {}
+  forged[u] = state
+  for weapon = 0, 1 do
+    local sides, now = BlzGetUnitDiceSides(u, weapon), BlzGetUnitBaseDamage(u, weapon)
+    if sides > 0 then
+      -- A different number than the one set here means a new form or a tower's next tier. That number is the new start.
+      local w = state[weapon]
+      if not w or w.set ~= now then w = { own = now }; state[weapon] = w end
+      local dice = (stands - 1) * (sides + 1) // 2 -- the rolls of the others
+      w.set = math.min(1000000000, w.own * stands + dice + stands * (level * (sides + 1) // 2 + level * extra))
+      if w.set ~= now then BlzSetUnitBaseDamage(u, w.set, weapon) end
+    end
+  end
+end
+
 function forgeArmies()
   local known = forged
   forged = {}
   for _, id in ipairs(standing()) do
-    local tech = SCORE_RESEARCH[RACES[race[id]].name][1]
-    if tech:sub(1, 2) == "R0" then
-      local level = GetPlayerTechCount(Player(id), FourCC(tech), true)
-      for _, owner in ipairs({ id, FOE + 1 + id }) do
-        local g = CreateGroup()
-        GroupEnumUnitsOfPlayer(g, Player(owner), nil)
-        local u = FirstOfGroup(g)
-        while u do
+    local level = GetPlayerTechCount(Player(id), FourCC(SCORE_RESEARCH[RACES[race[id]].name][1]), true)
+    local towers = GetPlayerTechCount(Player(id), FourCC("R0TD"), true)
+    for _, owner in ipairs({ id, FOE + 1 + id }) do
+      local g = CreateGroup()
+      GroupEnumUnitsOfPlayer(g, Player(owner), nil)
+      local u = FirstOfGroup(g)
+      while u do
+        if isAlive(u) then
+          forged[u] = known[u]
+          if IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+            if isTower[GetUnitTypeId(u)] then forgeUnit(u, towers, 0) end
           -- Risen units already have half the damage of the fallen one.
-          if isAlive(u) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not menuSwap[GetUnitTypeId(u)] and GetUnitTypeId(u) ~= FourCC(RISEN) then
-            local had = known[u] or {}
-            forged[u] = {}
-            for weapon = 0, 1 do
-              local sides, old = BlzGetUnitDiceSides(u, weapon), had[weapon] or 0
-              local bonus = sides > 0 and level * (sides + 1) // 2 or 0
-              if bonus ~= old then BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, weapon) + bonus - old, weapon) end
-              forged[u][weapon] = bonus
-            end
+          elseif not IsUnitType(u, UNIT_TYPE_HERO) and not menuSwap[GetUnitTypeId(u)] and GetUnitTypeId(u) ~= FourCC(RISEN) then
+            forgeUnit(u, level, ATTACK_EXTRA)
           end
-          GroupRemoveUnit(g, u)
-          u = FirstOfGroup(g)
         end
-        DestroyGroup(g)
+        GroupRemoveUnit(g, u)
+        u = FirstOfGroup(g)
       end
+      DestroyGroup(g)
     end
   end
 end
@@ -1725,7 +1767,7 @@ function tendArmies()
   for _, id in ipairs(standing()) do checkResearch(id) end
   forgeArmies()
   armySize = {}
-  for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + 1 end end
+  for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + (packed[a.unit] or 1) end end
   for _, id in ipairs(standing()) do
     local share = power(id, "medics")
     if share > 0 then
@@ -2000,17 +2042,18 @@ function releaseArmy(id, newRound)
   if not newRound and not enemy then return end
   local target = mode == "co-op" and "king" or nextFoe(id)
   if not target then return end
-  local room = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing()))
-  for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then room = room - 1 end end
-  if enemy then room = room + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
+  local most, alive = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing())), 0
+  for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then alive = alive + 1 end end
+  local room = math.min(most - alive, math.max(ALWAYS_ROOM, math.floor(most * CROWDED) - alive))
+  if enemy then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
+  local groups, size = packArmy(id, room)
+  if size > 1 and newRound then tell(id, "Your army is large, so it marches as fewer, stronger units. Each one counts for up to " .. size .. ".") end
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(id)
   local placed = 0
-  while #queued[id] > 0 and room >= 2 do
-    local order = table.remove(queued[id], 1)
-    local copies = order.titan and 1 or 2 -- every unit comes twice, a titan once
-    local type, meal = order.type, { id = id, food = order.food, left = copies, worth = (order.free or order.titan) and 0 or order.price / copies }
-    for _ = 1, copies do
+  for _, group in ipairs(groups) do
+    for first = 1, #group.meals, group.titan and 1 or size do
+      local stands = group.titan and 1 or math.min(size, #group.meals - first + 1)
       local road = armyRoad(id, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
@@ -2020,17 +2063,53 @@ function releaseArmy(id, newRound)
         placed = placed + 1
         x, y = spread(from, placed)
       end
-      local u = CreateUnit(Player(FOE + 1 + id), type, x, y, 270.0)
+      local u = CreateUnit(Player(FOE + 1 + id), group.type, x, y, 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
       SetUnitUseFood(u, false) -- not from the army's own slot
-      meals[u] = meal
-      bounty[u] = armyBounty(wave, order.price)
-      if order.titan then raiseTitan(u, order.titan, math.max(1, wave)) end
+      meals[u] = table.move(group.meals, first, first + stands - 1, 1, {})
+      bounty[u] = armyBounty(wave, group.price) * stands
+      if stands > 1 then packUnit(u, stands) end
+      if group.titan then raiseTitan(u, group.titan, math.max(1, wave)) end
       addAttacker(u, target, road, id)
-      attackers[#attackers].titan = order.titan
-      room = room - 1
+      attackers[#attackers].titan = group.titan
     end
   end
+  if size > 1 then forgeArmies() end
+end
+
+-- Takes waiting trainings and sorts them by type, in the order they were trained. Every unit comes twice, a titan once.
+-- When they do not all fit, each unit stands for several of its type, so nobody waits and the map stays readable (Chubes).
+-- Returns the groups and how many units one stands for. Trainings stay in the queue only when there is no room for their type.
+function packArmy(id, room)
+  local groups, byType, waiting = {}, {}, {}
+  for _, order in ipairs(queued[id]) do
+    local group = not order.titan and byType[order.type]
+    if not group and #groups < room then
+      group = { type = order.type, titan = order.titan, price = order.price, meals = {} }
+      groups[#groups + 1] = group
+      if not order.titan then byType[order.type] = group end
+    end
+    if group then
+      local copies = order.titan and 1 or 2
+      local meal = { id = id, food = order.food, left = copies, worth = (order.free or order.titan) and 0 or order.price / copies }
+      for _ = 1, copies do group.meals[#group.meals + 1] = meal end
+    else
+      waiting[#waiting + 1] = order
+    end
+  end
+  queued[id] = waiting
+  local size, units = 0, nil
+  repeat
+    size, units = size + 1, 0
+    for _, group in ipairs(groups) do units = units + (group.titan and 1 or math.ceil(#group.meals / size)) end
+  until units <= room or #groups == 0
+  return groups, size
+end
+
+-- One unit with the health of several. forgeArmies gives it their damage.
+function packUnit(u, stands)
+  packed[u] = stands
+  strengthen(u, stands, 1.0)
 end
 
 function releaseArmies(newRound)
@@ -2179,11 +2258,11 @@ function useFood(id, amount)
 end
 
 function freeFood(u)
-  local meal = meals[u]
-  if not meal then return end
+  for _, meal in ipairs(meals[u] or {}) do
+    meal.left = meal.left - 1
+    if meal.left == 0 then useFood(meal.id, -meal.food) end
+  end
   meals[u] = nil
-  meal.left = meal.left - 1
-  if meal.left == 0 then useFood(meal.id, -meal.food) end
 end
 
 -- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
@@ -2224,6 +2303,7 @@ function startArmies()
     local trained, researched = CreateTrigger(), CreateTrigger()
     TriggerRegisterPlayerUnitEvent(trained, Player(id), EVENT_PLAYER_UNIT_TRAIN_FINISH, nil)
     TriggerAddAction(trained, safe(function()
+      if trainingHero[id] then trainingHero[id][GetTriggerUnit()] = nil end
       if GetUnitTypeId(GetTrainedUnit()) == FourCC(RANDOM_HERO) then return drawHero(id) end
       watchHero(GetTrainedUnit())
       onTrained(id)
@@ -2308,6 +2388,9 @@ function beginMatch()
   startBounty()
   startRacial()
   MeleeStartingHeroLimit()
+  watched, trainingHero = {}, {}
+  -- The game's own limit of three heroes is off: it seemed to count a titan (Chubes). limitHeroes does it.
+  for _, id in ipairs(playing()) do SetPlayerTechMaxAllowed(Player(id), FourCC("HERO"), -1) end
   for _, id in ipairs(playing()) do
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
     SetPlayerTechMaxAllowed(Player(id), FourCC(RANDOM_HERO), 1)

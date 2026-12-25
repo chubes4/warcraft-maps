@@ -256,7 +256,7 @@ function build({ str, int, real, unreal, label, button }) {
       str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n), str('gar1', icon(art), n),
     ]),
   ]
-  upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 1)
+  upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 0) // the script adds the damage (forgeArmies in war3map.lua)
   upgrades['R0TH:Rhlh'] = research('Building Health', 'H', 'BTNStoneArchitecture', 2, 100, 'All your buildings, towers, walls and gates have 10% more health per level.', 'rhpo', 0.1) // every building (Chubes), see objects.js
   // Copied from an armor upgrade, so the game shows its level on the building's armor icon. The step is the unit's own `udup`.
   upgrades['R0TA:Rhar'] = research('Building Armor', 'A', 'BTNHumanArmorUpThree', 1, 100, 'All your buildings, towers, walls and gates have 1 more armor per level.', 'rarm', 0, 2) // Chubes

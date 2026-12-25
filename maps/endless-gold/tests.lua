@@ -33,6 +33,7 @@ local function restart()
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
   scoreboard, scoreRows, watched = nil, {}, {}
+  packed, trainingHero = {}, {}
   king, queued, bounty, fort, guards, toldToWait = nil, {}, {}, {}, {}, {}
   fury, provoked, fortTowers, citadel = 0, {}, {}, nil
 end
@@ -106,6 +107,14 @@ return {
     altar = startTraining(0, "O0DX"); advance(1); assert(altar.lastOrder == 851976, "three counted at tier 2")
     techCount["0oDh3"] = 1
     altar = startTraining(0, "hfoo"); advance(1); assert(not altar.lastOrder, "other units are left alone")
+    -- Titans take no hero place, whatever the game counts (Chubes).
+    restart(); start(2, "Co-op against waves", { "Orc", "Human" }); techCount["0ofrt"] = 1; HEROES.O0TO = true
+    train(0, TITAN_SALES.O0TO[1]); releaseArmies(true); techCount["0HERO"] = 3
+    for _, hero in ipairs({ "Obla", "Ofar", "Otch" }) do
+      altar = startTraining(0, hero); advance(1); assert(not altar.lastOrder, hero .. " after a titan")
+      altar.life = 0; HEROES[hero] = true; train(0, hero)
+    end
+    altar = startTraining(0, "Oshd"); advance(1); assert(altar.lastOrder == 851976, "but never a fourth")
     techCount = {}
   end,
 
@@ -199,7 +208,7 @@ return {
   end,
 
   ["rounds scale and special rounds land on time"] = function()
-    assert(waveSize(1) == 6 and waveSize(10) == 15 and waveSize(20) == 25 and waveSize(99) == 30)
+    assert(waveSize(1) == 6 and waveSize(10) == 15 and waveSize(20) == 20 and waveSize(99) == 20 and wavePack(15) == 1 and wavePack(25) == 1.5)
     assert(waveTypes(1) == 2 and waveTypes(10) == 4 and waveTypes(20) == 6 and waveTypes(30) == 8 and waveTypes(99) == 8)
     for n = 1, 40 do
       local kind = waveKind(n)
@@ -475,13 +484,17 @@ return {
       local foe, hero = CreateUnit(Player(10), "hfoo", 0, 0, 0), CreateUnit(Player(0), "Hpal", 0, 0, 0)
       HEROES.Hpal = true
       advance(2); assert(army.damage[0] == 10, "nothing without research")
-      research(0, tech, 1); advance(2); assert(army.damage[0] == 12 and own.damage[0] == 12, name .. " level 1")
-      research(0, tech, 3); advance(5); assert(army.damage[0] == 16 and army.damage[1] == 0, "every level counts once")
-      local late = CreateUnit(Player(9), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 16, "new units too")
+      research(0, tech, 1); advance(2); assert(army.damage[0] == 13 and own.damage[0] == 13, name .. " level 1")
+      research(0, tech, 3); advance(5); assert(army.damage[0] == 19 and army.damage[1] == 0, "every level counts once")
+      local late = CreateUnit(Player(9), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 19, "new units too")
       assert(foe.damage[0] == 10 and hero.damage[0] == 10, "nobody else")
     end
     start(2, "1v1", { "Human", "Orc" }); advance(1)
-    local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 10, "the game does the old races")
+    local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 19, "the old races too")
+    a.damage[0] = 40; advance(2); assert(a.damage[0] == 49, "a new form starts over")
+    advance(3); assert(a.damage[0] == 49, "and stays")
+    local tower = CreateUnit(Player(0), ATTACK_TOWERS[1], 0, 0, 0); STRUCTURES[ATTACK_TOWERS[1]] = true
+    research(0, "R0TD", 5); advance(2); assert(tower.damage[0] == 20, "towers")
   end,
 
   ["all research of every race reaches its army, also when the game does not report it"] = function()
@@ -527,12 +540,18 @@ return {
   ["armies have a limit and the rest wait"] = function()
     start(8, "Co-op against waves", { "Human" })
     for _ = 1, 40 do train(0, "hfoo") end
-    advance(211); assert(#owned(9) == 30 and #queued[0] == 25, "30 each with eight players")
-    for i = 1, 4 do kill(owned(9)[i], owned(FOE)[1]) end
-    advance(1.1); assert(#queued[0] == 25, "room alone does not start a march")
-    advance(60); local alive = 0
-    for _, u in ipairs(owned(9)) do if u.life > 0 then alive = alive + 1 end end
-    assert(alive == 30 and #queued[0] == 23, "the next march with the next round")
+    advance(211)
+    local function army() local n, stands = 0, 0; for _, u in ipairs(owned(9)) do if u.life > 0 then n = n + 1; stands = stands + (packed[u] or 1) end end; return n, stands end
+    local n, stands = army()
+    assert(n <= 15 and stands == 80 and #queued[0] == 0, "80 units march as 15 at most, and nobody waits")
+    local big = owned(9)[1]
+    assert(big.maxLife == 100 * packed[big] and big.damage[0] == 10 * packed[big] + 2 * (packed[big] - 1), "as strong as all of them")
+    local food = state(0, PLAYER_STATE_RESOURCE_FOOD_USED)
+    kill(big); assert(state(0, PLAYER_STATE_RESOURCE_FOOD_USED) == food - 6, "gives back the food of all of them")
+    for _ = 1, 40 do train(0, "hfoo") end
+    advance(60); n, stands = army(); assert(n <= 30 and #queued[0] == 0, "still nobody waits")
+    for _ = 1, 4 do train(0, "hfoo"); advance(60) end
+    n = army(); assert(n <= 30, "never more than the limit, got " .. n)
   end,
 
   ["rock legends cost gold and count as heroes"] = function()
@@ -769,10 +788,7 @@ return {
     second.life = 0; train(0, "hfoo"); releaseArmies(true)
     assert(owned(9)[5].y ~= hall.y - 336, "outside again with the round")
     for _ = 1, 60 do train(0, "hfoo") end
-    releaseArmies(true); assert(#queued[0] > 0, "the army is at its limit")
-    local out, waiting = #owned(9), #queued[0]
-    CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0); advance(1.1)
-    assert(#owned(9) == out + 2 * math.min(20, waiting) and #queued[0] == math.max(0, waiting - 20), "defenders come out over the limit")
+    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] == 0 and #owned(9) <= 46, "a large army is packed")
   end,
 
   ["units and heroes recover near a town hall"] = function()

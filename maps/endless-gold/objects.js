@@ -250,7 +250,8 @@ const PLATED = 'n00F'
 
 const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, HERO_TIERS, workerLook, kits })
 const defenses = towers.build({ str, int, real, unreal, label, button })
-const KING_SPELLS = ['AUcs', 'AUav', 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
+const KING_AURA = 'A0KV' // the players' Vampiric Aura with 10 points less (Chubes)
+const KING_SPELLS = ['AUcs', KING_AURA, 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
 const units = {
   original: {
     hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra,hvlt')],
@@ -374,6 +375,7 @@ const ARMY_RESEARCH = {
   ...Object.fromEntries(['B', ...races.RACES.map((r) => r.code)].map((code) => [code, [`R0${code}W`, `R0${code}A`]])),
 }
 const RETIRED = ['Rhra', 'Rhla', 'Rora', 'Resw', 'Rerh', 'Rura', 'Rucr']
+const ATTACK_EXTRA = 1 // damage per level on top of the game's own step, for a faster late game (Chubes)
 const DEFENSE_HEALTH = 0.08, ATTACK_SPEED = 0.05, MOVE_SPEED = 5
 const ATTACK_ICON = { H: 'ArcaniteMelee', E: 'AdvancedStrengthOfTheMoon', U: 'AdvancedUnholyStrength' }
 const DEFENSE_ICON = { H: 'HumanArmorUpThree', E: 'AdvancedMoonArmor', U: 'AdvancedUnholyArmor', O: 'ArcaniteArmor', B: 'LeatherUpgradeThree' }
@@ -381,6 +383,7 @@ const priced = (gold, goldMore, lumber, lumberMore) => [int('gglb', gold), int('
 for (const [code, [attack, defense]] of Object.entries(ARMY_RESEARCH)) {
   const own = attack.startsWith('R0'), put = (id, base, mods) => { if (own) upgrades.custom[`${id}:${base}`] = mods; else upgrades.original[id] = mods }
   put(attack, 'Rome', [...repeated('Unit Attack', 'A', ATTACK_ICON[code] || 'OrcMeleeUpThree', 100, () => 'All your units, but not heroes, deal more damage. Every level adds as much as the first.'),
+    unreal('gba1', 0), unreal('gmo1', 0), // no effect of its own: the script adds the damage (forgeArmies in war3map.lua)
     ...priced(150, 75, 100, 125), int('gbpx', 0), int('gbpy', 0)])
   put(defense, 'Roar', [...repeated('Unit Defense', 'D', DEFENSE_ICON[code] || 'HumanArmorUpThree', 100, () => `All your units, but not heroes, have more armor and ${DEFENSE_HEALTH * 100}% more health per level.`),
     ...priced(200, 100, 100, 100), int('gbpx', 1), int('gbpy', 0), str('gef2', 'rhpo'), unreal('gba2', DEFENSE_HEALTH), unreal('gmo2', DEFENSE_HEALTH)])
@@ -435,6 +438,10 @@ units.custom['n0DB:ngz1'] = [ // Jerry's bears
   str('unam', 'Dancing Bear'), str('umdl', 'war3mapImported\\eg-bear.mdx'), real('usca', 0.95), int('uhpm', 900), int('ua1b', 34), unreal('udef', 3), int('umvs', 320),
 ]
 Object.assign(abilities.custom, heroKits.abilities)
+abilities.custom[`${KING_AURA}:AUav`] = spells.AUav.map((m) => {
+  if (m.id === 'Uav1') return { ...m, value: Math.round((m.value - 0.1) * 10000) / 10000 }
+  return m.id === 'aub1' ? { ...m, value: 'Melee attacks of friends nearby heal them for part of the damage.' } : { ...m }
+})
 // Random Hero (Matt), sold at every altar. The script swaps it for a real hero, with boots. It has to be a hero itself, so that
 // the free first hero, the three places and the town hall tiers work for it. No altar hero uses G or this place.
 units.custom[`${RANDOM_HERO}:Hpal`] = [
@@ -477,6 +484,7 @@ const lua = [
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
   `REPAIR = '${REPAIR}'`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
+  `ATTACK_EXTRA = ${ATTACK_EXTRA}`,
   `REPAIRS = ${names(Object.keys(REPAIRS))}`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
@@ -917,8 +925,6 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   addTo(mods, 'upgr', STOCK_UPGRADES[base].upgrades, ['R0TH', 'R0TA'].filter((up) => !has.includes(up)))
   if (!mods.some((m) => m.id === 'udup')) mods.push(unreal('udup', 1))
 }
-// The weapon research of the new races has no effect of its own: the script adds the damage (forgeArmies in war3map.lua).
-for (const key of Object.keys(upgrades.custom)) if (/^R0[BNMDP]W:/.test(key)) upgrades.custom[key].push(unreal('gba1', 0), unreal('gmo1', 0))
 ;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms makes room for Building Armor
 const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
 
@@ -929,7 +935,7 @@ for (const o of objects) { // the income is in the tooltip too (Matt)
   if (o.building || !trainable.has(o.id) || WORKERS.includes(o.id) || /^[A-Z]/.test(o.base)) continue
   const tip = field(o, 'utub') ?? STOCK_TIPS[o.base]
   if (!tip) throw new Error('no tooltip for ' + o.id)
-  o.table[o.key] = [...o.table[o.key].filter((m) => m.id !== 'utub'), str('utub', `${tip}|n|n|cff66ff66+${Math.ceil(field(o, 'ugol') * ARMY_INCOME / 100)} income every minute, for good.|r`)]
+  o.table[o.key] = [...o.table[o.key].filter((m) => m.id !== 'utub'), str('utub', `${tip}|n|n|cff66ff66+${Math.ceil(field(o, 'ugol') * ARMY_INCOME / 100)} income every minute.|r`)]
 }
 const farmPrices = [...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [1, 2, 3, 4, 5].map((n) => farmId(f, n)))
   .map((id) => `${id} = ${field(objects.find((o) => o.id === id), 'ugol')}`)
