@@ -305,6 +305,7 @@ const units = {
     'U00K:Ubal': [
       str('unam', 'Enemy King'), str('upro', 'Enemy King'), int('upru', 1), int('uhpm', 11500), unreal('udef', 10), int('ua1b', 90),
       int('ustr', 20), unreal('ustp', 3), int('uint', 40), str('uhab', KING_SPELLS.join(',')), str('uabi', 'ACce'),
+      str('ua1g', 'ground,structure,debris,air,item,ward'), int('ua1r', 250), // flyers too (Chubes), and a longer reach than 100 to get at them
     ],
   },
 }
