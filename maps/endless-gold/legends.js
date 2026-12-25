@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Abe Lincoln are guests, sold in the shop next door. José, Neil Peart, Geddy Lee, James Bond and the Big Fella are in Rosa's Cantina. Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Everyone else is in Rosa's Cantina (cantina: true). Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -26,7 +26,7 @@ const LEGENDS = [
     stats: { ustr: 32, uagi: 15, uint: 25, ustp: 3.7, uagp: 1.4, uinp: 3.2, uhpm: 350 }, tip: 'Sturdy bass player who drops bombs.' },
   { id: 'O0PP', base: 'Otch', name: 'Pigpen', proper: 'Ron McKernan', key: 'G', x: 3, y: 0, file: 'pigpen', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 35, uagi: 18, uint: 19, ustp: 4, uagp: 1.9, uinp: 2.4, uhpm: 450 }, tip: 'Tough blues singer who swings his microphone stand.' },
-  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 3, y: 1, guest: true, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 1, y: 1, cantina: true, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
     stats: { ustr: 20, uagi: 19, uint: 33, ustp: 2.3, uagp: 2, uinp: 4, uhpm: 200 }, tip: 'Caster with a fast guitar.' },
   { id: 'O0BK', base: 'Otch', name: 'Billy', proper: 'Bill Kreutzmann', key: 'K', x: 0, y: 1, file: 'billy', scale: 1.2, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 3, primary: 'STR',
     stats: { ustr: 33, uagi: 22, uint: 17, ustp: 3.8, uagp: 2.4, uinp: 2.1, uhpm: 400 }, tip: 'Steady drummer who holds the front line.' },
@@ -42,7 +42,7 @@ const LEGENDS = [
     stats: { ustr: 24, uagi: 18, uint: 30, ustp: 2.7, uagp: 2, uinp: 3.6, uhpm: 250 }, tip: 'Hard-hitting organist, good against buildings.' },
   { id: 'O0VW', base: 'Ofar', name: 'Vince', proper: 'Vince Welnick', key: 'V', x: 2, y: 2, file: 'vince', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
     stats: { ustr: 21, uagi: 21, uint: 30, ustp: 2.4, uagp: 2.3, uinp: 3.6, uhpm: 220 }, tip: 'Keyboard player with poison and fire.' },
-  { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 2, guest: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
+  { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 1, cantina: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
   { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 3, primary: 'AGI',
     stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, late: { after: 50, agility: 5 }, tip: 'Enormous black cat, slow and very hard to kill. After level 50 his agility grows rapidly.' },

@@ -72,7 +72,7 @@
 - An army's slot gets its player's research from `shareResearch`, and `checkResearch` repairs it every second. Units raised or summoned by trained units need `R0US` by hand (`uske`, `uskm`).
 - `R0US` and `R0TR` (tower range) are shared by all races. The script raises the towers' target search to match their range. Slowing abilities on towers keep their own range. Not proven in game.
 - A neutral shop has 11 places, because one goes to choosing the customer. The Kush Palace is full. Not proven in game: 11 heroes showing in one shop, and item bonuses learned as hero spells (health, mana, sight, orbs).
-- The Legendary Shop has eight items and two heroes, so one place is free.
+- The Legendary Shop has only its eight items. Rosa's Cantina has seven heroes. A shop has room for eleven.
 - Units summoned by heroes are listed in `SUMMONS` in objects.js, which gives them every race's weapon and armor research. Add new summons there. A trained unit that an ultimate also calls needs a copy (`n0SR`, `n0SK`, `n0SU`), or the trained one counts two kinds of weapon research.
 - Scoreboard: a multiboard, filled once a second by `updateScores`. The game's own arrow on it minimizes it, for that player only. `SCORE_RESEARCH` lists each race's weapon and armor research; add a line for a new race. Not proven in game: whether the columns are wide enough, and how it sits below the round timer.
 - Blink (`A0BK`, `A0BL`) is a copy of the bear's Blink as a plain unit ability. Not proven in game: that it works for workers and that the button shows. Opening the Defenses menu makes a new worker, so its Blink is ready again.

@@ -8,7 +8,7 @@ No two heroes share a spell, titans included, except that the Big Fella has the 
 
 ## Rock legends
 
-For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Abe Lincoln in the Legendary Shop beside it, José, Neil Peart, Geddy Lee, James Bond and the Big Fella in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, everyone else in Rosa's Cantina. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|

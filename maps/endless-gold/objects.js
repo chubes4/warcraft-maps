@@ -504,7 +504,7 @@ const lua = [
   require('./kits').spellsLua('BOND', 'O007', kits.O007.ids.split(',')), require('./kits').spellsLua('FELLA', 'O0BF', kits.O0BF.ids.split(',')),
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
-  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id))}`,
+  `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina).map((h) => h.id))}`,
   // By race, in the order of RACES in war3map.lua.
   `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
@@ -1022,14 +1022,14 @@ LEGENDS.forEach((l, i) => {
 })
 // The Kush Palace sells the whole Grateful Dead (legends.js), which fills the 11 places of a shop. Guests and items are next door.
 units.custom['n0LS:ngme'] = [
-  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => !h.guest && !h.cantina).map((h) => h.id).join(',')), str('usei', ''),
+  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => !h.cantina).map((h) => h.id).join(',')), str('usei', ''),
 ]
 // Rosa's Cantina (Chubes) has room for more heroes.
 units.custom['n0RC:ngme'] = [
   str('unam', "Rosa's Cantina"), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 1.3), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.cantina).map((h) => h.id).join(',')), str('usei', ''),
 ]
 units.custom['n0LI:ngme'] = [
-  str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.guest).map((h) => h.id).join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
+  str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
 // Icons drawn from the unit's own model by scripts/icons.js, for units that shared one with another of their race or showed
