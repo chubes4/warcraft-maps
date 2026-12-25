@@ -34,7 +34,24 @@ UNIT_SPELLS = ('AIva Aens Aven Absk Adef Awar Assk Arej Acyc Atau AId1 Arel AIsx
                'Aply Ahwd Adsm AIrm Ablo Asal ANde Afae Acrs Acri Aprg Auhf Aliq ANpa Amls AIcb Aap3 Arpl Aamk Arpm Aroa Aclf Apig AIms Aakb ACtc ACnr AIsr Afzy Afra Asps ANse Aasl Adda ACde ACbf AIlb ACtb Aweb AIlf AIfb ACad Atdg Aadm Acmg AImb Arpb AIsi ANpi ANre ACac AIpb AIob Acor ANss Apo2 AIx1 Adch Aabr Adts Atru ACrn Apxf AIsp').split()
 CAPS = {('AHbh', 'DataA'): 60, ('AOcr', 'DataA'): 60, ('ANdb', 'DataA'): 60, ('AOmi', 'DataA'): 6, ('AOcl', 'DataB'): 20, ('AOhw', 'DataB'): 20,
         ('AHbz', 'DataA'): 15, ('ANrf', 'DataA'): 15}
-FREE = {'AEar', 'AEah'} # damage auras may pass 75%
+FREE = set() # spells whose fractions may pass 75%
+# Auras and passives grow by the same amount at every level, the first three too (Matt, Chubes). Per number: its column, the
+# value at level 1 (the normal game's), the value at the last level, and what to multiply it with in the text.
+EVEN = {
+    'AEev': ([('A', 0.1, 0.5, 100)], '{0}% chance to dodge an attack.'),
+    'AHbh': ([('A', 20, 50, 1)], '{0}% chance to deal 25 extra damage and stun the target.'),
+    'AOcr': ([('B', 2, 8, 1)], '15% chance to deal {0} times the damage.'),
+    'ANdb': ([('B', 2, 6, 1), ('D', 0.07, 0.4, 100)], '10% chance to deal {0} times the damage, and {1}% chance to dodge an attack.'),
+    'AUts': ([('A', 0.15, 0.5, 100), ('C', 3, 30, 1)], 'Returns {0}% of melee damage to the attacker and adds {1} armor.'),
+    'ANca': ([('A', 0.3, 0.8, 100)], 'Attacks deal {0}% of their damage to other enemies around the target.'),
+    'AHad': ([('A', 1.5, 20, 1)], 'Friends nearby get {0} armor.'),
+    'AHab': ([('A', 0.75, 12, 1)], 'Friends nearby regain {0} more mana a second.'),
+    'AOae': ([('A', 0.1, 0.5, 100), ('B', 0.05, 0.4, 100)], 'Friends nearby move {0}% and attack {1}% faster.'),
+    'AUau': ([('A', 0.1, 0.5, 100), ('B', 0.5, 10, 1)], 'Friends nearby move {0}% faster and regain {1} more health a second.'),
+    'AUav': ([('A', 0.15, 0.5, 100)], 'Melee attacks of friends nearby heal them for {0}% of the damage.'),
+    'AEar': ([('A', 0.1, 1, 100)], 'Ranged attacks of friends nearby deal {0}% more damage.'),
+    'AEah': ([('A', 0.1, 1, 100)], 'Melee attackers of friends nearby take {0}% of their damage back.'),
+}
 FIELDS = {'Cool': 'acdn', 'Cost': 'amcs', 'Area': 'aare'}
 KIND = {'int': 'int', 'bool': 'int', 'real': 'real', 'unreal': 'unreal'}
 
@@ -109,15 +126,16 @@ for i in sorted(ids):
     if i == 'ANef': # the game has stronger versions of all three pandaren
         for m in mods:
             if m['id'] == 'Nef1' and m['level'] >= 4: m['value'] = 'npn4,npn5,npn6'
-    if i == 'AEev': # every level adds the same, the first three too (Chubes), and it stays weaker than 75% (Matt)
-        low, high = 0.1, 0.5
-        mods = [m for m in mods if m['id'] not in ('Eev1', 'aub1')]
+    if i in EVEN:
+        parts, words = EVEN[i]
+        text = lambda n: words.format(*[f'{(low + (high - low) * (n - 1) / (top - 1)) * scale:.1f}'.removesuffix('.0') for _, low, high, scale in parts])
+        mods = [m for m in mods if m['id'] not in ['aub1'] + [fields['Data' + p[0]][0] for p in parts]]
         for n in range(1, top + 1):
-            v = round(low + (high - low) * (n - 1) / (top - 1), 3)
-            mods.append({'id': 'Eev1', 'type': 'unreal', 'level': n, 'column': 1, 'value': v})
-            mods.append({'id': 'aub1', 'type': 'string', 'level': n, 'column': 0, 'value': f'{v * 100:.1f}% chance to dodge an attack.'})
-        mods.append({'id': 'arut', 'type': 'string', 'level': 0, 'column': 0, 'value':
-            f'Gives a chance to dodge attacks: {low * 100:.0f}% at level 1, and {(high - low) * 100 / (top - 1):.1f}% more with every level, up to {high * 100:.0f}%.'})
+            for letter, low, high, _ in parts:
+                mid, column = fields['Data' + letter]
+                mods.append({'id': mid, 'type': KIND[meta[mid]['type']], 'level': n, 'column': column, 'value': round(low + (high - low) * (n - 1) / (top - 1), 4)})
+            mods.append({'id': 'aub1', 'type': 'string', 'level': n, 'column': 0, 'value': text(n)})
+        mods.append({'id': 'arut', 'type': 'string', 'level': 0, 'column': 0, 'value': f'Every level adds the same.|n|n|cffffcc00Level 1|r - {text(1)}|n|cffffcc00Level {top}|r - {text(top)}'})
     out[i] = mods
 json.dump(out, open(f'maps/{name}/hero-spells.json', 'w'), separators=(',', ':'))
 base = {}

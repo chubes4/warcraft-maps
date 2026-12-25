@@ -71,25 +71,28 @@ const CHANGES = {
 }
 
 const upTo = (max, v) => Math.min(max, v), pct = (v) => `${Math.round(v * 100)}%`
+// Passives and auras: every level adds the same (Matt, Chubes).
+const even = (from, to) => (n) => from + (to - from) * (n - 1) / (NORMAL - 1)
+const tenth = (v) => String(Math.round(v * 10) / 10), exact = (v) => `${tenth(v * 100)}%`
 const hold = (n) => Math.min(n, 3) // stuns and holds stop getting longer at level 3
 const down = (from, to) => (n) => from - (from - to) * (n - 1) / (NORMAL - 1)
-const bloodlust = (n) => upTo(0.75, 0.16 + 0.04 * n), chance = (n) => upTo(40, 19 + n), slow = (n) => upTo(0.6, 0.27 + 0.03 * n)
+const bloodlust = (n) => upTo(0.75, 0.16 + 0.04 * n), slow = (n) => upTo(0.6, 0.27 + 0.03 * n)
 // Unit spells as hero spells. Anything not listed keeps the unit spell's value. Data letters are the game's columns.
 const UNITS = {
   Arpm: { name: 'Ripple', icon: 'BTNReplenishManaOn', auto: true, cost: 10, B: (n) => 4 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${4 * n} mana.` },
   Aroa: { name: 'Touch of Grey', icon: 'BTNBattleRoar', cool: 10, cost: 75, dur: 45, hero: 45, A: (n) => upTo(1, 0.22 + 0.03 * n), B: (n) => Math.ceil(n / 2), area: (n) => upTo(900, 490 + 15 * n), text: (n) => `Friends within ${upTo(900, 490 + 15 * n)} deal ${pct(upTo(1, 0.22 + 0.03 * n))} more damage and get ${Math.ceil(n / 2)} armor for 45 seconds.` },
   Aclf: { name: 'Smoke Break', icon: 'BTNCloudOfFog', cool: down(20, 12), cost: 100, dur: (n) => upTo(30, 10 + n), hero: (n) => upTo(30, 10 + n), area: (n) => upTo(500, 290 + 10 * n), targets: 'enemy,structure,vuln,invu', text: (n) => `A thick cloud. Enemy towers in it cannot shoot for ${upTo(30, 10 + n)} seconds.` },
-  Aakb: { name: 'War Drums', icon: 'BTNDrum', A: (n) => upTo(0.75, 0.07 + 0.03 * n), text: (n) => `Friends nearby deal ${pct(upTo(0.75, 0.07 + 0.03 * n))} more damage.` },
+  Aakb: { name: 'War Drums', icon: 'BTNDrum', A: even(0.1, 0.6), text: (n) => `Friends nearby deal ${exact(even(0.1, 0.6)(n))} more damage.` },
   AIms: { name: 'Red Barchetta', icon: 'BTNBootsOfSpeed', A: (n) => 10 + 2 * n, text: (n) => `Moves ${10 + 2 * n} faster.` },
   Apig: { name: 'Cymbal Crash', icon: 'BTNImmolationOn', A: (n) => 8 * n, text: (n) => `Enemies on the ground beside this hero take ${8 * n} damage a second.` },
   ACtc: { name: 'Phil Bomb', icon: 'BTNGolemThunderclap', cool: 8, cost: 90, A: (n) => 40 + 35 * n, C: (n) => slow(n), D: (n) => slow(n), area: (n) => upTo(450, 245 + 10 * n), targets: 'ground,enemy,neutral', text: (n) => `A bass note that deals ${40 + 35 * n} damage to enemies on the ground around and slows them by ${pct(slow(n))}.` },
-  ACnr: { name: 'Box of Rain', icon: 'BTNRegenerate', A: (n) => 0.004 + 0.001 * n, area: 900, text: (n) => `Friends nearby regain ${(0.4 + 0.1 * n).toFixed(1)}% of their health a second.` },
-  AIsr: { name: 'Unbroken Chain', icon: 'BTNSpellShieldAmulet', B: (n) => upTo(0.6, 0.13 + 0.02 * n), text: (n) => `Spells deal ${pct(upTo(0.6, 0.13 + 0.02 * n))} less damage to this hero.` },
+  ACnr: { name: 'Box of Rain', icon: 'BTNRegenerate', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their health a second.` },
+  AIsr: { name: 'Unbroken Chain', icon: 'BTNSpellShieldAmulet', B: even(0.15, 0.5), text: (n) => `Spells deal ${exact(even(0.15, 0.5)(n))} less damage to this hero.` },
   Afzy: { name: 'Hell in a Bucket', icon: 'BTNBerserk', cool: down(30, 20), A: (n) => upTo(1, 0.27 + 0.03 * n), C: (n) => upTo(0.4, 0.14 + 0.01 * n), text: (n) => `Attacks ${pct(upTo(1, 0.27 + 0.03 * n))} and moves ${pct(upTo(0.4, 0.14 + 0.01 * n))} faster for 20 seconds.` },
-  Afra: { name: 'Cold Rain and Snow', icon: 'BTNFrost', dur: (n) => upTo(10, 1 + 0.5 * n), hero: (n) => upTo(5, 1 + 0.25 * n), text: (n) => `Attacks chill the target, which moves and attacks slower for ${upTo(10, 1 + 0.5 * n)} seconds, heroes for ${upTo(5, 1 + 0.25 * n)}.` },
+  Afra: { name: 'Cold Rain and Snow', icon: 'BTNFrost', dur: even(1.5, 8), hero: even(1.25, 5), text: (n) => `Attacks chill the target, which moves and attacks slower for ${tenth(even(1.5, 8)(n))} seconds, heroes for ${tenth(even(1.25, 5)(n))}.` },
   Asps: { name: 'Me and My Uncle', icon: 'BTNSpellStealOn', auto: true, cool: down(3, 1), cost: (n) => 77 - 2 * n, text: (n) => `Steals a good spell from an enemy for a friend, or moves a bad one from a friend to an enemy. ${77 - 2 * n} mana.` },
   ANse: { name: 'Hard to Handle', icon: 'BTNLionHorn', A: down(40, 15), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Blocks an enemy spell against friends within ${upTo(900, 385 + 15 * n)} every ${Math.round(down(40, 15)(n))} seconds.` },
-  Aasl: { name: 'Easy Wind', icon: 'BTNTornado', A: (n) => -upTo(0.5, 0.13 + 0.02 * n), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${pct(upTo(0.5, 0.13 + 0.02 * n))} slower.` },
+  Aasl: { name: 'Easy Wind', icon: 'BTNTornado', A: even(-0.15, -0.4), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${exact(even(0.15, 0.4)(n))} slower.` },
   Adda: { name: "Death Don't Have No Mercy", icon: 'BTNDeathPact', A: 250, B: (n) => 200 + 150 * n, C: 450, D: (n) => 100 + 75 * n, targets: 'ground,structure,debris,enemy', text: (n) => `Explodes when he dies: ${200 + 150 * n} damage to enemies close by, ${100 + 75 * n} further out.` },
   ACbf: { name: "It's Ice", icon: 'BTNBreathOfFrost', cost: 100, A: (n) => 50 + 40 * n, E: (n) => 5 * n, text: (n) => `Breathes ice over a line of enemies for ${50 + 40 * n} damage, and slows them for 5 seconds.` },
   AIlb: { name: 'Chalk Dust Torture', icon: 'BTNOrbOfLightning', A: (n) => 7 * n, text: (n) => `Adds ${7 * n} attack damage.` },
@@ -106,10 +109,10 @@ const UNITS = {
   Arpb: { name: 'Let Me Sing Your Blues Away', icon: 'BTNHealingSpray', auto: true, cost: 10, A: (n) => 10 + 5 * n, B: (n) => 5 + 2 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${10 + 5 * n} health and ${5 + 2 * n} mana.` },
   AIsi: { name: 'Eyes of the World', icon: 'BTNFarSight', A: (n) => 100 + 50 * n, text: (n) => `Sees ${100 + 50 * n} further.` },
   ANpi: { name: 'Here Comes Sunshine', icon: 'BTNCloakOfFlames', A: (n) => 7 * n, area: (n) => upTo(400, 215 + 5 * n), text: (n) => `Enemies on the ground within ${upTo(400, 215 + 5 * n)} burn for ${7 * n} damage a second.` },
-  ANre: { name: 'From the Heart of Me', icon: 'BTNManaStone', A: (n) => 0.004 + 0.001 * n, area: 900, text: (n) => `Friends nearby regain ${(0.4 + 0.1 * n).toFixed(1)}% of their mana a second.` },
-  ACac: { name: 'The Music Never Stopped', icon: 'BTNBattleRoar', A: (n) => upTo(0.6, 0.06 + 0.02 * n), text: (n) => `Friends nearby deal ${pct(upTo(0.6, 0.06 + 0.02 * n))} more damage.` },
+  ANre: { name: 'From the Heart of Me', icon: 'BTNManaStone', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their mana a second.` },
+  ACac: { name: 'The Music Never Stopped', icon: 'BTNBattleRoar', A: even(0.08, 0.5), text: (n) => `Friends nearby deal ${exact(even(0.08, 0.5)(n))} more damage.` },
   AIpb: { name: 'Scarlet Begonias', icon: 'BTNOrbOfVenom', A: (n) => 6 * n, text: (n) => `Adds ${6 * n} attack damage, laced with poison.` },
-  AIob: { name: 'Far From Me', icon: 'BTNOrbOfFrost', A: (n) => 5 * n, dur: (n) => upTo(6, 2 + 0.2 * n), hero: (n) => upTo(3, 1 + 0.1 * n), text: (n) => `Adds ${5 * n} attack damage, and attacks chill the target so it moves and attacks slower.` },
+  AIob: { name: 'Far From Me', icon: 'BTNOrbOfFrost', A: (n) => 5 * n, dur: even(2.2, 6), hero: even(1.1, 3), text: (n) => `Adds ${5 * n} attack damage, and attacks chill the target so it moves and attacks slower.` },
   AIx1: { name: 'Just a Little Light', icon: 'BTNMantleOfIntelligence', A: 0, B: (n) => 3 * n, C: 0, text: (n) => `Adds ${3 * n} intelligence.` },
   Acor: { name: 'Tons of Steel', icon: 'BTNCorrosiveBreath', A: (n) => 15 * n, text: (n) => `Attacks on enemy buildings eat them away for ${15 * n} damage a second.` },
   ANss: { name: 'Easy Answers', icon: 'BTNSpellShieldAmulet', cool: down(40, 10), text: (n) => `Blocks an enemy spell against this hero every ${Math.round(down(40, 10)(n))} seconds.` },
@@ -119,20 +122,20 @@ const UNITS = {
   ACrn: { name: 'Nine Lives', icon: 'BTNReincarnation', cool: down(240, 60), A: 5, text: (n) => `Gets back up 5 seconds after dying. Works again after ${Math.round(down(240, 60)(n))} seconds.` },
   Adts: { name: 'Honest Abe', icon: 'BTNScout', range: (n) => upTo(1800, 850 + 50 * n), text: (n) => `Nobody hides the truth from him: sees invisible units within ${upTo(1800, 850 + 50 * n)}.` },
   Adch: { name: 'Emancipation Proclamation', icon: 'BTNScrollOfProtection', cool: down(10, 5), cost: 75, area: (n) => upTo(450, 190 + 10 * n), B: (n) => 200 * n, targets: 'air,ground,ward,invu,vuln', text: (n) => `Frees every unit in the area from magic. Deals ${200 * n} damage to summoned units.` },
-  Aabr: { name: 'Gettysburg Address', icon: 'BTNSpellBookBLS', A: (n) => 0.003 + 0.001 * n, area: 900, targets: 'ground,air,organic,vuln,invu,friend,self', text: (n) => `Friends nearby regain ${(0.3 + 0.1 * n).toFixed(1)}% of their health a second.` },
+  Aabr: { name: 'Gettysburg Address', icon: 'BTNSpellBookBLS', A: even(0.004, 0.02), area: 900, targets: 'ground,air,organic,vuln,invu,friend,self', text: (n) => `Friends nearby regain ${(even(0.4, 2)(n)).toFixed(2)}% of their health a second.` },
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
   Aven: { name: 'Envenomed Blade', icon: 'PASBTNEnvenomedSpear', dur: 10, hero: 10, A: (n) => 5 * n, text: (n) => `Attacks poison the target for ${5 * n} damage a second, for 10 seconds.` },
   Asal: { name: 'Pillage', icon: 'PASBTNPillage', A: (n) => 0.4 + 0.1 * n, text: () => 'Attacks on enemy buildings earn gold. Every level earns more.' },
   Absk: { name: 'Berserk', icon: 'BTNBerserkForTrolls', cool: down(30, 18), A: (n) => upTo(0.4, 0.19 + 0.01 * n), B: (n) => upTo(1.5, 0.45 + 0.05 * n), C: 0.25, text: (n) => `Moves ${pct(upTo(0.4, 0.19 + 0.01 * n))} and attacks ${pct(upTo(1.5, 0.45 + 0.05 * n))} faster for 12 seconds, but takes 25% more damage.` },
-  Assk: { name: 'Hardened Scales', icon: 'PASBTNHardenedSkin', B: (n) => 5 * n, C: 3, text: (n) => `Every attack against this hero deals ${5 * n} less damage.` },
+  Assk: { name: 'Hardened Scales', icon: 'PASBTNHardenedSkin', B: even(5, 60), C: 3, text: (n) => `Every attack against this hero deals ${tenth(even(5, 60)(n))} less damage.` },
   Atau: { name: 'Taunt', icon: 'BTNTaunt', cool: down(15, 8), area: (n) => upTo(900, 435 + 15 * n), text: (n) => `Enemies within ${upTo(900, 435 + 15 * n)} attack this hero.` },
-  Adef: { name: 'Shell Guard', icon: 'BTNDefend', A: (n) => Math.max(0.2, 0.62 - 0.02 * n), C: (n) => Math.max(0.1, 0.31 - 0.01 * n), F: (n) => upTo(60, 29 + n), text: (n) => `While on, piercing attacks deal ${pct(Math.max(0.2, 0.62 - 0.02 * n))} damage and may bounce back, but this hero walks ${pct(Math.max(0.1, 0.31 - 0.01 * n))} slower.` },
+  Adef: { name: 'Shell Guard', icon: 'BTNDefend', A: even(0.6, 0.3), C: even(0.3, 0.1), F: (n) => upTo(60, 29 + n), text: (n) => `While on, piercing attacks deal ${exact(even(0.6, 0.3)(n))} damage and may bounce back, but this hero walks ${exact(even(0.3, 0.1)(n))} slower.` },
   Acyc: { name: 'Cyclone', icon: 'BTNCyclone', cool: down(20, 10), cost: 100, dur: (n) => 5 + 5 * hold(n), hero: (n) => 2 + hold(n), text: (n) => `Lifts a unit into the air for ${5 + 5 * hold(n)} seconds, or a hero for ${2 + hold(n)}.` },
   Arel: { name: 'Thick Slime', icon: 'BTNRingSkull', A: (n) => 3 * n, text: (n) => `Restores ${3 * n} health a second.` },
   AIat: { name: 'Big Claws', icon: 'BTNClawsOfAttack', A: (n) => 8 * n, text: (n) => `Adds ${8 * n} attack damage.` },
-  Aspo: { name: 'Crippling Venom', icon: 'PASBTNSlowPoison', hero: 3, A: (n) => 4 * n, B: (n) => slow(n), C: 0.25, text: (n) => `Attacks deal ${4 * n} damage a second and slow the target's movement by ${pct(slow(n))}.` },
+  Aspo: { name: 'Crippling Venom', icon: 'PASBTNSlowPoison', hero: 3, A: (n) => 4 * n, B: even(0.3, 0.6), C: 0.25, text: (n) => `Attacks deal ${4 * n} damage a second and slow the target's movement by ${exact(even(0.3, 0.6)(n))}.` },
   Aivs: { name: 'Vanish', icon: 'BTNInvisibility', cool: 15, dur: (n) => upTo(120, 15 + 5 * n), hero: (n) => upTo(120, 15 + 5 * n), targets: 'air,ground,organic,friend,self,nonsapper,neutral', text: (n) => `Makes a friend invisible for ${upTo(120, 15 + 5 * n)} seconds, until it attacks or casts.` },
-  AIsx: { name: 'Feeding Frenzy', icon: 'BTNGlove', A: (n) => upTo(0.75, 0.12 + 0.03 * n), text: (n) => `Attacks ${pct(upTo(0.75, 0.12 + 0.03 * n))} faster.` },
+  AIsx: { name: 'Feeding Frenzy', icon: 'BTNGlove', A: even(0.15, 0.6), text: (n) => `Attacks ${exact(even(0.15, 0.6)(n))} faster.` },
   Aslo: { name: 'Mudslow', icon: 'BTNSlowOn', auto: true, cool: 3, dur: 20, hero: 8, A: slow, B: 0.25, text: (n) => `Slows an enemy's movement by ${pct(slow(n))} and attacks by 25%.` },
   Asta: { name: 'Stasis Trap', icon: 'BTNStasisTrap', cool: down(30, 15), hero: (n) => 1 + 0.5 * hold(n), C: (n) => upTo(600, 385 + 15 * n), D: (n) => 3 + hold(n), text: (n) => `Hides a trap that stuns enemies within ${upTo(600, 385 + 15 * n)} for ${3 + hold(n)} seconds, heroes for ${1 + 0.5 * hold(n)}.` },
   Alsh: { name: 'Lightning Shield', icon: 'BTNLightningShield', cool: 8, A: (n) => 12 + 8 * n, text: (n) => `Lightning around a unit deals ${12 + 8 * n} damage a second to everyone beside it.` },
@@ -157,19 +160,19 @@ const UNITS = {
   ANpa: { name: 'Strangling Seed', icon: 'BTNParasiteOn', auto: true, A: (n) => 5 * n, UnitID: 'efon', text: (n) => `Deals ${5 * n} damage a second for 30 seconds. A Treant grows from a unit that dies with it. Not heroes.` },
   Acrs: { name: 'Curse', icon: 'BTNCurseOn', auto: true, dur: 60, hero: 30, A: (n) => upTo(0.6, 0.18 + 0.02 * n), text: (n) => `An enemy misses ${pct(upTo(0.6, 0.18 + 0.02 * n))} of its attacks.` },
   Aap3: { name: 'Disease Cloud', icon: 'PASBTNPlagueCloud', B: (n) => 2 * n, text: (n) => `Enemies nearby fall ill and lose ${2 * n} health a second.` },
-  Awar: { name: 'Pulverize', icon: 'PASBTNSmash', A: chance, B: (n) => 40 + 20 * n, text: (n) => `Attacks have a ${chance(n)}% chance to deal ${40 + 20 * n} damage to everyone around.` },
+  Awar: { name: 'Pulverize', icon: 'PASBTNSmash', A: even(20, 35), B: (n) => 40 + 20 * n, text: (n) => `Attacks have a ${tenth(even(20, 35)(n))}% chance to deal ${40 + 20 * n} damage to everyone around.` },
   Acri: { name: 'Cripple', icon: 'BTNCripple', cost: 100, dur: 30, hero: 8, A: (n) => slow(n), B: (n) => slow(n), C: (n) => slow(n), text: (n) => `Lowers an enemy's movement, attack speed and damage by ${pct(slow(n))}.` },
   Afbk: { name: 'Feedback', icon: 'PASBTNFeedBack', A: (n) => 10 + 10 * n, C: (n) => 4 * n, E: (n) => 10 * n, text: (n) => `Attacks burn ${10 + 10 * n} mana, or ${4 * n} from heroes, and deal that much more damage.` },
-  AIva: { name: 'Life Steal', icon: 'BTNMaskOfDeath', A: (n) => upTo(0.75, 0.13 + 0.02 * n), text: (n) => `Attacks heal this hero for ${pct(upTo(0.75, 0.13 + 0.02 * n))} of the damage.` },
+  AIva: { name: 'Life Steal', icon: 'BTNMaskOfDeath', A: even(0.15, 0.5), text: (n) => `Attacks heal this hero for ${exact(even(0.15, 0.5)(n))} of the damage.` },
   Apsh: { name: 'Phase Shift', icon: 'BTNPhaseShiftOn', auto: true, cool: down(6.5, 4), dur: (n) => upTo(2.5, 1.4 + 0.1 * n), hero: (n) => upTo(2.5, 1.4 + 0.1 * n), text: (n) => `Leaves the world for ${upTo(2.5, 1.4 + 0.1 * n).toFixed(1)} seconds to avoid harm.` },
-  AId1: { name: 'Ancient Shell', icon: 'BTNRingGreen', A: (n) => 1.5 * n, text: (n) => `Adds ${1.5 * n} armor.` },
+  AId1: { name: 'Ancient Shell', icon: 'BTNRingGreen', A: even(1.5, 20), text: (n) => `Adds ${tenth(even(1.5, 20)(n))} armor.` },
   Amls: { name: 'Pincer Grip', icon: 'BTNMagicLariet', cool: 20, dur: (n) => 4 + 2 * hold(n), hero: (n) => 1 + hold(n), A: (n) => 15 * n, targets: 'air,ground,enemy,neutral,organic', text: (n) => `Holds a unit for ${4 + 2 * hold(n)} seconds, or a hero for ${1 + hold(n)}, and deals ${15 * n} damage a second.` },
   AIrm: { name: 'Crystal Core', icon: 'BTNSobiMask', A: (n) => 0.5 * n, text: (n) => `Mana comes back ${50 * n}% faster.` },
 }
 
 function build({ str, int, real, unreal }) {
   const each = (count, make) => Array.from({ length: count }, (_, i) => make(i + 1)).flat()
-  const at = (v, n) => { const x = typeof v === 'function' ? v(n) : v; return typeof x === 'number' ? Math.round(x * 1000) / 1000 : x }
+  const at = (v, n) => { const x = typeof v === 'function' ? v(n) : v; return typeof x === 'number' ? Math.round(x * 10000) / 10000 : x }
   const icon = (name) => `ReplaceableTextures\\${name.startsWith('PAS') ? 'PassiveButtons' : 'CommandButtons'}\\${name}.blp`
   // Curse's field is the only one with three letters. The file needs four bytes.
   const data = (type, id, value, level, column) => ({ id: id.padEnd(4, '\0'), type, level, column, value: type === 'int' ? Math.round(value) : value })

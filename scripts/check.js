@@ -76,10 +76,18 @@ if (fs.existsSync(objectsFile)) {
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
-    // Every level of Evasion adds the same (Chubes), from 10% to 50%.
-    const dodge = require('../maps/endless-gold/hero-spells.json').AEev.filter((m) => m.id === 'Eev1')
-    assert.deepEqual(dodge.map((m) => m.level), Array.from({ length: 30 }, (_, n) => n + 1))
-    assert(dodge[0].value === 0.1 && dodge[29].value === 0.5 && dodge.every((m, n) => Math.abs(m.value - 0.1 - n * 0.4 / 29) < 0.001), 'Evasion')
+    // Auras and passives: every level adds the same, all the way to the last one (Matt, Chubes).
+    const EVEN = { AEev: ['Eev1'], AHbh: ['Hbh1'], AOcr: ['Ocr2'], ANdb: ['Ocr2', 'Ocr4'], AUts: ['Uts1', 'Uts3'], ANca: ['nca1'], AHad: ['Had1'], AHab: ['Hab1'], AOae: ['Oae1', 'Oae2'], AUau: ['Uau1', 'Uau2'], AUav: ['Uav1'], AEar: ['Ear1'], AEah: ['Eah1'],
+      Aakb: ['Akb1'], ACac: ['Cac1'], AIsx: ['Isx1'], AIva: ['Ivam'], AIsr: ['isr2'], Aasl: ['Slo1'], Adef: ['Def1', 'Def3'], Aspo: ['Spo2'], Awar: ['War1'], Assk: ['Ssk2'], AId1: ['Idef'], ACnr: ['Oar1'], ANre: ['Arm1'], Aabr: ['Oar1'] }
+    for (const [base, ids] of Object.entries(EVEN)) for (const id of ids) {
+      const lists = [objects.abilities.original[base], ...Object.entries(objects.abilities.custom).filter(([k]) => k.endsWith(':' + base)).map(([, v]) => v)].filter((v) => v && v.some((m) => m.id === id) && v.some((m) => m.id === 'alev' && m.value > 5)) // the others are not learned
+      assert(lists.length, `nobody has ${base} ${id}`)
+      for (const list of lists) {
+        const count = list.find((m) => m.id === 'alev').value, v = list.filter((m) => m.id === id).sort((a, b) => a.level - b.level).map((m) => m.value)
+        const step = (v[count - 1] - v[0]) / (count - 1)
+        assert(v.length === count && step !== 0 && v.every((x, n) => Math.abs(x - v[0] - step * n) < 0.0002), `${base} ${id} is uneven: ${v}`)
+      }
+    }
     // Every race can research unit health and attack speed, and its units use it.
     const listOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).find((m) => m.id === name).value.split(',') }
     assert.equal(objects.forges.length, 9)

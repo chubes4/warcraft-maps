@@ -705,14 +705,14 @@ const AURAS = {
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
-const AURA_DOES = { AHad: 'more armor', AHab: 'faster mana regeneration', AOae: 'faster movement and attacks', AUau: 'faster movement and health regeneration',
-  AUav: 'melee attacks that heal', AEar: 'more ranged damage', AEah: 'damage back to melee attackers' }
 for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
+  // Every rank is worth two levels of the learned aura, so all ranks add the same and the last one equals level 11.
+  const learned = (id, n) => spells[aura].find((m) => m.id === id && m.level === 2 * n - 1)?.value
   abilities.custom[`${copy}:${aura}`] = [
-    ...spells[aura].filter((m) => m.level <= AURA_RANKS && !['alev', 'alsk', 'atp1', 'aub1'].includes(m.id)),
+    ...spells[aura].filter((m) => m.level <= AURA_RANKS && !['alev', 'alsk', 'atp1', 'aub1', 'arut'].includes(m.id)).map((m) => ({ ...m, value: (m.level && learned(m.id, m.level)) ?? m.value })),
     int('aher', 0), int('alev', AURA_RANKS), int('abpx', 1), int('abpy', 1),
     ...levels(AURA_RANKS, (n) => [str('atp1', `${name} - [|cffffcc00Rank ${n}|r]`, n),
-      str('aub1', `Gives nearby friends ${AURA_DOES[aura]}. ${n < AURA_RANKS ? `Grows by itself at hero level ${n * 10}` : 'Fully grown'}.`, n)]).flat(),
+      str('aub1', `${learned('aub1', n)} ${n < AURA_RANKS ? `Grows by itself at hero level ${n * 10}` : 'Fully grown'}.`, n)]).flat(),
   ]
   for (const id of heroes.split(',')) {
     const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
