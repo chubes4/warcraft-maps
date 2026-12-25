@@ -21,7 +21,7 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'army:ngrk'], O0MH: ['AIfb', 'ACad', 'Atdg', 'army:nsth'], O0TC: ['Aadm', 'Acmg', 'AImb', 'army:nfot'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'army:nsel'],
   O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
-  O0JC: ['Apxf', 'AIsp', 'ACrn', 'army:n0KT'], // José the cat
+  O0JC: ['Apxf', 'AIsp', 'ACrn', 'script:cheese'], // José the cat. The script does his ultimate
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -42,11 +42,14 @@ const ARMIES = {
   owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
-  n0KT: ['Cheese Stick', 'EgCheese', 'Kittens', 6, 'Opens a cheese stick. '], n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
+  n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
   ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
   ngrk: ['Stronger Than Dirt', 'RockGolem', 'Mud Golems', 10], nsth: ['Rhythm Devils', 'Satyr', 'Satyr Hellcallers', 3], nfot: ['Dark Star', 'FacelessOne', 'Faceless Terrors', 3], nsel: ['Wake of the Flood', 'SeaElemental', 'Sea Elementals', 5],
   nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8], n0SU: ['Union Army', 'Rifleman', 'Riflemen', 8],
 }
+
+const CHEESE = { range: 500, seconds: 8, blast: (n) => 200 + 100 * n, joy: (n) => 25 + 5 * n, mud: (n) => 30 + 20 * n }
+const cheeseLua = () => `CHEESE = { range = ${CHEESE.range}.0, seconds = ${CHEESE.seconds}, ${['blast', 'joy', 'mud'].map((f) => `${f} = { ${Array.from({ length: ULTIMATE }, (_, i) => CHEESE[f](i + 1) + '.0').join(', ')} }`).join(', ')} }`
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
 // Everyone starts with 53 in total and gains 6 per level, like the heroes of the normal game, so nobody is simply better.
@@ -208,10 +211,19 @@ function build({ str, int, real, unreal }) {
   }
 
   function army(unit, x, key) {
-    const [name, picture, plural, first, lead = ''] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
-    return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `${lead}Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
-      ...each(ULTIMATE, (n) => [str('aub1', `${lead}Calls ${count(n)} ${count(n) === 1 ? plural.replace(/s$/, '') : plural} for 60 seconds.`, n), unreal('acdn', 155 - 5 * n, n), int('amcs', 150, n), unreal('aran', 800, n), unreal('aare', 200, n),
+    const [name, picture, plural, first] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
+    return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
+      ...each(ULTIMATE, (n) => [str('aub1', `Calls ${count(n)} ${count(n) === 1 ? plural.replace(/s$/, '') : plural} for 60 seconds.`, n), unreal('acdn', 155 - 5 * n, n), int('amcs', 150, n), unreal('aran', 800, n), unreal('aare', 200, n),
         unreal('adur', 60, n), unreal('ahdu', 60, n), str('abuf', 'BOsf', n), data('string', 'Osf1', unit, n, 0), data('int', 'Osf2', count(n), n, 2)])]
+  }
+
+  // Cheese Stick (Chubes): an empty spell. onCheese in the script reads the same numbers from CHEESE.
+  function cheese(x, key) {
+    const name = 'Cheese Stick', c = CHEESE
+    return [int('alev', ULTIMATE), int('aher', 1), int('achd', 0), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('aart', icon('BTNEgCheese')), str('arar', icon('BTNEgCheese')),
+      str('arut', 'Munches a mozzarella stick, explodes with cheese and pure joy, and mud butts all over every enemy nearby.'), str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', 'spell'),
+      ...each(ULTIMATE, (n) => [str('aub1', `Munches a mozzarella stick. The cheese explosion deals ${c.blast(n)} damage to enemies within ${c.range}, and pure joy heals him for ${c.joy(n)}% of his health. Then he mud butts all over them: ${c.mud(n)} damage a second and half speed for ${c.seconds} seconds.`, n),
+        unreal('acdn', 125 - 5 * n, n), int('amcs', 150, n), data('unreal', 'Ncl1', 0, n, 1), data('int', 'Ncl2', 0, n, 2), data('int', 'Ncl3', 1, n, 3), data('unreal', 'Ncl4', 0, n, 4), data('int', 'Ncl5', 0, n, 5), data('string', 'Ncl6', 'stomp', n, 6)])]
   }
 
   const used = new Map()
@@ -226,7 +238,7 @@ function build({ str, int, real, unreal }) {
     const ids = list.map((spell, x) => {
       use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
-      const [base, mods] = spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
       const name = mods.find((m) => m.id === 'anam').value
       use(name, hero)
@@ -244,4 +256,4 @@ const HERO_TEXT = {
   ANmo: (n) => `Calls a storm whose lightning strikes enemies in an area for ${40 + 20 * n} damage a bolt.`,
   ANch: (n) => `Takes over an enemy unit up to level ${5 + Math.floor(n / 2)}. Not heroes.`, ANtm: (n) => `Turns an enemy unit up to level ${5 + Math.floor(n / 2)} into gold. Not heroes.`,
 }
-module.exports = { KITS, STOCK_KITS, STATS, build }
+module.exports = { cheeseLua, KITS, STOCK_KITS, STATS, build }

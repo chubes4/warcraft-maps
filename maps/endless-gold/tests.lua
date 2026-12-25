@@ -593,6 +593,19 @@ return {
     assert(not summon(0, "nwna").color)
   end,
 
+  ["jose's cheese stick hurts, slows and heals"] = function()
+    start(2, "1v1", { "Human", "Orc" })
+    local cat, foe, far, own = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0), CreateUnit(Player(1), "hfoo", 900, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0)
+    foe.life, foe.maxLife, cat.maxLife, cat.life = 5000, 5000, 1000, 100
+    local before, mine = far.life, own.life
+    cast(cat, CHEESE_STICK)
+    assert(foe.life == 5000 - CHEESE.blast[1] and foe.speed == 150, "explosion and slow")
+    assert(cat.life == 100 + 10 * CHEESE.joy[1], "pure joy")
+    advance(9)
+    assert(foe.life == 5000 - CHEESE.blast[1] - 8 * CHEESE.mud[1] and foe.speed == 300, "mud butt, then it wears off")
+    assert(far.life == before and own.life == mine, "nobody else")
+  end,
+
   ["the kush palace stands in the middle"] = function()
     start(1, "Co-op against waves", { "Human" })
     local found

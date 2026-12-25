@@ -383,6 +383,52 @@ function onLock()
   moveGates()
 end
 
+-- José munches a mozzarella stick: a cheese explosion, pure joy, then mud butt all over the enemies (Chubes).
+function onCheese()
+  if GetSpellAbilityId() ~= FourCC(CHEESE_STICK) then return end
+  local u = GetTriggerUnit()
+  local x, y, n = GetUnitX(u), GetUnitY(u), math.max(1, GetUnitAbilityLevel(u, FourCC(CHEESE_STICK)))
+  floatText(GetOwningPlayer(u), x, y, "MOZZARELLA!")
+  local hit = {}
+  local g = CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, CHEESE.range, nil)
+  local other = FirstOfGroup(g)
+  while other do
+    if isAlive(other) and IsUnitEnemy(other, GetOwningPlayer(u)) and not IsUnitType(other, UNIT_TYPE_STRUCTURE) then hit[#hit + 1] = other end
+    GroupRemoveUnit(g, other)
+    other = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  local function splash(model, distance, count, scale, color, stay)
+    for i = 1, count do
+      local angle = i / count * 2.0 * math.pi
+      local e = AddSpecialEffect(model, x + math.cos(angle) * distance, y + math.sin(angle) * distance)
+      BlzSetSpecialEffectScale(e, scale)
+      BlzSetSpecialEffectColor(e, color[1], color[2], color[3])
+      if stay then after(stay, function() DestroyEffect(e) end) else DestroyEffect(e) end
+    end
+  end
+  for ring = 0, 2 do splash("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", ring * 180.0, 1 + ring * 5, 2.5, { 255, 225, 90 }) end
+  DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", u, "origin"))
+  SetUnitState(u, UNIT_STATE_LIFE, math.min(GetUnitState(u, UNIT_STATE_MAX_LIFE), GetWidgetLife(u) + GetUnitState(u, UNIT_STATE_MAX_LIFE) * CHEESE.joy[n] / 100.0))
+  local function hurt(amount)
+    for _, enemy in ipairs(hit) do
+      if isAlive(enemy) then UnitDamageTarget(u, enemy, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS) end
+    end
+  end
+  hurt(CHEESE.blast[n])
+  splash("Abilities\\Spells\\Undead\\PlagueCloud\\PlagueCloudCaster.mdl", 260.0, 6, 1.4, { 120, 70, 25 }, CHEESE.seconds)
+  for _, enemy in ipairs(hit) do
+    if isAlive(enemy) then SetUnitMoveSpeed(enemy, GetUnitDefaultMoveSpeed(enemy) * 0.5) end
+  end
+  for second = 1, CHEESE.seconds do after(second, function() hurt(CHEESE.mud[n]) end) end
+  after(CHEESE.seconds, function()
+    for _, enemy in ipairs(hit) do
+      if isAlive(enemy) then SetUnitMoveSpeed(enemy, GetUnitDefaultMoveSpeed(enemy)) end
+    end
+  end)
+end
+
 function nearestWall(u) return wallNear(GetUnitX(u), GetUnitY(u), 500.0, u) end
 
 -- The enemy wall or gate of u that is closest to a spot.
@@ -572,6 +618,7 @@ function startBuildings()
     TriggerRegisterPlayerUnitEvent(cast, Player(id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
     TriggerAddAction(cast, safe(function()
       onLock()
+      onCheese()
       swapMenu(id)
     end))
   end

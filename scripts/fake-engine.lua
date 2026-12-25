@@ -138,6 +138,9 @@ function impl.GetPlayerTechCount(p, tech) return techCount[p.id .. tech] or 0 en
 REPAIR_OF = { hpea = "Ahrp", oP00 = "Arep", opeo = "Arep", oB00 = "Arep", oN00 = "Arep", oM00 = "Arep", oD00 = "Arep", ewsp = "Aren", uaco = "Arst" }
 function impl.GetUnitAbilityLevel(u, a) if u.skills then return u.skills[a] or 0 end return REPAIR_OF[u.type] == a and (u.levels and u.levels[a] or 1) or 0 end
 function impl.SetUnitAbilityLevel(u, a, n) if u.skills then u.skills[a] = n end u.levels = u.levels or {}; u.levels[a] = n; return n end
+function impl.UnitDamageTarget(u, t, d) t.life = t.life - d; return true end
+function impl.GetUnitDefaultMoveSpeed(u) return 300.0 end
+function impl.SetUnitMoveSpeed(u, v) u.speed = v end
 function impl.CreateGroup() return {} end
 function impl.GroupEnumUnitsInRange(g, x, y, r)
   for _, u in ipairs(units) do if (u.x - x) ^ 2 + (u.y - y) ^ 2 <= r * r then g[#g + 1] = u end end
