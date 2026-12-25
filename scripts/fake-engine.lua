@@ -80,18 +80,17 @@ function impl.GetConstructingStructure() return trained end
 function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); return trained end
 function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
 function impl.GetSpellAbilityId() return spell end
-blockedGround, aim, enumerated = false, { 0, 0 }, false
-function impl.GetSpellTargetX() return aim[1] end
-function impl.GetSpellTargetY() return aim[2] end
 function impl.GetUnitFoodUsed(u) return 2 end
-function impl.IsTerrainPathable(x, y, kind) return blockedGround or false end
-function impl.Rect(a, b, c, d) return { a, b, c, d } end
-function impl.EnumDestructablesInRect(r, f, action)
-  for _, t in ipairs(trees) do if t.x > r[1] and t.x < r[3] and t.y > r[2] and t.y < r[4] then enumerated = t; action() end end
+-- The form abilities that swap a worker's build menu. They need the worker to be in the form they start from.
+keys = {}
+function impl.UnitAddAbility(u, ability)
+  if not (MENU_SWAPS and MENU_SWAPS[u.type] == ability) then return true end
+  local back = ability:gsub("^A(%d)", function(n) return "A" .. 3 - n end)
+  for type, other in pairs(MENU_SWAPS) do if other == back then u.type = type; break end end
+  return true
 end
-function impl.GetEnumDestructable() return enumerated end
-function impl.GetDestructableTypeId(t) return t.type end
-function castAt(u, id, x, y) aim = { x, y }; cast(u, id) end
+function impl.IsUnitSelected(u, p) return true end
+function impl.ForceUIKey(key) keys[#keys + 1] = key end
 function cast(u, id) spell = id; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
 function impl.GetPlayerId(p) return p.id end
 function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "-" .. p.id] == bj_ALLIANCE_UNALLIED end

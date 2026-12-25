@@ -682,43 +682,35 @@ for (const o of objects) {
     int('ugol', gold + Math.ceil(paid / 10) * 5), int('ulum', o.building ? Math.max(0, lumber - paid) : 0), ...(o.building ? [] : [int('ubld', 2)])]
 }
 
-// Defenses: a second build menu beside the race's own (Chubes: a separate menu, not a switch). It is a
-// spellbook of abilities, one per building. Each is a copy of Channel, which does nothing but report where it
-// was used, and has an order of its own, so the game cannot mix them up. The script takes the gold and
-// places the building. Size is half the width and depth, in game units.
-const placed = [], priceOf = (id) => objects.filter((o) => o.id === id).map((o) => field(o, 'ugol'))[0]
-const PLACE_ORDERS = ['flamestrike', 'blizzard', 'earthquake', 'inferno', 'rainoffire', 'silence'] // no worker has these spells
-const PLACE_SHAPES = [['H', [128, 32]], ['V', [32, 128]], ['S', [32, 32]], ['G', [128, 32]], ['T', [32, 128]]]
-const place1 = (ability, id, slot, size) => {
-  const o = objects.find((other) => other.id === id)
-  placed.push(`${ability} = { "${id}", ${priceOf(id)}, ${size.join(', ')} }`)
-  abilities.custom[`${ability}:ANcl`] = [
-    str('anam', field(o, 'unam')), int('aher', 0), int('alev', 1), str('ahky', field(o, 'uhot')), int('abpx', slot % 4), int('abpy', Math.floor(slot / 4)),
-    str('aart', field(o, 'uico') || 'ReplaceableTextures\\CommandButtons\\BTNHumanWatchTower.blp'),
-    str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', 'stand,work'),
-    str('atp1', field(o, 'utip') + ' - |cffffcc00' + priceOf(id) + ' gold|r', 1), str('aub1', field(o, 'utub'), 1),
-    unreal('acdn', 0, 1), int('amcs', 0, 1), unreal('aran', 250, 1), unreal('aare', Math.max(...size), 1),
-    data('unreal', 'Ncl1', 2, 1, 1), // works for two seconds, like every other building
-    data('int', 'Ncl2', 2, 1, 2), // aimed at the ground
-    data('int', 'Ncl3', 3, 1, 3), // has a button, and shows its area under the cursor
-    data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', PLACE_ORDERS[slot], 1, 6),
+// Defenses: a second build menu (Chubes, Matt), with no second worker to train. A unit has one build list, so each
+// worker has a twin that differs only in that list. The button (T) is a copy of Channel that does nothing. The script
+// then swaps the worker with its twin by adding a copy of Bear Form and removing it again, and opens the build menu.
+// From there on these are normal buildings: the game shows the preview, takes the price and has the worker build.
+const menuButton = (name, tip, icon, order) => [
+  str('anam', name), str('ahky', 'T'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 2), int('abpy', 2), str('aart', icon),
+  str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', ''), str('atp1', `${name} [|cffffcc00T|r]`, 1), str('aub1', tip, 1),
+  unreal('acdn', 0, 1), int('amcs', 0, 1), data('unreal', 'Ncl1', 0, 1, 1), data('int', 'Ncl2', 0, 1, 2), data('int', 'Ncl3', 1, 1, 3),
+  data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', order, 1, 6),
+]
+const swap = (from, to) => [
+  str('anam', 'Swap Build Menu'), str('areq', ''), int('amcs', 0, 1), unreal('adur', 0, 1), unreal('ahdu', 0, 1), unreal('acdn', 0, 1),
+  data('string', 'Eme1', from, 1, 1), str('Emeu', to, 1),
+]
+abilities.custom['A0DW:ANcl'] = menuButton('Build Defenses', 'Opens the menu of towers, walls and gates.', iconOf('HH1'), 'flamestrike')
+abilities.custom['A0DB:ANcl'] = menuButton('Town Buildings', "Goes back to your race's own buildings.", 'ReplaceableTextures\\CommandButtons\\BTNBasicStruct.blp', 'blizzard')
+const menus = towers.TOWERS.map((r) => {
+  const o = objects.find((other) => other.id === r.worker), mods = o.table[o.key], twin = `w${r.code}00`
+  const list = [towers.baseId(r), ...'HVSGT'.split('').map((shape) => `h${r.code}${shape}1`)]
+  const able = mods.find((m) => m.id === 'uabi')
+  units.custom[`${twin}:${o.key.split(':')[1] || r.worker}`] = [
+    ...mods.filter((m) => !['uabi', 'ubui'].includes(m.id)),
+    str('uabi', [...able.value.split(',').filter((id) => id !== 'Amil'), 'A0DB'].join(',')), str('ubui', list.join(',')), // Call to Arms only knows the Peasant
   ]
-  return ability
-}
-for (const r of towers.TOWERS) {
-  const list = [place1(`A0T${r.code}`, towers.baseId(r), 0, [64, 64]), ...PLACE_SHAPES.map(([shape, size], i) => place1(`A${r.code}W${i + 1}`, `h${r.code}${shape}1`, i + 1, size))], id = `A0D${r.code}`
-  abilities.custom[`${id}:Aspb`] = [
-    str('anam', 'Defenses'), int('aite', 0), str('ahky', 'T'), int('abpx', 2), int('abpy', 2), str('aart', 'ReplaceableTextures\\CommandButtons\\BTNStoneArchitecture.blp'),
-    str('atp1', 'Build Defenses [|cffffcc00T|r]', 1), str('aub1', 'Opens a menu of towers, walls and gates.', 1),
-    data('string', 'spb1', list.join(','), 1, 1), data('bool', 'spb2', 0, 1, 2), data('int', 'spb3', list.length, 1, 3), data('int', 'spb4', list.length, 1, 4),
-    data('string', 'spb5', 'spellbook', 1, 5),
-  ].map((m) => ({ ...m, type: m.type === 'bool' ? 'int' : m.type }))
-  objects.find((o) => o.id === r.worker).table[Object.keys(units.custom).find((k) => k.startsWith(r.worker + ':')) || r.worker].find((m) => m.id === 'uabi').value += ',' + id
-}
-
-// Each building in the Defenses menu with everything it can be upgraded into.
-const upgradesOf = (id) => [id, ...(field(objects.find((o) => o.id === id), 'uupt') || '').split(',').filter(Boolean).flatMap(upgradesOf)]
-const lines = placed.map((text) => text.split('"')[1]).map((id) => `${id} = { ${upgradesOf(id).map((x) => `"${x}"`).join(', ')} }`)
+  able.value += ',A0DW'
+  abilities.custom[`A1D${r.code}:Abrf`] = swap(r.worker, twin)
+  abilities.custom[`A2D${r.code}:Abrf`] = swap(twin, r.worker)
+  return `${r.worker} = "A1D${r.code}", ${twin} = "A2D${r.code}"`
+})
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
@@ -751,4 +743,4 @@ units.custom['n0LS:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nDEFENSES = { ${placed.join(', ')} }\nDEFENSE_LINES = { ${lines.join(', ')} }\n` }
+module.exports = { heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

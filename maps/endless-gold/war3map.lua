@@ -69,9 +69,8 @@ markers = {}
 gameOver = false
 roundDialog = nil
 picture, spotlight = nil, nil -- the map picture shown while picking a base
-defenses = {} -- what each button of the Defenses menu builds
-sizes = {} -- half the width and depth of those buildings and their upgrades
-isTree = {}
+menuOpening = {}
+menuSwap = {} -- the ability that swaps each worker with its twin that has the other build menu
 watched = {} -- every hero a player summoned
 isHall = {}
 
@@ -449,12 +448,7 @@ function growAura(u)
 end
 
 function startBuildings()
-  for ability, d in pairs(DEFENSES) do
-    defenses[FourCC(ability)] = { type = FourCC(d[1]), price = d[2], halfX = d[3] + 0.0, halfY = d[4] + 0.0 }
-    -- Every level of a wall or gate, and every tower that this one can become, has the same size.
-    for _, type in ipairs(DEFENSE_LINES[d[1]]) do sizes[FourCC(type)] = { d[3] + 0.0, d[4] + 0.0 } end
-  end
-  for _, row in ipairs(TREES) do isTree[FourCC(row[4])] = true end
+  for type, ability in pairs(MENU_SWAPS) do menuSwap[FourCC(type)] = FourCC(ability) end
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for _, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
@@ -470,7 +464,7 @@ function startBuildings()
     TriggerRegisterPlayerUnitEvent(cast, Player(id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
     TriggerAddAction(cast, safe(function()
       onLock()
-      placeDefense(id)
+      swapMenu(id)
     end))
   end
   for _, id in ipairs(playing()) do
@@ -483,60 +477,22 @@ function startBuildings()
   every(1.0, teachHeroes)
 end
 
--- The Defenses menu. A worker uses an ability on a spot, and two seconds later the building stands there.
-
--- The middle of the nearest spot where a building of this half size lines up with the building grid.
-function snap(v, half)
-  local corner = half % 64.0
-  return math.floor((v - corner) / 64.0 + 0.5) * 64.0 + corner
-end
-
--- True when a building fits: open ground for all of it, no tree and no other building.
-function isFree(x, y, halfX, halfY)
-  for dx = -halfX + 16.0, halfX - 16.0, 32.0 do
-    for dy = -halfY + 16.0, halfY - 16.0, 32.0 do
-      if IsTerrainPathable(x + dx, y + dy, PATHING_TYPE_BUILDABILITY) then return false end -- true means it is not
-    end
-  end
-  local free, area = true, Rect(x - halfX - 60.0, y - halfY - 60.0, x + halfX + 60.0, y + halfY + 60.0)
-  EnumDestructablesInRect(area, nil, function()
-    if isTree[GetDestructableTypeId(GetEnumDestructable())] then free = false end
-  end)
-  RemoveRect(area)
-  local g = CreateGroup()
-  GroupEnumUnitsInRange(g, x, y, 700.0, nil)
-  local u = FirstOfGroup(g)
-  while u do
-    if isAlive(u) and IsUnitType(u, UNIT_TYPE_STRUCTURE) then
-      local type = GetUnitTypeId(u)
-      local size = sizes[type] or (isHall[type] or type == FourCC("ngol")) and { 256.0, 256.0 } or { 128.0, 128.0 }
-      if math.abs(GetUnitX(u) - x) < size[1] + halfX and math.abs(GetUnitY(u) - y) < size[2] + halfY then free = false end
-    end
-    GroupRemoveUnit(g, u)
-    u = FirstOfGroup(g)
-  end
-  DestroyGroup(g)
-  return free
-end
-
-function placeDefense(id)
-  local d = defenses[GetSpellAbilityId()]
-  if not d or gameOver then return end
-  local worker, p = GetTriggerUnit(), Player(id)
-  local x, y = snap(GetSpellTargetX(), d.halfX), snap(GetSpellTargetY(), d.halfY)
-  local gold = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD)
-  if gold < d.price then return tell(id, "|cffffcc00Not enough gold.|r That costs " .. d.price .. ".") end
-  if not isFree(x, y, d.halfX, d.halfY) then return tell(id, "|cffffcc00No room there.|r Pick open ground.") end
-  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold - d.price)
-  local dust = AddSpecialEffect("Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl", x, y)
-  after(2.0, function()
-    DestroyEffect(dust)
-    if gameOver then return end
-    if out[id] or not isAlive(worker) or not isFree(x, y, d.halfX, d.halfY) then -- the money back
-      SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + d.price)
-      return
-    end
-    finishBuilding(CreateUnit(p, d.type, x, y, 270.0))
+-- The Defenses menu. A unit has one build list, so the button swaps the worker with a twin that has the other
+-- list, and back. Adding the form ability and removing it at once leaves the unit in its new form for good.
+function swapMenu(id)
+  local spell, worker = GetSpellAbilityId(), GetTriggerUnit()
+  if spell ~= FourCC("A0DW") and spell ~= FourCC("A0DB") then return end
+  after(0.0, function() -- once the button's own spell is over
+    local form = menuSwap[GetUnitTypeId(worker)]
+    if not form or not isAlive(worker) then return end
+    UnitAddAbility(worker, form)
+    UnitRemoveAbility(worker, form)
+    if menuOpening[id] then return end -- several workers at once press the key once
+    menuOpening[id] = true
+    after(0.05, function()
+      menuOpening[id] = nil
+      if GetLocalPlayer() == Player(id) and IsUnitSelected(worker, Player(id)) then ForceUIKey("B") end -- the Build button
+    end)
   end)
 end
 

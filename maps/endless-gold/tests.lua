@@ -647,40 +647,23 @@ return {
     kill(hall); near.life = 50; advance(3); assert(near.life == 50, "not without a town hall")
   end,
 
-  ["workers build every defense of their race"] = function()
+  ["every worker swaps to the defenses menu and back"] = function()
+    impl.GetLocalPlayer = function() return Player(0) end
     for _, r in ipairs(RACES) do
       restart()
       start(1, "Co-op against waves", { r.name })
-      local worker = CreateUnit(Player(0), r.worker, 5000, 5000, 0)
-      local letter = r.worker == "hpea" and "H" or r.worker == "opeo" and "O" or r.worker == "ewsp" and "E" or r.worker == "uaco" and "U" or r.worker:sub(2, 2)
-      for i, button in ipairs({ "A0T" .. letter, "A" .. letter .. "W1", "A" .. letter .. "W2", "A" .. letter .. "W3", "A" .. letter .. "W4", "A" .. letter .. "W5" }) do
-        local d, before = DEFENSES[button], state(0, PLAYER_STATE_RESOURCE_GOLD)
-        assert(d, "no button " .. button)
-        SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, 1000)
-        local n = count(0, d[1])
-        castAt(worker, button, 5000 + i * 600, 5010); advance(1); assert(count(0, d[1]) == n, "takes two seconds")
-        advance(1.5); assert(count(0, d[1]) == n + 1, button .. " builds")
-        assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 1000 - d[2], "paid once")
-        local u = owned(0)[#owned(0)]
-        for _, unit in ipairs(owned(0)) do if unit.type == d[1] then u = unit end end
-        assert((u.x - d[3]) % 64 == 0 and (u.y - d[4]) % 64 == 0, "on the building grid")
-      end
-      assert(#gates == 2, "gates work")
+      local worker, before = CreateUnit(Player(0), r.worker, 5000, 5000, 0), #owned(0)
+      keys = {}
+      cast(worker, "A0DW"); advance(1)
+      assert(worker.type ~= r.worker and MENU_SWAPS[worker.type], "defenses menu")
+      assert(#keys == 1 and keys[1] == "B", "opens it once")
+      cast(worker, "A0DB"); advance(1); assert(worker.type == r.worker, "town menu")
+      assert(#owned(0) == before, "no extra worker")
+      local letter = MENU_SWAPS[r.worker]:sub(4, 4)
+      build(0, "h" .. letter .. "G1", 5000, 5000); build(0, "h" .. letter .. "T1", 6000, 5000); advance(1)
+      assert(#gates == 2, "gates work when a worker finishes them")
     end
-  end,
-
-  ["defenses need gold and room"] = function()
-    start(1, "Co-op against waves", { "Human" })
-    local worker, price = CreateUnit(Player(0), "hpea", 5000, 5000, 0), DEFENSES.AHW1[2]
-    local function gold(v) if v then SetPlayerState(Player(0), PLAYER_STATE_RESOURCE_GOLD, v) end return state(0, PLAYER_STATE_RESOURCE_GOLD) end
-    gold(price - 1); castAt(worker, "AHW1", 5000, 5000); advance(3)
-    assert(count(0, "hHH1") == 0 and gold() == price - 1, "not without gold")
-    gold(500); castAt(worker, "AHW1", 5000, 5000); advance(2.5); assert(count(0, "hHH1") == 1)
-    castAt(worker, "AHW1", 5100, 5000); advance(2.5); assert(count(0, "hHH1") == 1 and gold() == 500 - price, "not on top of another")
-    castAt(worker, "AHW1", 5256, 5000); advance(2.5); assert(count(0, "hHH1") == 2, "side by side")
-    local t = trees[1]; castAt(worker, "AHW3", t.x, t.y); advance(2.5); assert(count(0, "hHS1") == 0, "not in the woods")
-    blockedGround = true; castAt(worker, "AHW3", 7000, 7000); blockedGround = false; advance(2.5); assert(count(0, "hHS1") == 0, "not on a cliff")
-    gold(500); castAt(worker, "AHW3", 7000, 7000); worker.life = 0; advance(2.5); assert(count(0, "hHS1") == 0 and gold() == 500, "money back")
+    impl.GetLocalPlayer = nil
   end,
 
   ["armies cost food until they die"] = function()
