@@ -8,16 +8,32 @@ No two heroes share a spell, titans included. The kits of the custom heroes and 
 
 ## Rock legends
 
-For every race, sold in the Kush Palace in the middle of the map. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Neil Peart in the Legendary Shop beside it. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
+<<<<<<< HEAD
 | Jerry's Ghost (Jerry Garcia) | INT ranged | 31 (+3.14) | 11 (+0.86) | 30 (+3.89) | 500 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
 | Bobby (Bob Weir) | AGI ranged | 23 (+2.47) | 30 (+3.23) | 19 (+2.18) | 250 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Mexicali Blues | Trueshot |
 | Phil (Phil Lesh) | STR ranged | 32 (+3.52) | 15 (+1.33) | 25 (+3.04) | 350 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
 | Pigpen (Ron McKernan) | STR melee | 35 (+3.8) | 18 (+1.81) | 19 (+2.28) | 450 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Hog Wild | Vampiric |
 | Trey (Trey Anastasio) | INT ranged | 20 (+2.18) | 19 (+1.9) | 33 (+3.8) | 200 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 24 (+2.57) | 31 (+3.33) | 17 (+2) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+=======
+| Jerry's Ghost (Jerry Garcia) | INT ranged | 31 (+3.3) | 11 (+0.9) | 30 (+4.1) | 500 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
+| Bobby (Bob Weir) | AGI ranged | 23 (+2.6) | 30 (+3.4) | 19 (+2.3) | 250 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Mexicali Blues | Trueshot |
+| Phil (Phil Lesh) | STR ranged | 32 (+3.7) | 15 (+1.4) | 25 (+3.2) | 350 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
+| Pigpen (Ron McKernan) | STR melee | 35 (+4) | 18 (+1.9) | 19 (+2.4) | 450 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Hog Wild | Vampiric |
+| Billy (Bill Kreutzmann) | STR melee | 33 (+3.8) | 22 (+2.4) | 17 (+2.1) | 400 | 290 | The Other One, Slipknot!, Not Fade Away, Stronger Than Dirt | Devotion |
+| Mickey (Mickey Hart) | AGI melee | 25 (+2.8) | 30 (+3.4) | 17 (+2.1) | 300 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
+| TC (Tom Constanten) | INT ranged | 18 (+2.1) | 19 (+2) | 35 (+4.2) | 200 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
+| Keith (Keith Godchaux) | INT ranged | 21 (+2.4) | 18 (+1.9) | 33 (+4) | 200 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
+| Donna Jean (Donna Jean Godchaux) | INT ranged | 19 (+2.2) | 23 (+2.6) | 30 (+3.5) | 200 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
+| Brent (Brent Mydland) | INT ranged | 24 (+2.7) | 18 (+2) | 30 (+3.6) | 250 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
+| Vince (Vince Welnick) | INT ranged | 21 (+2.4) | 21 (+2.3) | 30 (+3.6) | 220 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
+| Trey (Trey Anastasio) | INT ranged | 20 (+2.3) | 19 (+2) | 33 (+4) | 200 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
+| The Professor (Neil Peart) | AGI melee | 24 (+2.7) | 31 (+3.5) | 17 (+2.1) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+>>>>>>> 6f2e849 (feat: the whole Grateful Dead lineup is playable, and Trey loses his glasses)
 
 ## Titans
 

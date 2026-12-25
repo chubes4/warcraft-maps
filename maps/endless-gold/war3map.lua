@@ -1045,7 +1045,7 @@ end
 function startCoop()
   createKing()
   every(3.0, recallGuards)
-  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire rock legends at the Kush Palace in the middle of the map, and buy legendary items next door. He grows stronger every round.")
+  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door. He grows stronger every round.")
 end
 
 -- Gold for kills
@@ -1532,7 +1532,7 @@ end
 -- 1v1
 
 function startVersus()
-  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Hire rock legends at the Kush Palace in the middle of the map, and buy legendary items next door.")
+  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door.")
 end
 
 -- Choosing mode, race and base

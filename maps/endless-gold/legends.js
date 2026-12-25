@@ -1,6 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
-// The Grateful Dead (Chubes): Jerry, Bobby, Phil and Pigpen, with Trey of Phish. Most spells are named after their songs.
+// The Grateful Dead (Chubes): everyone who was ever a member. Trey of Phish and Neil Peart are guests, sold in the shop next door. Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -15,7 +15,7 @@ const LEGEND_GOLD = 1000
 const LEGENDS = [
   { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
     stats: { ustr: 31, uagi: 11, uint: 30, ustp: 3.3, uagp: 0.9, uinp: 4.1, uhpm: 500 }, tip: 'Slow, tough caster with a guitar.' },
-  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 1, y: 1, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
+  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 3, y: 0, guest: true, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
     stats: { ustr: 24, uagi: 31, uint: 17, ustp: 2.7, uagp: 3.5, uinp: 2.1, uhpm: 300 }, tip: 'Fast melee drummer.' },
   { id: 'O0BB', base: 'Ofar', name: 'Bobby', proper: 'Bob Weir', key: 'B', x: 1, y: 0, file: 'bobby', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 2, primary: 'AGI',
     stats: { ustr: 23, uagi: 30, uint: 19, ustp: 2.6, uagp: 3.4, uinp: 2.3, uhpm: 250 }, tip: 'Quick cowboy with a guitar.' },
@@ -23,8 +23,22 @@ const LEGENDS = [
     stats: { ustr: 32, uagi: 15, uint: 25, ustp: 3.7, uagp: 1.4, uinp: 3.2, uhpm: 350 }, tip: 'Sturdy bass player who drops bombs.' },
   { id: 'O0PP', base: 'Otch', name: 'Pigpen', proper: 'Ron McKernan', key: 'G', x: 3, y: 0, file: 'pigpen', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 35, uagi: 18, uint: 19, ustp: 4, uagp: 1.9, uinp: 2.4, uhpm: 450 }, tip: 'Tough blues singer who swings his microphone stand.' },
-  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 0, y: 1, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 3, y: 1, guest: true, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
     stats: { ustr: 20, uagi: 19, uint: 33, ustp: 2.3, uagp: 2, uinp: 4, uhpm: 200 }, tip: 'Caster with a fast guitar.' },
+  { id: 'O0BK', base: 'Otch', name: 'Billy', proper: 'Bill Kreutzmann', key: 'K', x: 0, y: 1, file: 'billy', scale: 1.2, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 3, primary: 'STR',
+    stats: { ustr: 33, uagi: 22, uint: 17, ustp: 3.8, uagp: 2.4, uinp: 2.1, uhpm: 400 }, tip: 'Steady drummer who holds the front line.' },
+  { id: 'O0MH', base: 'Obla', name: 'Mickey', proper: 'Mickey Hart', key: 'M', x: 1, y: 1, file: 'mickey', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2, primary: 'AGI',
+    stats: { ustr: 25, uagi: 30, uint: 17, ustp: 2.8, uagp: 3.4, uinp: 2.1, uhpm: 300 }, tip: 'Wild drummer who wakes the dead and shakes buildings.' },
+  { id: 'O0KG', base: 'Ofar', name: 'Keith', proper: 'Keith Godchaux', key: 'H', x: 2, y: 1, file: 'keith', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 21, uagi: 18, uint: 33, ustp: 2.4, uagp: 1.9, uinp: 4, uhpm: 200 }, tip: 'Piano player who heals and burns.' },
+  { id: 'O0DJ', base: 'Ofar', name: 'Donna Jean', proper: 'Donna Jean Godchaux', key: 'D', x: 3, y: 1, file: 'donna', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 19, uagi: 23, uint: 30, ustp: 2.2, uagp: 2.6, uinp: 3.5, uhpm: 200 }, tip: 'Singer who makes everyone around her better.' },
+  { id: 'O0TC', base: 'Ofar', name: 'TC', proper: 'Tom Constanten', key: 'C', x: 0, y: 2, file: 'tc', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 18, uagi: 19, uint: 35, ustp: 2.1, uagp: 2, uinp: 4.2, uhpm: 200 }, tip: 'Strange organist who bends magic.' },
+  { id: 'O0BM', base: 'Ofar', name: 'Brent', proper: 'Brent Mydland', key: 'R', x: 1, y: 2, file: 'brent', scale: 1.2, sound: 'HeroArchMage', speed: 300, range: 600, armor: 3, primary: 'INT',
+    stats: { ustr: 24, uagi: 18, uint: 30, ustp: 2.7, uagp: 2, uinp: 3.6, uhpm: 250 }, tip: 'Hard-hitting organist, good against buildings.' },
+  { id: 'O0VW', base: 'Ofar', name: 'Vince', proper: 'Vince Welnick', key: 'V', x: 2, y: 2, file: 'vince', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 21, uagi: 21, uint: 30, ustp: 2.4, uagp: 2.3, uinp: 3.6, uhpm: 220 }, tip: 'Keyboard player with poison and fire.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -180,9 +194,59 @@ person('EgPigpen', { ...common(101), hair: plain([30, 24, 24], [56, 46, 44], 0.5
     })
   },
 })
-// Trey: messy red hair, short red beard, glasses.
+// Trey: messy red hair, short red beard. No glasses (Chubes).
 person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([44, 74, 70], [72, 108, 100], 0.4, 116), pants: plain([62, 60, 66], [92, 90, 98], 0.4, 117), wood: wood([206, 150, 84], 118, 5) }, {
-  play: (m) => guitar(m), head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0); glasses(m, 5) },
+  play: (m) => guitar(m), head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) },
+})
+
+// Things to play. sticks are two arms that drum, hands two arms on a keyboard.
+const arms = (m, reach, extra, big) => {
+  for (const k of [-1, 1]) m.joint([0, k * 27, 84], { turns: beat(Y, -14, 4, { stand: 5, walk: 4, flip: k > 0, big }) }, () => {
+    m.tube('shirt', [[[0, k * 25, 85], 9], [[4, k * 33, 70], 8]], 8).tube('skin', [[[4, k * 33, 70], 6], [[reach, k * 19, 69], 4.8]], 8).ball('skin', [reach + 2, k * 18, 69], [5, 4.6, 4], 8, 5)
+    extra(k)
+  })
+}
+const straps = (m) => { for (const k of [-1, 1]) m.tube('team', [[[24, k * 14, 62], 2], [[14, k * 13, 84], 2], [[-6, k * 11, 93], 2]], 5) }
+const keyboard = (m) => {
+  m.box('wood', [20, -42, 54], [42, 42, 62]).box('ivory', [21, -39, 62], [34, 39, 63.5]).box('wood', [35, -42, 62], [42, 42, 68])
+  for (let i = 0; i < 16; i++) if (i % 7 !== 2 && i % 7 !== 6) m.box('dark', [27, -36.5 + i * 4.8, 63.5], [34, -34 + i * 4.8, 65.5])
+  straps(m); arms(m, 24, () => {}, 2)
+}
+const kit = (m, drums) => {
+  for (const [x, y, z, r, h] of drums) {
+    m.tube('drum', [[[x, y, z], r], [[x, y, z + h], r]], 14).tube('ivory', [[[x, y, z + h], r - 1], [[x, y, z + h + 1], r - 1]], 14)
+    for (const e of [z, z + h - 1.5]) m.tube('brass', [[[x, y, e], r + 1], [[x, y, e + 1.8], r + 1]], 14)
+  }
+  straps(m); arms(m, 20, (k) => m.tube('wood', [[[14, k * 21, 69], 1.6], [[45, k * 10, 76], 1.4]], 5).ball('ivory', [46, k * 9.6, 76.3], [3.4, 3, 3], 7, 5), 2.6)
+}
+// Long hair down to z.
+const curtain = (m, z, width = 6.5) => {
+  for (const k of [-1, 1]) m.tube('hair', [[[-2, k * 14, 112], width], [[-1, k * 16, 98], width], [[1, k * 16.5, z], width * 0.6]], 7)
+  m.tube('hair', [[[-10, 0, 111], 11], [[-14, 0, 95], 10], [[-15, 0, z - 4], 5]], 8)
+}
+const player = (seed, hair, shirt, pants, more = {}) => ({ ...common(seed), hair: plain(hair, hair.map((v) => Math.min(255, v + 34)), 0.55, seed + 3), beard: plain(hair.map((v) => v * 0.9), hair.map((v) => Math.min(255, v * 0.9 + 32)), 0.5, seed + 4),
+  shirt: plain(shirt, shirt.map((v) => Math.min(255, v + 26)), 0.4, seed + 5), pants: plain(pants, pants.map((v) => v + 26), 0.4, seed + 6), wood: wood([112, 62, 34], seed + 7, 5), ivory: plain([236, 234, 224], [255, 255, 250], 0.4, seed + 8), ...more })
+const shell = (color, seed) => ({ drum: plain(color, color.map((v) => Math.min(255, v + 40)), 0.5, seed) })
+const top = (p) => p[2] > -0.5
+
+// Billy: dark hair, thick moustache, two toms and a snare. Mickey: dark curls, headband, one huge drum.
+person('EgBilly', player(121, [70, 48, 36], [30, 84, 60], [52, 62, 92], shell([30, 70, 150], 130)), { wide: 1.15, head: (m) => { locks(m, 44, 6.5, top, [13, 13, 15]); lip(m, 5.4, 0) }, play: (m) => kit(m, [[32, 0, 48, 14, 13], [24, -28, 52, 12, 13], [24, 28, 52, 12, 13]]) })
+person('EgMickey', player(131, [48, 36, 32], [120, 50, 130], [44, 44, 52], { ...shell([190, 110, 40], 140), cloth: plain([240, 190, 60], [255, 220, 110], 0.4, 141) }), {
+  head: (m) => { locks(m, 60, 7.5, () => true, [15, 16, 16]); lip(m, 4, 0); m.tube('cloth', [[[2, 0, 115], 18.5], [[2, 0, 119], 18]], 16) }, play: (m) => kit(m, [[36, 0, 26, 22, 34]]) })
+// Four keyboard players.
+person('EgKeith', player(141, [92, 62, 40], [226, 214, 190], [70, 88, 126]), { head: (m) => { locks(m, 44, 6.5, () => true, [13, 13, 15]); curtain(m, 92, 5.5); chin(m, 4.6, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0) }, play: keyboard })
+person('EgTc', player(151, [150, 110, 66], [96, 40, 110], [40, 40, 50]), { head: (m) => { locks(m, 44, 6.5, () => true, [13, 13, 15]); curtain(m, 86, 5.5); lip(m, 6, 0); glasses(m, 5) }, play: keyboard })
+person('EgBrent', player(161, [150, 108, 62], [52, 66, 92], [60, 76, 116]), { wide: 1.1, head: (m) => { locks(m, 48, 7, () => true, [14, 14, 15]); curtain(m, 82); chin(m, 7, [[0, 92], [-7, 95], [7, 95], [-11, 101], [11, 101], [0, 86]]); lip(m, 5, 0) }, play: keyboard })
+person('EgVince', player(171, [214, 180, 112], [220, 90, 60], [40, 44, 60]), { head: (m) => { locks(m, 40, 6.5, (p) => p[2] > -0.35, [13, 13, 15]); chin(m, 3.2, [[0, 91]]) }, play: keyboard })
+// Donna Jean: long brown hair, a long dress and a microphone.
+person('EgDonna', player(181, [112, 68, 40], [186, 60, 90], [186, 60, 90], { steel: plain([170, 174, 184], [230, 234, 242], 0.4, 190) }), {
+  head: (m) => { locks(m, 44, 6.5, () => true, [13, 13, 14]); curtain(m, 70); m.ball('shirt', [17, 0, 98.5], [2, 4, 1.4], 8, 4) },
+  play: (m) => {
+    m.tube('shirt', [[[0, 0, 60], 17], [[0, 0, 40], 20], [[0, 0, 10], 28]], 14).tube('team', [[[0, 0, 60], 18.5], [[0, 0, 65], 18.5]], 14)
+    m.joint([0, 26, 84], { turns: beat(Y, -20, 14, { stand: 2, walk: 2, big: 2 }) }, () => m.tube('shirt', [[[0, 24, 85], 8], [[4, 34, 70], 9]], 8).tube('skin', [[[4, 34, 70], 5], [[22, 42, 74], 4]], 8).ball('skin', [25, 43, 75], [4.4, 4.4, 4.4], 8, 5))
+    m.joint([0, -26, 84], { turns: beat(Y, -4, 4, { stand: 3, big: 3 }) }, () => m.tube('shirt', [[[0, -24, 85], 8], [[8, -32, 72], 9]], 8).tube('skin', [[[8, -32, 72], 5], [[28, -10, 86], 4]], 8).ball('skin', [30, -8, 87], [4.4, 4.4, 4.4], 8, 5)
+      .tube('dark', [[[33, -9, 80], 1.8], [[28, -4, 95], 2.4]], 7).ball('steel', [27, -3, 97], [4, 4, 4], 8, 6))
+  },
 })
 
 // Their faces for the buttons, and a grey copy for when the button is off.
@@ -215,8 +279,20 @@ portrait('Pigpen', [120, 60, 30], (x, y) =>
   y > 18 && y < 25 && Math.abs(x - 32) < 16 ? [190, 40, 44] : eyes(x, y) ? INK : nose(x, y) ? NOSE : pair(x, y, 4.5, 42, 6, 2) || oval(x, y, 32, 49, 6, 5) ? [44, 36, 36] : face(x, y) ? TAN
     : oval(x, y, 32, 28, 19, 19) || pair(x, y, 16, 44, 7, 17) ? strands([52, 42, 42], x, y, 15) : y > 50 && oval(x, y, 32, 66, 28, 16) ? [58, 78, 116] : null)
 portrait('Trey', [70, 60, 150], (x, y) =>
-  rims(x, y) ? INK : eyes(x, y) ? [50, 60, 60] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
+  eyes(x, y) ? [50, 60, 60] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
     : oval(x + hash(y >> 1, 3, 17) * 4 - 2, y, 32, 27, 20, 19) ? strands([208, 104, 48], x, y, 18) : y > 51 && oval(x, y, 32, 66, 28, 16) ? [58, 92, 86] : null)
+
+// The other seven: hair around a face, with what is on it. long is how far the hair comes down.
+const simple = (name, back, hair, shirt, { long = 0, beard, lips = 0, round, band, bush = 0 }) => portrait(name, back, (x, y) =>
+  (round && rims(x, y)) ? INK : eyes(x, y) ? INK : nose(x, y) ? NOSE : band && y > 18 && y < 24 && Math.abs(x - 32) < 17 ? band : lips && pair(x, y, 4.5, 42, lips, 2.2) ? hair.map((v) => v * 0.8) : beard && oval(x, y, 32, 47, beard, beard * 0.65) ? strands(hair, x, y, 21)
+    : !beard && oval(x, y, 32, 45, 4.5, 1.4) ? [180, 80, 80] : face(x, y) && y > 21 ? TAN : oval(x, y, 32, 28, 17 + bush, 17 + bush) || (long && y > 28 && y < long && Math.abs(Math.abs(x - 32) - 15) < 5) ? strands(hair, x, y, 22) : y > 50 && oval(x, y, 32, 66, 28, 16) ? shirt : null)
+simple('Billy', [40, 80, 150], [84, 58, 44], [40, 100, 72], { lips: 7 })
+simple('Mickey', [180, 90, 30], [62, 48, 42], [130, 60, 140], { lips: 5, band: [240, 190, 60], bush: 3 })
+simple('Keith', [90, 110, 60], [108, 74, 50], [226, 214, 190], { long: 48, beard: 10, lips: 5 })
+simple('Tc', [40, 30, 90], [164, 122, 74], [110, 50, 124], { long: 52, lips: 8, round: true })
+simple('Brent', [50, 90, 110], [164, 120, 70], [60, 76, 104], { long: 56, beard: 13, lips: 6, bush: 1 })
+simple('Vince', [150, 40, 80], [220, 186, 116], [220, 90, 60], {})
+simple('Donna', [210, 130, 160], [124, 78, 46], [186, 60, 90], { long: 62 })
 
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [

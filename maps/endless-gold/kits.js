@@ -18,6 +18,8 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   // Rock legends (legends.js), sold in the Kush Palace
   O0JG: ['Arpm', 'Aroa', 'Aclf', 'army:n0DB'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:okod'],
   O0PL: ['ACtc', 'ACnr', 'AIsr', 'army:ngst'], O0BB: ['Afzy', 'Afra', 'Asps', 'army:ncea'], O0PP: ['ANse', 'Aasl', 'Adda', 'army:nqbh'], O0TR: ['ACbf', 'AIlb', 'ACde', 'army:nwlg'],
+  O0BK: ['ACtb', 'Aweb', 'AIlf', 'army:ngrk'], O0MH: ['AIfb', 'ACad', 'Atdg', 'army:nsth'], O0TC: ['Aadm', 'Acmg', 'AImb', 'army:nfot'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'army:nsel'],
+  O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -40,6 +42,8 @@ const ARMIES = {
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
   n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], okod: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
   ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
+  ngrk: ['Stronger Than Dirt', 'RockGolem', 'Mud Golems', 10], nsth: ['Rhythm Devils', 'Satyr', 'Satyr Hellcallers', 3], nfot: ['Dark Star', 'FacelessOne', 'Faceless Terrors', 3], nsel: ['Wake of the Flood', 'SeaElemental', 'Sea Elementals', 5],
+  nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8],
 }
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
@@ -56,6 +60,7 @@ const CHANGES = {
   ANrc: { cool: (n) => 155 - 5 * n, cost: 200 }, ANdp: { cool: (n) => 155 - 5 * n, cost: 200 },
   ANmo: { cool: (n) => 93 - 3 * n, cost: 200, data: { Esf1: [1, (n) => 40 + 20 * n] } },
   ANhs: { cool: () => 12, cost: 75 }, // no cooldown at all in the campaign
+  ANia: { name: 'Way to Go Home' },
   ANvc: { targets: 'ground,structure,notself,debris' },
   ANch: { data: { Nch1: [1, (n) => 5 + Math.floor(n / 2)] } }, ANtm: { data: { Ntm3: [3, (n) => 5 + Math.floor(n / 2)] } },
 }
@@ -84,6 +89,26 @@ const UNITS = {
   ACbf: { name: "It's Ice", icon: 'BTNBreathOfFrost', cost: 100, A: (n) => 50 + 40 * n, E: (n) => 5 * n, text: (n) => `Breathes ice over a line of enemies for ${50 + 40 * n} damage, and slows them for 5 seconds.` },
   AIlb: { name: 'Chalk Dust Torture', icon: 'BTNOrbOfLightning', A: (n) => 7 * n, text: (n) => `Adds ${7 * n} attack damage.` },
   ACde: { name: 'Divided Sky', icon: 'BTNDevourMagic', cool: down(10, 4), cost: 50, area: (n) => upTo(500, 240 + 10 * n), text: (n) => `Eats all magic within ${upTo(500, 240 + 10 * n)} of a spot. Every unit it eats from gives health and mana.` },
+  ACtb: { name: 'The Other One', icon: 'BTNStormBolt', cool: 9, cost: 75, dur: (n) => 2 + hold(n), hero: (n) => 1 + 0.5 * hold(n), A: (n) => 60 + 50 * n, text: (n) => `Hits a unit for ${60 + 50 * n} damage and stuns it for ${2 + hold(n)} seconds, heroes for ${1 + 0.5 * hold(n)}.` },
+  Aweb: { name: 'Slipknot!', icon: 'BTNWeb', auto: true, cool: down(14, 6), cost: 40, dur: (n) => 6 + 2 * hold(n), hero: (n) => 2 + hold(n), text: (n) => `Ties a flyer to the ground for ${6 + 2 * hold(n)} seconds, heroes for ${2 + hold(n)}.` },
+  AIlf: { name: 'Not Fade Away', icon: 'BTNPeriapt', A: (n) => 100 * n, text: (n) => `Adds ${100 * n} health.` },
+  AIfb: { name: 'Fire on the Mountain', icon: 'BTNOrbOfFire', A: (n) => 6 * n, area: (n) => upTo(250, 137 + 3 * n), text: (n) => `Adds ${6 * n} fire damage to attacks, which spreads to enemies beside the target.` },
+  ACad: { name: 'Greatest Story Ever Told', icon: 'BTNAnimateDead', cool: down(90, 50), cost: 150, dur: 40, hero: 40, A: (n) => 2 + Math.floor(n / 3), text: (n) => `The dead are grateful: ${2 + Math.floor(n / 3)} corpses nearby get up and fight for 40 seconds.` },
+  Atdg: { name: 'Planet Drum', icon: 'BTNEarthquake', A: (n) => 8 * n, B: 200, C: (n) => 4 * n, text: (n) => `Enemy buildings nearby shake for ${8 * n} damage a second, or ${4 * n} further out.` },
+  Aadm: { name: 'China Cat Sunflower', icon: 'BTNDispelMagic', auto: true, cost: (n) => 52 - n, B: (n) => 200 * n, text: (n) => `Removes magic from a unit. Deals ${200 * n} damage to summoned units. ${52 - n} mana.` },
+  Acmg: { name: "What's Become of the Baby", icon: 'BTNControlMagic', cool: down(20, 8), A: (n) => 4 + Math.floor(n / 3), B: (n) => 0.45 - 0.01 * n, text: (n) => `Takes over a summoned unit up to level ${4 + Math.floor(n / 3)}. Costs mana for ${pct(0.45 - 0.01 * n)} of its health.` },
+  AImb: { name: 'Mountains of the Moon', icon: 'BTNPendantOfMana', A: (n) => 75 * n, text: (n) => `Adds ${75 * n} mana.` },
+  Arpb: { name: 'Let Me Sing Your Blues Away', icon: 'BTNHealingSpray', auto: true, cost: 10, A: (n) => 10 + 5 * n, B: (n) => 5 + 2 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${10 + 5 * n} health and ${5 + 2 * n} mana.` },
+  AIsi: { name: 'Eyes of the World', icon: 'BTNFarSight', A: (n) => 100 + 50 * n, text: (n) => `Sees ${100 + 50 * n} further.` },
+  ANpi: { name: 'Here Comes Sunshine', icon: 'BTNCloakOfFlames', A: (n) => 7 * n, area: (n) => upTo(400, 215 + 5 * n), text: (n) => `Enemies on the ground within ${upTo(400, 215 + 5 * n)} burn for ${7 * n} damage a second.` },
+  ANre: { name: 'From the Heart of Me', icon: 'BTNManaStone', A: (n) => 0.004 + 0.001 * n, area: 900, text: (n) => `Friends nearby regain ${(0.4 + 0.1 * n).toFixed(1)}% of their mana a second.` },
+  ACac: { name: 'The Music Never Stopped', icon: 'BTNBattleRoar', A: (n) => upTo(0.6, 0.06 + 0.02 * n), text: (n) => `Friends nearby deal ${pct(upTo(0.6, 0.06 + 0.02 * n))} more damage.` },
+  AIpb: { name: 'Scarlet Begonias', icon: 'BTNOrbOfVenom', A: (n) => 6 * n, text: (n) => `Adds ${6 * n} attack damage, laced with poison.` },
+  AIob: { name: 'Far From Me', icon: 'BTNOrbOfFrost', A: (n) => 5 * n, dur: (n) => upTo(6, 2 + 0.2 * n), hero: (n) => upTo(3, 1 + 0.1 * n), text: (n) => `Adds ${5 * n} attack damage, and attacks chill the target so it moves and attacks slower.` },
+  AIx1: { name: 'Just a Little Light', icon: 'BTNMantleOfIntelligence', A: 0, B: (n) => 3 * n, C: 0, text: (n) => `Adds ${3 * n} intelligence.` },
+  Acor: { name: 'Tons of Steel', icon: 'BTNCorrosiveBreath', A: (n) => 15 * n, text: (n) => `Attacks on enemy buildings eat them away for ${15 * n} damage a second.` },
+  ANss: { name: 'Easy Answers', icon: 'BTNSpellShieldAmulet', cool: down(40, 10), text: (n) => `Blocks an enemy spell against this hero every ${Math.round(down(40, 10)(n))} seconds.` },
+  Apo2: { name: 'Samba in the Rain', icon: 'BTNEnvenomedSpear', A: (n) => 7 * n, text: (n) => `Attacks poison the target for ${7 * n} damage a second, for 8 seconds.` },
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
   Aven: { name: 'Envenomed Blade', icon: 'PASBTNEnvenomedSpear', dur: 10, hero: 10, A: (n) => 5 * n, text: (n) => `Attacks poison the target for ${5 * n} damage a second, for 10 seconds.` },
   Asal: { name: 'Pillage', icon: 'PASBTNPillage', A: (n) => 0.4 + 0.1 * n, text: () => 'Attacks on enemy buildings earn gold. Every level earns more.' },
@@ -150,7 +175,7 @@ function build({ str, int, real, unreal }) {
     // The generated texts list numbers that a change makes wrong.
     if (change.cool || change.cost || change.data) replaced.add('aub1')
     return [...mods.filter((m) => !replaced.has(m.id)), ...placed(x, key, last), ...named(name, key, count),
-      ...(['ANfa', 'ANba', 'AHca', 'AEpa', 'ANms'].includes(base) ? off(name, key, count) : []),
+      ...(['ANfa', 'ANba', 'AHca', 'AEpa', 'ANms', 'ANia'].includes(base) ? off(name, key, count) : []),
       ...each(count, (n) => [
         ...(change.cool ? [unreal('acdn', at(change.cool, n), n)] : []), ...(change.cost ? [int('amcs', change.cost, n)] : []), ...(change.targets ? [str('atar', change.targets, n)] : []),
         ...Object.entries(change.data || {}).map(([id, [column, v]]) => data(heroSpells[base].find((m) => m.id === id)?.type || 'int', id, at(v, n), n, column)),
@@ -192,7 +217,7 @@ function build({ str, int, real, unreal }) {
     const names = []
     const ids = list.map((spell, x) => {
       use(spell, hero)
-      const id = `A5${h.toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
+      const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
       const [base, mods] = spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
       const name = mods.find((m) => m.id === 'anam').value

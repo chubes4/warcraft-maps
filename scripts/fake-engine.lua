@@ -107,7 +107,7 @@ function impl.IssuePointOrder(u, order) assert(u.life > 0, "ordered a dead unit"
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true }
 function impl.GetHeroLevel(u) return u.level or 1 end
 function impl.SetHeroLevel(u, n) u.points = (u.points or 1) + n - (u.level or 1); u.level = n end
 function impl.GetHeroStr(u) return 20 + 3 * ((u.level or 1) - 1) end

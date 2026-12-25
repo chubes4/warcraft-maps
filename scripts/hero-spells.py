@@ -27,11 +27,11 @@ ids |= set('ANca ANht AOws AHav ANdr ANso ANrf AUin AOcr AEsh'.split()) # Blood 
 ids |= set('ANfl ANfa ANms ANto'.split()) # Naga Sea Witch
 ids |= set('ANbf ANdh ANdb ANef'.split()) # Pandaren Brewmaster
 # The rest of the kits in kits.js: neutral and campaign heroes.
-ids |= set('ANsi ANba ANch ANsg ANsq ANsw ANst ANic ANlm ANvc ANhs ANab ANtm ANcs ANsy ANwm ANfb ANbr ANfd ANmo ANdp ANrc AHca AEpa ANdo'.split())
+ids |= set('ANsi ANba ANch ANsg ANsq ANsw ANst ANic ANlm ANvc ANhs ANab ANtm ANcs ANsy ANwm ANfb ANbr ANfd ANmo ANdp ANrc AHca AEpa ANdo ANia'.split())
 LONG_ULTIMATES = {'ANmo', 'ANdp', 'ANrc'} # ultimates that already have three levels
 # Unit spells that kits.js turns into hero spells. Their level 1 values go to unit-spells.json.
 UNIT_SPELLS = ('AIva Aens Aven Absk Adef Awar Assk Arej Acyc Atau AId1 Arel AIsx Aspo Apsh Aslo Asta Alsh AIat Afbk Aivs Ahea Ainf Aams Amfl Aspl '
-               'Aply Ahwd Adsm AIrm Ablo Asal ANde Afae Acrs Acri Aprg Auhf Aliq ANpa Amls AIcb Aap3 Arpl Aamk Arpm Aroa Aclf Apig AIms Aakb ACtc ACnr AIsr Afzy Afra Asps ANse Aasl Adda ACde ACbf AIlb').split()
+               'Aply Ahwd Adsm AIrm Ablo Asal ANde Afae Acrs Acri Aprg Auhf Aliq ANpa Amls AIcb Aap3 Arpl Aamk Arpm Aroa Aclf Apig AIms Aakb ACtc ACnr AIsr Afzy Afra Asps ANse Aasl Adda ACde ACbf AIlb ACtb Aweb AIlf AIfb ACad Atdg Aadm Acmg AImb Arpb AIsi ANpi ANre ACac AIpb AIob Acor ANss Apo2 AIx1').split()
 CAPS = {('AHbh', 'DataA'): 60, ('AOcr', 'DataA'): 60, ('ANdb', 'DataA'): 60, ('AOmi', 'DataA'): 6, ('AOcl', 'DataB'): 20, ('AOhw', 'DataB'): 20,
         ('AHbz', 'DataA'): 15, ('ANrf', 'DataA'): 15}
 FREE = {'AEar', 'AEah'} # damage auras may pass 75%

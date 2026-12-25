@@ -65,3 +65,4 @@
 - Defense models have a `Birth` animation (rising from the ground). Gate buildings have a full closed model (`gatewide`, `gatedeep`) for the placement preview and building; once built it turns transparent and the door destructable shows instead. Not proven in game.
 - Two spell ids can be the same spell underneath (Howl of Terror `Acht` is `ANht`). Compare the `code` column of `abilitydata.slk` before giving a hero a unit spell.
 - `R0UH`, `R0US` (unit health, attack speed) and `R0TR` (tower range) are shared by all races. The script raises the towers' target search to match their range. Slowing abilities on towers keep their own range. Not proven in game.
+- A neutral shop has 11 places, because one goes to choosing the customer. The Kush Palace is full. Not proven in game: 11 heroes showing in one shop, and item bonuses learned as hero spells (health, mana, sight, orbs).

@@ -21,7 +21,7 @@ async function main() {
   const all = await scene([['kush', [0, 0], 270], ['bears', [0, 0], 0], ['stealie', [0, 832], 0]].map(([m, at, yaw]) => ({ model: files[`${FOLDER}eg-${m}.mdx`], textures: TEXTURES, at, yaw, time: 250 })), { eye: [0, -1050, 1650], look: [0, 280, 100], width: 1200, height: 900, zoom: 1.4 })
   fs.writeFileSync(path.join(folder, 'middle.png'), all.image)
   const legends = require('../maps/endless-gold/legends')
-  const things = legends.LEGENDS.flatMap((h, n) => [0, legends.CLIPS.attack[0] + 200].map((time, i) => ({ model: legends.files[`${FOLDER}eg-${h.file}.mdx`], textures: legends.TEXTURES, at: [(n - 2.5) * 190, i * -190], yaw: 270 + (i ? 35 : 0), time })))
+  const things = legends.LEGENDS.flatMap((h, n) => [0].map((time, i) => ({ model: legends.files[`${FOLDER}eg-${h.file}.mdx`], textures: legends.TEXTURES, at: [(n % 7 - 3) * 170, Math.floor(n / 7) * -230 + 60], yaw: 270 + (i ? 35 : 0), time })))
   const { image, backwards } = await scene(things, { eye: [0, -760, 480], look: [0, -90, 60], width: 1300, height: 700, zoom: 1.4 })
   fs.writeFileSync(path.join(folder, 'legends.png'), image)
   console.log('legends', backwards, 'backwards')
