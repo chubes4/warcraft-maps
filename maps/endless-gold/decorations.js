@@ -1,9 +1,10 @@
 // Things that only look nice: nobody can click, hit or bump into them. The script puts them on the map as effects.
-// kush: the Kush Palace in the middle of the map, a building that sells heroes: a giant burning bud (Chubes, Matt).
+// kush: the Kush Palace in the ring around the middle of the map, a building that sells heroes: a giant burning bud (Chubes, Matt).
 // bear: the dancing bear that Jerry summons (Chubes). The game tints each one in a color of its own.
 // bears: six dancing bears marching around the palace (Matt).
 // stealie: a giant skull with a lightning bolt behind the palace (Chubes).
-// shroom: a giant red mushroom beside the palace, with small ones around its foot (Chubes).
+// shroom: a giant red mushroom in the ring around the arena, with small ones around its foot (Chubes).
+// pillar: the fires around the arena, with banners in the color of who holds the fountain (Matt).
 // mark: a few flat stones at each checkpoint of the roads, on fire (Chubes).
 // Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -236,6 +237,22 @@ for (let i = 0; i < 7; i++) {
   mark.smoke(`${FOLDER}eg-kush-flame.blp`, [x, y, 3], { width: 5, speed: 26, life: 0.7, rate: 14, sizes: [7, 5.5, 1.5], colors: [[1, 0.85, 0.35], [1, 0.45, 0.08], [0.7, 0.1, 0.02]], alphas: [190, 210, 0], spread: 12 })
 }
 files[`${FOLDER}eg-mark.mdx`] = mark.save()
+
+// The fires around the arena in the middle (Matt): a stone pillar with a burning bowl and two banners in the color of who holds the fountain.
+const pillar = new Model('EgPillar').material('stone', { texture: `${FOLDER}eg-stealie-stone.blp`, tile: 96 }).material('gold', { texture: `${FOLDER}eg-palace-gold.blp` }).material('team', { team: true, twoSided: true })
+for (const part of ['fire', 'core']) pillar.material(part, { texture: `${FOLDER}eg-kush-${part}.blp`, filter: 'glow', twoSided: true })
+pillar.box('stone', [-46, -46, 0], [46, 46, 22], [0.9, 0.9]).box('stone', [-32, -32, 22], [32, 32, 210], [0.76, 0.76]).box('gold', [-36, -36, 200], [36, 36, 214])
+pillar.tube('gold', [[[0, 0, 214], 16], [[0, 0, 226], 30], [[0, 0, 246], 44]], 10)
+for (const k of [-1, 1]) {
+  pillar.face('team', [[-20, k * 34, 196], [20, k * 34, 196], [18, k * 38, 90], [0, k * 39, 68], [-18, k * 38, 90]], [0, 0, 140])
+  pillar.box('gold', [-25, k * 34 - 3, 194], [25, k * 34 + 3, 200])
+}
+for (let i = 0; i < 9; i++) {
+  const a = i * GOLDEN, r = i ? 24 * hash(i, 3, 9) + 6 : 0, p = [Math.cos(a) * r, Math.sin(a) * r, 240], tick = 90 + Math.round(hash(i, 6, 9) * 60)
+  const flick = Array.from({ length: 9 }, (_, n) => [n * tick, [0, 1, 0], n % 8 ? (hash(i, n, 10) - 0.5) * 34 : 0])
+  pillar.joint(p, { loop: 8 * tick, turns: flick }, () => pillar.crystal('fire', p, 13, 78 - r, [0, 0], 6).crystal('core', p, 7, 46, [0, 0], 5))
+}
+files[`${FOLDER}eg-pillar.mdx`] = pillar.save()
 
 module.exports = { files, TEXTURES, FOLDER }
 

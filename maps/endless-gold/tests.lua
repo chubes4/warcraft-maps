@@ -910,18 +910,58 @@ return {
     assert(near.life == 5000 - HOLY_LIGHT.damage, "not when it heals")
   end,
 
-  ["the kush palace stands in the middle"] = function()
+  ["who destroys the fountain in the middle holds it"] = function()
+    start(3, "Free for all", { "Human", "Orc", "Human" })
+    local function now()
+      local all = {}
+      for _, u in ipairs(units) do if u.type == "n0FR" then all[#all + 1] = u end end
+      assert(#all == 1 and all[1].x == CENTER[1] and all[1].y == CENTER[2], "one fountain, in the middle")
+      return all[1]
+    end
+    local first = now()
+    assert(first.owner.id == PLAYER_NEUTRAL_AGGRESSIVE, "nobody holds it at first")
+    local mine, foe = CreateUnit(Player(9), "hfoo", CENTER[1] + 300, CENTER[2], 0), CreateUnit(Player(10), "ogru", CENTER[1] - 300, CENTER[2], 0)
+    local hero, far = CreateUnit(Player(0), "Hpal", CENTER[1], CENTER[2] + 300, 0), CreateUnit(Player(9), "hfoo", CENTER[1] + 1500, CENTER[2], 0)
+    for _, u in ipairs({ mine, foe, hero, far }) do u.maxLife, u.life = 1000, 100 end
+    advance(3)
+    assert(mine.life == 100 and foe.life == 100, "it heals nobody yet")
+    kill(first, mine); advance(3.2)
+    assert(now().owner.id == 9, "the army's slot, so it does not keep a player in the game")
+    assert(mine.life > 100 and hero.life > 100, "army and hero")
+    assert(foe.life == 100 and far.life == 100, "not enemies, nor far away")
+    kill(now(), CreateUnit(Player(1), "Obla", 0, 0, 0)); advance(0.5)
+    assert(now().owner.id == 10, "a hero takes it for its player")
+    knockOut(1); advance(0.5)
+    assert(now().owner.id == PLAYER_NEUTRAL_AGGRESSIVE, "free again once its holder is out")
+  end,
+
+  ["the enemy king can take the fountain, and allies share it"] = function()
+    start(2, "Co-op against waves", { "Human", "Orc" })
+    local function now() for _, u in ipairs(units) do if u.type == "n0FR" then return u end end end
+    kill(now(), CreateUnit(Player(FOE), "ugho", 0, 0, 0)); advance(0.5)
+    assert(now().owner.id == FOE)
+    kill(now(), CreateUnit(Player(9), "hfoo", 0, 0, 0)); advance(0.5)
+    local friend = CreateUnit(Player(10), "ogru", CENTER[1], CENTER[2] - 300, 0)
+    friend.maxLife, friend.life = 1000, 100
+    advance(2)
+    assert(friend.life > 100)
+  end,
+
+  ["the shops stand in a ring around the arena"] = function()
     start(1, "Co-op against waves", { "Human" })
     local found
     for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end
-    assert(found and found.x == CENTER[1] and found.y == CENTER[2])
+    assert(found and found.y > CENTER[2] + 2000)
+    local count = {}
+    for _, u in ipairs(units) do
+      if u.type:match("^n0") and u.owner.id == PLAYER_NEUTRAL_PASSIVE then
+        count[u.type] = (count[u.type] or 0) + 1
+        local away = math.sqrt((u.x - CENTER[1]) ^ 2 + (u.y - CENTER[2]) ^ 2)
+        assert(away > 2500 and away < 3500, u.type .. " is " .. away .. " from the fountain")
+      end
+    end
+    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 6, "ten shops")
     assert(#ROCKERS == 18, "the Grateful Dead, six guests and a cat")
-    local shop
-    for _, u in ipairs(units) do if u.type == "n0LI" then shop = u end end
-    assert(shop and math.abs(shop.x - found.x) > 600, "the item shop stands clear of the bears")
-    local cantina
-    for _, u in ipairs(units) do if u.type == "n0RC" then cantina = u end end
-    assert(cantina and cantina.x - found.x > 600, "so does the cantina")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()

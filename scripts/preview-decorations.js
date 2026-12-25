@@ -5,7 +5,7 @@ const { files, TEXTURES, FOLDER, trail } = require('../maps/endless-gold/decorat
 async function main() {
   const folder = process.argv[2]
   fs.mkdirSync(folder, { recursive: true })
-  for (const [name, high, far, times, models] of [['kush', 230, 1.25, [0], ['kush']], ['stealie', 200, 1.2, [0], ['stealie']], ['shroom', 220, 1.2, [0], ['shroom']]]) {
+  for (const [name, high, far, times, models] of [['pillar', 130, 0.7, [0], ['pillar']], ['kush', 230, 1.25, [0], ['kush']], ['stealie', 200, 1.2, [0], ['stealie']], ['shroom', 220, 1.2, [0], ['shroom']]]) {
     for (const time of times) {
       const things = models.map((m) => ({ model: files[`${FOLDER}eg-${m}.mdx`], textures: TEXTURES, at: [0, 0], yaw: name === 'kush' ? 270 : 0, time }))
       const { image, backwards, faces } = await scene(things, { eye: [0, -520 * far, high + 770 * far], look: [0, 0, high], width: 1100, height: 850, zoom: 1.7 })
@@ -18,7 +18,7 @@ async function main() {
     { eye: [350, -1500, 1500], look: [350, 350, 250], width: 1200, height: 800, zoom: 1.5 })
   fs.writeFileSync(path.join(folder, 'kush-smoke.png'), wide.image)
   // The whole middle of the map.
-  const all = await scene([['kush', [0, 0], 270], ['bears', [0, 0], 0], ['stealie', [0, 832], 0], ['shroom', [-736, 704], 0]].map(([m, at, yaw]) => ({ model: files[`${FOLDER}eg-${m}.mdx`], textures: TEXTURES, at, yaw, time: 250 })), { eye: [0, -1050, 1650], look: [0, 280, 100], width: 1200, height: 900, zoom: 1.4 })
+  const all = await scene([['kush', [0, 0], 270], ['bears', [0, 0], 0], ['stealie', [0, 832], 0], ['pillar', [-700, 0], 0], ['pillar', [700, 0], 0]].map(([m, at, yaw]) => ({ model: files[`${FOLDER}eg-${m}.mdx`], textures: TEXTURES, at, yaw, time: 250 })), { eye: [0, -1050, 1650], look: [0, 280, 100], width: 1200, height: 900, zoom: 1.4 })
   fs.writeFileSync(path.join(folder, 'middle.png'), all.image)
   const legends = require('../maps/endless-gold/legends')
   const things = legends.LEGENDS.flatMap((h, n) => [0].map((time, i) => ({ model: legends.files[`${FOLDER}eg-${h.file}.mdx`], textures: legends.TEXTURES, at: [(n % 7 - 3) * 170, Math.floor(n / 7) * -230 + 60], yaw: 270 + (i ? 35 : 0), time })))

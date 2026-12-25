@@ -32,6 +32,7 @@ end
 
 function onKill()
   local u, killer = GetTriggerUnit(), GetKillingUnit()
+  if u == fountain then return takeFountain(killer) end
   racialDeath(u, killer)
   freeFood(u)
   local gold, stands = bounty[u], packed[u] or 1
@@ -49,6 +50,7 @@ end
 function startBounty()
   local died = CreateTrigger()
   for id = 0, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(died, Player(id), EVENT_PLAYER_UNIT_DEATH, nil) end
+  TriggerRegisterPlayerUnitEvent(died, Player(PLAYER_NEUTRAL_AGGRESSIVE), EVENT_PLAYER_UNIT_DEATH, nil) -- the fountain
   TriggerAddAction(died, safe(onKill))
 end
 

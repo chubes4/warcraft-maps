@@ -1,7 +1,7 @@
 -- Free for all, with any number of players
 
 function startVersus()
-  say("Destroy every enemy building to win. The last player standing wins. The units you train march on the next player in line every minute and raise your income. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door.")
+  say("Destroy every enemy building to win. The last player standing wins. The units you train march on the next player in line every minute and raise your income. Hire the Grateful Dead at the Kush Palace north of the arena in the middle, and buy legendary items in the same ring. Destroy the fountain in the middle and it heals your side.")
 end
 
 -- Computer players (Chubes), enemies in Free for all. They play by the same prices, income and limits as people. Units are

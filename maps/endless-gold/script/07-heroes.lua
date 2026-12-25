@@ -62,7 +62,6 @@ end
 -- The rock legends in the Kush Palace. The game asks for the town hall tier. A hero cannot be cancelled there, so the
 -- safety net sends one too many away with a refund. They always cost gold, so a free first hero stays free for the altar.
 function startPalace()
-  for _, spot in ipairs(TAVERNS) do CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0TV"), spot[1], spot[2], 270.0) end
   local tokens = {}
   local function count()
     for _, id in ipairs(playing()) do tokens[id] = GetPlayerState(Player(id), PLAYER_STATE_RESOURCE_HERO_TOKENS) end

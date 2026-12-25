@@ -1,4 +1,4 @@
-// The ground plan: a star (Matt, Chubes). Ten bases around the Kush Palace, each with its own straight stone road to it, all
+// The ground plan: a star (Matt, Chubes). Ten bases around the arena in the middle, each with its own straight stone road to it, all
 // of the same length, and the enemy fortress top right with the eleventh. Everything is in tiles of 128 units.
 // An elevated wall with ramps on the inside runs all the way around each base. Forest fills the land between the roads.
 const assert = require('assert')
@@ -410,7 +410,7 @@ for (const b of [...BASES, KING]) {
   }
 }
 // Patches come from a few overlapping waves, so they look natural and never change between builds.
-// A giant pot leaf around the shop (Chubes, Matt): frosted edge, green inside, dark veins, teeth along the sides. Only paint on the ground: nothing stands or moves
+// A giant pot leaf under the arena (Chubes, Matt): frosted edge, green inside, dark veins, teeth along the sides. Only paint on the ground: nothing stands or moves
 // differently because of it. The game's minimap shows it too, because build.js draws that from the ground.
 const LEAF = [CENTER[0], CENTER[1] - 6] // where the seven leaflets meet
 const LEAFLETS = [[90, 31], [57, 27], [123, 27], [24, 21], [156, 21], [-12, 13], [192, 13]] // direction, length
@@ -428,15 +428,19 @@ const onVein = (x, y) => LEAFLETS.some(([angle, length]) => {
   const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), dx = x - LEAF[0], dy = y - LEAF[1], t = (dx * c + dy * s) / length
   return t >= 0 && t < 0.88 && Math.abs(dy * c - dx * s) <= 0.55
 })
-// Which part of the leaf a tile is: edge, vein, green or null. Bare ground stays around the shop.
+// Which part of the leaf a tile is: edge, vein, green or null.
 function leafAt(x, y) {
+  if (inArena(x, y)) return null
   if (onLeafEdge(x, y)) return 'edge'
-  if (!inLeaf(x, y) || Math.hypot(x - CENTER[0], y - CENTER[1]) < 3.5) return null
+  if (!inLeaf(x, y)) return null
   return onVein(x, y) ? 'vein' : 'green'
 }
 const LEAF_GROUND = { edge: 'Wsnw', vein: 'Cgrs', green: 'Lgrs' } // snow stands out on every ground there
 
+// The arena's floor: stone under the fountain and a stone ring around the fight.
+const inArena = (x, y) => { const r = Math.hypot(x - CENTER[0], y - CENTER[1]); return r < 5 || Math.abs(r - 15) < 1 }
 function groundAt(x, y) {
+  if (inArena(x, y)) return GROUND.indexOf(PAVING)
   const leaf = leafAt(x, y)
   if (leaf) return GROUND.indexOf(LEAF_GROUND[leaf])
   const { ground } = regionAt(x, y)
@@ -537,6 +541,7 @@ for (const b of BASES) {
 // What the script needs. Positions are in game units, trees are rows of [x, y, length, type, looks].
 const T = 128
 const spot = (b, [x, y]) => '{ ' + (middle(b)[0] + x) * T + '.0, ' + (middle(b)[1] + y) * T + '.0 }'
+const place = (t) => list(t.map((v) => v * T + '.0'))
 const list = (items) => '{ ' + items.join(', ') + ' }'
 const treeRows = []
 for (let y = -SIZE / 2; y < SIZE / 2; y++) {
@@ -624,8 +629,11 @@ const lanePoints = [...BASES.flatMap((b) => [...b.lanes, ...b.fronts]), ...kingL
   const [fx, fy] = lane[i], n = Math.ceil(Math.hypot(x - fx, y - fy))
   return Array.from({ length: n + 1 }, (_, k) => [fx + (x - fx) * k / n, fy + (y - fy) * k / n])
 }))
-const taverns = [0, 2, 4, 6, 8, 10].map((n) => { // around the middle, between the ends of the roads
-  const angle = AXIS + (n + 0.5) * SECTOR, cx = Math.round(CENTER[0] + Math.cos(angle) * 23), cy = Math.round(CENTER[1] + Math.sin(angle) * 23)
+// The arena (Matt): eleven places in a ring around the fountain, one in every gap between the roads. Number 0 is next to the
+// road to the fortress, counterclockwise. Taverns and other things take turns.
+const gapAngle = (n) => AXIS + (n + 0.5) * SECTOR
+const ringSpot = (n) => {
+  const angle = gapAngle(n), cx = Math.round(CENTER[0] + Math.cos(angle) * 23), cy = Math.round(CENTER[1] + Math.sin(angle) * 23)
   let best
   for (let x = cx - 14; x <= cx + 14; x++) for (let y = cy - 14; y <= cy + 14; y++) {
     const away = Math.hypot(x - cx, y - cy)
@@ -636,7 +644,9 @@ const taverns = [0, 2, 4, 6, 8, 10].map((n) => { // around the middle, between t
   }
   assert(best, `no room for a tavern at ${cx},${cy}`)
   return [best.x, best.y]
-})
+}
+const taverns = [0, 2, 4, 6, 8, 10].map(ringSpot)
+const palace = ringSpot(1), legendShops = [3, 9].map(ringSpot), shroomSpot = ringSpot(5), cantina = ringSpot(7) // the palace is due north, with room for the stealie behind it
 const roadList = (roads) => list(roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0'])))))
 
 // A set of tiles as rectangles [left, bottom, right, top].
@@ -671,7 +681,10 @@ const lua = [
   '}',
   'KING_LANES = ' + roadList(kingLanes),
   'FRONT_LANE = ' + roadList([frontLane]),
-  'TAVERNS = ' + list(taverns.map((t) => list(t.map((v) => v * T + '.0')))),
+  'TAVERNS = ' + list(taverns.map(place)),
+  'PALACE_SPOT = ' + place(palace), 'CANTINA_SPOT = ' + place(cantina), 'SHROOM_SPOT = ' + place(shroomSpot),
+  'LEGEND_SPOTS = ' + list(legendShops.map(place)),
+  'ARENA_ANGLES = ' + list(Array.from({ length: BASES.length + 1 }, (_, n) => gapAngle(n).toFixed(4))),
   'KING_SPOT = ' + spot(KING, [0, 0]),
   'CENTER = ' + list(CENTER.map((v) => v * T + '.0')),
   'TREES = ' + list(treeRows),

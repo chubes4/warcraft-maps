@@ -80,6 +80,6 @@ function startCoop()
   createKing()
   every(3.0, recallGuards)
   every(1.0, watchFort)
-  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire the Grateful Dead at the Kush Palace in the middle of the map, and buy legendary items next door. He grows stronger every round, and every time you break a part of his base.")
+  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire the Grateful Dead at the Kush Palace north of the arena in the middle, and buy legendary items in the same ring. Destroy the fountain in the middle and it heals your side. He grows stronger every round, and every time you break a part of his base.")
 end
 

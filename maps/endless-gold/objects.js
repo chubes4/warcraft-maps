@@ -1028,6 +1028,11 @@ units.custom['n0LS:ngme'] = [
 units.custom['n0RC:ngme'] = [
   str('unam', "Rosa's Cantina"), str('umdl', 'buildings\\other\\Tavern\\Tavern'), real('usca', 1.3), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.cantina).map((h) => h.id).join(',')), str('usei', ''),
 ]
+// The fountain in the middle (Matt). Unlike the game's own it can be destroyed. script/25-arena.lua does the healing.
+units.custom['n0FR:ngme'] = [
+  str('unam', 'Fountain of Regeneration'), str('umdl', 'buildings\\other\\FountainOfLife\\FountainOfHealth'), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNFountainOfLife.blp'), real('usca', 1.1), str('uabi', ''),
+  int('uhpm', 2500), str('umki', ''), str('useu', ''), str('usei', ''), str('ides', 'Destroy it to take it. It heals units of its owner and of allies nearby.'),
+]
 units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
