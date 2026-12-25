@@ -9,7 +9,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loading-'))
 fs.writeFileSync(tmp + '/fonts.conf', `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/usr/share/fonts</dir><cachedir>${tmp}</cachedir></fontconfig>`)
 // Drawn in pixels of a 1728 x 1080 (16:10) screen, then scaled to their place in the picture that build.js makes. The game
 // stretches the picture over the whole window, so on 16:9 it gets a little wider and on narrower screens a little slimmer.
-const W = 609, H = 796, COLUMN = 514, HEIGHT = 840, LINE = 37, FONT = 29, TITLE = 32, CHARS = 36
+const { width: W, height: H } = require('./loading-layout').TEXT
+const COLUMN = W * 1728 / 2048, HEIGHT = H * 1080 / 1024, LINE = 34, FONT = 28, TITLE = 31, CHARS = 41
 const wrap = (text, max) => text.split(' ').reduce((lines, word) => {
   const last = lines[lines.length - 1]
   if (last && (last + ' ' + word).length <= max) lines[lines.length - 1] += ' ' + word

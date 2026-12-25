@@ -116,30 +116,47 @@ function minimap(W = 256) {
 // published map (Jurassic Park Survival EE), with both files in the root of the map. Eleven squares with four pictures in
 // war3mapImported stayed black in the game (v0.45).
 const OVERVIEW = 'war3mapImported\\overview.blp', LOADING = 'LoadingScreen.mdx', LOADING_PICTURE = 'LoadingScreen.blp'
-// The game stretches the picture over the whole window. It is laid out for 1728 x 1080 (16:10), where the map is a square of
-// 560 pixels. It was laid out for 4:3 until v0.66, so it looked stretched (Chubes). The bottom stays free for the game's bar.
+// The game stretches the picture over the whole window. It was laid out for 4:3 until v0.66, so it looked stretched (Chubes).
+// Places are in loading-layout.js.
 function loadingPicture() {
-  const W = 2048, H = 1024, MW = 664, MH = 531, MX = 692, MY = 180, map = drawMap(MW, MH), first = map.palette.length, STEPS = 100
+  const { MAP, TEXT, HEROES } = require('./loading-layout')
+  const W = 2048, H = 1024, map = drawMap(MAP.width, MAP.height), STEPS = 22
   const ramp = (color) => [...Array(STEPS).keys()].map((i) => color.map((c) => Math.round(c * i / (STEPS - 1))))
-  const palette = [...map.palette, ...ramp([255, 255, 255]), ...ramp([255, 204, 0])]
+  const first = map.palette.length // the map's colors, then white, gold and the heroes'
+  const heroes = fs.readFileSync(path.join(dir, 'loading-heroes.blp')), own = first + 2 * STEPS
+  const palette = [...map.palette, ...ramp([255, 255, 255]), ...ramp([255, 204, 0]), ...Array.from({ length: HEROES.COLORS }, (_, i) => [2, 1, 0].map((k) => heroes[156 + i * 4 + k]))]
   if (palette.length > 256) throw new Error('too many colors on the loading screen')
   const pixels = Buffer.alloc(W * H, first) // black
-  for (let y = 0; y < MH; y++) map.pixels.copy(pixels, (y + MY) * W + MX, y * MW, (y + 1) * MW)
-  for (const [side, x] of [['left', 47], ['right', 1391]]) {
+  // The heroes come from scripts/hero-shot.js.
+  const top = Math.round(HEROES.TOP * H / 1080), from = heroes.readUInt32LE(28)
+  for (let i = 0; i < HEROES.WIDTH * HEROES.HEIGHT; i++) if (heroes[from + i]) pixels[top * W + i] = own + heroes[from + i]
+  for (let y = 0; y < MAP.height; y++) map.pixels.copy(pixels, (y + MAP.y) * W + MAP.x, y * MAP.width, (y + 1) * MAP.width)
+  for (const side of ['left', 'right']) {
     const text = fs.readFileSync(path.join(dir, `loading-${side}.blp`)), [w, h] = [text.readUInt32LE(12), text.readUInt32LE(16)]
+    if (w !== TEXT.width || h !== TEXT.height) throw new Error('run scripts/loading-text.js')
     const at = text.readUInt32LE(28)
     // Colors 0-127 are gray and 128-255 gold, from dark to light.
     for (let ty = 0; ty < h; ty++) for (let tx = 0; tx < w; tx++) {
-      const c = text[at + ty * w + tx]
-      pixels[(ty + 47) * W + x + tx] = first + (c >> 7) * STEPS + Math.round((c & 127) * (STEPS - 1) / 127)
+      const c = text[at + ty * w + tx], strength = Math.round((c & 127) * (STEPS - 1) / 127)
+      if (strength) pixels[(ty + TEXT.y) * W + TEXT[side] + tx] = first + (c >> 7) * STEPS + strength
     }
   }
   // A picture on a model needs smaller copies of itself. Without them the screen stayed black (suspected, v0.45).
-  // Text is averaged, so that it stays smooth on smaller screens. The map's colors have no steps between them, so it is not.
+  // Everything is averaged, so that it stays smooth on smaller screens. The map's colors have no steps between them, so it is not.
+  const known = new Map()
+  const nearest = (r, g, b) => {
+    const key = (r >> 1) << 14 | (g >> 1) << 7 | b >> 1
+    if (!known.has(key)) {
+      let best = first, least = 1e9
+      for (let i = first; i < palette.length; i++) { const p = palette[i], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; if (d < least) { least = d; best = i } }
+      known.set(key, best)
+    }
+    return known.get(key)
+  }
   const blend = (four) => {
     if (four.some((c) => c < first)) return four[0]
-    const steps = four.map((c) => (c - first) % STEPS), brightest = four[steps.indexOf(Math.max(...steps))]
-    return first + Math.floor((brightest - first) / STEPS) * STEPS + Math.round((steps[0] + steps[1] + steps[2] + steps[3]) / 4)
+    if (four.every((c) => c === four[0])) return four[0]
+    return nearest(...[0, 1, 2].map((k) => Math.round(four.reduce((q, c) => q + palette[c][k], 0) / 4)))
   }
   const levels = [pixels]
   for (let w = W, h = H; w > 1 || h > 1;) {

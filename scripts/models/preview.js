@@ -171,6 +171,7 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
     const c = Math.cos(yaw * Math.PI / 180) * scale, s = Math.sin(yaw * Math.PI / 180) * scale
     const turn = ([x, y, z]) => [x * c - y * s, x * s + y * c, z * scale]
     for (const part of read(model, time)) {
+      if (part.texture && part.texture.team === 2) continue // the glow of heroes, in the player's color
       const own = part.texture && textures[part.texture.path]
       const picture = own ? { width: own.size, height: own.size, at: (i) => own.rgb[i], alpha: () => 255 } : part.texture.path ? await gameTexture(part.texture.path).then((t) => t && { ...t, at: (i) => [t.data[i * 4], t.data[i * 4 + 1], t.data[i * 4 + 2]], alpha: (i) => t.data[i * 4 + 3] }) : null
       const draw = (glow) => {
@@ -220,7 +221,10 @@ async function scene(things, { eye, look, width = 1200, height = 700, zoom = 1.6
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) sum += Math.min(255, color[((y * S + j) * W + x * S + i) * 3 + k])
     out[(y * width + x) * 3 + k] = sum / S / S
   }
-  return { image: png(width, height, out), rgb: out, backwards, faces }
+  // How much of each pixel is covered by something that is not a glow.
+  const solid = new Float32Array(width * height)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (depth[y * W + x] < 1e9) solid[(y >> 1) * width + (x >> 1)] += 1 / S / S
+  return { image: png(width, height, out), rgb: out, solid, backwards, faces }
 }
 
 // The size of a model at a time, without its glows: [least x, y, z, most x, y, z].
