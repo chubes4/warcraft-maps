@@ -8,7 +8,7 @@ end
 
 -- picks are numbers in the list of bases, one per player.
 local function start(humans, modeName, races, picks)
-  picks = picks or { 1, 5, 2, 10, 11, 6, 7, 12 }
+  picks = picks or { 1, 5, 2, 10, 8, 6, 7, 9 }
   HUMANS = humans
   local plain = randomBase
   randomBase = function(free, id)
@@ -128,7 +128,7 @@ return {
     start(2, "Co-op against waves", { "Human", "Orc" })
     assert(count(FOE, "n0CA") == 6, "anti-air towers")
     assert(techCount[FOE .. "Ruwb"] == 1, "webs")
-    advance(215); assert(wave == 1 and distanceTo(attackers[#attackers].unit, KING_SPOT) > 4000, "outside at first")
+    advance(215); assert(wave == 1 and distanceTo(attackers[#attackers].unit, KING_SPOT) > 3500, "outside at first")
     local u = CreateUnit(Player(0), FourCC("hfoo"), KING_SPOT[1], KING_SPOT[2] - 3000.0, 270.0)
     local from, length = #attackers, #creepRoads(0)[1]
     advance(60); assert(wave == 2 and #attackers == from + 2 * waveSize(2), "round 2")
@@ -138,7 +138,7 @@ return {
       assert(a.target ~= 0 or #a.road == length + 1, "then the road")
     end
     assert(#creepRoads(0)[1] == length, "the shared road is unchanged")
-    RemoveUnit(u); advance(60); assert(distanceTo(attackers[#attackers].unit, KING_SPOT) > 4000, "outside again")
+    RemoveUnit(u); advance(60); assert(distanceTo(attackers[#attackers].unit, KING_SPOT) > 3500, "outside again")
   end,
 
   ["breaking a part of the fortress makes it stronger and sends a swarm"] = function()
@@ -396,8 +396,8 @@ return {
     assert(not a.road and a.unit.order == 1, "through the entrance, then to the hall")
   end,
 
-  ["12 single bases, with one mine"] = function()
-    assert(#basesFor(false) == 12 and #basesFor(true) == 6)
+  ["ten bases, with one mine each"] = function()
+    assert(#BASES == 10 and #basesFor(false) == 10)
     for pick, base in ipairs(basesFor(false)) do
       restart()
       start(1, "Co-op against waves", { "Human" }, { pick })
@@ -422,7 +422,7 @@ return {
     end
     advance(211 + 60 * 25)
     for _, a in ipairs(attackers) do
-      assert(a.unit.x > 8000 and a.unit.y > 8000, "creeps come from the enemy base")
+      assert(a.unit.x > 5000 and a.unit.y > 5000, "creeps come from the enemy base")
     end
   end,
 
@@ -857,7 +857,7 @@ return {
       assert(base.ways == 1 and #base.lanes == 1 and #base.fronts == 1, base.name)
       for j = 1, i - 1 do
         local a, b = base.lanes[1], BASES[j].lanes[1]; a, b = a[#a - 1], b[#b - 1]
-        assert(math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) > 25 * 128, base.name .. " and " .. BASES[j].name)
+        assert(math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2) > 20 * 128, base.name .. " and " .. BASES[j].name)
       end
     end
     start(2, "Free for all", { "Human", "Orc" }, { 9, 2 }); assert(#creepRoads(0) == 2, "both fortress gates in versus")

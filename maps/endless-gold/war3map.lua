@@ -1519,8 +1519,8 @@ function takeTurn(turns, key, roads)
   return roads[turns[key]]
 end
 
--- The roads between the fortress and the waypoint that everything passes. In versus that is the middle of the map. In
--- co-op it lies between the middle and the king, with a single road to him (Matt), so that everybody fights on one front.
+-- The roads between the fortress and the middle of the map, which everything passes (Matt). In co-op only one gate of the
+-- fortress is used, so that everybody fights on one front.
 function kingLanes()
   return mode == "co-op" and FRONT_LANE or KING_LANES
 end
@@ -2063,7 +2063,7 @@ end
 
 -- Armies. Every unit a player trains, apart from workers and heroes, marches on the enemy by itself.
 
--- From just outside the player's entrance to the enemy: through the rally point to the king's gate in co-op,
+-- From just outside the player's entrance to the enemy: through the middle of the map to the king's gate in co-op,
 -- through the middle of the map to one of the enemy's entrances in versus.
 function armyRoad(id, target)
   local way, road = lanesOf(site[id])[1], {}
@@ -2763,7 +2763,7 @@ function main()
   after(1.0, chooseMode)
 end
 
-START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 11, [5] = 6, [6] = 7, [7] = 12 }
+START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, [7] = 9 }
 
 function config()
   SetMapName("Endless Gold")

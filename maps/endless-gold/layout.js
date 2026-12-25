@@ -1,33 +1,23 @@
-// The ground plan: 18 bases that fit together like a puzzle (Matt), the enemy fortress top right and the shop in
-// the center. Everything is in tiles of 128 units.
-// The whole map is cut into territories, one per base. Where one bulges, its neighbor has a dent, and the
-// seams between them are the roads. An elevated wall with ramps on the inside runs all the way around each base,
-// with rows of forest in front of it here and there.
+// The ground plan: a star (Matt, Chubes). Ten bases around the Kush Palace, each with its own straight stone road to it, all
+// of the same length, and the enemy fortress top right with the eleventh. Everything is in tiles of 128 units.
+// An elevated wall with ramps on the inside runs all the way around each base. Forest fills the land between the roads.
 const assert = require('assert')
 
-const SIZE = 288 // the game wants a multiple of 32, so the edge takes what is left over
-const EDGE = { left: 12, right: 12, bottom: 10, top: 14 } // unplayable tiles
+const SIZE = 224 // the game wants a multiple of 32, so the edge takes what is left over
+const EDGE = { left: 6, right: 6, bottom: 4, top: 8 } // unplayable tiles
 const LEFT = EDGE.left - SIZE / 2, RIGHT = SIZE / 2 - EDGE.right, BOTTOM = EDGE.bottom - SIZE / 2, TOP = SIZE / 2 - EDGE.top
 const RING = 6 // thickness of the wall. The outer tiles are cliff, the four between are the walkway.
 const ROAD = 6 // half the width of a road
-const BLOCK = 264 / 42 // size of a letter on the board. It was 7: everything but the roads is 10% closer together (Chubes)
-const SHRUNK = BLOCK / 7
 const MINE = [6, 6.5] // from hall to mine, middle to middle. The game's own melee maps use 6.0 to 6.5.
 const CENTER = [0, -2] // the playable area is 2 tiles off center
 
-// puzzle.json has the board, a drawing of the map with one letter per block, top row first. Change a shape by
-// changing letters. K is the fortress and . is open ground. A piece needs to be at least 5 blocks wide
-// everywhere, because the roads and walls take almost two blocks from each side.
-// The borders are bent and smoothed below, so bases come out as flowing blobs (Matt).
-// level: 1 easy, 2 medium, 3 hard. Harder bases have wider entrances (Matt).
-// double: once made for two players, now just roomier (Chubes: one player per base). Every base keeps the ground for a second hall free.
-// Tests and the start spots count on the order: 12 single bases, then 6 double ones.
-const { bases: BASES, board: BOARD } = require('./puzzle.json')
+// bases.json lists them counterclockwise from the fortress. level: 1 easy, 2 medium, 3 hard. Harder bases have wider entrances (Matt).
+const BASES = require('./bases.json')
 
 // The enemy fortress is a hill: a terrace one level up, a rampart around it two levels up, and a keep in the
 // middle that is also two levels up. w and h are the half size of the hill.
 // The ramps of the keep are not in line with the ramps outside, so attackers cross the terrace under fire.
-const KING = { name: 'Enemy fortress', region: 'wasteland', center: [103, 101], w: 23, h: 23, gates: [['s', 4, 7], ['w', 4, 7]], halls: [], mines: [], platforms: [] }
+const KING = { name: 'Enemy fortress', region: 'wasteland', center: [79, 77], w: 23, h: 23, gates: [['s', 4, 7], ['w', 4, 7]], halls: [], mines: [], platforms: [] }
 const RAMPART = 4 // points across
 const KEEP = 9 // half size
 const KEEP_RAMP = [-5, 2] // first and last point
@@ -39,49 +29,42 @@ const point = (k) => k.split(',').map(Number)
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 const AROUND = [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => [i, j]))
 
-// Who owns the land, by block, counted from the bottom left.
-const COLS = Math.round((RIGHT - LEFT) / BLOCK), ROWS = Math.round((TOP - BOTTOM) / BLOCK)
-assert(BOARD.length === ROWS && BOARD.every((row) => row.length === COLS), 'the board is ' + COLS + ' by ' + ROWS)
-const owners = new Map(), nearest = new Map() // nearest gives open places to a base too, for the look of the ground
-const pieces = BOARD.flatMap((row, r) => [...row].map((letter, i) => ({ i, j: ROWS - 1 - r, owner: letter === 'K' ? KING : BASES.find((b) => b.piece === letter) || null })))
-for (const { i, j, owner } of pieces) {
-  owners.set(key(i, j), owner)
-  const land = pieces.filter((p) => p.owner && p.owner !== KING)
-  nearest.set(key(i, j), owner || land.sort((p, q) => Math.hypot(p.i - i, p.j - j) - Math.hypot(q.i - i, q.j - j))[0].owner)
-}
-const blockOf = (x, y) => key(Math.max(0, Math.min(COLS - 1, Math.floor((x - LEFT) / BLOCK))), Math.max(0, Math.min(ROWS - 1, Math.floor((y - BOTTOM) / BLOCK))))
 // A few overlapping waves: natural looking, and the same in every build. About -1 to 1.
 const wave = (x, y, size, seed) => (Math.sin(x / size + seed + Math.sin(y / size * 0.8 + seed * 2) * 1.4) + Math.sin(y / size * 1.1 - seed + Math.sin(x / size * 0.7 - seed) * 1.4)) / 2
-const bend = (x, y, seed) => (wave(x / SHRUNK, y / SHRUNK, 11, seed) * 6 + wave(x / SHRUNK, y / SHRUNK, 5, seed + 1) * 2) * SHRUNK
-const bent = (x, y) => [x + bend(x, y, 1), y + bend(x, y, 4)]
 
-// Every tile goes to the piece that is strongest around it, which rounds off the blocks.
-const PAST = ROAD - 1 // territories run a little past the edge of the map, because there is no road there
-const WIDE = RIGHT - LEFT + 2 * PAST, HIGH = TOP - BOTTOM + 2 * PAST
-const land = new Array(WIDE * HIGH).fill(null)
-{
-  const strength = new Float32Array(WIDE * HIGH), SOFT = 5
-  const blur = (from, step, lines, next, length) => { // a running average along one direction, ends repeated
-    const to = new Float32Array(from.length)
-    for (let l = 0; l < lines; l++) {
-      const at = (i) => from[l * next + Math.max(0, Math.min(length - 1, i)) * step]
-      let sum = 0
-      for (let i = -SOFT; i <= SOFT; i++) sum += at(i)
-      for (let i = 0; i < length; i++) { to[l * next + i * step] = sum; sum += at(i + SOFT + 1) - at(i - SOFT) }
-    }
-    return to
-  }
-  const start = land.map((_, n) => owners.get(blockOf(...bent(LEFT - PAST + (n % WIDE), BOTTOM - PAST + Math.floor(n / WIDE)))))
-  for (const who of [...BASES, KING, null]) {
-    let v = Float32Array.from(start, (o) => (o === who ? 1 : 0))
-    for (let i = 0; i < 3; i++) v = blur(blur(v, 1, HIGH, WIDE, WIDE), WIDE, WIDE, 1, HIGH)
-    v.forEach((amount, n) => { if (amount > strength[n]) { strength[n] = amount; land[n] = who } })
-  }
+// The star. The plane around the palace is cut into equal sectors: number 0 is the fortress, the others are the bases.
+const HUB = 30 // radius of the open middle
+const REACH = 54 // from the palace to every entrance
+const FAR = 118 // bases end here, so that those in the corners are not much larger than the others
+const SECTOR = 2 * Math.PI / (BASES.length + 1), AXIS = Math.PI / 4
+const sectorOf = (x, y) => { const a = (Math.atan2(y - CENTER[1], x - CENTER[0]) - AXIS + SECTOR / 2 + 4 * Math.PI) % (2 * Math.PI); return Math.min(BASES.length, Math.floor(a / SECTOR)) }
+BASES.forEach((b, i) => {
+  const a = AXIS + (i + 1) * SECTOR, c = Math.cos(a), s = Math.sin(a)
+  b.way = [c, s]
+  b.door = [Math.round(CENTER[0] + c * REACH), Math.round(CENTER[1] + s * REACH)]
+  b.front = Math.abs(c) > Math.abs(s) ? (c > 0 ? 'w' : 'e') : (s > 0 ? 's' : 'n') // the side of the entrance
+})
+const inKingLand = (x, y) => x > KING.center[0] - KING.w - 10 && y > KING.center[1] - KING.h - 10
+// The roads. Each narrows halfway to the middle, a natural choke point.
+const NARROW = 4.5
+const isRoad = (x, y) => {
+  const dx = x + 0.5 - CENTER[0], dy = y + 0.5 - CENTER[1], r = Math.hypot(dx, dy)
+  if (r < HUB) return true
+  if (dx > 0 && dy > 0 && Math.abs(dx - dy) / Math.SQRT2 < ROAD && dx < 54 && dy < 54) return true
+  const [kx, ky] = KING.center, u = x - kx, v = y - ky
+  if (u >= -KING.w - 10 && u < 14 && v >= -KING.h - 10 && v < -KING.h - 1 || v >= -KING.h - 10 && v < 14 && u >= -KING.w - 10 && u < -KING.w - 1) return true
+  const b = BASES[sectorOf(x, y) - 1]
+  if (!b) return false
+  const along = dx * b.way[0] + dy * b.way[1], aside = Math.abs(dy * b.way[0] - dx * b.way[1])
+  return along < REACH + 4 && aside < (Math.abs(along - (HUB + REACH) / 2) < 3 ? NARROW : ROAD)
 }
 const ownerAt = (x, y) => {
-  if (x < LEFT - PAST || x >= RIGHT + PAST || y < BOTTOM - PAST || y >= TOP + PAST) return null
-  if (x > KING.center[0] - KING.w - 9 && y > KING.center[1] - KING.h - 9) return KING
-  return land[(y - BOTTOM + PAST) * WIDE + x - LEFT + PAST]
+  if (x < LEFT || x >= RIGHT || y < BOTTOM || y >= TOP) return null
+  if (inKingLand(x, y)) return KING
+  const b = BASES[sectorOf(x, y) - 1]
+  if (!b || Math.hypot(x - CENTER[0], y - CENTER[1]) > FAR) return null
+  const [dx, dy] = b.door
+  return { s: y >= dy, n: y < dy, w: x >= dx, e: x < dx }[b.front] ? b : null
 }
 
 // The biggest piece of a set of tiles that hangs together.
@@ -111,9 +94,9 @@ const squares = new Set() // the open ground in front of the entrances, see belo
 function makeRoom(b) {
   // The room inside the wall: land that is far enough from everybody else's.
   const own = new Set(), foreign = new Set()
-  for (let x = LEFT - PAST; x < RIGHT + PAST; x++) for (let y = BOTTOM - PAST; y < TOP + PAST; y++) if (ownerAt(x, y) === b) own.add(key(x, y))
+  for (let x = LEFT; x < RIGHT; x++) for (let y = BOTTOM; y < TOP; y++) if (ownerAt(x, y) === b) own.add(key(x, y))
   for (const k of own) { const [x, y] = point(k); for (const [i, j] of STEPS) if (!own.has(key(x + i, y + j))) foreign.add(key(x + i, y + j)) }
-  const near = spread(foreign, disc(ROAD + RING - 1))
+  const near = spread(foreign, disc(RING + 1))
   for (const k of spread(squares, RIM)) near.add(k)
   let room = new Set([...own].filter((k) => !near.has(k)))
   // Drop spikes and fill nicks, so the cliffs run smoothly.
@@ -179,96 +162,22 @@ const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
 const ramps = new Set() // map points that belong to a ramp
 const fortTile = (side, along, out) => { const [x, y] = { s: [along, -KING.h - 1 - out], w: [-KING.w - 1 - out, along] }[side]; return [x + KING.center[0], y + KING.center[1]] }
 const DOOR = [0, 7, 8, 10] // width of an entrance by level (Chubes: about 15% less than 8, 10 and 12)
-const SITE = [0, 8, 10, 12] // room looked for to place one: the widths before that, so that every entrance stays where it was
 const RAMP = 8 // length of straight wall for a ramp
 const doorMiddle = (g) => tileAt(g.side, g.edge, g.start + Math.floor(g.width / 2), 0)
 const foot = (s) => tileAt(s.side, s.edge, s.start + 4, 0)
-// Where everything passes in co-op (Matt: a logical place between the king and the bases). From here the lanes spread out like
-// a starburst. Going through the center instead would send the bases near the fortress far out of their way.
-const RALLY = [45, 33]
-// One main entrance per base (Chubes), on the side of the middle of the map. In front of it the road opens into a square, where
-// the armies of the base appear. The land for it comes from whoever is across the road.
-const SQUARE = { along: 24, deep: 16 }, SQUARES_APART = 28
-const doorsFor = (b) => straights(b, SITE[b.level] + 4, 2, true).map((d) => ({ ...d, start: d.start + 2 + Math.floor((SITE[b.level] - DOOR[b.level]) / 2), width: DOOR[b.level] }))
-  .filter((d) => KING.gates.every(([side, start, w]) => far(doorMiddle(d), fortTile(side, start + w / 2, 0)) > 55 * SHRUNK)) // not on the enemy's doorstep
+// In front of the entrance the road widens a little. The armies of the base appear there.
+const SQUARE = { along: 16, deep: 9 }
 const squareOf = (d) => Array.from({ length: SQUARE.along * SQUARE.deep }, (_, i) =>
   tileAt(d.side, d.edge, d.start + Math.floor((d.width - SQUARE.along) / 2) + (i % SQUARE.along), RING + Math.floor(i / SQUARE.along)))
-// The straight piece of room behind a door. The square of another base must not cut into it.
-const behind = (d) => Array.from({ length: (d.width + 4) * 7 }, (_, i) => key(...tileAt(d.side, d.edge, d.start - 2 + (i % (d.width + 4)), -1 - Math.floor(i / (d.width + 4)))))
-const squareMiddle = (d) => tileAt(d.side, d.edge, d.start + Math.floor(d.width / 2), RING + SQUARE.deep / 2)
 const onMap = ([x, y]) => x >= LEFT && x < RIGHT && y >= BOTTOM && y < TOP && !inFort(x, y)
-{
-  // Entrances that go together: far enough apart, and no square cuts into the way behind another door. The base with the
-  // fewest places left chooses first, and when one has none left the last choice is taken back.
-  // How much of the bases around it a square takes, in percent of their room. Small bases count for more that way.
-  const lost = (d) => BASES.reduce((sum, o) => sum + squareOf(d).filter((t) => o.room.has(key(...t)) || o.wall.has(key(...t))).length * 100 / o.room.size, 0)
-  // How far the walk is from a spot to every tile, along the roads.
-  const rooms = new Set(BASES.flatMap((b) => [...b.room]))
-  const walk = (from) => {
-    const away = new Map([[key(...from), 0]]), rows = [[from]]
-    for (let d = 0; d < rows.length; d++) for (const [x, y] of rows[d] || []) {
-      if (away.get(key(x, y)) !== d) continue
-      for (const [i, j] of AROUND) {
-        const k = key(x + i, y + j), to = d + (i && j ? 7 : 5) // fifths of a tile
-        if (!onMap([x + i, y + j]) || walls.has(k) || rooms.has(k) || (away.get(k) ?? Infinity) <= to) continue
-        away.set(k, to)
-        ;(rows[to] ||= []).push([x + i, y + j])
-      }
-    }
-    return ([x, y]) => (away.get(key(x, y)) ?? 5000) / 5
-  }
-  const walks = [walk(CENTER), walk(RALLY)]
-  const options = BASES.map((b) => {
-    const doors = doorsFor(b).filter((d) => squareOf(d).filter(onMap).length > SQUARE.along * SQUARE.deep * 0.8)
-    const list = doors.map((d) => ({ b, d, middle: squareMiddle(d), score: walks[0](tileAt(d.side, d.edge, d.start + Math.floor(d.width / 2), RING + 1)) + walks[1](tileAt(d.side, d.edge, d.start + Math.floor(d.width / 2), RING + 1)) + lost(d) * 3 + d.fill.length / 4 })).sort((p, q) => p.score - q.score)
-    const picked = [] // places right next to a better one add nothing
-    for (const o of list) if (picked.every((p) => far(p.middle, o.middle) >= 2 || p.d.side !== o.d.side)) picked.push(o)
-    assert(picked.length, b.name + ' has no place for an entrance')
-    for (const o of picked) { o.behind = behind(o.d); o.cut = spread(squareOf(o.d).map((t) => key(...t)), RIM) }
-    return picked
-  })
-  const together = (p, q) => far(p.middle, q.middle) > SQUARES_APART && !p.behind.some((k) => q.cut.has(k)) && !q.behind.some((k) => p.cut.has(k))
-  let tries = 0
-  const choose = (left) => {
-    if (!left.length) return []
-    assert(++tries < 20000, 'the entrances do not fit together')
-    const [first, ...rest] = [...left].sort((p, q) => p.length - q.length)
-    for (const o of first) {
-      const next = rest.map((list) => list.filter((q) => together(o, q)))
-      if (next.some((list) => !list.length)) continue
-      const others = choose(next)
-      if (others) return [o, ...others]
-    }
-    return null
-  }
-  const chosen = choose(options)
-  assert(chosen, 'the entrances do not fit together')
-  // Then every base moves to a better place while that leaves room for the others, also when one of them has to move for it.
-  const all = new Map(options.map((list) => [list[0].b, list]))
-  for (let better = true; better;) {
-    better = false
-    chosen.forEach((now, n) => {
-      for (const o of all.get(now.b)) {
-        if (o.score >= chosen[n].score) break
-        const clash = chosen.map((_, m) => m).filter((m) => m !== n && !together(o, chosen[m]))
-        if (clash.length > 1) continue
-        let moved = null
-        if (clash.length) {
-          const [m] = clash, most = chosen[n].score - o.score + chosen[m].score
-          moved = all.get(chosen[m].b).find((q) => q.score < most - 0.01 && together(o, q) && chosen.every((c, k) => k === m || k === n || together(q, c)))
-          if (!moved) continue
-          chosen[m] = moved
-        }
-        chosen[n] = o
-        better = true
-        break
-      }
-    })
-  }
-  for (const { b, d } of chosen) b.main = d
-  for (const b of BASES) for (const t of squareOf(b.main)) if (onMap(t)) squares.add(key(...t))
-  BASES.forEach(makeRoom)
-  walls = new Set(BASES.flatMap((b) => [...b.wall]))
+// One entrance per base (Chubes), at the end of its road.
+for (const b of BASES) {
+  const width = DOOR[b.level]
+  const options = straights(b, width + 4, 2, true).filter((d) => d.side === b.front).map((d) => ({ ...d, start: d.start + 2, width }))
+  const off = (d) => far(doorMiddle(d), b.door) + d.fill.length / 4
+  b.main = options.sort((p, q) => off(p) - off(q))[0]
+  assert(b.main, b.name + ' has no place for an entrance')
+  for (const t of squareOf(b.main)) if (onMap(t)) squares.add(key(...t))
 }
 for (const b of BASES) {
   const width = DOOR[b.level]
@@ -391,33 +300,17 @@ for (const b of BASES) {
   b.double = Boolean(b.double)
 }
 
-// Rows of forest between the roads and the walls, and woods where there is space left over.
+// Forest along the roads, three trees deep, and woods here and there behind it. Every single tree costs the game something.
 {
-  const reach = (tiles) => { // how far each open tile is from a set of tiles
-    const away = new Map([...tiles].map((k) => [k, 0]))
-    let edge = [...tiles]
-    for (let d = 1; d <= 14; d++) {
-      const next = []
-      for (const k of edge) { const [x, y] = point(k); for (const [i, j] of d % 2 ? STEPS : AROUND) { const n = key(x + i, y + j); if (!away.has(n)) { away.set(n, d); next.push(n) } } }
-      edge = next
-    }
-    return away
+  const rooms = new Set(BASES.flatMap((b) => [...b.room])), open = new Set()
+  for (let x = LEFT; x < RIGHT; x++) for (let y = BOTTOM; y < TOP; y++) if (isRoad(x, y) || squares.has(key(x, y))) open.add(key(x, y))
+  for (const k of doorway) for (const [i, j] of disc(3)) { const [x, y] = point(k); open.add(key(x + i, y + j)) }
+  const beside = spread(open, disc(3))
+  for (let x = LEFT; x < RIGHT; x++) for (let y = BOTTOM; y < TOP; y++) {
+    const k = key(x, y)
+    if (open.has(k) || walls.has(k) || rooms.has(k) || inFort(x, y)) continue
+    if (beside.has(k) || wave(x, y, 6, 9) > 0.45) grid.set(k, 'T')
   }
-  const all = reach(walls), doors = reach(doorway), rooms = new Set(BASES.flatMap((b) => [...b.room]))
-  const byBase = new Map(BASES.map((b) => [b, reach(b.wall)]))
-  const planted = []
-  for (let x = LEFT; x < RIGHT; x++) {
-    for (let y = BOTTOM; y < TOP; y++) {
-      const k = key(x, y), away = all.get(k) ?? 99
-      if (away === 0 || squares.has(k) || rooms.has(k) || (doors.get(k) ?? 99) < 13 || inFort(x - 9, y - 9) || inFort(x + 9, y + 9) || inFort(x, y) || inFort(x + 9, y) || inFort(x, y + 9)) continue
-      if (Math.hypot(x - CENTER[0], y - CENTER[1]) < 17) continue
-      const others = [...byBase.values()].map((m) => m.get(k) ?? 99).sort((p, q) => p - q)
-      const row = away <= 1 + (wave(x, y, 7, 3) > 0.45 ? 1 : 0) && wave(x, y, 9, 7) > -0.05 && others[1] >= 9
-      const woods = away >= 9 && wave(x, y, 6, 9) > 0.35 && !(ownerAt(x, y) === null && x > 10 && y > 10)
-      if (row || woods) planted.push(k)
-    }
-  }
-  planted.forEach((k) => grid.set(k, 'T'))
 }
 
 const isRamp = (x, y) => ramps.has(key(x, y))
@@ -482,7 +375,7 @@ function height(x, y) {
 for (const b of BASES) b.big = BASES.filter((o) => o.room.size > b.room.size).length < 6 // the six largest
 
 const REGIONS = {
-  grassland: { ground: ['Lgrs', 'Lgrd', 'Ldrt'], cliff: 'CLdi', tree: 'LTlt', looks: 10 },
+  grassland: { ground: ['Lgrs', 'Ldrt', 'Ldrt'], cliff: 'CLdi', tree: 'LTlt', looks: 10 },
   forest: { ground: ['Agrs', 'Avin', 'Ldrt'], cliff: 'CLdi', tree: 'ATtr', looks: 5 },
   felwood: { ground: ['Cgrs', 'Cpos', 'Cpos'], cliff: 'CLdi', tree: 'CTtr', looks: 5 },
   autumn: { ground: ['Fgrs', 'Fdrt', 'Fdrt'], cliff: 'CLdi', tree: 'FTtw', looks: 10 },
@@ -492,7 +385,8 @@ const REGIONS = {
   ruins: { ground: ['Zgrs', 'Zsan', 'Zsan'], cliff: 'CLdi', tree: 'ZTtw', looks: 10 },
   wasteland: { ground: ['Idki', 'Bdrh', 'Idki'], cliff: 'CLdi', tree: 'ITtw', looks: 10 },
 }
-const GROUND = [...new Set(Object.values(REGIONS).flatMap((r) => r.ground))]
+const PAVING = 'Ysqd' // light square stones, for the roads (Matt)
+const GROUND = [...new Set([...Object.values(REGIONS).flatMap((r) => r.ground), PAVING])]
 const CLIFFS = [...new Set(Object.values(REGIONS).map((r) => r.cliff))]
 assert(GROUND.length <= 16 && CLIFFS.length <= 2, 'too many ground or cliff tiles')
 
@@ -501,7 +395,9 @@ function regionAt(x, y) {
   // Bent far more than the borders, and frayed at the edges, so regions run into each other (Matt).
   const fray = (Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1) * 7 - 3.5
   const wx = x + wave(x, y, 9, 2) * 9 + fray, wy = y + wave(x, y, 9, 6) * 9 - fray
-  return REGIONS[owners.get(blockOf(x, y)) === KING ? 'wasteland' : nearest.get(blockOf(wx, wy)).region]
+  if (inKingLand(x, y)) return REGIONS.wasteland
+  const b = BASES[sectorOf(wx, wy) - 1]
+  return REGIONS[b ? b.region : 'wasteland']
 }
 
 // The tiles of every entrance. The gates of the fortress are [side, start, width] from its middle.
@@ -544,6 +440,7 @@ function groundAt(x, y) {
   const leaf = leafAt(x, y)
   if (leaf) return GROUND.indexOf(LEAF_GROUND[leaf])
   const { ground } = regionAt(x, y)
+  if (Math.hypot(x - CENTER[0], y - CENTER[1]) > HUB - 6 && !inFort(x, y) && (isRoad(x, y) || squares.has(key(x, y)))) return GROUND.indexOf(PAVING)
   const patch = Math.sin(x / 2.3 + Math.sin(y / 3.1) * 2) + Math.sin(y / 2.7 + Math.sin(x / 3.7) * 2)
   if (worn.has(key(x, y)) || Math.hypot(x - CENTER[0], y - CENTER[1]) < 7) return GROUND.indexOf(ground[2])
   return GROUND.indexOf(ground[patch > 1.1 ? 1 : 0])
@@ -632,7 +529,7 @@ for (let y = -SIZE / 2; y < SIZE / 2; y++) {
     treeRows.push(list([from * T + 64 + '.0', y * T + 64 + '.0', x - from + 1, JSON.stringify(tree), looks]))
   }
 }
-// Lanes: the roads to every entrance, from the center in versus (lanes) and from the rally point in co-op (fronts). They go around all bases,
+// Lanes: the roads to every entrance, from the center, in both modes (lanes and fronts are the same). They go around all bases,
 // so nobody takes a shortcut through one. Each is a list of tiles with a straight, open line between them.
 // The first is where it starts. The last two are just outside and just inside the entrance.
 const roadblock = new Set()
@@ -654,6 +551,7 @@ const withCheckpoints = (road) => road.flatMap((to, i) => {
 })
 // From where the search started to a tile, in straight lines.
 function trace(cameFrom, end) {
+  assert(cameFrom.has(key(...end)), 'no road to ' + end)
   const steps = []
   for (let t = end; t; t = cameFrom.get(key(...t))) steps.unshift(t)
   const road = [steps[0]]
@@ -684,9 +582,9 @@ function straight([x0, y0], [x1, y1]) {
   return true
 }
 const kingDoors = KING.gates.map(([side, start, width]) => {
-  return fortTile(side, start + Math.floor(width / 2), 8)
+  return fortTile(side, start + Math.floor(width / 2), 7)
 })
-for (const [name, starts] of [['lanes', [CENTER]], ['fronts', [RALLY]]]) {
+for (const [name, starts] of [['lanes', [CENTER]], ['fronts', [CENTER]]]) {
   const cameFrom = explore(starts)
   for (const b of BASES) {
     b[name] = b.gates.map(({ side, edge, start, width }) => {
@@ -697,17 +595,18 @@ for (const [name, starts] of [['lanes', [CENTER]], ['fronts', [RALLY]]]) {
     })
   }
 }
-// Creeps go from the fortress to the center or the rally point, then along the lanes that the armies use.
+// Creeps go from the fortress to the center, then along the lanes that the armies use.
 const fromCenter = explore([CENTER])
 const kingLanes = kingDoors.map((door) => trace(fromCenter, door).reverse())
-const frontLane = trace(explore([RALLY]), kingDoors[0]).reverse()
+const frontLane = trace(fromCenter, kingDoors[0]).reverse()
 // Taverns (Matt) beside the lanes: two between the middle and the fortress, four on the way to the bases. Each stands at the
 // closest open spot that leaves the lane free, with room to walk around it.
 const lanePoints = [...BASES.flatMap((b) => [...b.lanes, ...b.fronts]), ...kingLanes, frontLane].flatMap((lane) => lane.slice(1).flatMap(([x, y], i) => {
   const [fx, fy] = lane[i], n = Math.ceil(Math.hypot(x - fx, y - fy))
   return Array.from({ length: n + 1 }, (_, k) => [fx + (x - fx) * k / n, fy + (y - fy) * k / n])
 }))
-const taverns = [[45, 33], [83, 71], [-47, 21], [-67, -35], [23, -63], [40, 14]].map(([cx, cy]) => {
+const taverns = [0, 2, 4, 6, 8, 10].map((n) => { // around the middle, between the ends of the roads
+  const angle = AXIS + (n + 0.5) * SECTOR, cx = Math.round(CENTER[0] + Math.cos(angle) * 23), cy = Math.round(CENTER[1] + Math.sin(angle) * 23)
   let best
   for (let x = cx - 14; x <= cx + 14; x++) for (let y = cy - 14; y <= cy + 14; y++) {
     const away = Math.hypot(x - cx, y - cy)
@@ -756,8 +655,8 @@ const lua = [
   'KING_SPOT = ' + spot(KING, [0, 0]),
   'CENTER = ' + list(CENTER.map((v) => v * T + '.0')),
   'TREES = ' + list(treeRows),
-  'SNOW = ' + list(rectangles(pieces.filter((p) => p.owner && p.owner.region === 'winter').map((p) => key(p.i, p.j)))
-    .map(([x0, y0, x1, y1]) => list([LEFT + x0 * BLOCK, BOTTOM + y0 * BLOCK, LEFT + x1 * BLOCK, BOTTOM + y1 * BLOCK].map((v) => Math.round(v) * T + '.0')))) + ' -- where it snows: left, bottom, right, top',
+  'SNOW = ' + list(rectangles(BASES.filter((b) => b.region === 'winter').flatMap((b) => [...b.room, ...b.wall].map(point).filter(([x, y]) => x % 6 === 0 && y % 6 === 0).map(([x, y]) => key(x / 6, y / 6))))
+    .map((r) => list(r.map((v) => v * 6 * T + '.0')))) + ' -- where it snows: left, bottom, right, top',
   'VIEW = { left = ' + ((EDGE.left - SIZE / 2) * T + 512) + '.0, right = ' + ((SIZE / 2 - EDGE.right) * T - 512) + '.0, bottom = ' + ((EDGE.bottom - SIZE / 2) * T + 256) + '.0, top = ' + ((SIZE / 2 - EDGE.top) * T - 256) + '.0 } -- camera bounds',
 ].join('\n') + '\n'
 

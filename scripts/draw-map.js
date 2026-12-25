@@ -31,5 +31,4 @@ dot(l.CENTER_TILE[0], l.CENTER_TILE[1], 16, '#c44dff'); text(l.CENTER_TILE[0], l
 const legend = [['#3d8bff', 'Town hall'], ['#ffd21f', 'Gold mine'], ['#ff2b2b', 'King'], ['#c44dff', 'Legendary Shop'], ['#182c18', 'Trees'], ['#5c5650', 'Ledges'], ['#d9b777', 'Platforms']]
 out.push('<rect y="' + W + '" width="' + W + '" height="60" fill="#111"/>')
 legend.forEach(([c, t], i) => out.push('<circle cx="' + (40 + i * 180) + '" cy="' + (W + 30) + '" r="11" fill="' + c + '" stroke="#888"/><text x="' + (58 + i * 180) + '" y="' + (W + 38) + '" font-size="22" fill="#fff">' + t + '</text>'))
-out.push('<text x="' + (W - 20) + '" y="' + (W + 38) + '" font-size="22" fill="#fff" text-anchor="end">Blue name: one of the six biggest bases. Any base fits 2 in co-op.</text>')
 console.log('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + (W + 60) + '" font-family="DejaVu Sans" font-weight="bold">' + out.join('') + '</svg>')

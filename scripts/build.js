@@ -85,6 +85,7 @@ function olderTerrain(buffer) {
 // The picture of the map, a square BLP with a palette. 256 wide for the map list and the corner of the
 // screen, larger for the loading screen.
 const GROUND_COLORS = {
+  Ysqd: [212, 206, 190],
   Lgrs: [52, 84, 34], Lgrd: [80, 84, 44], Ldrt: [98, 78, 52], Agrs: [38, 78, 48], Avin: [48, 66, 40], Cgrs: [58, 74, 32],
   Cpos: [74, 60, 44], Fgrs: [104, 88, 36], Fdrt: [104, 74, 46], Wsnw: [198, 208, 220], Wsng: [140, 156, 140], Zsan: [176, 150, 98],
   Bdsr: [150, 112, 70], Bdrh: [122, 80, 52], Zgrs: [88, 100, 48], Idki: [70, 72, 86],

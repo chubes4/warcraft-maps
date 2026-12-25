@@ -1,0 +1,12 @@
+[
+  {"name": "The Long Meadow", "region": "autumn", "level": 3},
+  {"name": "Titan's Shelf", "region": "winter", "level": 2},
+  {"name": "Broken Crown", "region": "winter", "level": 2},
+  {"name": "Broadwater", "region": "grassland", "level": 2},
+  {"name": "Kingsfork", "region": "felwood", "level": 1},
+  {"name": "Crossroads", "region": "forest", "level": 2},
+  {"name": "Old Battlefield", "region": "ruins", "level": 1},
+  {"name": "Harbor Gate", "region": "desert", "level": 2},
+  {"name": "Black Muddy River", "region": "desert", "level": 3},
+  {"name": "Cliffside", "region": "badlands", "level": 3}
+]
