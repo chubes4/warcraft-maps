@@ -19,7 +19,6 @@ local function start(humans, modeName, races, picks)
   end
   config(); main(); advance(1)
   click(0, modeName)
-  if modeName == "Free for all" and humans < 8 then click(0, "No computer players") end
   for id = 0, humans - 1 do
     click(id, races[id % #races + 1])
   end
@@ -170,10 +169,10 @@ return {
     assert(results[0] == "loss" and results[1] == "loss")
   end,
 
-  ["solo co-op works, and Free for all alone needs a computer player"] = function()
+  ["solo co-op works, and Free for all alone needs a computer in the lobby"] = function()
     HUMANS = 1
     config(); main(); advance(1)
-    assert(hasButton("Free for all"))
+    assert(not hasButton("Free for all"), "Free for all hidden")
     click(0, "Co-op against waves"); click(0, "Undead")
     advance(250); assert(#attackers == waveSize(1))
     razeBase(0); assert(results[0] == "loss")
@@ -191,26 +190,28 @@ return {
     assert(results[0] == "win" and results[1] == "loss")
   end,
 
-  ["computer players fill empty slots, and the game ends when no person is left"] = function()
-    HUMANS = 1; config(); main(); advance(1)
-    click(0, "Free for all"); assert(not hasButton("No computer players") and hasButton("7 computer players"), "at least one")
-    click(0, "2 computer players"); click(0, "Human")
-    assert(started and #playing() == 3 and #people() == 1 and mode == "versus" and #mines == 3)
-    assert(alliance["0-1"] == bj_ALLIANCE_UNALLIED and alliance["1-2"] == bj_ALLIANCE_UNALLIED, "everyone for themselves")
-    razeBase(1); assert(out[1] and not next(results), "one computer left")
-    razeBase(2); assert(results[0] == "win")
+  ["computer players come only from the lobby, and the game ends when no person is left"] = function()
+    HUMANS = 1; SEATED = { [2] = true, [4] = true }; config(); main(); advance(1)
+    click(0, "Free for all"); click(0, "Human")
+    assert(started and #playing() == 3 and #people() == 1 and mode == "versus" and bots[2] and bots[4] and not bots[1])
+    assert(#mines == 3 and not site[1] and not site[3], "three bases")
+    advance(30)
+    for _, id in ipairs({ 1, 3, 5, 6, 7 }) do assert(#owned(id) == 0, "nothing for empty slot " .. id) end
+    assert(alliance["0-2"] == bj_ALLIANCE_UNALLIED and alliance["2-4"] == bj_ALLIANCE_UNALLIED, "everyone for themselves")
+    razeBase(2); assert(out[2] and not next(results), "one computer left")
+    razeBase(4); assert(results[0] == "win")
     restart(); results = {}; HUMANS = 1; config(); main(); advance(1)
-    click(0, "Free for all"); click(0, "2 computer players"); click(0, "Human")
-    razeBase(0); assert(results[0] == "loss" and gameOver and not results[1], "computers do not play on alone")
+    click(0, "Free for all"); click(0, "Human")
+    razeBase(0); assert(results[0] == "loss" and gameOver and not results[2], "computers do not play on alone")
+    SEATED = {}
   end,
 
-  ["computer players from the lobby join Free for all only"] = function()
-    HUMANS = 1; SEATED = { [4] = true }; config(); main(); advance(1)
-    click(0, "Free for all"); click(0, "1 more computer player"); click(0, "Human")
-    assert(started and #playing() == 3 and bots[4] and bots[1] and race[4])
-    restart(); HUMANS = 1; config(); main(); advance(1)
+  ["without computers in the lobby there are none, and they stay out of co-op"] = function()
+    start(2, "Free for all", { "Orc", "Human" })
+    assert(#playing() == 2 and not next(bots) and #mines == 2)
+    restart(); HUMANS = 1; SEATED = { [4] = true }; config(); main(); advance(1)
     click(0, "Co-op against waves"); click(0, "Human")
-    assert(started and #playing() == 1, "not in co-op"); SEATED = {}
+    assert(started and #playing() == 1 and #mines == 1, "not in co-op"); SEATED = {}
   end,
 
   ["a computer player of every race builds, trains, researches and hires heroes"] = function()
@@ -224,8 +225,8 @@ return {
     for n = DEBUG or 1, DEBUG or #RACES do
       restart(); techCount = {}
       GetRandomInt = function(a, b) return b == #RACES and n or a end
-      HUMANS = 1; config(); main(); advance(1)
-      click(0, "Free for all"); click(0, "1 computer player"); click(0, "Human")
+      HUMANS = 1; SEATED = { [1] = true }; config(); main(); advance(1)
+      click(0, "Free for all"); click(0, "Human")
       assert(race[1] == n)
       GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
       local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0 }
@@ -276,6 +277,7 @@ return {
       note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
     end
     IssueImmediateOrderById, GetRandomInt = order, dice
+    SEATED = {}
   end,
 
   ["armies fight creeps in both modes, and each other only in Free for all"] = function()

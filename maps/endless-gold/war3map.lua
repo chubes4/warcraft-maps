@@ -136,7 +136,7 @@ function isAlive(u)
   return GetUnitState(u, UNIT_STATE_LIFE) > 0.405
 end
 
--- A computer player (Chubes): bots[id] is what it remembers. It may sit in a slot nobody took.
+-- A computer player (Chubes): bots[id] is what it remembers. The host seats them in the lobby.
 bots = {}
 
 function isPlaying(id)
@@ -2797,6 +2797,7 @@ function nextGoal(id, own, tier)
 end
 
 function think(id)
+  if not findBuilding(id) then return end -- it has lost, and must not rebuild before checkBases sees that
   local b, plan, p = bots[id], COMPUTER_PLANS[race[id]], Player(id)
   b.clock = b.clock + THINK_EVERY
   if #b.trees == 0 then findTrees(id) end
@@ -3067,12 +3068,20 @@ function chooseMode()
   local ids = people()
   if #ids == 0 then return end
   chooser = ids[1]
-  local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" }, { name = "Free for all", key = "F", mode = "versus" } }
+  local modes = { { name = "Co-op against waves", key = "C", mode = "co-op" } }
+  if #ids + #seatedComputers() >= 2 then
+    modes[2] = { name = "Free for all", key = "F", mode = "versus" }
+  else
+    say("For Free for all, add players or computers in the lobby.")
+  end
   if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
   ask(ids[1], "Choose a mode", modes, function(choice)
-    if modes[choice].mode == "versus" then return chooseComputers() end
-    mode = "co-op"
-    if #seatedComputers() > 0 then say("Computer players only join Free for all.") end
+    mode = modes[choice].mode
+    if mode == "versus" then
+      seatComputers()
+    elseif #seatedComputers() > 0 then
+      say("Computer players only join Free for all.")
+    end
     chooseRaces()
   end)
 end
@@ -3086,28 +3095,13 @@ function seatedComputers()
   return ids
 end
 
--- Free for all can have computer players (Chubes): those from the lobby, and more in slots that nobody took.
-function chooseComputers()
-  local seated, free = seatedComputers(), {}
-  for id = 0, SLOTS - 1 do
-    if GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_EMPTY then free[#free + 1] = id end
+-- The only computer players are those from the lobby (Chubes). A slot nobody took has no base.
+function seatComputers()
+  for n, id in ipairs(seatedComputers()) do
+    bots[id] = newComputer()
+    race[id] = GetRandomInt(1, #RACES)
+    SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ")")
   end
-  local function begin(more)
-    mode = "versus"
-    for n = 1, more do seated[#seated + 1] = free[n] end
-    for n, id in ipairs(seated) do
-      bots[id] = newComputer()
-      race[id] = GetRandomInt(1, #RACES)
-      SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ")")
-    end
-    chooseRaces()
-  end
-  local options, least = {}, (#people() + #seated >= 2) and 0 or 1
-  for n = least, #free do
-    options[#options + 1] = { name = (n == 0 and "No" or n) .. (#seated > 0 and " more" or "") .. " computer player" .. (n == 1 and "" or "s"), key = "" .. n }
-  end
-  if #options <= 1 then return begin(least > #free and 0 or least) end
-  ask(chooser, "Fill empty slots", options, function(choice) begin(least + choice - 1) end)
 end
 
 function watchLeavers()
@@ -3136,6 +3130,7 @@ function main()
   SetAmbientNightSound("LordaeronSummerNight")
   SetMapMusic("Music", true, 0)
   InitBlizzard()
+  for id = 0, FOE do SetPlayerColor(Player(id), ConvertPlayerColor(id)) end -- the lobby lets people change it
   safe(createForests)()
   safe(startSnow)()
   safe(watchLeavers)()
