@@ -41,8 +41,8 @@ const LEGENDS = [
     stats: { ustr: 21, uagi: 21, uint: 30, ustp: 2.4, uagp: 2.3, uinp: 3.6, uhpm: 220 }, tip: 'Keyboard player with poison and fire.' },
   { id: 'O0AL', base: 'Otch', name: 'Honest Abe', proper: 'Abraham Lincoln', key: 'L', x: 2, y: 2, guest: true, file: 'abe', scale: 1.3, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 32, uagi: 17, uint: 23, ustp: 3.7, uagp: 1.8, uinp: 2.8, uhpm: 400 }, tip: 'Tall rail splitter with an axe, who frees units from magic and brings an army.' },
-  { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 5, primary: 'STR',
-    stats: { ustr: 38, uagi: 20, uint: 14, ustp: 4.4, uagp: 2.1, uinp: 1.8, uhpm: 600 }, tip: 'Enormous black cat, slow and very hard to kill.' },
+  { id: 'O0JC', base: 'Otch', name: 'José', proper: 'José', key: 'J', x: 0, y: 0, cantina: true, file: 'jose', scale: 1.5, sound: 'GrizzlyBear', speed: 270, range: 100, armor: 3, primary: 'AGI',
+    stats: { ustr: 27, uagi: 32, uint: 13, ustp: 3, uagp: 3.5, uinp: 1.8, uhpm: 1200 }, tip: 'Enormous black cat, slow and very hard to kill.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -277,11 +277,11 @@ person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: p
 {
   const m = start('EgJose', { fur: plain([12, 12, 15], [30, 29, 36], 0.5, 241), head: plain([12, 12, 15], [30, 29, 36], 0.5, 249), pale: plain([120, 116, 128], [150, 146, 158], 0.4, 242), eye: plain([186, 212, 60], [232, 246, 120], 0.3, 243), dark: plain([4, 4, 6], [10, 10, 12], 0.3, 244), nose: plain([196, 120, 136], [224, 150, 164], 0.3, 245), ear: plain([120, 78, 90], [150, 100, 112], 0.3, 246), shine: plain([250, 250, 250], [255, 255, 255], 0.2, 247) })
   m.joint([0, 0, 0], { moves: hover(3) }, () => {
-    m.ball('fur', [-14, 0, 53], [58, 54, 46], 18, 12).ball('fur', [-34, 0, 51], [42, 57, 43], 16, 11).ball('fur', [22, 0, 56], [32, 42, 38], 14, 10)
+    m.ball('fur', [-16, 0, 55], [62, 64, 49], 18, 12).ball('fur', [-36, 0, 52], [46, 67, 46], 16, 11).ball('fur', [22, 0, 56], [32, 42, 38], 14, 10)
     for (const k of [-1, 1]) for (const [x, front] of [[28, true], [-34, false]]) m.joint([x, k * 26, 30], { turns: beat(Y, -24, 24, { stand: 0, flip: (k > 0) === front, big: front ? 1.6 : 0.2 }).filter(([t]) => t >= 7000) }, () =>
       m.tube('fur', [[[x, k * 26, 38], 16], [[x + 1, k * 26, 18], 12], [[x + 1, k * 26, 6], 11]], 10).ball('fur', [x + 8, k * 26, 7], [14, 11, 8], 10, 7)
         .ball('nose', [x + 21, k * 26 - 5, 6], [2, 2.4, 2.4], 6, 4).ball('nose', [x + 22, k * 26, 7], [2, 2.4, 2.4], 6, 4).ball('nose', [x + 21, k * 26 + 5, 6], [2, 2.4, 2.4], 6, 4))
-    m.joint([-60, 0, 58], { turns: beat(Z, -18, 18, { stand: 2, walk: 2, big: 1.5 }) }, () => m.tube('fur', [[[-62, 0, 56], 10], [[-82, 0, 60], 9.5], [[-94, 0, 78], 9], [[-97, 0, 100], 9], [[-88, 0, 117], 8.5], [[-76, 0, 121], 6]], 10))
+    m.joint([-60, 0, 58], { turns: beat(Z, -18, 18, { stand: 2, walk: 2, big: 1.5 }) }, () => m.tube('fur', [[[-70, 0, 56], 10], [[-86, 0, 60], 9.5], [[-94, 0, 78], 9], [[-97, 0, 100], 9], [[-88, 0, 117], 8.5], [[-76, 0, 121], 6]], 10))
     m.joint([30, 0, 78], { turns: beat(X, -6, 6, { stand: 1, walk: 2, big: 2 }) }, () => {
       m.ball('head', [44, 0, 98], [32, 39, 31], 18, 12)
       for (const k of [-1, 1]) {
@@ -294,7 +294,7 @@ person('EgAbe', player(201, [44, 34, 30], [34, 34, 40], [30, 30, 36], { steel: p
       m.ball('nose', [78, 0, 90], [2.6, 4.2, 2.6], 8, 6)
     })
   })
-  files[`${FOLDER}eg-jose.mdx`] = m.save({ click: [[-76, -56, 0], [82, 56, 140]] })
+  files[`${FOLDER}eg-jose.mdx`] = m.save({ click: [[-82, -67, 0], [82, 67, 140]] })
 }
 
 // Their faces for the buttons, and a grey copy for when the button is off.
