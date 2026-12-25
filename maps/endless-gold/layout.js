@@ -646,7 +646,7 @@ const ringSpot = (n) => {
   return [best.x, best.y]
 }
 const taverns = [0, 2, 4, 6, 8, 10].map(ringSpot)
-const palace = ringSpot(1), legendShops = [3, 9].map(ringSpot), shroomSpot = ringSpot(5), cantina = ringSpot(7) // the palace is due north, with room for the stealie behind it
+const palace = ringSpot(1), legendShops = [3, 9].map(ringSpot), shroomSpot = ringSpot(5), cantina = ringSpot(7), lounge = ringSpot(11) // the palace is due north, with room for the stealie behind it
 const roadList = (roads) => list(roads.map((road) => list(road.map(([x, y]) => list([x * T + '.0', y * T + '.0'])))))
 
 // A set of tiles as rectangles [left, bottom, right, top].
@@ -682,7 +682,7 @@ const lua = [
   'KING_LANES = ' + roadList(kingLanes),
   'FRONT_LANE = ' + roadList([frontLane]),
   'TAVERNS = ' + list(taverns.map(place)),
-  'PALACE_SPOT = ' + place(palace), 'CANTINA_SPOT = ' + place(cantina), 'SHROOM_SPOT = ' + place(shroomSpot),
+  'PALACE_SPOT = ' + place(palace), 'CANTINA_SPOT = ' + place(cantina), 'LOUNGE_SPOT = ' + place(lounge), 'SHROOM_SPOT = ' + place(shroomSpot),
   'LEGEND_SPOTS = ' + list(legendShops.map(place)),
   'ARENA_ANGLES = ' + list(Array.from({ length: BASES.length + 1 }, (_, n) => gapAngle(n).toFixed(4))),
   'KING_SPOT = ' + spot(KING, [0, 0]),

@@ -125,8 +125,15 @@ if (fs.existsSync(objectsFile)) {
     const blinks = (id) => listOf(id, 'uabi').filter((x) => ['A0BK', 'A0BL'].includes(x)).length
     const { TOWERS } = require('../maps/endless-gold/towers')
     const heroIds = [...LEGENDS, ...require('../maps/endless-gold/races').RACES.flatMap((r) => r.heroes)].map((h) => h.id)
-    for (const id of [...'Hamg,Hmkg,Hpal,Hblm,Obla,Ofar,Otch,Oshd,Edem,Edmm,Ekee,Emoo,Udea,Ulic,Udre,Ucrl,O0FW,O0BW,O0WR'.split(','), ...heroIds, ...TOWERS.flatMap((r) => [r.worker, `w${r.code}00`])]) assert.equal(blinks(id), 1, `${id} and Blink`)
+    for (const id of [...'Hamg,Hmkg,Hpal,Hblm,Obla,Ofar,Otch,Oshd,Edem,Edmm,Ekee,Emoo,Udea,Ulic,Udre,Ucrl,O0FW,O0BW,O0WR,Nngs,Npbm,Nbrn,Nplh,Nbst,Nalc,Ntin,Nrob,Nfir'.split(','), ...heroIds, ...TOWERS.flatMap((r) => [r.worker, `w${r.code}00`])]) assert.equal(blinks(id), 1, `${id} and Blink`)
     assert.equal(blinks('Ewar'), 0)
+    // The Spring Lounge sells the normal tavern's heroes (Matt). All their spells have as many levels as everybody's.
+    for (const id of objects.units.custom['n0SL:ngme'].find((m) => m.id === 'useu').value.split(',')) {
+      const kit = (objects.units.original[id].find((m) => m.id === 'uhab')?.value ?? require('../maps/endless-gold/stock-icons.json').unit[id][2].uhab).split(',')
+      const levels = kit.map((spell) => Object.entries({ ...objects.abilities.original, ...objects.abilities.custom }).find(([k]) => k.split(':')[0] === spell)?.[1].find((m) => m.id === 'alev').value)
+      assert.deepEqual(levels, [30, 30, 30, 10], id)
+      assert.equal(listOf(id, 'uabi').length, 3, `${id} has an inventory, an aura and Blink`)
+    }
     // Units are 10% smaller (Chubes), whether the size is the game's or ours. Buildings and shops are not.
     const sizeOf = (key) => (objects.units.custom[key] || objects.units.original[key]).filter((m) => m.id === 'usca').map((m) => m.value)
     for (const [key, size] of [['hfoo', 0.9], ['Hpal', 0.9], ['nsgg', 1.35], ['nska', 0.9], ['U00K:Ubal', 1.44], ['O0TH:Otch', 1.62], ['oM00:opeo', 0.72], ['wM00:opeo', 0.72], ['n0LS:ngme', 1], ['tH11:hgtw', 1]]) assert.deepEqual(sizeOf(key), [size], key)

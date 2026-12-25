@@ -1,11 +1,12 @@
 // What script/26-loading.lua loads while the loading screen is up: the spells and models of every hero and titan.
 const STOCK_HEROES = require('./stock-icons.json').unit
-// The game's own heroes at the four normal altars. Their models are not in our object data.
+// The game's own heroes at the four normal altars and in the Spring Lounge. Their models are not in our object data.
 const STOCK_MODELS = {
   Hamg: 'human\\HeroArchMage\\HeroArchMage', Hblm: 'human\\HeroBloodElf\\HeroBloodElf', Hmkg: 'human\\HeroMountainKing\\HeroMountainKing', Hpal: 'human\\HeroPaladin\\HeroPaladin',
   Obla: 'orc\\HeroBladeMaster\\HeroBladeMaster', Ofar: 'orc\\HeroFarSeer\\HeroFarSeer', Oshd: 'orc\\HeroShadowHunter\\HeroShadowHunter', Otch: 'orc\\HeroTaurenChieftain\\HeroTaurenChieftain',
   Edem: 'nightelf\\HeroDemonHunter\\HeroDemonHunter', Ekee: 'nightelf\\HeroKeeperoftheGrove\\HeroKeeperoftheGrove', Emoo: 'nightelf\\HeroMoonPriestess\\HeroMoonPriestess', Ewar: 'nightelf\\HeroWarden\\HeroWarden',
   Ucrl: 'undead\\HeroCryptLord\\HeroCryptLord', Udea: 'undead\\HeroDeathKnight\\HeroDeathKnight', Udre: 'undead\\HeroDreadLord\\HeroDreadLord', Ulic: 'undead\\HeroLich\\HeroLich',
+  Nngs: 'naga\\HeroNagaSeawitch\\HeroNagaSeawitch', Npbm: 'Creeps\\PandarenBrewmaster\\PandarenBrewmaster', Nbrn: 'Creeps\\BansheeRanger\\BansheeRanger', Nplh: 'demon\\HeroPitLord\\HeroPitLord', Nbst: 'Creeps\\Beastmaster\\Beastmaster', Nalc: 'Creeps\\HeroGoblinAlchemist\\HeroGoblinAlchemist', Ntin: 'Creeps\\HeroTinker\\HeroTinker', Nfir: 'Creeps\\HeroFlameLord\\HeroFlameLord',
 }
 
 module.exports = (units, heroes) => {

@@ -67,7 +67,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./dive-bar').files, require('./rosas-cantina').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./dive-bar').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./trampoline').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -231,6 +231,8 @@ const RANDOM_HERO = 'O0RH'
 const BOOTS = 'I0G5'
 const RANDOM_LEGEND = 75 // out of 1000
 const HEROES = 'Hamg,Hblm,Hmkg,Hpal,Obla,Ofar,Oshd,Otch,Edem,Ekee,Emoo,Ewar,Ucrl,Udea,Udre,Ulic,Npbm,Nbrn,Nngs,Nplh,Nbst,Nalc,Ntin,Nfir'.split(',')
+const TAVERN_HEROES = HEROES.slice(-8) // the normal game's tavern, sold in the Spring Lounge (Matt)
+const TAVERN_GOLD = 550 // like a hero from an altar
 const TIER_HALLS = [1, 2].map((n) => [['hkee', 'hcas'], ['ostr', 'ofrt'], ['etoa', 'etoe'], ['unp1', 'unp2'], ...OTHER_HALLS.map((h) => h.slice(1))]
   .flatMap((halls) => halls.slice(n - 1)))
 const misc = [
@@ -404,6 +406,29 @@ const spells = require('./hero-spells.json')
 const HOLY_LIGHT = { range: 300, heal: (n) => 200 * n }
 spells.AHhb = [...spells.AHhb.filter((m) => m.id !== 'aub1'), ...levels(30, (n) =>
   str('aub1', `Heals a friendly living unit for ${HOLY_LIGHT.heal(n)}, or deals ${HOLY_LIGHT.heal(n) / 2} damage to an enemy undead unit and to all enemy undead within ${HOLY_LIGHT.range} of it.`, n))]
+// The tavern heroes' spells that hero-spells.json leaves out. In the normal game Engineering Upgrade swaps the Tinker's other spells
+// for better ones with three levels; here those have 30 levels of their own, so it only gives damage and speed. Chemical Rage is a
+// copy of Berserk, because the game's own needs another Alchemist for every attack speed. Robo-Goblin gets 10 levels.
+const ENGINEERING = { speed: (n) => Math.min(0.5, 0.08 + 0.02 * n), damage: (n) => 3 * n }, ROBO = { strength: (n) => 10 * n, armor: (n) => 1 + 2 * n }
+const percent = (v) => Math.round(v * 100)
+const engineeringTip = (n) => `Attacks deal ${ENGINEERING.damage(n)} more damage, and he moves ${percent(ENGINEERING.speed(n))}% faster.`
+spells.ANeg = [int('alev', 30), int('alsk', 2), str('arut', `${engineeringTip(1)} Grows with every level.`), ...levels(30, (n) => [
+  data('unreal', 'Neg1', ENGINEERING.speed(n), n, 1), data('unreal', 'Neg2', ENGINEERING.damage(n), n, 2), ...[3, 4, 5, 6].map((c) => data('string', 'Neg' + c, '', n, c)),
+  str('atp1', `Engineering Upgrade - [|cffffcc00Level ${n}|r]`, n), str('aub1', engineeringTip(n), n)]).flat()]
+const roboTip = (n) => `Turns the Tinker into a Robo-Goblin with ${ROBO.strength(n)} more strength and ${ROBO.armor(n)} more armor. It deals more damage to buildings, and most magic does nothing to it.`
+spells.ANrg = [int('alev', 10), int('alsk', 10), str('arut', `${roboTip(1)} Grows with every level.`), ...levels(10, (n) => [
+  data('string', 'Eme1', 'Ntin', n, 1), data('int', 'Eme2', 1, n, 2), data('unreal', 'Eme3', 0, n, 3), data('unreal', 'Eme4', 0, n, 4), data('int', 'Nrg5', ROBO.strength(n), n, 5), data('int', 'Nrg6', ROBO.armor(n), n, 6),
+  str('Emeu', 'Nrob', n), unreal('adur', 1.5, n), unreal('acdn', 1, n), int('amcs', 25, n),
+  str('atp1', `Robo-Goblin [|cffffcc00B|r] - [|cffffcc00Level ${n}|r]`, n), str('aub1', roboTip(n), n), str('aut1', 'Back to Tinker [|cffffcc00T|r]', n), str('auu1', 'Turns back into the Tinker.', n)]).flat()]
+const RAGE = { move: (n) => Math.min(0.5, 0.28 + 0.01 * n), attack: (n) => Math.min(2, 0.25 + 0.06 * n) }
+const rageTip = (n) => `Moves ${percent(RAGE.move(n))}% and attacks ${percent(RAGE.attack(n))}% faster for 15 seconds.`
+const chemicalRage = [
+  str('anam', 'Chemical Rage'), int('aher', 1), int('achd', 0), int('aite', 0), int('alev', 30), int('arlv', 1), int('alsk', 2), str('areq', ''), int('abpx', 1), int('abpy', 2), int('arpx', 1), int('arpy', 0),
+  str('ahky', 'R'), str('arhk', 'R'), str('aart', 'ReplaceableTextures\\CommandButtons\\BTNChemicalRage.blp'), str('arar', 'ReplaceableTextures\\CommandButtons\\BTNChemicalRage.blp'),
+  str('aret', 'Learn Chemical Rage [|cffffcc00R|r] - [|cffffcc00Level %d|r]'), str('arut', `${rageTip(1)} Grows with every level.`),
+  ...levels(30, (n) => [unreal('acas', 0, n), unreal('adur', 15, n), unreal('ahdu', 15, n), unreal('acdn', 30, n), int('amcs', 25, n), unreal('aare', 0, n), unreal('aran', 0, n), str('abuf', 'Bbsk', n),
+    data('unreal', 'bsk1', RAGE.move(n), n, 1), data('unreal', 'bsk2', RAGE.attack(n), n, 2), data('unreal', 'bsk3', 0, n, 3), str('atp1', `Chemical Rage [|cffffcc00R|r] - [|cffffcc00Level ${n}|r]`, n), str('aub1', rageTip(n), n)]).flat(),
+]
 // Repair for each race. Ability level 1 is normal, and each research level adds one.
 // Speed is +50% and cost +25% of the normal value per level.
 const REPAIRS = {
@@ -496,6 +521,7 @@ const lua = [
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
   `ROCKER_DAMAGE = { each = ${rockers.LEGEND_DAMAGE.each}, most = ${rockers.LEGEND_DAMAGE.most} }`,
+  `TAVERN_HEROES = ${names(TAVERN_HEROES)}`, `TAVERN_GOLD = ${TAVERN_GOLD}`,
   `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS, RANDOM_HERO])}`,
   `RANDOM_HERO = "${RANDOM_HERO}"`,
@@ -699,9 +725,9 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN'],
-  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0WR,O0DE,O0MC,O0TO,O0TM,Nbst'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU,Nbrn'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN,Nplh'],
+  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE,Nngs'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF,Nalc'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
 for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
@@ -724,6 +750,7 @@ for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
       for (const list of shown) list.find((m) => m.id === 'utub').value += ` Has ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} that grows by itself up to level 50.`
     }
     // The Demon Hunter's demon form is a unit of its own.
+    if (id === 'Ntin') units.original.Nrob = [str('uabi', `AInv,ANde,${copy}`), ...units.original.Ntin.filter((m) => /^u(str|agi|int|stp|agp|inp|hpm)$/.test(m.id))]
     if (id === 'Edem') units.original.Edmm = [str('uabi', `${BODY_ABILITIES.Edem},${copy}`)]
   }
 }
@@ -880,6 +907,7 @@ const menuButton = (name, tip, icon, order) => [
   unreal('acdn', 0, 1), int('amcs', 0, 1), data('unreal', 'Ncl1', 0, 1, 1), data('int', 'Ncl2', 0, 1, 2), data('int', 'Ncl3', 1, 1, 3),
   data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', order, 1, 6),
 ]
+abilities.custom['A0CR:Absk'] = chemicalRage
 abilities.custom['A0DW:ANcl'] = menuButton('Build Defenses', 'Opens the menu of towers, walls and gates.', iconOf('HH1'), 'flamestrike')
 abilities.custom['A0DB:ANcl'] = menuButton('Town Buildings', "Goes back to your race's own buildings.", 'ReplaceableTextures\\CommandButtons\\BTNBasicStruct.blp', 'blizzard')
 const menus = towers.TOWERS.map((r) => {
@@ -906,7 +934,7 @@ for (const [id, x] of [['A0BK', 2], ['A0BL', 1]]) abilities.custom[`${id}:ANbl`]
 ]
 const NORMAL_HEROES = Object.values(STOCK_ALTARS).flatMap((list) => list.split(','))
 const blinkers = [
-  ...NORMAL_HEROES.filter((id) => id !== 'Ewar'), 'Edmm',
+  ...NORMAL_HEROES.filter((id) => id !== 'Ewar'), 'Edmm', ...TAVERN_HEROES, 'Nrob',
   ...[...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes), ...rockers.LEGENDS].map((h) => h.id),
   ...towers.TOWERS.flatMap((r) => [r.worker, `w${r.code}00`]),
 ]
@@ -1030,6 +1058,12 @@ units.custom['n0LS:ngme'] = [
 units.custom['n0RC:ngme'] = [
   str('unam', "Rosa's Cantina"), str('umdl', require('./rosas-cantina').FILE), real('usca', 1), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.cantina).map((h) => h.id).join(',')), str('usei', ''),
 ]
+// The Spring Lounge (Matt): the eight heroes of the normal game's tavern, for the price of an altar hero.
+units.custom['n0SL:ngme'] = [
+  str('unam', 'Spring Lounge'), str('umdl', require('./spring-lounge').FILE), real('usca', 1), str('umki', ''), str('useu', TAVERN_HEROES.join(',')), str('usei', ''),
+]
+for (const id of TAVERN_HEROES) units.original[id].push(int('ugol', TAVERN_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), str('ureq', ''), ...HERO_TIERS)
+units.original.Nalc.push(str('uhab', 'ANhs,ANab,A0CR,ANtm'))
 // The fountain in the middle (Matt). Unlike the game's own it can be destroyed. script/25-arena.lua does the healing.
 units.custom['n0FR:ngme'] = [
   str('unam', 'Fountain of Regeneration'), str('umdl', 'buildings\\other\\FountainOfLife\\FountainOfHealth'), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNFountainOfLife.blp'), real('usca', 1.1), str('uabi', ''),

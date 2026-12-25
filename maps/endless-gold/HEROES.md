@@ -32,6 +32,21 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | 007 (James Bond) | AGI ranged | 21 (+2.19) | 41 (+4.6) | 18 (+1.88) | 220 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
 | The Big Fella | STR melee | 40 (+4.28) | 23 (+2.61) | 17 (+1.78) | 495 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
 
+## Spring Lounge
+
+The normal game's tavern heroes, 550 gold, with the same 10% as every altar hero and 30 levels a spell.
+
+| Hero | Spells | Self-growing aura |
+|---|---|---|
+| Naga Sea Witch | Forked Lightning, Frost Arrows, Mana Shield, Tornado | Trueshot |
+| Pandaren Brewmaster | Breath of Fire, Drunken Haze, Drunken Brawler, Storm, Earth, and Fire | Devotion |
+| Dark Ranger | Silence, Black Arrow, Life Drain, Charm | Unholy |
+| Pit Lord | Rain of Fire, Howl of Terror, Cleaving Attack, Doom | Vampiric |
+| Beastmaster | Summon Bear, Summon Quilbeast, Summon Hawk, Stampede | Endurance |
+| Alchemist | Healing Spray, Chemical Rage, Acid Bomb, Transmute | Thorns |
+| Tinker | Pocket Factory, Cluster Rockets, Engineering Upgrade, Robo-Goblin | Devotion |
+| Firelord | Incinerate, Soul Burn, Summon Lava Spawn, Volcano | Brilliance |
+
 ## Titans
 
 One per race, bought at the altar. 2500 gold, then 1000 more for each one after, needs a tier 3 town hall. Chaos damage, 8 base armor. They use no food and march with the army, nobody controls them. They start at the level of the round and gain two levels a round. Any number per player, on top of the three normal heroes. All in `titans.js`. The +10% hero bonus is not added to these numbers.

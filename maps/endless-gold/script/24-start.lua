@@ -56,6 +56,7 @@ function beginMatch()
   -- The game's own limit of three heroes is off: it seemed to count a titan (Chubes). limitHeroes does it.
   for _, id in ipairs(playing()) do SetPlayerTechMaxAllowed(Player(id), FourCC("HERO"), -1) end
   for _, id in ipairs(playing()) do
+    for _, hero in ipairs(TAVERN_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
     for _, hero in ipairs(CUSTOM_HEROES) do SetPlayerTechMaxAllowed(Player(id), FourCC(hero), 1) end
     SetPlayerTechMaxAllowed(Player(id), FourCC(RANDOM_HERO), 1)
     titansBought[id], titanOut[id], titanRest[id] = 0, 0, 0

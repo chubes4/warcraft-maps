@@ -59,8 +59,9 @@ function cancelHero(id, reason)
   end)
 end
 
--- The rock legends in the Kush Palace. The game asks for the town hall tier. A hero cannot be cancelled there, so the
--- safety net sends one too many away with a refund. They always cost gold, so a free first hero stays free for the altar.
+-- The rock legends in the Kush Palace and Rosa's Cantina, and the normal tavern heroes in the Spring Lounge. The game
+-- asks for the town hall tier. A hero cannot be cancelled there, so the safety net sends one too many away with a refund. Legends
+-- always cost gold, so a free first hero stays free for the altar. It also works for a tavern hero, who costs the same as one from it.
 function startPalace()
   local tokens = {}
   local function count()
@@ -74,16 +75,22 @@ function startPalace()
     local u = GetSoldUnit()
     local isRocker = false
     for _, hero in ipairs(ROCKERS) do isRocker = isRocker or GetUnitTypeId(u) == FourCC(hero) end
-    if not isRocker then return end
+    local isTavern = false
+    for _, hero in ipairs(TAVERN_HEROES) do isTavern = isTavern or GetUnitTypeId(u) == FourCC(hero) end
+    if not isRocker and not isTavern then return end
+    local price = isRocker and ROCKER_GOLD or TAVERN_GOLD
     local p = GetOwningPlayer(u)
     local id = GetPlayerId(p)
     local heroes = ownedHeroes(id) + 1
     local gold, free = GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), GetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS) < (tokens[id] or 0)
-    if free then SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, tokens[id]) end
+    local tooMany = heroes > heroLimit(id)
+    if free and (isRocker or tooMany) then SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, tokens[id]) end
     local reason
-    if heroes > heroLimit(id) then
+    if tooMany then
       reason = heroes > 3 and "You already have three heroes." or "Your next hero needs a tier " .. heroes .. " town hall."
-      if not free then SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold + ROCKER_GOLD) end
+      if not free then SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold + price) end
+    elseif isTavern then
+      tokens[id] = GetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS)
     elseif free and gold < ROCKER_GOLD then
       reason = "A rock legend costs " .. ROCKER_GOLD .. " gold."
     elseif free then

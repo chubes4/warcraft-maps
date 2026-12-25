@@ -83,6 +83,7 @@ function startArena()
   local function shop(type, spot) CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(type), spot[1], spot[2], 270.0) end
   shop("n0LS", PALACE_SPOT)
   shop("n0RC", CANTINA_SPOT)
+  shop("n0SL", LOUNGE_SPOT)
   for _, spot in ipairs(LEGEND_SPOTS) do shop("n0LI", spot) end
   for _, spot in ipairs(TAVERNS) do shop("n0TV", spot) end
   pillars = {}

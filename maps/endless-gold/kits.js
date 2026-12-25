@@ -62,7 +62,7 @@ const cheeseLua = () => `CHEESE = { range = ${CHEESE.range}.0, seconds = ${CHEES
 const GEDDY = {
   limelight: { name: 'Limelight', icon: 'BTNHolyBolt', aim: 3, order: 'flamestrike', count: NORMAL, cool: () => 8, cost: 90, range: 800, area: (n) => Math.min(400, 245 + 5 * n), damage: (n) => 75 + 45 * n,
     text: (n) => `Turns the stage lights on a spot: ${75 + 45 * n} damage to every enemy within ${Math.min(400, 245 + 5 * n)}.` },
-  yyz: { name: 'YYZ', icon: 'BTNMonsoon', aim: 0, order: 'roar', count: NORMAL, cool: () => 20, cost: 120, range: 800, area: () => 800, damage: (n) => 10 + 5 * n,
+  yyz: { name: 'YYZ', icon: 'BTNLightningShield', aim: 0, order: 'roar', count: NORMAL, cool: () => 20, cost: 120, range: 800, area: () => 800, damage: (n) => 10 + 5 * n,
     text: (n) => `Plays YYZ in Morse code while he walks and fights. Each of the 12 notes strikes a random enemy within 800: ${10 + 5 * n} damage for a dot, ${2 * (10 + 5 * n)} for a dash.` },
   sawyer: { name: 'Tom Sawyer', icon: 'BTNSearingArrows', aim: 1, order: 'thunderbolt', count: NORMAL, cool: () => 10, cost: 100, range: 700, area: () => 0, damage: (n) => 100 + 75 * n,
     text: (n) => `Hits one enemy for ${100 + 75 * n} damage, or half as much again when it has less than half of its health.` },
@@ -82,15 +82,15 @@ const BOND = {
     text: (n) => `Throws an exploding martini: ${50 + 30 * n} damage to every enemy within 350, who cannot do anything for 2 seconds, heroes for 1.` },
   goldeneye: { name: 'Goldeneye', icon: 'BTNMarksmanship', aim: 0, order: 'roar', count: NORMAL, cool: () => 22, cost: 100, range: 0, area: () => 300, damage: (n) => 39 + n, seconds: 10,
     text: (n) => `For 10 seconds every shot goes on through the crowd: all other enemies within 300 of the target take ${39 + n}% of its damage.` },
-  skyfall: { name: 'Skyfall', icon: 'BTNClusterRockets', aim: 3, order: 'blizzard', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 900, area: () => 500, damage: (n) => 60 + 35 * n, waves: 8,
+  skyfall: { name: 'Skyfall', icon: 'BTNFireRocks', aim: 3, order: 'blizzard', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 900, area: () => 500, damage: (n) => 60 + 35 * n, waves: 8,
     text: (n) => `Calls in an air strike: 8 waves of missiles in 4 seconds, each ${60 + 35 * n} damage to every enemy within 500.` },
 }
 const FELLA = {
   bodyslam: { name: 'Body Slam', icon: 'BTNWarStomp', aim: 3, order: 'flamestrike', count: NORMAL, cool: () => 10, cost: 90, range: 600, area: () => 300, damage: (n) => 80 + 50 * n, stun: 1.5, heroStun: 0.75,
     text: (n) => `Leaps up to 600 away and lands on his belly: ${80 + 50 * n} damage to every enemy within 300, who cannot do anything for 1.5 seconds, heroes for 0.75.` },
-  coldone: { name: 'Cold One', icon: 'BTNStrongDrink', aim: 0, order: 'roar', count: NORMAL, cool: () => 18, cost: 80, range: 0, area: () => 0, damage: (n) => 19 + n, heal: (n) => 100 + 60 * n, seconds: 10,
+  coldone: { name: 'Cold One', icon: 'BTNBarrel', aim: 0, order: 'roar', count: NORMAL, cool: () => 18, cost: 80, range: 0, area: () => 0, damage: (n) => 19 + n, heal: (n) => 100 + 60 * n, seconds: 10,
     text: (n) => `Cracks open a beer: heals ${100 + 60 * n} health, and his attacks deal ${19 + n}% more damage for 10 seconds.` },
-  lastcall: { name: 'Last Call', icon: 'BTNStormEarth&Fire', aim: 0, order: 'stomp', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 0, area: () => 500, damage: (n) => 100 + 60 * n, waves: 5, stun: 0.5, heroStun: 0.25,
+  lastcall: { name: 'Last Call', icon: 'BTNBattleStations', aim: 0, order: 'stomp', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 0, area: () => 500, damage: (n) => 100 + 60 * n, waves: 5, stun: 0.5, heroStun: 0.25,
     text: (n) => `Empties the keg, then belly flops once a second, 5 times, wherever he walks: each ${100 + 60 * n} damage to every enemy within 500 and a short stun.` },
 }
 const SCRIPTED = { ...GEDDY, ...BOND, ...FELLA, ...require('./ultimates').SPELLS }
@@ -144,7 +144,7 @@ const UNITS = {
   Afra: { name: 'Cold Rain and Snow', icon: 'BTNFrost', dur: even(1.5, 8), hero: even(1.25, 5), text: (n) => `Attacks chill the target, which moves and attacks slower for ${tenth(even(1.5, 8)(n))} seconds, heroes for ${tenth(even(1.25, 5)(n))}.` },
   Asps: { name: 'Me and My Uncle', icon: 'BTNSpellStealOn', auto: true, cool: down(3, 1), cost: (n) => 77 - 2 * n, text: (n) => `Steals a good spell from an enemy for a friend, or moves a bad one from a friend to an enemy. ${77 - 2 * n} mana.` },
   ANse: { name: 'Hard to Handle', icon: 'BTNLionHorn', A: down(40, 15), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Blocks an enemy spell against friends within ${upTo(900, 385 + 15 * n)} every ${Math.round(down(40, 15)(n))} seconds.` },
-  Aasl: { name: 'Easy Wind', icon: 'BTNTornado', A: even(-0.15, -0.4), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${exact(even(0.15, 0.4)(n))} slower.` },
+  Aasl: { name: 'Easy Wind', icon: 'BTNWandOfCyclone', A: even(-0.15, -0.4), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${exact(even(0.15, 0.4)(n))} slower.` },
   Adda: { name: "Death Don't Have No Mercy", icon: 'BTNDeathPact', A: 250, B: (n) => 200 + 150 * n, C: 450, D: (n) => 100 + 75 * n, targets: 'ground,structure,debris,enemy', text: (n) => `Explodes when he dies: ${200 + 150 * n} damage to enemies close by, ${100 + 75 * n} further out.` },
   ACbf: { name: "It's Ice", icon: 'BTNBreathOfFrost', cost: 100, A: (n) => 50 + 40 * n, E: (n) => 5 * n, text: (n) => `Breathes ice over a line of enemies for ${50 + 40 * n} damage, and slows them for 5 seconds.` },
   AIlb: { name: 'Chalk Dust Torture', icon: 'BTNOrbOfLightning', A: (n) => 7 * n, text: (n) => `Adds ${7 * n} attack damage.` },
@@ -158,7 +158,7 @@ const UNITS = {
   Aadm: { name: 'China Cat Sunflower', icon: 'BTNDispelMagic', auto: true, cost: (n) => 52 - n, B: (n) => 200 * n, text: (n) => `Removes magic from a unit. Deals ${200 * n} damage to summoned units. ${52 - n} mana.` },
   Acmg: { name: "What's Become of the Baby", icon: 'BTNControlMagic', cool: down(20, 8), A: (n) => 4 + Math.floor(n / 3), B: (n) => 0.45 - 0.01 * n, text: (n) => `Takes over a summoned unit up to level ${4 + Math.floor(n / 3)}. Costs mana for ${pct(0.45 - 0.01 * n)} of its health.` },
   AImb: { name: 'Mountains of the Moon', icon: 'BTNPendantOfMana', A: (n) => 75 * n, text: (n) => `Adds ${75 * n} mana.` },
-  Arpb: { name: 'Let Me Sing Your Blues Away', icon: 'BTNHealingSpray', auto: true, cost: 10, A: (n) => 10 + 5 * n, B: (n) => 5 + 2 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${10 + 5 * n} health and ${5 + 2 * n} mana.` },
+  Arpb: { name: 'Let Me Sing Your Blues Away', icon: 'BTNMinorRejuvPotion', auto: true, cost: 10, A: (n) => 10 + 5 * n, B: (n) => 5 + 2 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${10 + 5 * n} health and ${5 + 2 * n} mana.` },
   AIsi: { name: 'Eyes of the World', icon: 'BTNFarSight', A: (n) => 100 + 50 * n, text: (n) => `Sees ${100 + 50 * n} further.` },
   ANpi: { name: 'Here Comes Sunshine', icon: 'BTNCloakOfFlames', A: (n) => 7 * n, area: (n) => upTo(400, 215 + 5 * n), text: (n) => `Enemies on the ground within ${upTo(400, 215 + 5 * n)} burn for ${7 * n} damage a second.` },
   ANre: { name: 'From the Heart of Me', icon: 'BTNManaStone', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their mana a second.` },
@@ -275,7 +275,7 @@ function build({ str, int, real, unreal }) {
   // Jerry's bears: a normal spell since Chubes gave him a guitar solo as his ultimate. Fewer of them, more often.
   function bears(x, key) {
     const name = 'Dancing Bears', count = (n) => 1 + Math.floor((n - 1) / 6)
-    return [int('alev', NORMAL), ...placed(x, key, false), ...named(name, key, NORMAL), str('arut', 'Calls Dancing Bears to fight for 45 seconds. More of them at higher levels.'), str('aart', icon('BTNGrizzlyBear')), str('arar', icon('BTNGrizzlyBear')),
+    return [int('alev', NORMAL), ...placed(x, key, false), ...named(name, key, NORMAL), str('arut', 'Calls Dancing Bears to fight for 45 seconds. More of them at higher levels.'), str('aart', icon('BTNEnchantedBears')), str('arar', icon('BTNEnchantedBears')),
       ...each(NORMAL, (n) => [str('aub1', `Calls ${count(n)} Dancing Bear${count(n) === 1 ? '' : 's'} for 45 seconds.`, n), unreal('acdn', at(down(60, 45), n), n), int('amcs', 125, n), unreal('aran', 800, n), unreal('aare', 200, n),
         unreal('adur', 45, n), unreal('ahdu', 45, n), str('abuf', 'BOsf', n), data('string', 'Osf1', 'n0DB', n, 0), data('int', 'Osf2', count(n), n, 2)])]
   }

@@ -786,6 +786,19 @@ return {
     buyHero(0, "O0NP"); assert(state(0, G_) == 1500, "refund for a second hero at tier 1")
   end,
 
+  ["the spring lounge sells the normal tavern heroes"] = function()
+    start(2, "Co-op against waves", { "Naga", "Human" })
+    local p, G_, T_ = Player(0), PLAYER_STATE_RESOURCE_GOLD, PLAYER_STATE_RESOURCE_HERO_TOKENS
+    assert(#TAVERN_HEROES == 8 and techMax["0Nngs"] == 1, "one of each")
+    advance(2); SetPlayerState(p, G_, 1000); SetPlayerState(p, T_, 0) -- the game takes the free hero, no gold
+    local tinker = buyHero(0, "Ntin")
+    assert(state(0, G_) == 1000 and state(0, T_) == 0, "the first hero is free")
+    local watching = false
+    for _, h in ipairs(watched) do watching = watching or h == tinker end
+    assert(watching and rockerDamage(tinker) == 1.0, "a normal hero")
+    advance(2); buyHero(0, "Nfir"); assert(state(0, G_) == 1000 + TAVERN_GOLD, "refund for a second hero at tier 1")
+  end,
+
   ["jerry's bears each get a color"] = function()
     start(1, "Co-op against waves", { "Human" })
     local a, b = summon(0, "n0DB"), summon(0, "n0DB")
@@ -976,7 +989,7 @@ return {
     scene("O0JG"); cast(me, S.dew.id); assert(foe.paused == 1 and hero.paused == 1, "spellbound"); advance(2); assert(foe.paused == 1 and hero.paused == 0, "heroes wake first"); advance(8)
     local alone = lost(foe); clean("dew"); assert(near(alone, 8 * S.dew.damage[1] * 1.04), "one deadhead")
     scene("O0JG"); local heads = {}; for i = 1, 60 do heads[i] = unit(FOE + 1, "hfoo", -100) end
-    cast(me, S.dew.id); advance(9); assert(near(lost(foe), 8 * S.dew.damage[1] * 2.6), "forty deadheads at most"); for _, u in ipairs(heads) do RemoveUnit(u) end
+    cast(me, S.dew.id); advance(9); assert(near(lost(foe), 8 * S.dew.damage[1] * (1 + 0.04 * 61)), "every deadhead counts"); for _, u in ipairs(heads) do RemoveUnit(u) end
     scene("O0MN"); local safe = {}; impl.SetUnitInvulnerable = function(u, on) if u == me then safe[#safe + 1] = on end end
     cast(me, S.bites.id); advance(4); assert(lost(foe) + lost(hero) == S.bites.waves[1] * S.bites.damage[1] and #safe == 2 and safe[1] and not safe[2], "bites"); clean("bites")
     impl.SetUnitInvulnerable = nil
@@ -987,7 +1000,7 @@ return {
     scene("O0BB"); cast(me, S.stones.id); advance(6); assert(lost(foe) == 10 * S.stones.damage[1] and lost(hero) == lost(foe), "stones"); clean("stones")
     scene("O0PP"); impl.UnitDamageTarget = plain; local before = hit(own, foe, 100, false); own.life = 1000; cast(me, S.lovelight.id)
     assert(near(hit(own, foe, 100, false), before * (1 + S.lovelight.more[1] / 100)) and own.life > 1000, "lovelight"); advance(13); assert(near(hit(own, foe, 100, false), before), "lights out")
-    scene("O0TR"); cast(me, S.bouncing.id, spot); advance(0.5); assert(foe.paused == 1 and hero.paused == 1); advance(4); assert(lost(foe) == 4 * S.bouncing.damage[1] and lost(hero) == 2 * S.bouncing.damage[1], "bounces"); clean("bouncing")
+    scene("O0TR"); cast(me, S.bouncing.id, spot); advance(1); assert((foe.paused or 0) == 0, "words first"); advance(1); assert(foe.paused == 1 and hero.paused == 1 and me.paused == 1, "all jump"); advance(4); assert(lost(foe) == 4 * S.bouncing.damage[1] and lost(hero) == 2 * S.bouncing.damage[1], "bounces"); clean("bouncing")
     scene("O0BK"); cast(me, S.eleven.id); advance(7); assert(lost(foe) == 66 * S.eleven.damage[1], "eleven"); clean("eleven")
     scene("O0MH"); cast(me, S.devils.id); hit(own, foe, 1000, false); advance(1)
     assert(near(lost(hero) * rockerDamage(me), 1000 * S.devils.share[1] / 100) and lost(foe) == 0, "one rhythm"); advance(10); hit(own, foe, 1000, false); advance(1); assert(near(lost(hero) * rockerDamage(me), 1000 * S.devils.share[1] / 100), "ends"); clean("devils")
@@ -1117,7 +1130,7 @@ return {
         assert(away > 2500 and away < 3500, u.type .. " is " .. away .. " from the fountain")
       end
     end
-    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 6, "ten shops")
+    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 6 and count.n0SL == 1, "eleven shops")
     assert(#ROCKERS == 19, "the Grateful Dead, six guests and a cat")
   end,
 

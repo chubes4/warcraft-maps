@@ -84,8 +84,8 @@ function ULTIMATE.dew(u, p, s, n)
     after(second * 1.0, function()
       if not isAlive(u) then return end
       x, y = GetUnitX(u), GetUnitY(u)
-      local heads = math.min(s.most, #friendsAround(p, x, y, s.area[n]) - 1) -- without himself
-      boom("Abilities\\Spells\\Other\\Silence\\SilenceAreaBirth.mdl", x, y, 1.0 + heads / 40.0)
+      local heads = math.max(0, #friendsAround(p, x, y, s.area[n]) - 1) -- without himself. No limit (Chubes)
+      boom("Abilities\\Spells\\Other\\Silence\\SilenceAreaBirth.mdl", x, y, 1.0 + math.min(1.5, heads / 40.0))
       if second % 2 == 0 and heads > 0 then floatText(p, x, y, heads .. (heads == 1 and " Deadhead" or " Deadheads")) end
       for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n] * (1.0 + heads * s.more / 100.0)) end
     end)
@@ -179,28 +179,47 @@ function ULTIMATE.lovelight(u, p, s, n)
   give(lit, friendsAround(p, GetUnitX(u), GetUnitY(u), s.area[n]), { more = s.more[n] / 100.0, heal = s.heal[n] / 100.0 }, s.seconds, "Abilities\\Spells\\Orc\\Bloodlust\\BloodlustTarget.mdl", "overhead")
 end
 
+-- Trey says the words of You Enjoy Myself, then he and every enemy at the spot jump on trampolines (Chubes).
+YEM, YEM_WORD = { "Boy!", "Man!", "God!", "Shit!" }, 0.35 -- seconds for each word
 BOUNCE = 0.8 -- seconds in the air
+TRAMPOLINE = "war3mapImported\\eg-trampoline.mdx"
+function trampoline(u, times, land, done)
+  local ground, mat = GetUnitDefaultFlyHeight(u), nil
+  if not IsUnitType(u, UNIT_TYPE_FLYING) then
+    UnitAddAbility(u, FourCC("Amrf")) -- lets a unit on foot leave the ground
+    UnitRemoveAbility(u, FourCC("Amrf"))
+    mat = AddSpecialEffect(TRAMPOLINE, GetUnitX(u), GetUnitY(u))
+  end
+  BlzPauseUnitEx(u, true)
+  for bounce = 1, times do
+    after((bounce - 1) * BOUNCE, function() if isAlive(u) then SetUnitFlyHeight(u, ground + 350.0, 900.0) end end)
+    after((bounce - 0.5) * BOUNCE, function() if isAlive(u) then SetUnitFlyHeight(u, ground, 900.0) end end)
+    after(bounce * BOUNCE - 0.02, function()
+      if bounce == times then
+        BlzPauseUnitEx(u, false)
+        if mat then DestroyEffect(mat) end
+        if done then done() end
+      end
+      if isAlive(u) and land then land() end
+    end)
+  end
+end
+
 function ULTIMATE.bouncing(u, p, s, n, x, y)
-  floatText(p, x, y, "Boy! Man! God!")
-  for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
-    local times = IsUnitType(foe, UNIT_TYPE_HERO) and s.waves // 2 or s.waves
-    local ground = GetUnitDefaultFlyHeight(foe)
-    if not IsUnitType(foe, UNIT_TYPE_FLYING) then
-      UnitAddAbility(foe, FourCC("Amrf")) -- lets a unit on foot leave the ground
-      UnitRemoveAbility(foe, FourCC("Amrf"))
-    end
-    BlzPauseUnitEx(foe, true)
-    for bounce = 1, times do
-      after((bounce - 1) * BOUNCE, function() if isAlive(foe) then SetUnitFlyHeight(foe, ground + 350.0, 900.0) end end)
-      after((bounce - 0.5) * BOUNCE, function() if isAlive(foe) then SetUnitFlyHeight(foe, ground, 900.0) end end)
-      after(bounce * BOUNCE - 0.02, function()
-        if bounce == times then BlzPauseUnitEx(foe, false) end
-        if not isAlive(foe) then return end
+  for i, word in ipairs(YEM) do
+    after((i - 1) * YEM_WORD, function() if isAlive(u) then floatText(p, GetUnitX(u), GetUnitY(u), word) end end)
+  end
+  after(#YEM * YEM_WORD, function()
+    if not isAlive(u) then return end
+    SetUnitInvulnerable(u, true)
+    trampoline(u, s.waves, nil, function() SetUnitInvulnerable(u, false) end)
+    for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+      trampoline(foe, IsUnitType(foe, UNIT_TYPE_HERO) and s.waves // 2 or s.waves, function()
         flash("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", foe)
         spellDamage(u, foe, s.damage[n])
       end)
     end
-  end
+  end)
 end
 
 function ULTIMATE.eleven(u, p, s, n)

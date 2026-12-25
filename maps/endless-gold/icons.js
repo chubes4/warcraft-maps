@@ -13,7 +13,7 @@ const BY_ID = {
   // Pairs that the game itself gives one icon.
   Robk: 'BTNForestTroll', Acpf: 'BTNGhost', Aco3: 'BTNHighElvenArcher',
   // The shops in the middle.
-  n0LS: 'BTNShimmerWeed', n0RC: 'BTNPotionOfRestoration', n0LI: 'BTNMedalionOfCourage', I0L3: 'BTNCirclet',
+  n0LS: 'BTNShimmerWeed', n0RC: 'BTNPotionOfRestoration', n0SL: 'BTNTavern', n0LI: 'BTNMedalionOfCourage', I0L3: 'BTNCirclet',
 }
 const BY_NAME = {
   'Silver Hand': 'BTNHumanCaptureFlag', 'Wyvern Raid': 'BTNSpiritWyvern', 'Crippling Spears': 'BTNForestTrollTrapper',
@@ -25,7 +25,7 @@ const BY_NAME = {
   'Crystal Guard': 'BTNGem', 'Crystal Core': 'BTNEnchantedGemstone', 'Mending Light': 'BTNPotionOfDivinity',
   'Strong Drink': 'BTNBarrel',
   'Here Comes Sunshine': 'BTNSunKey', 'The Spirit of Radio': 'BTNCommand', Zoomies: 'BTNCritterRabbit', Hairball: 'BTNRacoon', 'Easy Answers': 'BTNBookOfSummoning',
-  'Shaken, Not Stirred': 'BTNAcidBomb', 'For Your Eyes Only': 'BTNFlare',
+  'Shaken, Not Stirred': 'BTNVialFull', 'Way to Go Home': 'BTNInfernalStone', 'For Your Eyes Only': 'BTNFlare',
   'The Music Never Stopped': 'BTNAlleriaFlute',
 }
 function apply({ units, abilities, upgrades, items, str }) {
