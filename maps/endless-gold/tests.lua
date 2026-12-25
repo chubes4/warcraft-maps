@@ -1295,6 +1295,44 @@ return {
     local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); has(0, "frenzy", 3); reads(hit(hero, b, 100), 110, "heroes get only their own 10%")
   end,
 
+  ["the third and fourth race upgrades"] = function()
+    start(2, "Free for all", { "Human", "Orc" }); advance(1)
+    local random = 1.0
+    impl.GetRandomReal = function() return random end
+    impl.GetFloatGameState = function() return 12.0 end
+    local a, b, c
+    local function unit(owner, x) local u = CreateUnit(Player(owner), "hfoo", x, 0, 0); u.maxLife, u.life = 1000, 1000; return u end
+    -- Two of player 0, one of player 1, far from everything else, with these upgrades.
+    local function set(id, name, level)
+      for _, u in ipairs({ a, b, c }) do u.life = 0 end
+      techCount = {}; updatePowers(0); updatePowers(1); random = 1.0
+      a, b, c = unit(9, 90000), unit(10, 90050), unit(10, 90100)
+      for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end
+      assert(power(id, name) > 0, name)
+    end
+    local function reads(amount, want, name) assert(math.abs(amount - want) < 0.01, name .. ": " .. amount) end
+    a, b, c = unit(9, 90000), unit(10, 90050), unit(10, 90100)
+    set(1, "avenge", 2); kill(c, a); reads(hit(b, a, 100), 130, "avenge"); advance(7); reads(hit(b, a, 100), 100, "forgotten")
+    set(0, "combined", 1); reads(hit(a, b, 100), 100, "alone"); reads(hit(a, b, 100), 100, "same kind"); a.ranged = true; reads(hit(a, b, 100), 115, "combined"); advance(4); a.ranged = false; reads(hit(a, b, 100), 100, "too late")
+    set(0, "quake", 1); random = 0.0; hit(a, b, 100); advance(0.1); reads(c.life, 950, "quake"); reads(b.life, 900, "not twice")
+    set(0, "overkill", 1); b.life = 100; hit(a, b, 300); advance(0.1); reads(c.life, 900, "overkill")
+    set(0, "ambush", 1); reads(hit(a, b, 200), 250, "ambush"); reads(hit(a, b, 200), 200, "hurt")
+    set(0, "farsight", 1); reads(hit(a, b, 100), 100, "close"); b.x = 90500; reads(hit(a, b, 100), 120, "far")
+    set(1, "burst", 3); a.maxLife = 800; a.life = 800; kill(b, a); advance(0.1); reads(a.life, 600, "burst, a quarter at most"); reads(c.life, 1000, "not friends")
+    set(0, "reap", 1); b.life = 90; hit(a, b, 1); assert(not isAlive(b), "reap"); c.life = 110; reads(hit(a, c, 1), 1, "not yet")
+    set(1, "boil", 2); random = 0.0; hit(a, b, 100); advance(0.1); reads(a.life, 920, "boil"); a.ranged = true; hit(a, b, 100); advance(0.1); reads(a.life, 920, "not ranged")
+    set(0, "rampage", 1); kill(b, a); reads(hit(a, c, 100), 105, "rampage"); rampage[a] = 10; kill(c, a); assert(rampage[a] == 10, "most")
+    set(0, "tide", 1); racialClock = 59.0; reads(hit(a, b, 100), 100, "low"); racialClock = 61.0; reads(hit(a, b, 100), 125, "high"); racialClock = 81.0; reads(hit(a, b, 100), 100, "out")
+    set(0, "drown", 1); random = 0.0; reads(hit(a, b, 100), 350, "drown"); titanTypes.hfoo = true; reads(hit(a, b, 100), 100, "not titans"); titanTypes.hfoo = nil
+    set(1, "playdead", 1); random = 0.0; reads(hit(a, b, 5000), 0, "fooled"); reads(b.life, 250, "up again"); random = 1.0; hit(a, b, 5000); assert(not isAlive(b), "dead")
+    set(0, "bigfish", 1); reads(hit(a, b, 100), 100, "same"); b.maxLife = 2000; reads(hit(a, b, 100), 120, "bigger")
+    set(1, "resonance", 3); reads(hit(a, b, 700), 200, "resonance")
+    set(1, "stored", 1); hit(a, b, 100); reads(hit(b, a, 100), 120, "stored"); reads(hit(b, a, 100), 100, "spent")
+    set(0, "tiger", 1); for n = 0, 6 do reads(hit(a, b, 10), 10 * (1 + 0.05 * math.min(4, n)), "tiger") end reads(hit(a, c, 10), 10, "another")
+    set(1, "stagger", 3); reads(hit(a, b, 400), 200, "stagger"); advance(3); assert(b.life < 750 and b.life > 600, "bit by bit"); advance(40); assert(math.abs(b.life - 600) < 0.1, "all of it: " .. b.life)
+    b.life = 250; hit(a, b, 400); advance(40); assert(isAlive(b) and b.life >= 1, "never kills")
+  end,
+
   ["race upgrades at a death"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     impl.GetRandomReal = function() return 0.0 end

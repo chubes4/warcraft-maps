@@ -163,18 +163,19 @@ if (fs.existsSync(objectsFile)) {
         assert(objects.ARMY_RESEARCH[code].every((up) => listOf(id, 'upgr').includes(up)), `${id} from ${at} has another race's research`)
     }
     for (const id of ['uske', 'uskm']) assert(only(listOf(id, 'upgr')) === 'R0US,Ruar,Rume', `${id} misses research`)
-    // Two upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
+    // Four upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
     const stockSpots = { Rosp: '2,0', Reuv: '2,0' }
     const upgradeOf = (id) => { const t = objects.upgrades, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return k ? t.custom[k] : t.original[id] }
-    assert.equal(Object.values(racial.RACIAL).flat().length, 18)
-    assert.equal(new Set(Object.values(racial.RACIAL).flat().map((u) => u.power)).size, 18)
+    assert.equal(Object.values(racial.RACIAL).flat().length, 36)
+    assert.equal(new Set(Object.values(racial.RACIAL).flat().map((u) => u.power)).size, 36)
     for (const [code, forge] of Object.entries(racial.FORGE_OF)) {
       const sold = listOf(forge, 'ures')
-      assert.deepEqual(sold.filter((id) => id.startsWith('R1')), [0, 1].map((n) => racial.racialId(code, n)), forge)
+      assert.deepEqual(sold.filter((id) => id.startsWith('R1')), [0, 1, 2, 3].map((n) => racial.racialId(code, n)), forge)
       const spots = sold.map((id) => { const at = (f) => upgradeOf(id)?.find((m) => m.id === f)?.value; return at('gbpx') === undefined ? stockSpots[id] || id : `${at('gbpx')},${at('gbpy')}` })
       assert.equal(new Set(spots).size, sold.length, `${forge} has two upgrades on one button: ${spots}`)
     }
+    for (const u of Object.values(racial.RACIAL).flat()) assert.equal(u.values.length, 3, `${u.name} has three levels`)
     for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
     // Every race has as much research for single units as the races of the normal game (Chubes), all of it on its own button and
     // key, for units trained there, with a picture that exists. A spell that is not tied to its research would work without it.

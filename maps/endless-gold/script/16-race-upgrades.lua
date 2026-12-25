@@ -1,4 +1,4 @@
--- Race upgrades (Chubes, Matt): two per race, in the forge. racial.js has their names, prices and values.
+-- Race upgrades (Chubes, Matt): four per race, in the forge. racial.js has their names, prices and values.
 -- They work for units without control, units heroes summon, and everything else that is no hero, worker or building.
 
 NUMB_TIME = 4.0
@@ -7,6 +7,19 @@ HERO_DAMAGE = 1.1 -- attacks of players' heroes (Chubes)
 SWARM_MOST = 0.4
 RISEN = "uske"
 RISEN_TIME = 40.0
+AVENGE_TIME = 6.0
+COMBINED_TIME = 3.0
+FAR_SHOT = 400.0
+QUAKE_CHANCE = 0.1
+BOIL_CHANCE = 0.25
+RAMPAGE_MOST = 10 -- kills
+FOCUS_MOST = 5 -- attacks in a row
+TIDE_EVERY, TIDE_TIME = 60.0, 20.0
+DROWN = 0.25 -- of the full health
+STORED_MOST = 0.25 -- of the full health
+BURST_MOST = 0.25 -- of the target's full health
+SPLASH_MOST = 12 -- enemies that one blast hits, so that big fights stay smooth
+titanTypes = {}
 
 function chance(share) return share > 0 and GetRandomReal(0.0, 1.0) < share end
 
@@ -56,6 +69,63 @@ function unitsNear(x, y, range, id)
   return found
 end
 
+-- Damages enemies around a spot, after the event it comes from. The share is how much of its own full health each can lose at most.
+function blast(source, x, y, range, amount, except, share, most)
+  local owner = GetOwningPlayer(source)
+  after(0.0, function()
+    if gameOver then return end
+    local found, g = {}, CreateGroup()
+    GroupEnumUnitsInRange(g, x, y, range, nil)
+    local u = FirstOfGroup(g)
+    while u do
+      if #found < (most or SPLASH_MOST) and u ~= except and isAlive(u) and IsUnitEnemy(u, owner) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then found[#found + 1] = u end
+      GroupRemoveUnit(g, u)
+      u = FirstOfGroup(g)
+    end
+    DestroyGroup(g)
+    for _, foe in ipairs(found) do burn(source, foe, share and math.min(amount, share * GetUnitState(foe, UNIT_STATE_MAX_LIFE)) or amount) end
+  end)
+end
+
+function burn(source, target, amount)
+  if isAlive(target) then UnitDamageTarget(source, target, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS) end
+end
+
+-- Neither heroes, titans nor buildings: what can be killed at once or drowned.
+function common(u)
+  return not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not titanTypes[GetUnitTypeId(u)]
+end
+
+-- The part of a blow that a staggering unit feels later: a tenth of what is left, twice a second. A list, because the order of
+-- a table with units as keys can differ between computers.
+function feelBlows()
+  local still = {}
+  for _, u in ipairs(staggering) do
+    local left = staggered[u]
+    if left and isAlive(u) then
+      local now = left < 5 and left or left / 10
+      SetUnitState(u, UNIT_STATE_LIFE, math.max(math.min(1.0, GetUnitState(u, UNIT_STATE_LIFE)), GetUnitState(u, UNIT_STATE_LIFE) - now))
+      if left > now then staggered[u] = left - now; still[#still + 1] = u else staggered[u] = nil end
+    else
+      staggered[u] = nil
+    end
+  end
+  staggering = still
+end
+
+function highTide() return racialClock >= TIDE_EVERY and racialClock % TIDE_EVERY < TIDE_TIME end
+
+function tideComesIn()
+  local shown = {}
+  for _, a in ipairs(attackers) do
+    local id = a.from
+    if id and power(id, "tide") > 0 and (shown[id] or 0) < 12 and isAlive(a.unit) then
+      shown[id] = (shown[id] or 0) + 1
+      flash("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", a.unit)
+    end
+  end
+end
+
 function marked(marks, u)
   local mark = marks[u]
   return mark and mark.till > racialClock and mark.value or 0
@@ -67,7 +137,8 @@ function isNight()
 end
 
 -- What the attacker's upgrades make of an attack.
-function strike(source, amount, mine, id)
+function strike(source, target, amount, mine, id)
+  local life, full = GetUnitState(target, UNIT_STATE_LIFE), GetUnitState(target, UNIT_STATE_MAX_LIFE)
   if mine.brutal and chance(mine.brutal) then amount = amount * 2 end
   if mine.rage and GetUnitState(source, UNIT_STATE_LIFE) < GetUnitState(source, UNIT_STATE_MAX_LIFE) / 2 then amount = amount * (1 + mine.rage) end
   if mine.elune then amount = amount * (1 + mine.elune * (isNight() and 2 or 1)) end
@@ -79,6 +150,38 @@ function strike(source, amount, mine, id)
       strikes[source] = nil
       amount = amount * (1 + mine.flow)
     end
+  end
+  if mine.avenge then amount = amount * (1 + marked(avenging, source)) end
+  if mine.ambush and life >= 0.9 * full and not IsUnitType(target, UNIT_TYPE_STRUCTURE) then amount = amount * (1 + mine.ambush) end
+  if mine.combined then
+    local ranged, last = IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER), struck[target]
+    if last and last.till > racialClock and last.ranged ~= ranged then amount = amount * (1 + mine.combined) end
+    struck[target] = { till = racialClock + COMBINED_TIME, ranged = ranged }
+  end
+  if mine.farsight then
+    local dx, dy = GetUnitX(source) - GetUnitX(target), GetUnitY(source) - GetUnitY(target)
+    if dx * dx + dy * dy > FAR_SHOT * FAR_SHOT then amount = amount * (1 + mine.farsight) end
+  end
+  if mine.rampage then amount = amount * (1 + mine.rampage * (rampage[source] or 0)) end
+  if mine.tide and highTide() then amount = amount * (1 + mine.tide) end
+  if mine.bigfish and full > GetUnitState(source, UNIT_STATE_MAX_LIFE) then amount = amount * (1 + mine.bigfish) end
+  if mine.tiger then
+    local f = focus[source]
+    if not f or f.target ~= target then f = { target = target, hits = 0 }; focus[source] = f end
+    amount = amount * (1 + mine.tiger * f.hits)
+    f.hits = math.min(FOCUS_MOST - 1, f.hits + 1)
+  end
+  if mine.stored and stored[source] then
+    amount = amount + stored[source]
+    stored[source] = nil
+  end
+  if mine.drown and common(target) and chance(mine.drown) then
+    amount = amount + DROWN * full
+    flash("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", target)
+  end
+  if mine.reap and life < mine.reap * full and common(target) then
+    amount = math.max(amount, life + 1)
+    flash("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", target)
   end
   return amount
 end
@@ -94,6 +197,26 @@ function defend(target, source, amount, theirs, attack)
   local life = GetUnitState(target, UNIT_STATE_LIFE)
   if theirs.brew and life > GetUnitState(target, UNIT_STATE_MAX_LIFE) / 2 then amount = amount * (1 - theirs.brew) end
   if theirs.frenzy then amount = amount * (1 + theirs.frenzy / 3) end
+  local full = GetUnitState(target, UNIT_STATE_MAX_LIFE)
+  if theirs.resonance then amount = math.min(amount, theirs.resonance * full) end
+  if theirs.stored then stored[target] = math.min(STORED_MOST * full, (stored[target] or 0) + theirs.stored * amount) end
+  if attack and theirs.boil and not IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and chance(BOIL_CHANCE) then
+    local back = theirs.boil * amount
+    flash("Objects\\Spawnmodels\\Orc\\OrcSmallDeathExplode\\OrcSmallDeathExplode.mdl", target)
+    after(0.0, function() if not gameOver then burn(target, source, back) end end) -- not inside this damage event
+  end
+  local deadly = life - amount <= 0.405
+  if deadly and theirs.playdead and chance(theirs.playdead) then
+    SetUnitState(target, UNIT_STATE_LIFE, math.max(1, full / 4))
+    flash("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", target)
+    return 0
+  end
+  if theirs.stagger then
+    local later = theirs.stagger * amount
+    if not staggered[target] then staggering[#staggering + 1] = target end
+    staggered[target] = (staggered[target] or 0) + later
+    amount = amount - later
+  end
   return amount
 end
 
@@ -104,6 +227,14 @@ function afterStrike(source, target, amount, mine, id)
   if mine.numb then numbed[target] = { till = racialClock + NUMB_TIME, value = mine.numb } end
   if mine.leech and not building and isAlive(source) then
     heal(source, mine.leech * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE)))
+  end
+  if mine.quake and chance(QUAKE_CHANCE) then
+    flash("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", target)
+    blast(source, GetUnitX(target), GetUnitY(target), 250.0, mine.quake * amount, target)
+  end
+  if mine.overkill and not building then
+    local left = amount - GetUnitState(target, UNIT_STATE_LIFE)
+    if left > 1 then blast(source, GetUnitX(target), GetUnitY(target), 250.0, mine.overkill * left, target, nil, 1) end
   end
   if mine.light and chance(mine.light) then
     flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", source)
@@ -140,7 +271,7 @@ function onDamage()
   end
   local mine, id = powersOf(source)
   local theirs = powersOf(target)
-  if mine and attack then amount = strike(source, amount, mine, id) end
+  if mine and attack then amount = strike(source, target, amount, mine, id) end
   amount = amount * (1 + marked(soaked, target)) * (1 - marked(numbed, source))
   if theirs then
     amount = defend(target, source, amount, theirs, attack)
@@ -180,13 +311,23 @@ end
 
 function racialDeath(u, killer)
   soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
+  avenging[u], struck[u], rampage[u], focus[u], stored[u] = nil, nil, nil, nil, nil
   if gameOver then return end
   local slayer = killer and IsUnitEnemy(u, GetOwningPlayer(killer)) and powersOf(killer)
   if slayer and slayer.bloodbath and isAlive(killer) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
     heal(killer, slayer.bloodbath * GetUnitState(killer, UNIT_STATE_MAX_LIFE))
   end
+  if slayer and slayer.rampage and isAlive(killer) then rampage[killer] = math.min(RAMPAGE_MOST, (rampage[killer] or 0) + 1) end
   local mine, id = powersOf(u)
   if not mine then return end
+  local x, y, full = GetUnitX(u), GetUnitY(u), GetUnitState(u, UNIT_STATE_MAX_LIFE)
+  if mine.avenge then
+    for _, friend in ipairs(unitsNear(x, y, 500.0, id)) do avenging[friend] = { till = racialClock + AVENGE_TIME, value = mine.avenge } end
+  end
+  if mine.burst then
+    flash("Objects\\Spawnmodels\\Undead\\UndeadLargeDeathExplode\\UndeadLargeDeathExplode.mdl", u)
+    blast(u, x, y, 250.0, mine.burst * full, nil, BURST_MOST)
+  end
   if GetUnitTypeId(u) ~= FourCC(RISEN) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and chance(mine.legion or 0) then
     raiseFallen(u, id)
   end

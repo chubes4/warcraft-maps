@@ -1,4 +1,4 @@
-// Two upgrades that only one race has, sold in its forge (Chubes, Matt). Three levels each, one per town hall tier.
+// Four upgrades that only one race has, sold in its forge (Chubes, Matt). Each should fit its race and play differently (Chubes). Three levels each, one per town hall tier.
 // The game has no upgrade fields for most of this, so the objects are only buttons with a price. The script does the
 // work (see "Race upgrades" in script/), with the values from here. Shares are fractions: 0.1 is 10%.
 const PRICE = { gold: [500, 750], lumber: [200, 200] } // first level, and more for each next one
@@ -9,50 +9,68 @@ const RACIAL = {
   H: [
     { power: 'shield', name: 'Shield Wall', icon: 'Defend', values: [0.1, 0.2, 0.3], tip: (v) => `Your units take ${pct(v)} less damage from ranged attackers.` },
     { power: 'medics', name: 'Field Medics', icon: 'Heal', values: [0.005, 0.01, 0.015], tip: (v) => `Your units recover ${pct(v)} of their health every second, everywhere, also in a fight.` },
+    { power: 'avenge', name: 'Avenge the Fallen', icon: 'HoodOfCunning', values: [0.15, 0.3, 0.45], tip: (v) => `When one of your units falls, your units around it deal ${pct(v)} more damage for 6 seconds.` },
+    { power: 'combined', name: 'Combined Arms', icon: 'OrcBattleStandard', values: [0.15, 0.3, 0.45], tip: (v) => `Melee and ranged units work together: an enemy just hit by one kind takes ${pct(v)} more damage from attacks of the other.` },
   ],
   // Brute force.
   O: [
     { power: 'brutal', name: 'Brutal Strikes', icon: 'CriticalStrike', values: [0.08, 0.14, 0.2], tip: (v) => `Attacks of your units have a ${pct(v)} chance to deal double damage.` },
     { power: 'rage', name: 'Berserker Rage', icon: 'BerserkForTrolls', values: [0.15, 0.3, 0.45], tip: (v) => `Your units deal ${pct(v)} more damage while they have less than half of their health.` },
+    { power: 'quake', name: 'Earthshaker Blows', icon: 'Volcano', values: [0.5, 0.75, 1], tip: (v) => `Every tenth attack or so shakes the ground: enemies around the target take ${pct(v)} of the damage too.` },
+    { power: 'overkill', name: 'Overkill', icon: 'HornOfDoom', values: [0.5, 0.75, 1], tip: (v) => `When an attack kills, ${pct(v)} of the damage left over hits the next enemy beside the target.` },
   ],
   // The moon and speed.
   E: [
     { power: 'elune', name: 'Blessing of Elune', icon: 'ElunesBlessing', values: [0.08, 0.16, 0.24], tip: (v) => `Attacks of your units deal ${pct(v)} more damage, and ${pct(v * 2)} more at night.` },
     { power: 'dodge', name: 'Elusive Grace', icon: 'Evasion', values: [0.06, 0.12, 0.18], tip: (v) => `Your units have a ${pct(v)} chance to dodge an attack.` },
+    { power: 'ambush', name: 'From the Shadows', icon: 'LesserInvisibility', values: [0.25, 0.5, 0.75], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to enemies that are still almost unhurt.` },
+    { power: 'farsight', name: 'Eyes of the Owl', icon: 'SnowOwl', values: [0.2, 0.4, 0.6], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to enemies more than 400 away.` },
   ],
   // The dead keep fighting.
   U: [
     { power: 'leech', name: 'Vampiric Hunger', icon: 'VampiricAura', values: [0.1, 0.2, 0.3], tip: (v) => `Your units heal ${pct(v)} of the damage their attacks deal. Not from buildings.` },
     { power: 'legion', name: 'Endless Legion', icon: 'SkeletonWarrior', values: [0.15, 0.3, 0.45], tip: (v) => `Your fallen ground units have a ${pct(v)} chance to rise as a skeleton with half of their health and damage. It fights on for 40 seconds.` },
+    { power: 'burst', name: 'Corpse Explosion', icon: 'CorpseExplode', values: [0.1, 0.2, 0.3], tip: (v) => `Your fallen units burst. Enemies around them take ${pct(v)} of the health the unit had, but never more than a quarter of their own.` },
+    { power: 'reap', name: 'Grim Harvest', icon: 'FrostMourne', values: [0.1, 0.15, 0.2], tip: (v) => `Attacks of your units kill enemies with less than ${pct(v)} of their health at once. Not heroes, titans or buildings.` },
   ],
   // Power paid for in blood.
   B: [
     { power: 'frenzy', name: 'Fel Frenzy', icon: 'UnholyFrenzy', values: [0.12, 0.24, 0.36], tip: (v) => `Attacks of your units deal ${pct(v)} more damage, but your units take ${pct(v / 3)} more.` },
     { power: 'bloodbath', name: 'Bloodbath', icon: 'DarkRitual', values: [0.15, 0.3, 0.45], tip: (v) => `Your units recover ${pct(v)} of their health with every kill.` },
+    { power: 'boil', name: 'Boiling Blood', icon: 'FountainOfLifeBlood', values: [0.4, 0.8, 1.2], tip: (v) => `One in four melee attacks on your units spills boiling blood, which deals ${pct(v)} of the damage back to the attacker.` },
+    { power: 'rampage', name: 'Rampage', icon: 'MarkOfFire', values: [0.05, 0.08, 0.11], tip: (v) => `Your units deal ${pct(v)} more damage for every kill they made, up to 10 kills.` },
   ],
   // The sea wears enemies down.
   N: [
     { power: 'crush', name: 'Crushing Depths', icon: 'CrushingWave', values: [0.08, 0.16, 0.24], tip: (v) => `Enemies your units hit take ${pct(v)} more damage from everyone for 4 seconds.` },
     { power: 'numb', name: 'Numbing Cold', icon: 'FrostArmor', values: [0.08, 0.16, 0.24], tip: (v) => `Enemies your units hit deal ${pct(v)} less damage for 4 seconds.` },
+    { power: 'tide', name: 'High Tide', icon: 'TidalGuardian', values: [0.25, 0.5, 0.75], tip: (v) => `The tide comes in every minute and stays for 20 seconds. Until it goes out, attacks of your units deal ${pct(v)} more damage.` },
+    { power: 'drown', name: 'Drag Under', icon: 'Tentacle', values: [0.03, 0.05, 0.07], tip: (v) => `Attacks of your units have a ${pct(v)} chance to drown the enemy for a quarter of its full health. Not heroes, titans or buildings.` },
   ],
   // There is always another murloc.
   M: [
     { power: 'eggs', name: 'Overflowing Eggs', icon: 'ThunderLizardEgg', values: [0.1, 0.2, 0.3], tip: (v) => `Every training has a ${pct(v)} chance to hatch the same again for free. Free ones use no food and add no income.` },
     { power: 'swarm', name: 'Strength in Numbers', icon: 'MurlocMutant', values: [0.004, 0.007, 0.01], tip: (v) => `Attacks of your units deal ${pct(v)} more damage for every unit in your army, up to 40%.` },
+    { power: 'playdead', name: 'Play Dead', icon: 'SkeletalLongevity', values: [0.15, 0.25, 0.35], tip: (v) => `A deadly blow has a ${pct(v)} chance to only fool the enemy. Your unit gets up again with a quarter of its health.` },
+    { power: 'bigfish', name: 'Biggest Fish', icon: 'MonsterLure', values: [0.2, 0.4, 0.6], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to anyone with more health than they have themselves.` },
   ],
   // Light and crystal keep them standing.
   D: [
     { power: 'barrier', name: 'Crystal Barrier', icon: 'NeutralManaShield', values: [12, 9, 6], tip: (v) => `A crystal barrier stops one attack on each of your units, and is back after ${v} seconds.` },
     { power: 'light', name: 'Light of the Naaru', icon: 'HolyBolt', values: [0.1, 0.15, 0.2], tip: (v) => `Attacks of your units have a ${pct(v)} chance to heal your units around them for the damage dealt.` },
+    { power: 'resonance', name: 'Crystal Resonance', icon: 'Talisman', values: [0.4, 0.3, 0.2], tip: (v) => `No single blow takes more than ${pct(v)} of the full health of your unit.` },
+    { power: 'stored', name: 'Stored Light', icon: 'StarWand', values: [0.2, 0.4, 0.6], tip: (v) => `Your units store ${pct(v)} of the damage they take, up to a quarter of their health, and add it to their next attack.` },
   ],
   // Balance and brew.
   P: [
     { power: 'flow', name: 'Flowing Strikes', icon: 'DrunkenDodge', values: [0.4, 0.8, 1.2], tip: (v) => `Every fourth attack of each of your units deals ${pct(v)} more damage.` },
     { power: 'brew', name: 'Iron Brew', icon: 'StrongDrink', values: [0.1, 0.2, 0.3], tip: (v) => `Your units take ${pct(v)} less damage while they have more than half of their health.` },
+    { power: 'tiger', name: "Tiger's Focus", icon: 'RingJadeFalcon', values: [0.05, 0.1, 0.15], tip: (v) => `Each attack in a row on the same enemy deals ${pct(v)} more damage, adding up to ${pct(v * 4)} from the fifth attack on.` },
+    { power: 'stagger', name: 'Drunken Stagger', icon: 'PotionOfOmniscience', values: [0.2, 0.35, 0.5], tip: (v) => `Your units shrug off ${pct(v)} of every blow and feel it bit by bit over the next seconds. That part never kills them.` },
   ],
 }
 const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo' }
-const SPOTS = [['Q', 2, 1], ['X', 3, 0]] // free in every forge
+const SPOTS = [['Q', 2, 1], ['X', 3, 0], ['W', 1, 1], ['E', 0, 2]] // free in every forge
 const racialId = (code, n) => `R1${code}${n + 1}`
 
 function build({ str, int, unreal, art }) {
