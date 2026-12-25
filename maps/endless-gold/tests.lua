@@ -417,15 +417,15 @@ return {
   ["income pays every minute, with the rounds"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
     advance(59); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2500, "nothing early")
-    advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2600, "first pay")
-    advance(180); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2900, "paid with wave 1")
+    advance(2); assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == 2585, "first pay")
+    advance(180); assert(wave == 1 and state(1, PLAYER_STATE_RESOURCE_GOLD) >= 2840, "paid with wave 1")
     assert(income[0] == 110, "co-op income grows")
   end,
 
-  ["income also pays a fifth of it in lumber"] = function()
+  ["income pays 85% in gold and 35% in lumber"] = function()
     start(1, "Co-op against waves", { "Human" })
     local before = state(0, PLAYER_STATE_RESOURCE_LUMBER)
-    income[0] = 129; advance(61); assert(state(0, PLAYER_STATE_RESOURCE_LUMBER) == before + 25, "rounded down")
+    income[0] = 129; advance(61); assert(state(0, PLAYER_STATE_RESOURCE_LUMBER) == before + 45 and goldIncome(0) == 109, "rounded down")
   end,
 
   ["the scoreboard follows every race"] = function()
@@ -434,7 +434,7 @@ return {
       start(2, "Co-op against waves", { r.name, "Human" })
       local cells = scoreboard.cells
       assert(scoreboard.rows == 3 and scoreboard.title == "Before round 1", "a row each")
-      assert(cells["1,1"] == "+100" and cells["1,2"] == "+20" and cells["1,7"] == "-", "income, no heroes yet")
+      assert(cells["1,1"] == "+85" and cells["1,2"] == "+35" and cells["1,7"] == "-", "income, no heroes yet")
       local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); hero.level = 7; watchHero(hero)
       techCount["0" .. SCORE_RESEARCH[r.name][2]] = 4; techCount["0R0US"] = 2
       advance(2)

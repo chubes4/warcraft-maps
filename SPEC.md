@@ -52,7 +52,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The six largest bases are marked "big" in the list. The sign over each base has the same number as the list and the picture.
 ### Rounds, both modes
 - Every player gets the same number of units each round, a mix of types (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
-- Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 3:30 (Matt), then every minute. Income pays with the rounds: 100 gold, +10 per round, plus army income. It also pays lumber, 20% of the gold (Matt).
+- Creeps come out of the enemy base in the top right (proposed), in both modes. First round at 3:30 (Matt), then every minute. Income comes with the rounds: 100, +10 per round, plus army income. It pays 85% of that in gold and 35% in lumber (Matt: 15% moved from gold to lumber; before, 100% and 20%).
 - A scoreboard shows the round and, for every player, income, food, attack, defense and agility research, and hero levels. It can be minimized (Matt). In Free for all, everyone sees everyone's (proposed). Not confirmed in the game.
 - Units per player 6 / 15 / 20 (max, so late rounds are less crowded: Chubes) and types 2 / 4 / 6 / 8 at rounds 1 / 10 / 20 / 30. Health +6% and damage +4% per round, compounding. From round 16 each creep also counts for more, up to one and a half at round 25, in health, damage, gold and experience (proposed): as strong as the 30 there were before.
 - Fortified round at 7, then every 10. Air round at 10, then every 10. A warning one round ahead.

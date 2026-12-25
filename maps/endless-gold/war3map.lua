@@ -19,7 +19,8 @@ TREE_LIFE = 1000000.0
 MAX_WAVE_UNITS = 200 -- shared by everyone still playing, at most 100 each
 BASE_INCOME = 100
 INCOME_EVERY = 60.0
-LUMBER_INCOME = 20 -- lumber paid on top, as a percentage of the gold (Matt)
+GOLD_INCOME = 85 -- percent of the income paid in gold (Matt)
+LUMBER_INCOME = 35 -- and percent paid in lumber (Matt)
 WAVE_INCOME = 10 -- income grows this much each round
 REST_RANGE = 1000.0 -- units this near a town hall of their side recover
 REST_RATE = 0.03 -- part of their health and mana, every second
@@ -941,9 +942,9 @@ function floatText(p, x, y, text)
   SetTextTagLifespan(tag, 2.0)
 end
 
--- The lumber that comes with a player's gold income, rounded down.
-function goldIncome(id) return income[id] end
-function lumberIncome(id) return goldIncome(id) * LUMBER_INCOME // 100 end
+-- What a player's income pays in gold and in lumber, rounded down.
+function goldIncome(id) return income[id] * GOLD_INCOME // 100 end
+function lumberIncome(id) return income[id] * LUMBER_INCOME // 100 end
 
 -- Everyone sees their own income in the title of the round timer.
 function showIncome()

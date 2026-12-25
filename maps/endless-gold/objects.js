@@ -960,7 +960,7 @@ for (const o of objects) { // the income is in the tooltip too (Matt)
   if (o.building || !trainable.has(o.id) || WORKERS.includes(o.id) || /^[A-Z]/.test(o.base)) continue
   const tip = field(o, 'utub') ?? STOCK_TIPS[o.base]
   if (!tip) throw new Error('no tooltip for ' + o.id)
-  o.table[o.key] = [...o.table[o.key].filter((m) => m.id !== 'utub'), str('utub', `${tip}|n|n|cff66ff66+${Math.ceil(field(o, 'ugol') * ARMY_INCOME / 100)} income every minute.|r`)]
+  o.table[o.key] = [...o.table[o.key].filter((m) => m.id !== 'utub'), str('utub', `${tip}|n|n|cff66ff66+${Math.ceil(field(o, 'ugol') * ARMY_INCOME / 100)} income every minute (85% gold, 35% lumber).|r`)]
 }
 const farmPrices = [...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [1, 2, 3, 4, 5].map((n) => farmId(f, n)))
   .map((id) => `${id} = ${field(objects.find((o) => o.id === id), 'ugol')}`)
