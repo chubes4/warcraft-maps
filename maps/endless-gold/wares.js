@@ -3,7 +3,7 @@
 const WARES = [
   { key: 'koolaid', name: 'Electric Kool-Aid', hot: 'E', icon: 'BTNPotionPurple', gold: 1500, n: { points: 60, seconds: 60 }, tip: (n) => `+${n.points} strength, agility and intelligence for ${n.seconds} seconds. A second cup only starts the time again.` },
   { key: 'miracle', name: 'Miracle Ticket', hot: 'M', icon: 'BTNSnazzyScroll', gold: 2500, n: { range: 900, seconds: 8 }, tip: (n) => `Everybody needs one. The hero and friends within ${n.range} cannot die for ${n.seconds} seconds.` },
-  { key: 'drums', name: 'Drum Circle', hot: 'D', icon: 'BTNLament', gold: 1500, n: { range: 900, share: 0.6, seconds: 20 }, tip: (n) => `The hero and friends within ${n.range} attack ${Math.round(n.share * 100)}% faster for ${n.seconds} seconds.` },
+  { key: 'drums', name: 'Drum Circle', hot: 'D', icon: 'BTNOrcBattleStandard', gold: 1500, n: { range: 900, share: 0.6, seconds: 20 }, tip: (n) => `The hero and friends within ${n.range} attack ${Math.round(n.share * 100)}% faster for ${n.seconds} seconds.` },
   { key: 'truckin', name: "Keep On Truckin'", hot: 'K', icon: 'BTNGlyph', gold: 600, n: { range: 900, factor: 2, seconds: 15 }, tip: (n) => `The hero and friends within ${n.range} move twice as fast for ${n.seconds} seconds.` },
   { key: 'cheese', name: 'Lot Grilled Cheese', hot: 'G', icon: 'BTNCheese', gold: 800, n: {}, tip: () => 'Made on a camping stove in the parking lot. Fills up all health and mana of the hero.' },
   { key: 'brownie', name: 'Magic Brownie', hot: 'B', icon: 'BTNAcorn', gold: 1000, n: { seconds: 12, slow: 0.5, scale: 1.6 }, tip: (n) => `The hero grows huge and cannot die for ${n.seconds} seconds, but walks at half speed.` },
