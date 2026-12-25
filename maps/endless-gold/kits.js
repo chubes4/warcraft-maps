@@ -269,6 +269,12 @@ function build({ str, int, real, unreal }) {
       })])]
   }
 
+  // Always on, and the script does the work: an item's bonus of 0 intelligence, so the button is a passive one.
+  function passive(s, x, key) {
+    return [int('alev', s.count), int('achd', 0), int('aite', 0), ...placed(x, key, false), ...named(s.name, key, s.count), str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
+      ...each(s.count, (n) => [str('aub1', s.text(n), n), ...['DataA', 'DataB', 'DataC', 'DataD'].map((f) => { const m = unitSpells.AIx1[f]; return data(m.type, m.id, 0, n, m.column) })])]
+  }
+
   function army(unit, x, key) {
     const [name, picture, plural, first] = ARMIES[unit], count = (n) => Math.round(first * (1 + (n - 1) / 9))
     return [int('alev', ULTIMATE), ...placed(x, key, true), ...named(name, key, ULTIMATE), str('arut', `Calls ${plural} to fight for 60 seconds.`), str('aart', icon('BTN' + picture)), str('arar', icon('BTN' + picture)),
@@ -314,7 +320,7 @@ function build({ str, int, real, unreal }) {
       const shared = entry.startsWith(again), spell = shared ? entry.slice(again.length) : entry
       if (!shared) use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
-      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell === 'army:n0DB' ? ['AOsf', bears(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : SCRIPTED[spell.slice(7)]?.passive && spell.startsWith('script:') ? ['AIi3', passive(SCRIPTED[spell.slice(7)], x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell === 'army:n0DB' ? ['AOsf', bears(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
       if (spell.startsWith('script:') && SCRIPTED[spell.slice(7)]?.cast) casts[id] = SCRIPTED[spell.slice(7)].cast
       const name = mods.find((m) => m.id === 'anam').value

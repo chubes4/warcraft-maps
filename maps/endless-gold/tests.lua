@@ -1035,6 +1035,23 @@ local TESTS = {
     impl.UnitDamageTarget = plain
   end,
 
+  ["down with disease heals friends in a tie-dye cloud"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local s, clouds, cured = HERO_SPELLS.disease, 0, {}
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 1000, 100000; return u end
+    local trey, own, army, far, foe = unit(0, "O0TR", 0), unit(0, "hfoo", 200), unit(FOE + 1, "hfoo", 300), unit(0, "hfoo", 900), unit(1, "hfoo", 100)
+    impl.AddSpecialEffectTarget = function(model) if model == TIE_DYE then clouds = clouds + 1 end return {} end
+    impl.UnitRemoveAbility = function(u, id) if id == "Bapl" then cured[u] = true end return true end
+    trey.skills = {}; spreadHealth(trey); assert(own.life == 1000 and clouds == 0, "not learned")
+    trey.skills[s.id] = 3; for _ = 1, 5 do spreadHealth(trey) end
+    for _, u in ipairs({ trey, own, army }) do assert(u.life == 1000 + 5 * 6 and cured[u], "friends get well") end
+    assert(far.life == 1000 and foe.life == 1000 and not cured[foe], "nobody else"); assert(clouds == 1, "one cloud")
+    trey.life = 0; spreadHealth(trey); assert(own.life == 1030 and not dyeClouds[trey], "gone when he dies")
+    trey.life = 500; spreadHealth(trey); assert(clouds == 2, "back with him")
+    watchHero(trey); local before = own.life; advance(3.1); assert(own.life > before, "runs by itself")
+    impl.AddSpecialEffectTarget, impl.UnitRemoveAbility = nil, nil
+  end,
+
   ["the ultimates that are no summons"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local S = HERO_SPELLS
@@ -1067,10 +1084,6 @@ local TESTS = {
     scene("O0BB"); cast(me, S.stones.id); advance(6); assert(lost(foe) == 10 * S.stones.damage[1] and lost(hero) == lost(foe), "stones"); clean("stones")
     scene("O0PP"); impl.UnitDamageTarget = plain; local before = hit(own, foe, 100, false); own.life = 1000; cast(me, S.lovelight.id)
     assert(near(hit(own, foe, 100, false), before * (1 + S.lovelight.more[1] / 100)) and own.life > 1000, "lovelight"); advance(13); assert(near(hit(own, foe, 100, false), before), "lights out")
-    scene("O0TR"); local crowd = {}; for i = 1, 12 do crowd[i] = unit(1, "hfoo", 250) end
-    cast(me, S.disease.id, foe); assert(foe.paused == 1 and (hero.paused or 0) == 0, "one falls ill"); advance(1.1); assert((foe.paused or 0) == 0, "danced"); advance(20)
-    local ill = 0; for t, d in pairs(dealt) do ill = ill + 1; assert(near(d, 6 * S.disease.damage[1]), "six seconds each") end
-    assert(ill == 8 and lost(foe) > 0, "spreads to eight, once each"); clean("disease"); for _, c in ipairs(crowd) do assert((c.paused or 0) == 0); RemoveUnit(c) end
     scene("O0TR"); cast(me, S.bouncing.id, spot); advance(1); assert((foe.paused or 0) == 0, "words first"); advance(1); assert(foe.paused == 1 and hero.paused == 1 and me.paused == 1, "all jump"); advance(4); assert(lost(foe) == 4 * S.bouncing.damage[1] and lost(hero) == 2 * S.bouncing.damage[1], "bounces"); clean("bouncing")
     scene("O0BK"); cast(me, S.eleven.id); advance(7); assert(lost(foe) == 66 * S.eleven.damage[1], "eleven"); clean("eleven")
     scene("O0MH"); cast(me, S.devils.id); hit(own, foe, 1000, false); advance(1)

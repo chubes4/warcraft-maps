@@ -32,9 +32,9 @@ const SPELLS = {
     text: (n) => `Throws 10 rocks at random enemies within 900. Each deals ${90 + 45 * n} damage to enemies within 200 of where it lands and stuns them for a moment.` }),
   lovelight: ult('O0PP', 'Turn On Your Lovelight', 'BTNInnerFireOn', 0, { area: () => 800, more: (n) => 20 + 3 * n, heal: (n) => 10 + n, seconds: 12,
     text: (n) => `Gets everybody dancing: for 12 seconds friends who were within 800 deal ${20 + 3 * n}% more damage and are healed for ${10 + n}% of what they deal.` }),
-  // Trey (Chubes): 1997, cow funk, "dancing on my lawn". Not an ultimate.
-  disease: own('Down With Disease', 'BTNPlagueCloud', 1, 'thunderbolt', { hero: 'O0TR', cool: () => 12, cost: 100, range: 700, area: () => 350, damage: (n) => 10 + 8 * n, seconds: 6, most: 8, stun: 1, heroStun: 0.5, cast: ['thunderbolt', 'foe', 0],
-    text: (n) => `Infects one enemy with the funk: it dances for 1 second, heroes for 0.5, and takes ${10 + 8 * n} damage a second for 6 seconds. Every second each sick enemy infects another within 350, up to 8 in all.` }),
+  // Trey (Chubes): the opposite of the Dreadlord titan's Disease Cloud, in tie-dye. Always on. Same strength: 2 health a second for each level.
+  disease: own('Down With Disease', 'BTNEgTieDye', 0, '', { hero: 'O0TR', passive: true, cool: () => 0, cost: 0, area: () => 400, heal: (n) => 2 * n,
+    text: (n) => `A tie-dye cloud hangs around him. He and friends within 400 regain ${2 * n} health a second, and disease and poison wear off at once. Not for buildings and machines.` }),
   bouncing: ult('O0TR', 'You Enjoy Myself', 'BTNBoots', 3, { range: 800, area: () => 400, damage: (n) => 100 + 60 * n, waves: 4,
     text: (n) => `Boy! Man! God! Shit! Then Trey jumps on a trampoline, where nothing can hurt him, and so do all enemies within 400 of a spot. Units bounce 4 times, heroes twice, and take ${100 + 60 * n} damage every time they land. Nobody can act in the air.` }),
   eleven: ult('O0BK', 'The Eleven', 'BTNThunderClap', 0, { area: () => 400, damage: (n) => 8 + 4 * n, waves: 11,
@@ -54,7 +54,7 @@ const SPELLS = {
 }
 
 // HERO_SPELLS for the script, by the id each spell got.
-const NOT_FOR_SCRIPT = ['hero', 'name', 'icon', 'aim', 'order', 'count', 'cool', 'cost', 'range', 'cast', 'text']
+const NOT_FOR_SCRIPT = ['passive', 'hero', 'name', 'icon', 'aim', 'order', 'count', 'cool', 'cost', 'range', 'cast', 'text']
 const lua = (kits, lists) => {
   const real = (v) => { const s = String(Math.round(v * 10000) / 10000); return s.includes('.') ? s : s + '.0' }
   return `HERO_SPELLS = {\n${Object.entries(SPELLS).map(([key, s]) => {

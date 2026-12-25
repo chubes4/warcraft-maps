@@ -243,6 +243,7 @@ function teachHeroes()
   for _, u in ipairs(watched) do
     growAura(u)
     growLate(u)
+    spreadHealth(u)
   end
 end
 
