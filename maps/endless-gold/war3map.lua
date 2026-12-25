@@ -1569,6 +1569,11 @@ SPELLS = {
   { id = "Arej", order = "rejuvination", at = "hurt", wait = 12 },
   { id = "Ahwd", order = "healingward", at = "ward", wait = 25 }, { id = "Asta", order = "stasistrap", at = "spot", wait = 15 },
   { id = "ACcv", order = "carrionswarm", at = "spot", wait = 0 },
+  -- Elite units (elites.js). Mana and cooldown decide how often.
+  { id = "ACfn", order = "frostnova", at = "foe", wait = 3 }, { id = "ACcl", order = "chainlightning", at = "foe", wait = 3 },
+  { id = "ACss", order = "shadowstrike", at = "foe", wait = 15 }, { id = "ACsh", order = "shockwave", at = "spot", wait = 0 },
+  { id = "ACca", order = "carrionswarm", at = "spot", wait = 0 }, { id = "ACbc", order = "breathoffire", at = "spot", wait = 0 },
+  { id = "ACtc", order = "creepthunderclap", at = "self", wait = 0, near = 250.0 },
   { id = "Aroa", order = "roar", at = "self", wait = 40 }, { id = "Absk", order = "berserk", at = "self", wait = 12 },
   { id = "Atau", order = "taunt", at = "self", wait = 15 }, { id = "ANta", order = "taunt", at = "self", wait = 15 },
   { id = "ANth", order = "Thornyshield", at = "self", wait = 30 }, { id = "ACim", order = "immolation", at = "self", wait = 60 },
@@ -1621,6 +1626,7 @@ function tryCast(u, spell, foes, friends)
     spelled[target] = seen
     return true
   end
+  if spell.near and #around(u, spell.near) == 0 then return false end -- short reach
   if spell.at == "self" then return on(u, function() return IssueImmediateOrder(u, spell.order) end) end
   if spell.at == "spot" then
     return on(u, function() return IssuePointOrder(u, spell.order, GetUnitX(foes[1]), GetUnitY(foes[1])) end)

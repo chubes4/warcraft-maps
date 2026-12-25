@@ -13,7 +13,7 @@ const ARMY_HEALTH = 'R0UH', ARMY_SPEED = 'R0US'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
-const races = require('./races'), towers = require('./towers'), titans = require('./titans'), rockers = require('./legends')
+const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends')
 const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
@@ -467,6 +467,19 @@ for (const t of titans.TITANS) {
   if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${RANDOM_HERO},${titans.sales(t)}`))
   else units.custom[`${t.altar}:oalt`].find((m) => m.id === 'utra').value += `,${RANDOM_HERO},${titans.sales(t)}`
 }
+
+// One elite unit per training building (Matt), in elites.js.
+Object.assign(units.custom, elites.build({ str, int, real, unreal, label, button }))
+for (const e of elites.ELITES) {
+  const id = elites.eliteId(e), stock = elites.STOCK_TRAINS[e.at]
+  if (stock) { (units.original[e.at] ||= []).push(str('utra', `${stock},${id}`)); continue }
+  const mods = units.custom[Object.keys(units.custom).find((key) => key.startsWith(e.at + ':'))]
+  mods.find((m) => m.id === 'utra').value += `,${id}`
+  mods.find((m) => m.id === 'utub').value += ` Elite at tier 3: ${e.name}.`
+}
+// Demolishers have the Grunt's button place in the game's data. Theirs is set, so that they cannot push another button away.
+;(units.original.ocat ||= []).push(...button(2, 0))
+units.custom[Object.keys(units.custom).find((key) => key.startsWith('oB03:'))].push(...button(2, 0))
 
 // Models without a click area are swapped for copies that have one, made by scripts/click-areas.js.
 const modelFile = (model) => model.split('\\').pop().replace(/\.md[lx]$/i, '').toLowerCase() + '.mdx'

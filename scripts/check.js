@@ -95,6 +95,26 @@ if (fs.existsSync(objectsFile)) {
       for (let id = base, n = 1; id; id = valueOf(id, 'uupt'), n++) assert.deepEqual([valueOf(id, 'ugol'), valueOf(id, 'ulum')], [valueOf(base, 'ugol') * n, 0], id)
     }
     for (const id of ['hfoo', 'ogru', 'nH0T']) assert(valueOf(id, 'utub').includes(`+${Math.ceil(valueOf(id, 'ugol') / 20)} income`), id)
+    // Every building that trains an army has one elite unit: tier 3, 500 to 1000 gold, its own look, a free button, and its race's weapon and armor research.
+    const { ELITES, eliteId } = require('../maps/endless-gold/elites'), looks = new Set()
+    const armyBuildings = Object.entries({ ...objects.units.original, ...objects.units.custom }).map(([k, mods]) => [k.split(':')[0], mods.filter((m) => m.id === 'utra').pop()?.value.split(',') || []])
+      .filter(([, trains]) => trains.some((id) => objects.armyTypes.includes(id) && !/^n.\wT$/.test(id)))
+    assert.deepEqual(armyBuildings.map(([id]) => id).sort(), ELITES.map((e) => e.at).sort())
+    for (const [at, trains] of armyBuildings) {
+      const mine = ELITES.filter((e) => e.at === at).map(eliteId)
+      assert(mine.length === 1 && trains.filter((id) => id === mine[0]).length === 1, `${at} has no elite`)
+    }
+    for (const e of ELITES) {
+      const id = eliteId(e), gold = valueOf(id, 'ugol')
+      assert(gold >= 500 && gold <= 1000 && valueOf(id, 'ulum') === 0 && valueOf(id, 'ureq') === 'TWN3', id)
+      assert(objects.armyTypes.includes(id) && e.up.split(',').every((up) => listOf(id, 'upgr').includes(up)), `${id} misses research`)
+      assert(!looks.has(e.base), `${e.base} is used twice`); looks.add(e.base)
+      for (const other of listOf(e.at, 'utra').filter((o) => o !== id)) {
+        const place = (u) => { const mods = objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(u + ':'))] || []; return ['ubpx', 'ubpy', 'uhot'].map((f) => mods.find((m) => m.id === f)?.value) }
+        const [x, y, key] = place(id), [ox, oy, okey] = place(other)
+        assert(!(x === ox && y === oy) && key !== okey, `${id} shares a button or key with ${other}`)
+      }
+    }
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     // The Random Hero has no spells. The script swaps it for a real hero, so it has to be sold at every altar.
     for (const altar of ['halt', 'oalt', 'eate', 'uaod', 'oBal', 'oNal', 'oMal', 'oDal', 'oPal']) assert(listOf(altar, 'utra').includes('O0RH'), `${altar} has no Random Hero`)
