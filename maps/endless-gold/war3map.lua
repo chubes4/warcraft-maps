@@ -71,6 +71,7 @@ gameOver = false
 roundDialog = nil
 picture, spotlight = nil, nil -- the map picture shown while picking a base
 menuOpening = {}
+isTower = {} -- towers that attack
 menuSwap = {} -- the twin of each worker, which has the other build menu
 watched = {} -- every hero a player summoned
 isHall = {}
@@ -384,6 +385,24 @@ function updateRepair()
   end
 end
 
+-- Range research lengthens a tower's attack. This makes it look for targets just as far.
+function updateTowerRange()
+  for _, id in ipairs(playing()) do
+    local level = GetPlayerTechCount(Player(id), FourCC("R0TR"), true)
+    if level > 0 then
+      local g = CreateGroup()
+      GroupEnumUnitsOfPlayer(g, Player(id), nil)
+      local u = FirstOfGroup(g)
+      while u do
+        if isTower[GetUnitTypeId(u)] then SetUnitAcquireRange(u, GetUnitDefaultAcquireRange(u) + 50.0 * level) end
+        GroupRemoveUnit(g, u)
+        u = FirstOfGroup(g)
+      end
+      DestroyGroup(g)
+    end
+  end
+end
+
 -- One hero per town hall tier. The object data asks for this too. This is the safety net.
 function heroLimit(id)
   local tier = 1
@@ -527,6 +546,8 @@ function startBuildings()
   end
   every(0.5, moveGates)
   every(2.0, updateRepair)
+  for _, id in ipairs(ATTACK_TOWERS) do isTower[FourCC(id)] = true end
+  every(2.0, updateTowerRange)
   every(1.0, teachHeroes)
 end
 

@@ -73,6 +73,13 @@ if (fs.existsSync(objectsFile)) {
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
+    // Every race can research unit health and attack speed, and its units use it.
+    const listOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).find((m) => m.id === name).value.split(',') }
+    assert.equal(objects.forges.length, 9)
+    for (const up of ['R0UH', 'R0US']) {
+      for (const id of objects.forges) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
+      for (const id of objects.armyTypes) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
+    }
     const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
     for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
   }

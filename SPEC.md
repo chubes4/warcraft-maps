@@ -83,12 +83,13 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Towers (`maps/endless-gold/towers.js`, numbers proposed): each race has a base tower that upgrades into five kinds (Matt: fewer towers): single shot, siege, splash, slowing and anti-air. Tiers 2 and 3 need that hall tier, cost 3 and 7 times as much in total and deal 2.4 and 5 times the damage. Anti-air hits only flyers, with 90 splash damage, 1200 range and a 300 blast (Matt: buffed).
   - From tier 2, single shot, siege and splash towers gain the race's trait: Human critical hits, Orc stuns, Night Elf poison, Undead chill, Blood Orc fire (and chaos damage), Naga venom, Murloc rot, Draenei crystal bolts, Pandaren fire that grows with every hit in a row.
   - Slowing towers also slow everything around them from tier 2.
-  - Tower research at every town hall applies to all of a player's towers: damage (about +10% a level) and health (+10%), 100 levels each.
+  - Tower research at every town hall applies to all of a player's towers: damage (about +10% a level) and health (+10%), 100 levels each, and range (Chubes; +50 a level, 10 levels, proposed).
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
 - Horizontal (4x1) and Vertical (1x4) Walls and Gates, and 1x1 Wall Stubs, in build squares, named that way in the game (Matt). Same prices and health for every race. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
 - Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
+- Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Numbers grow by the normal step.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
@@ -96,7 +97,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
 - Heroes: Fel Warlord, Blood Warlock, Wolf Rider. Spells are in `maps/endless-gold/HEROES.md`.
-- Own army research (numbers proposed): Fel Weapons and Demonhide (100 levels each), Blood Frenzy (+5% attack speed, 10 levels) and Demon Blood (+5% health, 10 levels). Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
+- Own army research (numbers proposed): Fel Weapons and Demonhide (100 levels each). Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
 ### Naga, Murloc, Draenei, Pandaren
 - All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)
 - One weapon upgrade covers melee and ranged, so it costs more than an Orc one.

@@ -9,6 +9,7 @@ const path = require('path')
 
 const LUMBER = 'Rhlh' // the Human lumber upgrade, opened to every race
 const GOLD = 'R00G'
+const ARMY_HEALTH = 'R0UH', ARMY_SPEED = 'R0US'
 const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
@@ -159,10 +160,10 @@ const bloodDamage = (u) => {
   const roll = u.dice * (u.sides + 1) / 2
   return Math.round((u.plus + roll) * 0.85 - roll)
 }
-// Their own weapon, armor, speed and health research, plus what unlocks each unit's own abilities.
+// Their own weapon and armor research, plus what unlocks each unit's own abilities.
 const BLOOD_UNLOCKS = { ocat: 'Robf', orai: 'Roen', okod: 'Rwdm', owyv: 'Rovs', oshm: 'Rost', odoc: 'Rowd', ospw: 'Rowt', otau: 'Rows', ogru: 'Ropg' }
 const bloodOrc = (u) => [
-  str('upgr', ['R0BW', 'R0BA', 'R0BF', 'R0BH', BLOOD_UNLOCKS[u.base], u.base === 'orai' ? 'Ropg' : ''].filter(Boolean).join(',')),
+  str('upgr', ['R0BW', 'R0BA', BLOOD_UNLOCKS[u.base], u.base === 'orai' ? 'Ropg' : ''].filter(Boolean).join(',')),
   ...label('Train', u.name, u.key, `${u.tip} Chaos damage.`), str('ureq', u.needs), ...(u.model ? look(u.model) : RED),
   int('umvs', Math.round(u.speed * 0.9)), str('ua1t', 'chaos'), int('ua1b', bloodDamage(u)),
   ...(u.second ? [str('ua2t', 'chaos'), int('ua2b', bloodDamage(u))] : []), ...(u.extra || []),
@@ -204,7 +205,7 @@ const bloodBase = () => ({
   'oBh1:ogre': bloodHall(0, 'Blood Hall', 'Main building. Trains workers, and takes gold and lumber.'),
   'oBh2:ostr': bloodHall(1, 'Blood Stronghold', 'Unlocks tier 2.'),
   'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3. Needs a Blood Altar.'),
-  'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'R0BF,R0BH,Robf', '', ['undead\\SacrificialPit\\SacrificialPit', 'SacrificialPit', 1]),
+  'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'Robf', '', ['undead\\SacrificialPit\\SacrificialPit', 'SacrificialPit', 1]),
   'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'R0BW,R0BA,Rosp', '', ['other\\AmmoDump\\AmmoDump', 'AmmoDump', 0.75]),
   'oBal:oalt': bloodBuilding('Blood Altar', 'A', 'Summons and revives heroes.', BLOOD_HEROES.map((h) => h.id).join(','), '', '', ['other\\SacrificialAltar\\SacrificialAltar', 'Sacrifice', 1.1]),
   'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2', ['other\\DragonBuildingBlack\\DragonBuildingBlack', 'BlackDragonRoost', 0.9]),
@@ -355,7 +356,7 @@ const LAST_ICON = {
 }
 
 const art = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
-const bloodResearch = (name, key, icon, count, about) => [
+const repeated = (name, key, icon, count, about) => [
   int('glvl', count),
   ...Array.from({ length: count }, (_, i) => i + 1).flatMap((n) => [
     str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n),
@@ -373,9 +374,10 @@ const upgrades = {
     // Blood Orc army research. One weapon upgrade covers melee and ranged, so it costs more than an Orc one.
     'R0BW:Rome': [...endless(['Fel Weapons', 'W'], art('OrcMeleeUpThree'), 1), int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 125), int('gbpx', 0), int('gbpy', 0)],
     'R0BA:Roar': [...endless(['Demonhide', 'A'], art('LeatherUpgradeThree'), 1), int('gbpx', 1), int('gbpy', 0)],
-    'R0BF:Rhme': [int('gbpx', 0), int('gbpy', 2), ...bloodResearch('Blood Frenzy', 'F', 'BloodLustOn', 10, (n) => `Blood Orc units attack ${5 * n}% faster.`),
+    // Every race's army units (Chubes), in every forge.
+    [`${ARMY_SPEED}:Rhme`]: [int('gbpx', 0), int('gbpy', 2), ...repeated('Unit Attack Speed', 'D', 'Glove', 20, () => 'Your units, but not heroes, attack 5% faster per level.'),
       int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rats'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
-    'R0BH:Rhme': [int('gbpx', 1), int('gbpy', 2), ...bloodResearch('Demon Blood', 'E', 'FountainOfLifeBlood', 10, (n) => `Blood Orc units have ${5 * n}% more health.`),
+    [`${ARMY_HEALTH}:Rhme`]: [int('gbpx', 1), int('gbpy', 2), ...repeated('Unit Health', 'E', 'Periapt', 100, () => 'Your units, but not heroes, have 5% more health per level.'),
       int('gglb', 150), int('gglm', 75), int('glmb', 100), int('glmm', 75), str('gef1', 'rhpo'), unreal('gba1', 0.05), unreal('gmo1', 0.05)],
     [`${GOLD}:Rhlh`]: [
       ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),
@@ -679,6 +681,8 @@ const RESEARCHES = (
   'Robs Roen Rolf Rome Ropg Ropm Rora Rorb Rosp Rost Rotr Rovs Rowd Rows Rowt Ruac Ruar Ruba ' +
   'Rubu Rucr Ruex Rufb Rugf Rume Rune Rupc Rupm Rura Rusf Rusl Rusm Rusp Ruwb Rwdm '
 ).trim().split(' ')
+// Pillage and Nature's Blessing had the same button spot as Tower Health at the town hall.
+for (const id of ['Ropg', 'Renb']) (upgrades.original[id] ||= []).push(int('gbpx', 2), int('gbpy', 2))
 const fast = (mods) => [...mods.filter((m) => !['gtib', 'gtim'].includes(m.id)), int('gtib', 2), int('gtim', 0)]
 for (const id of new Set([...RESEARCHES, ...Object.keys(upgrades.original)])) upgrades.original[id] = fast(upgrades.original[id] || [])
 for (const key of Object.keys(upgrades.custom)) upgrades.custom[key] = fast(upgrades.custom[key])
@@ -732,6 +736,32 @@ const menus = towers.TOWERS.map((r) => {
   return `${r.worker} = "${twin}", ${twin} = "${r.worker}"`
 })
 
+// Health and attack speed research (Chubes): sold by every forge, used by every unit a building trains and by the
+// forms those change into. Heroes and workers do not get it.
+const STOCK_UPGRADES = require('./stock-upgrades.json') // from scripts/stock-costs.py
+const FORMS = ['edcm', 'edtm', 'ehpr', 'hrtt', 'ubsp', 'ucrm', 'ugrm', 'ospw']
+const FORGES = ['hbla', 'ofor', 'edob', 'ugrv', ...towers.TOWERS.filter((r) => r.worker.startsWith('o') && r.worker !== 'opeo').map((r) => `o${r.code}fo`)]
+const WORKERS = towers.TOWERS.map((r) => r.worker)
+for (const id of FORMS) units.original[id] ||= []
+const addTo = (mods, name, stock, extra) => {
+  const own = mods.find((m) => m.id === name), list = [...(own ? own.value : stock).split(',').filter(Boolean), ...extra].join(',')
+  if (own) own.value = list
+  else mods.push(str(name, list))
+}
+const armyTypes = []
+for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
+  const [id, base = id] = key.split(':'), mods = table[key]
+  if (FORGES.includes(id)) {
+    if (!mods.some((m) => m.id === 'ures')) mods.push(str('ures', STOCK_UPGRADES[id].researches))
+    addTo(mods, 'ures', '', [ARMY_SPEED, ARMY_HEALTH])
+  }
+  if (isBuilding(base) || !(trainable.has(id) || FORMS.includes(id)) || WORKERS.includes(id) || /^[A-Z]/.test(base)) continue
+  if (!(base in STOCK_UPGRADES) && !mods.some((m) => m.id === 'upgr')) throw new Error('no upgrades known for ' + key)
+  addTo(mods, 'upgr', STOCK_UPGRADES[base]?.upgrades, [ARMY_SPEED, ARMY_HEALTH])
+  armyTypes.push(id)
+}
+const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
+
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
 
@@ -767,4 +797,4 @@ units.custom['n0LI:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nMENU_SWAPS = { ${menus.join(', ')} }\n` }
+module.exports = { armyTypes, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

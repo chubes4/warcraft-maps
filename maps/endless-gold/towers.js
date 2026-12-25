@@ -89,7 +89,7 @@ const NONE = [255, 255, 255], RED = [255, 120, 120], BLUE = [140, 180, 255], GRE
 // Special attack and support tower. `more` changes the kind's numbers.
 const special = (key, art, more) => ({ key, icon: art, gold: 280, lumber: 160, attack: 'magic', weapon: 'missile', damage: 34, sides: 8, cooldown: 1, range: 850, targets: ALL, speed: 1200, ...more })
 const GOLD_BONUS = [25, 50, 100], GOLD_RANGE = [800, 900, 1000]
-const RESEARCH = ['R0TD', 'R0TH'] // at every town hall
+const RESEARCH = ['R0TD', 'R0TH', 'R0TR'] // at every town hall
 // The same for every race, apart from looks and multipliers.
 const SHARED = [
   { kind: 'Multishot', key: 'Z', icon: 'BTNImprovedBows', gold: 240, lumber: 120, attack: 'pierce', weapon: 'missile', damage: 18, sides: 4, cooldown: 1, range: 750, targets: ALL, speed: 1500, multishot: [2, 4, 6],
@@ -260,6 +260,7 @@ function build({ str, int, real, unreal, label, button }) {
   ]
   upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 1)
   upgrades['R0TH:Rhme'] = research('Tower Health', 'H', 'BTNStoneArchitecture', 2, 100, 'Your towers have 10% more health per level.', 'rhpo', 0.1)
+  upgrades['R0TR:Rhme'] = research('Tower Range', 'N', 'BTNDwarvenLongRifle', 3, 10, 'Your towers reach 50 further per level.', 'ratr', 50) // Chubes
   return { units, abilities, upgrades }
 }
 

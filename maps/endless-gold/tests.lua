@@ -716,6 +716,17 @@ return {
     impl.GetLocalPlayer = nil
   end,
 
+  ["tower range research reaches the towers"] = function()
+    local far = {}
+    impl.GetUnitDefaultAcquireRange = function() return 700.0 end
+    impl.SetUnitAcquireRange = function(u, range) far[u] = range end
+    start(1, "Co-op against waves", { "Human" })
+    local tower, footman = build(0, ATTACK_TOWERS[1], 5000, 5000), CreateUnit(Player(0), "hfoo", 5000, 5000, 0)
+    advance(3); assert(not far[tower], "nothing without research")
+    research(0, "R0TR", 3); advance(3)
+    assert(far[tower] == 850 and not far[footman], "50 per level, towers only")
+  end,
+
   ["armies cost food until they die"] = function()
     start(1, "Co-op against waves", { "Human" })
     local function food() return state(0, PLAYER_STATE_RESOURCE_FOOD_USED) or 0 end

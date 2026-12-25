@@ -1,5 +1,5 @@
 """Writes maps/<map>/stock-costs.json: the game's own [gold, lumber] price of every building in the map's
-BUILDINGS list and every unit those buildings train.
+BUILDINGS list and every unit those buildings train. Also stock-upgrades.json: the upgrades those use and research.
 Usage: python3 scripts/stock-costs.py endless-gold <ref folder> (see validate.py for the folder)"""
 import json, re, sys
 from slk import load
@@ -20,3 +20,9 @@ def price(i, field):
 out = {i: [price(i, 'goldcost'), price(i, 'lumbercost')] for i in ids}
 json.dump(out, open(f'maps/{name}/stock-costs.json', 'w'))
 print(out)
+FORMS = 'edcm edtm ehpr hrtt ubsp ucrm ugrm ospw'.split() # what trained units change into
+def words(i, field):
+    found = re.search(rf'(?m)^{field} = "(.*)"', units.get(i, ''))
+    return found[1] if found else ''
+json.dump({i: {'upgrades': words(i, 'upgrades'), 'researches': words(i, 'Researches')} for i in dict.fromkeys(ids + FORMS)},
+    open(f'maps/{name}/stock-upgrades.json', 'w'))

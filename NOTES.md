@@ -64,3 +64,4 @@
 - Walls reported invisible in the v0.27 playtest, cause unknown. Checked: every imported model and texture is in the archive, reads back intact with a separate MPQ reader, and no texture is missing.
 - Defense models have a `Birth` animation (rising from the ground). Gate buildings have a full closed model (`gatewide`, `gatedeep`) for the placement preview and building; once built it turns transparent and the door destructable shows instead. Not proven in game.
 - Two spell ids can be the same spell underneath (Howl of Terror `Acht` is `ANht`). Compare the `code` column of `abilitydata.slk` before giving a hero a unit spell.
+- `R0UH`, `R0US` (unit health, attack speed) and `R0TR` (tower range) are shared by all races. The script raises the towers' target search to match their range. Slowing abilities on towers keep their own range. Not proven in game.
