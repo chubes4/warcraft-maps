@@ -67,7 +67,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -521,7 +521,7 @@ const lua = [
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
   `ROCKER_DAMAGE = { each = ${rockers.LEGEND_DAMAGE.each}, most = ${rockers.LEGEND_DAMAGE.most} }`,
-  require('./wares').lua(),
+  require('./wares').lua(), `LOT = { ${['SHIRTS', 'GRIDDLE', 'GLASS'].map((k) => JSON.stringify(require('./shakedown')[k])).join(', ')} }`,
   `TAVERN_HEROES = ${names(TAVERN_HEROES)}`, `TAVERN_GOLD = ${TAVERN_GOLD}`,
   `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS, RANDOM_HERO])}`,
@@ -1079,7 +1079,15 @@ const wares = require('./wares').build({ str, int, unreal, data })
 Object.assign(items.custom, wares.items)
 Object.assign(abilities.custom, wares.abilities)
 units.custom['n0FB:ngme'] = [
-  str('unam', 'Furthur'), str('umdl', require('./furthur').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNGoblinZeppelin.blp'), real('usca', 1), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.bus).map((h) => h.id).join(',')), str('usei', wares.ids.join(',')),
+  str('unam', 'Furthur'), str('ides', 'The ultimate wook trap. It never stays long.'), str('umdl', require('./furthur').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNGoblinZeppelin.blp'), real('usca', 1), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.bus).map((h) => h.id).join(',')), str('usei', wares.bus.join(',')),
+]
+// Shakedown Street (Chubes) comes with the bus. So do the wooks, when somebody buys nitrous.
+units.custom['n0SD:ngme'] = [
+  str('unam', 'Shakedown Street'), str('umdl', require('./shakedown').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNEgLot.blp'), str('ides', 'Good supplies. Watch out for the wooks.'), real('usca', 1), str('umki', ''), str('useu', ''), str('usei', wares.street.join(',')),
+]
+units.custom['n0WK:nzom'] = [
+  str('unam', 'Wook'), str('umdl', 'war3mapImported\\eg-wook.mdx'), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNZombie.blp'), str('ides', 'Got any spare nitrous? Turns units against each other.'), str('uabi', ''),
+  real('usca', 1.1), int('uhpm', 450), int('umvs', 230),
 ]
 // The fountain in the middle (Matt). Unlike the game's own it can be destroyed. script/25-arena.lua does the healing.
 units.custom['n0FR:ngme'] = [

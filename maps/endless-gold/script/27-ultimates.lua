@@ -321,17 +321,55 @@ function ULTIMATE.flood(u, p, s, n, x, y)
   end
 end
 
-function ULTIMATE.birds(u, p, s, n)
-  for bird = 1, s.waves[n] do
-    after(bird * 0.3, function()
+-- Donna Jean (Chubes). Twice a second, or a player could just order his units back.
+function ULTIMATE.siren(u, p, s, n, x, y)
+  boom("Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl", x, y, 2.0)
+  local lured = foesAround(p, x, y, s.area[n])
+  for _, foe in ipairs(lured) do spellDamage(u, foe, s.damage[n]) end
+  for step = 0, s.seconds * 2 - 1 do
+    after(0.05 + step * 0.5, function()
       if not isAlive(u) then return end
-      local weakest
-      for _, foe in ipairs(foesAround(p, GetUnitX(u), GetUnitY(u), s.area[n])) do
-        if not weakest or GetWidgetLife(foe) < GetWidgetLife(weakest) then weakest = foe end
+      for _, foe in ipairs(lured) do if isAlive(foe) then IssuePointOrder(foe, "move", GetUnitX(u), GetUnitY(u)) end end
+    end)
+  end
+end
+
+function ULTIMATE.wail(u, p, s, n)
+  local x, y = GetUnitX(u), GetUnitY(u)
+  boom("Abilities\\Spells\\Undead\\UnholyFrenzy\\UnholyFrenzyTarget.mdl", x, y, 3.0)
+  boom("Abilities\\Spells\\Other\\HowlOfTerror\\HowlCaster.mdl", x, y, 1.5)
+  for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+    local dx, dy = GetUnitX(foe) - x, GetUnitY(foe) - y
+    spellDamage(u, foe, s.damage[n] * (dx * dx + dy * dy <= s.near * s.near and 2 or 1))
+  end
+end
+
+function ULTIMATE.offkey(u, p, s, n, _, _, first)
+  if not first then return end
+  for second = 1, s.waves do
+    after(second * 1.0, function()
+      if not isAlive(first) then return end
+      local x, y = GetUnitX(first), GetUnitY(first)
+      boom("Abilities\\Spells\\Undead\\Curse\\CurseTarget.mdl", x, y, 1.5)
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n]) end
+    end)
+  end
+end
+
+function ULTIMATE.band(u, p, s, n)
+  floatText(p, GetUnitX(u), GetUnitY(u), "YEEAAAAOOOOWWW!")
+  for half = 1, s.waves * 2 do
+    after(half * 0.5, function()
+      if not isAlive(u) then return end
+      local x, y = GetUnitX(u), GetUnitY(u)
+      if half % 2 == 0 then boom("Abilities\\Spells\\Other\\HowlOfTerror\\HowlCaster.mdl", x, y, 2.0) end
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+        if half % 2 == 0 then spellDamage(u, foe, s.damage[n]) end
+        if isAlive(foe) then
+          local angle = math.atan(GetUnitY(foe) - y, GetUnitX(foe) - x)
+          IssuePointOrder(foe, "move", GetUnitX(foe) + math.cos(angle) * s.flee, GetUnitY(foe) + math.sin(angle) * s.flee)
+        end
       end
-      if not weakest then return end
-      boom("Abilities\\Weapons\\DruidoftheTalonMissile\\DruidoftheTalonMissile.mdl", GetUnitX(weakest), GetUnitY(weakest), 2.0)
-      spellDamage(u, weakest, s.damage[n])
     end)
   end
 end

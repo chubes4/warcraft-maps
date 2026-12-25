@@ -107,12 +107,139 @@ function WARE.mystery(u, w, p, x, y)
   tell(GetPlayerId(p), "Mystery Bag: " .. text)
 end
 
--- Ken Kesey and Neal Cassady (Chubes). For sale at the bus, and they stand beside it: only effects, nobody bumps into them.
-function placePranksters()
-  for _, one in ipairs({ { "kesey", 70.0, -175.0, 270.0 }, { "cassady", 215.0, -40.0, 290.0 } }) do
-    local e = AddSpecialEffect("war3mapImported\\eg-" .. one[1] .. ".mdx", BUS_SPOT[1] + one[2], BUS_SPOT[2] + one[3])
-    BlzSetSpecialEffectYaw(e, math.rad(one[4]))
+function WARE.nitrous(u, w)
+  hasten(u, "nitrous", w.share, w.seconds)
+  bend(u, w.factor, w.seconds)
+  floatText(GetOwningPlayer(u), GetUnitX(u), GetUnitY(u) + 60.0, "Wah wah wah wah")
+end
+
+-- Furthur travels (Chubes): it pops up at a random stop, with Shakedown Street around it, and leaves again. The first stop is by
+-- the Kush Palace. STOPS comes from layout.js: the bus, the shop, and places for stands that block nothing.
+BUS_STAYS, BUS_AWAY = 180.0, 30.0
+parked = false -- or the stop, and everything that stands there
+
+function parkBus(n)
+  local stop = STOPS[n]
+  local x, y = stop.bus[1], stop.bus[2]
+  local function shop(type, spot) return CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC(type), spot[1], spot[2], 270.0) end
+  parked = { n = n, x = x, y = y, shops = { shop("n0FB", stop.bus), shop("n0SD", stop.stall) }, looks = {} }
+  local function put(model, atX, atY, angle)
+    local e = AddSpecialEffect(model, atX, atY)
+    BlzSetSpecialEffectYaw(e, math.rad(angle))
+    parked.looks[#parked.looks + 1] = e
   end
+  put("war3mapImported\\eg-kesey.mdx", x + 70.0, y - 175.0, 270.0) -- the Pranksters are for hire and also stand beside it
+  put("war3mapImported\\eg-cassady.mdx", x + 215.0, y - 40.0, 290.0)
+  for i, spot in ipairs(stop.lot) do put(LOT[(i - 1) % #LOT + 1], spot[1], spot[2], 270.0) end
+  boom("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl", x, y, 2.0)
+  for _, id in ipairs(playing()) do PingMinimapForPlayer(Player(id), x, y, 5.0) end
+end
+
+function driveOff()
+  for _, u in ipairs(parked.shops) do RemoveUnit(u) end
+  for _, e in ipairs(parked.looks) do DestroyEffect(e) end
+  boom("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", parked.x, parked.y, 2.0)
+  local last = parked.n
+  parked = false
+  return last
+end
+
+function startBus()
+  local function stay()
+    after(BUS_STAYS, function()
+      if gameOver then return end
+      local last = driveOff()
+      say("Furthur is back on the road.")
+      after(BUS_AWAY, function()
+        if gameOver then return end
+        local n = GetRandomInt(1, #STOPS - 1)
+        parkBus(n >= last and n + 1 or n) -- never the same stop twice in a row
+        say("Furthur just pulled up! Shakedown Street is open.")
+        stay()
+      end)
+    end)
+  end
+  parkBus(1)
+  stay()
+  local sold = CreateTrigger()
+  TriggerRegisterPlayerUnitEvent(sold, Player(PLAYER_NEUTRAL_PASSIVE), EVENT_PLAYER_UNIT_SELL_ITEM, nil)
+  TriggerAddAction(sold, safe(function()
+    local w = wareOf("nitrous")
+    if parked and GetItemTypeId(GetSoldItem()) == FourCC(w.item) then freeWooks(GetBuyingUnit(), w) end
+  end))
+  every(1.0, badVibes, 0.7)
+end
+
+-- Wooks (Chubes): hippie zombies who belong to nobody. Whoever is near one may turn on his own friends. Heroes, titans and
+-- buildings are immune. The list keeps the order the same on every computer.
+WOOKS_MOST, WOOK_LIFE = 24, 120.0
+WOOK_RANGE, WOOK_EVERY, VIBE_SECONDS = 450.0, 3, 5
+wooks, vibing = {}, {} -- vibing: { unit, seconds left }
+WOOK_LINES = { "Got any nitrous?", "Who's got my miracle?", "Ice cold fatties!", "Have you seen my dog?", "Spare a balloon, sister?" }
+
+function freeWooks(buyer, w)
+  for _ = 1, math.min(WOOKS_MOST - #wooks, w.wooks + GetRandomInt(0, w.more)) do
+    local u = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), FourCC("n0WK"), parked.x + GetRandomInt(-120, 120), parked.y - 230.0, 270.0)
+    strengthen(u, waveHealth(math.max(1, wave)), waveDamage(math.max(1, wave)))
+    UnitApplyTimedLife(u, FourCC("BTLF"), WOOK_LIFE)
+    bounty[u] = 25
+    wooks[#wooks + 1] = { unit = u, clock = GetRandomInt(0, WOOK_EVERY - 1) }
+    if buyer then IssuePointOrder(u, "attack", GetUnitX(buyer), GetUnitY(buyer)) end
+  end
+  say("Wooks! They want your nitrous.")
+end
+
+local function friendOf(u)
+  local best, least
+  for _, other in ipairs(friendsAround(GetOwningPlayer(u), GetUnitX(u), GetUnitY(u), 600.0)) do
+    local dx, dy = GetUnitX(other) - GetUnitX(u), GetUnitY(other) - GetUnitY(u)
+    local far = dx * dx + dy * dy
+    if other ~= u and (not least or far < least) then best, least = other, far end
+  end
+  return best
+end
+
+-- Every second.
+function badVibes()
+  local living, still, busy = {}, {}, {}
+  for _, v in ipairs(vibing) do
+    if isAlive(v.unit) then
+      v.left = v.left - 1
+      if v.left <= 0 then
+        DestroyEffect(v.glow)
+        IssueImmediateOrder(v.unit, "stop") -- armies then get their orders again
+      else
+        busy[v.unit] = true
+        still[#still + 1] = v
+        local friend = friendOf(v.unit)
+        if friend then IssueTargetOrder(v.unit, "attack", friend) end
+      end
+    else
+      DestroyEffect(v.glow)
+    end
+  end
+  vibing = still
+  for _, wook in ipairs(wooks) do
+    if isAlive(wook.unit) then
+      living[#living + 1] = wook
+      wook.clock = wook.clock + 1
+      if wook.clock % WOOK_EVERY == 0 and not gameOver then
+        local victims, x, y = {}, GetUnitX(wook.unit), GetUnitY(wook.unit)
+        for _, u in ipairs(foesAround(Player(PLAYER_NEUTRAL_AGGRESSIVE), x, y, WOOK_RANGE)) do
+          if common(u) and not busy[u] and friendOf(u) then victims[#victims + 1] = u end
+        end
+        if #victims > 0 then
+          local u = victims[GetRandomInt(1, #victims)]
+          busy[u] = true
+          vibing[#vibing + 1] = { unit = u, left = VIBE_SECONDS + 1, glow = AddSpecialEffectTarget("Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl", u, "overhead") }
+          IssueTargetOrder(u, "attack", friendOf(u))
+          local line = WOOK_LINES[GetRandomInt(1, #WOOK_LINES)]
+          floatText(GetOwningPlayer(u), x, y, line)
+        end
+      end
+    end
+  end
+  wooks = living
 end
 
 function ULTIMATE.paint(u, p, s, n, x, y)

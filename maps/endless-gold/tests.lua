@@ -1184,7 +1184,10 @@ local TESTS = {
     scene("O0NP"); king = hero; cast(me, S.solo.id, spot); advance(11); assert(near(lost(hero), all / 10 + flat), "the king stands more"); king = real
     scene("O0NP"); cast(me, S.solo.id, spot); advance(2.1); local health = me.life; me.life = 0; advance(9); assert(near(lost(foe), (all + flat) / 5), "it ends with him"); me.life = health
     scene("O0KG"); foe.speed = 300; cast(me, S.flood.id, spot); advance(1.5); assert(foe.speed == 150, "wet"); advance(9); assert(near(lost(foe), 8 * 100000 * S.flood.share[1] / 100) and near(lost(hero) * 3, lost(foe)) and foe.speed == 300, "flood"); clean("flood")
-    scene("O0DJ"); foe.life = 500; cast(me, S.birds.id); advance(5); assert(lost(foe) == S.birds.waves[1] * S.birds.damage[1] and lost(hero) == 0, "the weakest"); clean("birds")
+    scene("O0DJ"); foe.x, hero.x = 600, 650; cast(me, S.siren.id, { x = 600, y = 0 }); advance(1); assert(lost(foe) == S.siren.damage[1] and foe.sent[1] == "move" and foe.sent[2] == 0 and hero.sent[2] == 0 and not own.sent, "lured"); advance(4); clean("siren")
+    scene("O0DJ"); foe.x = 150; cast(me, S.wail.id); assert(lost(foe) == 2 * S.wail.damage[1] and lost(hero) == S.wail.damage[1], "louder up close"); clean("wail")
+    scene("O0DJ"); cast(me, S.offkey.id, foe); advance(9); assert(lost(foe) == 8 * S.offkey.damage[1] and lost(hero) == lost(foe), "off key"); clean("offkey")
+    scene("O0DJ"); cast(me, S.band.id); advance(7); assert(lost(foe) == 6 * S.band.damage[1] and lost(hero) == lost(foe) and foe.sent[1] == "move" and foe.sent[2] > 700 and hero.sent[2] > 800 and not own.sent, "everyone runs"); clean("band")
     scene("O0BM"); cast(me, S.engines.id, { x = 900, y = 0 }); advance(1); assert(me.x == 900 and lost(foe) == S.engines.damage[1], "runs over"); advance(7); assert(lost(foe) == S.engines.damage[1] + 6 * S.engines.burn[1], "burns"); clean("engines")
     scene("O0VW"); foe.x, hero.x = 3000, 3000; cast(me, S.roses.id, spot); advance(3); assert(lost(foe) == 0); foe.x = 550; advance(1); assert(lost(foe) >= S.roses.damage[1], "bursts")
     local once = lost(foe); advance(2); assert(lost(foe) == once, "only once"); advance(40); clean("roses")
@@ -1203,6 +1206,34 @@ local TESTS = {
     advance(9)
     assert(took(CHEESE.blast[1] + 8 * CHEESE.mud[1]) and foe.speed == 300, "mud butt, then it wears off")
     assert(far.life == before and own.life == mine, "nobody else")
+  end,
+
+  ["furthur travels, and nitrous brings wooks"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local function shops() local n = 0; for _, u in ipairs(units) do if u.type == "n0FB" or u.type == "n0SD" then n = n + 1 end end; return n end
+    assert(parked.n == 1 and shops() == 2 and #STOPS >= 10, "by the Kush Palace")
+    local dx, dy = parked.x - PALACE_SPOT[1], parked.y - PALACE_SPOT[2]; assert(dx * dx + dy * dy < 1200 * 1200, "near the palace")
+    local hero, a, b = CreateUnit(Player(0), "O0JC", parked.x, parked.y - 300, 0), CreateUnit(Player(0), "hfoo", parked.x + 50, parked.y - 250, 0), CreateUnit(Player(0), "hfoo", parked.x + 90, parked.y - 250, 0)
+    for _, u in ipairs({ hero, a, b }) do u.life, u.maxLife = 100000, 100000 end
+    buyItem(hero, wareOf("cheese").item); assert(#wooks == 0, "only nitrous")
+    buyItem(hero, wareOf("nitrous").item)
+    local w = wareOf("nitrous"); assert(#wooks >= w.wooks and #wooks <= w.wooks + w.more, "wooks")
+    for id = 0, 1 do SetPlayerAllianceStateBJ(Player(id), Player(PLAYER_NEUTRAL_AGGRESSIVE), bj_ALLIANCE_UNALLIED) end
+    advance(4); assert(#vibing > 0 and (a.victim == b or a.victim == hero or b.victim == a or b.victim == hero), "they turn on each other"); assert(not hero.victim, "not heroes")
+    for _ = 1, 20 do buyItem(hero, w.item) end; assert(#wooks == WOOKS_MOST, "not without end")
+    for _, wook in ipairs(wooks) do wook.unit.life = 0 end; advance(8); assert(#wooks == 0 and #vibing == 0, "it passes")
+    local pause, speed = BlzGetUnitAttackCooldown(hero, 0), GetUnitMoveSpeed(hero)
+    cast(hero, FourCC(w.id)); assert(math.abs(BlzGetUnitAttackCooldown(hero, 0) - pause / 2) < 0.001 and GetUnitMoveSpeed(hero) > speed, "wah wah"); advance(w.seconds + 1); assert(math.abs(BlzGetUnitAttackCooldown(hero, 0) - pause) < 0.001, "gone")
+    local seen, last = {}, 1
+    local random, roll = GetRandomInt, 7
+    GetRandomInt = function(low, high) roll = (roll * 75 + 74) % 65537; return low + roll % (high - low + 1) end
+    for _ = 1, 12 do
+      for _ = 1, 400 do if not parked then break end; advance(1) end
+      assert(not parked and shops() == 0, "on the road"); buyItem(hero, w.item); assert(#wooks == 0, "no bus, no wooks"); advance(BUS_AWAY + 1)
+      assert(parked and parked.n ~= last and shops() == 2, "somewhere else"); last = parked.n; seen[last] = true
+    end
+    GetRandomInt = random
+    local n = 0; for _ in pairs(seen) do n = n + 1 end; assert(n >= 3, "all over the map")
   end,
 
   ["the wares of Furthur work and wear off"] = function()
@@ -1230,7 +1261,7 @@ local TESTS = {
     for roll = 1, 4 + #WARES - 1 do
       GetRandomInt = function(low, high) assert(high == 4 + #WARES - 1); return roll end
       local gold = state(0, PLAYER_STATE_RESOURCE_GOLD)
-      use("mystery")
+      use("mystery"); GetRandomInt = random -- the bus rolls too
       if roll == 1 then assert(state(0, PLAYER_STATE_RESOURCE_GOLD) == gold + wareOf("mystery").gold, "gold") end
       advance(1)
     end
@@ -1337,10 +1368,10 @@ local TESTS = {
       if u.type:match("^n0") and u.owner.id == PLAYER_NEUTRAL_PASSIVE then
         count[u.type] = (count[u.type] or 0) + 1
         local away = math.sqrt((u.x - CENTER[1]) ^ 2 + (u.y - CENTER[2]) ^ 2)
-        assert(away > 2500 and away < 3500, u.type .. " is " .. away .. " from the fountain")
+        assert(u.type == "n0FB" or u.type == "n0SD" or away > 2500 and away < 3500, u.type .. " is " .. away .. " from the fountain")
       end
     end
-    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1, "eleven shops")
+    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1 and count.n0SD == 1, "twelve shops")
     assert(#ROCKERS == 22, "the Grateful Dead, seven guests, a cat and two Pranksters")
   end,
 

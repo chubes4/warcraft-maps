@@ -48,9 +48,9 @@ const LEGENDS = [
   { id: 'O0KG', base: 'Ofar', name: 'Keith', proper: 'Keith Godchaux', key: 'H', x: 2, y: 1, file: 'keith', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
     weapon: { ua1c: 2.2 },
     stats: { ustr: 17, uagi: 17, uint: 30, ustp: 1.64, uagp: 1.4, uinp: 4.05, uhpm: 90 }, tip: 'Piano player who heals and burns.' },
-  { id: 'O0DJ', base: 'Ofar', name: 'Donna Jean', proper: 'Donna Jean Godchaux', key: 'D', x: 3, y: 1, file: 'donna', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 1, primary: 'INT',
+  { id: 'O0DJ', base: 'Ofar', name: 'Donna Jean', proper: 'Donna Jean Godchaux', key: 'D', x: 3, y: 1, file: 'donna', scale: 1.15, sound: 'Banshee', speed: 310, range: 600, armor: 1, primary: 'INT',
     weapon: { ua1c: 2.13 },
-    stats: { ustr: 14, uagi: 23, uint: 29, ustp: 1.63, uagp: 1.58, uinp: 3.21, uhpm: 90 }, tip: 'Singer who makes everyone around her better.' },
+    stats: { ustr: 14, uagi: 23, uint: 29, ustp: 1.63, uagp: 1.58, uinp: 3.21, uhpm: 90 }, tip: 'Half siren, half banshee. Lures them in, then screams until they run' },
   { id: 'O0TC', base: 'Ofar', name: 'TC', proper: 'Tom Constanten', key: 'C', x: 0, y: 2, file: 'tc', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 1, primary: 'INT',
     weapon: { ua1c: 2.4 },
     stats: { ustr: 21, uagi: 18, uint: 27, ustp: 1.21, uagp: 1.63, uinp: 4.68, uhpm: 65 }, tip: 'Strange organist who bends magic.' },
@@ -515,6 +515,22 @@ person('EgKesey', player(321, [176, 140, 88], [240, 240, 236], [232, 228, 214], 
     m.tube('team', [[[-2, 0, 45], 24], [[-2, 0, 49], 24]], 14)
   },
 })
+// The wooks (Chubes): hippie zombies who come out of the bus for nitrous. Grey-green, dreadlocks, a beard, wide eyes and a balloon.
+person('EgWook', player(361, [104, 82, 48], [200, 90, 160], [96, 82, 60], { skin: plain([136, 160, 112], [172, 190, 142], 0.5, 370), shirt: glow(371), balloon: plain([236, 60, 130], [255, 130, 180], 0.4, 372),
+  pants: texture(64, (x, y) => shade([[96, 72, 46], [70, 92, 66], [122, 52, 48], [64, 70, 104]][((x >> 4) * 3 + (y >> 4)) % 4], (x % 16 < 1.5 || y % 16 < 1.5 ? 0.6 : 0.9) + rough(x, y, 64, 373) * 0.25)) }), {
+  wide: 0.9, head: (m) => {
+    locks(m, 40, 6, () => true, [13, 13, 14]); chin(m, 8, [[0, 92], [-7, 96], [7, 96], [0, 85], [-3, 79], [3, 80]])
+    for (let i = 0; i < 13; i++) { const a = 1.15 + (i / 12) * 3.98, x = Math.cos(a) * 13, y = Math.sin(a) * 15; m.tube('hair', [[[x, y, 114], 3.6], [[x * 1.3, y * 1.3, 96], 3.2], [[x * 1.25 - 2, y * 1.4, 70 + (i * 7) % 13], 1.6]], 5) }
+    for (const k of [-1, 1]) m.ball('ivory', [16.4, k * 5.4, 111], [1.6, 3.6, 3.8], 8, 5)
+  },
+  play: (m) => {
+    for (const k of [-1, 1]) m.joint([0, k * 24, 84], { turns: beat(Y, -9, 7, { stand: 2, walk: 2, big: 3, flip: k > 0 }) }, () => {
+      sleeve(m, [0, k * 24, 85], 8.5, [15, k * 27, 80], 7.5).tube('skin', [[[15, k * 27, 80], 5], [[39, k * 22, 84], 4]], 8).ball('skin', [42, k * 21, 84], [5, 4.6, 4.6], 8, 5)
+      if (k < 0) m.tube('ivory', [[[43, -21, 86], 0.8], [[45, -23, 104], 0.8]], 4).ball('balloon', [46, -24, 118], [12, 12, 14.5], 10, 7)
+    })
+    m.tube('team', [[[0, 0, 46], 17], [[0, 0, 49], 17]], 14)
+  },
+})
 // Cassady: lean, short dark hair, white T-shirt, blue jeans, and the hammer that he always flipped.
 person('EgCassady', player(341, [60, 42, 32], [236, 236, 232], [52, 76, 122], { steel: plain([110, 114, 124], [170, 176, 186], 0.4, 350) }), {
   wide: 0.88, head: (m) => { locks(m, 44, 5.4, (p) => p[2] > -0.25, [12.5, 12.5, 14.5]); m.ball('hair', [9, 3, 122], [7, 9, 4.5], 8, 5).ball('ivory', [17, 0, 98.5], [2, 4.4, 1.4], 8, 4) },
@@ -589,6 +605,11 @@ portrait('Solo', [70, 10, 16], (x, y) => {
   const r = Math.hypot(x - 32, y - 34)
   return r < 14 ? shade([238, 234, 222], 1.05 - r * 0.012) : r < 17 ? [226, 180, 70] : r < 20 ? [170, 24, 34] : r < 31 && Math.abs((r % 5.5) - 2) < 1.1 && Math.sin(Math.atan2(y - 34, x - 32) * 9) > -0.5 ? [255, 130, 50] : null
 })
+// Donna shouting, her song, and the tent of Shakedown Street.
+portrait('Shout', [150, 20, 60], (x, y) => oval(x, y, 32, 45, 7, 10) ? [70, 10, 20] : pair(x, y, 6, 28, 3.4, 1.4) ? INK : oval(x, y, 32, 35, 13, 19) ? TAN : oval(x, y, 32, 32, 21, 23) || y > 30 && Math.abs(Math.abs(x - 32) - 16) < 6 ? strands([112, 68, 40], x, y, 41) : Math.abs(Math.sin(Math.hypot(x - 32, y - 45) / 3)) > 0.8 ? [255, 210, 90] : null)
+portrait('Siren', [30, 90, 130], (x, y) => oval(x, y, 21, 46, 7, 5) || oval(x, y, 43, 41, 7, 5) || Math.abs(x - 26.5) < 1.6 && y > 15 && y < 46 || Math.abs(x - 48.5) < 1.6 && y > 10 && y < 41 || x > 25 && x < 50 && Math.abs(y - (18 - (x - 26) * 0.22)) < 3.4 ? [255, 170, 220] : Math.abs(y - 54 - Math.sin(x / 4) * 2) < 1.5 ? [120, 210, 230] : null)
+portrait('Lot', [60, 120, 60], (x, y) => y > 12 && y < 34 && Math.abs(x - 32) < (y - 12) * 1.1 + 1 ? [[232, 36, 60], [255, 150, 24], [255, 224, 40], [60, 196, 70], [36, 130, 236], [150, 56, 206]][Math.floor(Math.hypot(x - 32, y - 12) / 3.5) % 6] : y >= 34 && y < 54 && Math.abs(Math.abs(x - 32) - 21) < 1.6 ? [220, 224, 230] : y > 44 && y < 48 && Math.abs(x - 32) < 14 ? [140, 96, 56] : null)
+portrait('Balloon', [90, 60, 160], (x, y) => oval(x, y, 25, 17, 3, 5) ? [255, 226, 240] : oval(x, y, 32, 25, 15, 18) ? shade([240, 60, 130], 1.3 - Math.hypot(x - 25, y - 17) * 0.02) : y > 42 && y < 46 && Math.abs(x - 32) < y - 41 ? [190, 30, 90] : y >= 46 && y < 60 && Math.abs(x - 32 - Math.sin(y / 3) * 2) < 1 ? [240, 240, 240] : null)
 // José's ultimate: a cheese stick, half out of its wrapper.
 portrait('Cheese', [60, 90, 150], (x, y) => {
   const along = (x - 32) * 0.6 - (y - 32) * 0.8, off = (x - 32) * 0.8 + (y - 32) * 0.6

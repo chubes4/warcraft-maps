@@ -84,15 +84,16 @@ function startArena()
   shop("n0LS", PALACE_SPOT)
   shop("n0RC", CANTINA_SPOT)
   shop("n0SL", LOUNGE_SPOT)
-  shop("n0FB", BUS_SPOT)
-  placePranksters()
   for _, spot in ipairs(LEGEND_SPOTS) do shop("n0LI", spot) end
   for _, spot in ipairs(TAVERNS) do shop("n0TV", spot) end
   pillars = {}
-  for i, angle in ipairs(ARENA_ANGLES) do -- between the roads, so nothing seems to stand in the way
-    pillars[i] = AddSpecialEffect("war3mapImported\\eg-pillar.mdx", CENTER[1] + ARENA_PILLARS * math.cos(angle), CENTER[2] + ARENA_PILLARS * math.sin(angle))
+  for _, angle in ipairs(ARENA_ANGLES) do -- between the roads, so nothing seems to stand in the way
+    local x, y = CENTER[1] + ARENA_PILLARS * math.cos(angle), CENTER[2] + ARENA_PILLARS * math.sin(angle)
+    local dx, dy = x - STOPS[1].bus[1], y - STOPS[1].bus[2]
+    if dx * dx + dy * dy > 700.0 * 700.0 then pillars[#pillars + 1] = AddSpecialEffect("war3mapImported\\eg-pillar.mdx", x, y) end -- the lot by the Kush Palace needs the room
   end
   placeFountain(nil)
+  startBus()
   every(1.0, healArena, 0.8)
   every(1.0, tellControl, 0.9)
 end

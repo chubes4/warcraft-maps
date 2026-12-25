@@ -148,6 +148,10 @@ function impl.IssueImmediateOrderById(u, id) u.lastOrder = id; return true end
 function startTraining(id, type) trainedType = type; techCount[id .. type] = (techCount[id .. type] or 0) + 1
   dying = CreateUnit(Player(id), "halt", 0.0, 0.0, 0.0); run(trainers[id .. EVENT_PLAYER_UNIT_TRAIN_START]); return dying end
 function impl.GetSoldUnit() return sold end
+function impl.GetSoldItem() return soldItem end
+function impl.GetItemTypeId(i) return i end
+function impl.GetBuyingUnit() return buyer end
+function buyItem(u, item) soldItem, buyer = item, u; run(trainers[PLAYER_NEUTRAL_PASSIVE .. EVENT_PLAYER_UNIT_SELL_ITEM]) end
 function buyHero(id, type) techCount[id .. type] = (techCount[id .. type] or 0) + 1
   sold = CreateUnit(Player(id), type, 0.0, 0.0, 0.0); run(trainers[PLAYER_NEUTRAL_PASSIVE .. EVENT_PLAYER_UNIT_SELL]); return sold end
 function impl.GetSummonedUnit() return summoned end

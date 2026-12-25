@@ -26,7 +26,6 @@ const BY_NAME = {
   'Strong Drink': 'BTNBarrel',
   'Here Comes Sunshine': 'BTNSunKey', 'The Spirit of Radio': 'BTNCommand', Zoomies: 'BTNCritterRabbit', Hairball: 'BTNRacoon', 'Easy Answers': 'BTNBookOfSummoning',
   'Shaken, Not Stirred': 'BTNVialFull', 'Way to Go Home': 'BTNInfernalStone', 'For Your Eyes Only': 'BTNFlare',
-  'The Music Never Stopped': 'BTNAlleriaFlute',
 }
 function apply({ units, abilities, upgrades, items, str }) {
   const path = (icon) => `ReplaceableTextures\\${icon.startsWith('PAS') ? 'PassiveButtons' : 'CommandButtons'}\\${icon}.blp`

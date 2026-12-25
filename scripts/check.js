@@ -116,7 +116,7 @@ if (fs.existsSync(objectsFile)) {
     for (const id of ['hfoo', 'ogru', 'ugho']) assert(!learns(id), id)
     // Auras and passives: every level adds the same, all the way to the last one (Matt, Chubes).
     const EVEN = { AEev: ['Eev1'], AHbh: ['Hbh1'], AOcr: ['Ocr2'], ANdb: ['Ocr2', 'Ocr4'], AUts: ['Uts1', 'Uts3'], ANca: ['nca1'], AHad: ['Had1'], AHab: ['Hab1'], AOae: ['Oae1', 'Oae2'], AUau: ['Uau1', 'Uau2'], AUav: ['Uav1'], AEar: ['Ear1'], AEah: ['Eah1'],
-      Aakb: ['Akb1'], ACac: ['Cac1'], AIsx: ['Isx1'], AIva: ['Ivam'], AIsr: ['isr2'], Aasl: ['Slo1'], Adef: ['Def1', 'Def3'], Aspo: ['Spo2'], Awar: ['War1'], Assk: ['Ssk2'], AId1: ['Idef'], ACnr: ['Oar1'], ANre: ['Arm1'], Aabr: ['Oar1'] }
+      Aakb: ['Akb1'], AIsx: ['Isx1'], AIva: ['Ivam'], AIsr: ['isr2'], Aasl: ['Slo1'], Adef: ['Def1', 'Def3'], Aspo: ['Spo2'], Awar: ['War1'], Assk: ['Ssk2'], AId1: ['Idef'], ACnr: ['Oar1'], Aabr: ['Oar1'] }
     for (const [base, ids] of Object.entries(EVEN)) for (const id of ids) {
       const lists = [objects.abilities.original[base], ...Object.entries(objects.abilities.custom).filter(([k]) => k.endsWith(':' + base) && !(k === 'A1AT:AUau' && id === 'Uau1') && !(k === 'A1AX:AOae' && id === 'Oae1')).map(([, v]) => v)].filter((v) => v && v.some((m) => m.id === id) && v.some((m) => m.id === 'alev' && m.value > 5)) // the others are not learned
       assert(lists.length, `nobody has ${base} ${id}`)

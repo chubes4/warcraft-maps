@@ -20,7 +20,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'script:solo'],
   O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'Afra', 'Asps', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
-  O0DJ: ['ANre', 'ACac', 'AIpb', 'script:birds'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
+  O0DJ: ['script:siren', 'script:wail', 'script:offkey', 'script:band'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
   O0JC: ['Apxf', 'AIsp', 'ACrn', 'script:cheese'], // José the cat. The script does his ultimate
   O0GL: ['script:limelight', 'script:yyz', 'script:sawyer', 'script:cygnus'], // Geddy Lee, all damage (Matt). The script does all four
@@ -167,9 +167,6 @@ const UNITS = {
   Arpb: { name: 'Let Me Sing Your Blues Away', icon: 'BTNMinorRejuvPotion', auto: true, cost: 10, A: (n) => 10 + 5 * n, B: (n) => 5 + 2 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${10 + 5 * n} health and ${5 + 2 * n} mana.` },
   AIsi: { name: 'Eyes of the World', icon: 'BTNFarSight', A: (n) => 100 + 50 * n, text: (n) => `Sees ${100 + 50 * n} further.` },
   ANpi: { name: 'Here Comes Sunshine', icon: 'BTNCloakOfFlames', A: (n) => 7 * n, area: (n) => upTo(400, 215 + 5 * n), text: (n) => `Enemies on the ground within ${upTo(400, 215 + 5 * n)} burn for ${7 * n} damage a second.` },
-  ANre: { name: 'From the Heart of Me', icon: 'BTNManaStone', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their mana a second.` },
-  ACac: { name: 'The Music Never Stopped', icon: 'BTNBattleRoar', A: even(0.08, 0.5), text: (n) => `Friends nearby deal ${exact(even(0.08, 0.5)(n))} more damage.` },
-  AIpb: { name: 'Scarlet Begonias', icon: 'BTNOrbOfVenom', A: (n) => 6 * n, text: (n) => `Adds ${6 * n} attack damage, laced with poison.` },
   AIob: { name: 'Far From Me', icon: 'BTNOrbOfFrost', A: (n) => 5 * n, dur: even(2.2, 6), hero: even(1.1, 3), text: (n) => `Adds ${5 * n} attack damage, and attacks chill the target so it moves and attacks slower.` },
   AIx1: { name: 'Just a Little Light', icon: 'BTNMantleOfIntelligence', A: 0, B: (n) => 3 * n, C: 0, text: (n) => `Adds ${3 * n} intelligence.` },
   Acor: { name: 'Tons of Steel', icon: 'BTNCorrosiveBreath', A: (n) => 15 * n, text: (n) => `Attacks on enemy buildings eat them away for ${15 * n} damage a second.` },
