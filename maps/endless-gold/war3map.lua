@@ -54,6 +54,7 @@ armyUnits = {} -- price of every unit that marches on its own, by type
 toldToWait = {} -- players who know that their army waits for the next round
 titanSold = {} -- the titan behind each stand-in that altars sell
 titansBought = {} -- how many titans each player has bought
+titansOpen = {} -- whether each player has the tier 3 town hall that titans need
 queued = {} -- units each player has trained that still wait for the next round or for room
 bounty = {} -- gold for killing a unit
 meals = {} -- the food an army unit holds
@@ -1699,12 +1700,21 @@ function markCreepSpawns()
 end
 
 -- Every titan costs more than the last (Chubes). The altar shows only the stand-in with the next price, one at a
--- time, so that two in a row cannot have the same price. The last price stays.
+-- time, so that two in a row cannot have the same price. The last price stays. Without a tier 3 town hall it shows none
+-- (Chubes): the stand-ins ask for one in the object data too, but that was not enough in a playtest.
 function priceTitans(id)
+  titansOpen[id] = heroLimit(id) >= 3
   for _, titan in ipairs(TITANS) do
     local sales = TITAN_SALES[titan]
     local next = math.min(titansBought[id] + 1, #sales)
-    for n, sale in ipairs(sales) do SetPlayerTechMaxAllowed(Player(id), FourCC(sale), n == next and 1 or 0) end
+    for n, sale in ipairs(sales) do SetPlayerTechMaxAllowed(Player(id), FourCC(sale), titansOpen[id] and n == next and 1 or 0) end
+  end
+end
+
+-- Every second: a tier 3 town hall was finished or lost.
+function checkTitans()
+  for _, id in ipairs(playing()) do
+    if titansOpen[id] ~= (heroLimit(id) >= 3) then priceTitans(id) end
   end
 end
 
@@ -2123,6 +2133,7 @@ function beginMatch()
     titansBought[id] = 0
     priceTitans(id)
   end
+  every(1.0, checkTitans)
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
   for _, id in ipairs(playing()) do createBase(id) end
   fillMines()
