@@ -638,15 +638,6 @@ function rectangles(tiles) {
   return done
 }
 
-// Room for the stealie and the bears: the open spot closest to the middle of their base.
-const BEARS = BASES.find((b) => b.name === 'Black Muddy River')
-const BEAR_SPOT = (() => {
-  const solid = [...BEARS.halls, ...BEARS.mines.flat()].map(([x, y]) => [x + BEARS.center[0], y + BEARS.center[1]])
-  const open = [...BEARS.room].map(point).filter((p) => solid.every((s) => far(p, s) > 8) && disc(5).every(([i, j]) => BEARS.room.has(key(p[0] + i, p[1] + j)) && !grid.has(key(p[0] + i, p[1] + j))))
-  assert(open.length, 'no room for the bears')
-  return open.sort((p, q) => far(p, BEARS.center) - far(q, BEARS.center))[0]
-})()
-
 const lua = [
   'BASES = {',
   ...BASES.map((b) => '  { name = ' + JSON.stringify(b.name) + ', double = ' + b.double + ', big = ' + b.big + ', ways = ' + b.gates.length +
@@ -661,7 +652,6 @@ const lua = [
   '}',
   'KING_LANES = ' + roadList(kingLanes),
   'KING_SPOT = ' + spot(KING, [0, 0]),
-  'BEAR_SPOT = ' + list(BEAR_SPOT.map((v) => v * T + '.0')),
   'CENTER = ' + list(CENTER.map((v) => v * T + '.0')),
   'TREES = ' + list(treeRows),
   'SNOW = ' + list(rectangles(pieces.filter((p) => p.owner && p.owner.region === 'winter').map((p) => key(p.i, p.j)))
@@ -671,7 +661,7 @@ const lua = [
   'CELL = ' + CELL * T + '.0',
 ].join('\n') + '\n'
 
-module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, leafAt, BEAR_SPOT, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, leafAt, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = SIZE / 2; y >= -SIZE / 2; y -= 2) {

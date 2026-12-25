@@ -553,6 +553,10 @@ return {
     local found
     for _, u in ipairs(units) do if u.type == "n0LS" then found = u end end
     assert(found and found.x == CENTER[1] and found.y == CENTER[2])
+    assert(#ROCKERS == 6, "six rock legends")
+    local shop
+    for _, u in ipairs(units) do if u.type == "n0LI" then shop = u end end
+    assert(shop and math.abs(shop.x - found.x) > 600, "the item shop stands clear of the bears")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()

@@ -13,6 +13,10 @@ For every race, sold in the Kush Palace in the middle of the map. 1000 gold, cou
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
 | Jerry's Ghost (Jerry Garcia) | INT ranged | 31 (+3.3) | 11 (+0.9) | 30 (+4.1) | 500 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
+| Bobby (Bob Weir) | AGI ranged | 23 (+2.6) | 30 (+3.4) | 19 (+2.3) | 250 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Mexicali Blues | Trueshot |
+| Phil (Phil Lesh) | STR ranged | 32 (+3.7) | 15 (+1.4) | 25 (+3.2) | 350 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
+| Pigpen (Ron McKernan) | STR melee | 35 (+4) | 18 (+1.9) | 19 (+2.4) | 450 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Hog Wild | Vampiric |
+| Trey (Trey Anastasio) | INT ranged | 20 (+2.3) | 19 (+2) | 33 (+4) | 200 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 24 (+2.7) | 31 (+3.5) | 17 (+2.1) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
 
 ## Titans

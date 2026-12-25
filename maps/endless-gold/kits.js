@@ -17,6 +17,7 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'army:nwna'],
   // Rock legends (legends.js), sold in the Kush Palace
   O0JG: ['Arpm', 'Aroa', 'Aclf', 'army:n0DB'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:okod'],
+  O0PL: ['ACtc', 'ACnr', 'AIsr', 'army:ngst'], O0BB: ['Afzy', 'Afra', 'Asps', 'army:ncea'], O0PP: ['ANse', 'Aasl', 'Adda', 'army:nqbh'], O0TR: ['ACbf', 'AIlb', 'ACde', 'army:nwlg'],
   // Titans
   O0TH: ['ANde', 'Arpl', 'Aprg', 'army:hkni'], O0TO: ['Auhf', 'AIcb', 'ANsq', 'army:owyv'], O0TE: ['ANsw', 'AEpa', 'ANpa', 'army:emtg'],
   O0TU: ['ANba', 'Acrs', 'Aap3', 'army:ufro'], O0TB: ['Awar', 'Acri', 'ANlm', 'ANdp'], O0TN: ['Afbk', 'AIva', 'Apsh', 'army:nvdg'],
@@ -38,6 +39,7 @@ const ARMIES = {
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
   n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], okod: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
+  ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
 }
 
 // Attributes before the 10% bonus: strength, agility, intelligence, then what each gains per level.
@@ -70,6 +72,18 @@ const UNITS = {
   Aakb: { name: 'War Drums', icon: 'BTNDrum', A: (n) => upTo(0.75, 0.07 + 0.03 * n), text: (n) => `Friends nearby deal ${pct(upTo(0.75, 0.07 + 0.03 * n))} more damage.` },
   AIms: { name: 'Red Barchetta', icon: 'BTNBootsOfSpeed', A: (n) => 10 + 2 * n, text: (n) => `Moves ${10 + 2 * n} faster.` },
   Apig: { name: 'Cymbal Crash', icon: 'BTNImmolationOn', A: (n) => 8 * n, text: (n) => `Enemies on the ground beside this hero take ${8 * n} damage a second.` },
+  ACtc: { name: 'Phil Bomb', icon: 'BTNGolemThunderclap', cool: 8, cost: 90, A: (n) => 40 + 35 * n, C: (n) => slow(n), D: (n) => slow(n), area: (n) => upTo(450, 245 + 10 * n), targets: 'ground,enemy,neutral', text: (n) => `A bass note that deals ${40 + 35 * n} damage to enemies on the ground around and slows them by ${pct(slow(n))}.` },
+  ACnr: { name: 'Box of Rain', icon: 'BTNRegenerate', A: (n) => 0.004 + 0.001 * n, area: 900, text: (n) => `Friends nearby regain ${(0.4 + 0.1 * n).toFixed(1)}% of their health a second.` },
+  AIsr: { name: 'Unbroken Chain', icon: 'BTNSpellShieldAmulet', B: (n) => upTo(0.6, 0.13 + 0.02 * n), text: (n) => `Spells deal ${pct(upTo(0.6, 0.13 + 0.02 * n))} less damage to this hero.` },
+  Afzy: { name: 'Hell in a Bucket', icon: 'BTNBerserk', cool: down(30, 20), A: (n) => upTo(1, 0.27 + 0.03 * n), C: (n) => upTo(0.4, 0.14 + 0.01 * n), text: (n) => `Attacks ${pct(upTo(1, 0.27 + 0.03 * n))} and moves ${pct(upTo(0.4, 0.14 + 0.01 * n))} faster for 20 seconds.` },
+  Afra: { name: 'Cold Rain and Snow', icon: 'BTNFrost', dur: (n) => upTo(10, 1 + 0.5 * n), hero: (n) => upTo(5, 1 + 0.25 * n), text: (n) => `Attacks chill the target, which moves and attacks slower for ${upTo(10, 1 + 0.5 * n)} seconds, heroes for ${upTo(5, 1 + 0.25 * n)}.` },
+  Asps: { name: 'Me and My Uncle', icon: 'BTNSpellStealOn', auto: true, cool: down(3, 1), cost: (n) => 77 - 2 * n, text: (n) => `Steals a good spell from an enemy for a friend, or moves a bad one from a friend to an enemy. ${77 - 2 * n} mana.` },
+  ANse: { name: 'Hard to Handle', icon: 'BTNLionHorn', A: down(40, 15), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Blocks an enemy spell against friends within ${upTo(900, 385 + 15 * n)} every ${Math.round(down(40, 15)(n))} seconds.` },
+  Aasl: { name: 'Easy Wind', icon: 'BTNTornado', A: (n) => -upTo(0.5, 0.13 + 0.02 * n), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${pct(upTo(0.5, 0.13 + 0.02 * n))} slower.` },
+  Adda: { name: "Death Don't Have No Mercy", icon: 'BTNSelfDestruct', A: 250, B: (n) => 200 + 150 * n, C: 450, D: (n) => 100 + 75 * n, targets: 'ground,structure,debris,enemy', text: (n) => `Explodes when he dies: ${200 + 150 * n} damage to enemies close by, ${100 + 75 * n} further out.` },
+  ACbf: { name: "It's Ice", icon: 'BTNBreathOfFrost', cost: 100, A: (n) => 50 + 40 * n, E: (n) => 5 * n, text: (n) => `Breathes ice over a line of enemies for ${50 + 40 * n} damage, and slows them for 5 seconds.` },
+  AIlb: { name: 'Chalk Dust Torture', icon: 'BTNOrbOfLightning', A: (n) => 7 * n, text: (n) => `Adds ${7 * n} attack damage.` },
+  ACde: { name: 'Divided Sky', icon: 'BTNDevourMagic', cool: down(10, 4), cost: 50, area: (n) => upTo(500, 240 + 10 * n), text: (n) => `Eats all magic within ${upTo(500, 240 + 10 * n)} of a spot. Every unit it eats from gives health and mana.` },
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
   Aven: { name: 'Envenomed Blade', icon: 'PASBTNEnvenomedSpear', dur: 10, hero: 10, A: (n) => 5 * n, text: (n) => `Attacks poison the target for ${5 * n} damage a second, for 10 seconds.` },
   Asal: { name: 'Pillage', icon: 'PASBTNPillage', A: (n) => 0.4 + 0.1 * n, text: () => 'Attacks on enemy buildings earn gold. Every level earns more.' },

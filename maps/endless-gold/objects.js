@@ -581,9 +581,9 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0BW,O0MS,O0NO,O0PM,O0TD'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW,O0TB,O0TN'],
-  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE,O0DF'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0BW,O0MS,O0NO,O0PM,O0TD'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN'],
+  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE,O0DF'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
 const AURA_DOES = { AHad: 'more armor', AHab: 'faster mana regeneration', AOae: 'faster movement and attacks', AUau: 'faster movement and health regeneration',
@@ -728,7 +728,7 @@ const menus = towers.TOWERS.map((r) => {
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
 
-// The Kush Palace in the middle of the map (Chubes): very expensive, very powerful items, and the rock legends (legends.js). Heroes carry six items.
+// The Legendary Shop beside the Kush Palace in the middle of the map (Chubes): very expensive, very powerful items. Heroes carry six items.
 const LEGENDS = [
   { name: 'Worldbreaker', key: 'Q', icon: 'BTNClawsOfAttack', gold: 6000, tip: '+150 attack damage.', spells: ['AItn'], values: [[['int', 'Iatt', 150]]] },
   { name: 'Heart of the Mountain', key: 'W', icon: 'BTNPeriapt1', gold: 5000, tip: '+3000 health.', spells: ['AIlf'], values: [[['int', 'Ilif', 3000]]] },
@@ -752,8 +752,12 @@ LEGENDS.forEach((l, i) => {
     int('ubpx', i % 3), int('ubpy', Math.floor(i / 3)), int('isto', 8), int('istr', 30), int('isst', 0),
   ]
 })
+// The Kush Palace sells the rock legends (legends.js). One building has room for 12 buttons, so the items are next door.
 units.custom['n0LS:ngme'] = [
-  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', ROCKERS.join(',')), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
+  str('unam', 'Kush Palace'), str('umdl', 'war3mapImported\\eg-kush.mdx'), real('usca', 1), real('ussc', 5), str('umki', ''), str('useu', ROCKERS.join(',')), str('usei', ''),
+]
+units.custom['n0LI:ngme'] = [
+  str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('useu', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
 module.exports = { heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nMENU_SWAPS = { ${menus.join(', ')} }\n` }

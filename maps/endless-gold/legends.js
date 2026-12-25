@@ -1,5 +1,6 @@
 // Rock legends, heroes that every race can buy in the Kush Palace in the middle of the map (Matt, Chubes). They cost gold,
 // also as a first hero, and count toward the three heroes. Stronger than a normal hero, weaker than a titan (Matt).
+// The Grateful Dead (Chubes): Jerry, Bobby, Phil and Pigpen, with Trey of Phish. Most spells are named after their songs.
 // Jerry's Ghost: large, slow, takes a beating, high intelligence, low agility, summons dancing bears. Neil Peart: agility, melee.
 // Models are ours. Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
@@ -12,10 +13,18 @@ const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path
 // Final numbers. A normal hero starts with 58 attributes and gains 6.6 per level, a titan has 95 and 11.
 const LEGEND_GOLD = 1000
 const LEGENDS = [
-  { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 3, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
+  { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
     stats: { ustr: 31, uagi: 11, uint: 30, ustp: 3.3, uagp: 0.9, uinp: 4.1, uhpm: 500 }, tip: 'Slow, tough caster with a guitar.' },
-  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 3, y: 1, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
+  { id: 'O0NP', base: 'Obla', name: 'The Professor', proper: 'Neil Peart', key: 'N', x: 1, y: 1, file: 'neil', scale: 1.15, sound: 'HeroBladeMaster', speed: 310, range: 100, armor: 2,
     stats: { ustr: 24, uagi: 31, uint: 17, ustp: 2.7, uagp: 3.5, uinp: 2.1, uhpm: 300 }, tip: 'Fast melee drummer.' },
+  { id: 'O0BB', base: 'Ofar', name: 'Bobby', proper: 'Bob Weir', key: 'B', x: 1, y: 0, file: 'bobby', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 600, armor: 2, primary: 'AGI',
+    stats: { ustr: 23, uagi: 30, uint: 19, ustp: 2.6, uagp: 3.4, uinp: 2.3, uhpm: 250 }, tip: 'Quick cowboy with a guitar.' },
+  { id: 'O0PL', base: 'Ofar', name: 'Phil', proper: 'Phil Lesh', key: 'P', x: 2, y: 0, file: 'phil', scale: 1.2, sound: 'HeroArchMage', speed: 280, range: 450, armor: 3, primary: 'STR',
+    stats: { ustr: 32, uagi: 15, uint: 25, ustp: 3.7, uagp: 1.4, uinp: 3.2, uhpm: 350 }, tip: 'Sturdy bass player who drops bombs.' },
+  { id: 'O0PP', base: 'Otch', name: 'Pigpen', proper: 'Ron McKernan', key: 'G', x: 3, y: 0, file: 'pigpen', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 290, range: 100, armor: 4, primary: 'STR',
+    stats: { ustr: 35, uagi: 18, uint: 19, ustp: 4, uagp: 1.9, uinp: 2.4, uhpm: 450 }, tip: 'Tough blues singer who swings his microphone stand.' },
+  { id: 'O0TR', base: 'Ofar', name: 'Trey', proper: 'Trey Anastasio', key: 'T', x: 0, y: 1, file: 'trey', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 600, armor: 2, primary: 'INT',
+    stats: { ustr: 20, uagi: 19, uint: 33, ustp: 2.3, uagp: 2, uinp: 4, uhpm: 200 }, tip: 'Caster with a fast guitar.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -30,6 +39,18 @@ const beat = (axis, low, high, { stand = 3, walk = 2, big = 1, flip = false } = 
   Array.from({ length: count * 2 + 1 }, (_, i) => [Math.round(from + ((to - from) * i) / count / 2), axis, (i % 2 === (flip ? 1 : 0) ? low : high) * size]))
 const Y = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1]
 const hover = (h) => [[0, 0], [1500, h], [3000, 0], [7000, 0], [7500, h], [8000, 0], [8500, 0], [8900, h], [9300, 0], [9500, 0], [10100, h * 2.5], [10700, 0]].map(([t, z]) => [t, [0, 0, z]])
+
+// A guitar with its neck to the left, and the arms that play it. long makes it a bass.
+const guitar = (m, long = 0) => {
+  const slab = (material, y, z, a, c, x0, x1) => { const ring = (x) => Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * 2 * Math.PI; return [x, y + Math.cos(t) * a, z + Math.sin(t) * c] }); m.solid(material, ring(x0), ring(x1)) }
+  for (const [y, z, a, c] of [[-13, 56, 16, 15], [6, 61, 12, 12]]) { slab('brass', y, z, a + 1.2, c + 1.2, 25, 28); slab('wood', y, z, a, c, 24, 30) }
+  slab('brass', -14, 56, 5, 4, 29, 31); m.box('dark', [29, -6, 55], [31.5, -3, 64]).box('dark', [29, 1, 57], [31.5, 4, 66])
+  m.tube('dark', [[[29, 6, 61], 3], [[27, 56 + long, 77 + long / 4], 2.4]], 6).tube('wood', [[[27, 55 + long, 76.5 + long / 4], 4.5], [[26, 68 + long, 81 + long / 4], 3.5]], 6)
+  for (const o of [-1.4, 0, 1.4]) m.tube('brass', [[[32, -15, 55 + o], 0.4], [[30.5, 58 + long, 78.5 + long / 4 + o * 0.6], 0.4]], 3)
+  m.tube('team', [[[22, -20, 66], 2.6], [[16, -6, 86], 2.6], [[0, 14, 98], 2.6], [[-18, 20, 86], 2.6]], 5) // the strap
+  m.joint([0, 29, 88], { turns: beat(Z, -4, 5, { stand: 3 }) }, () => m.tube('shirt', [[[0, 27, 89], 10], [[7, 38, 76], 9]], 8).tube('skin', [[[7, 38, 76], 6.5], [[25, 44, 73], 5]], 8).ball('skin', [28, 45, 73], [5, 5, 5], 8, 5))
+  m.joint([0, -29, 88], { turns: beat(Y, -9, 9, { stand: 6, walk: 3, big: 3 }) }, () => m.tube('shirt', [[[0, -27, 89], 10], [[4, -38, 72], 9]], 8).tube('skin', [[[4, -38, 72], 6.5], [[29, -20, 60], 5]], 8).ball('skin', [32, -17, 59], [5, 5, 5], 8, 5))
+}
 
 // Jerry: grey cloud of hair, beard, glasses, black shirt and a guitar. Below the belt he is mist.
 const jerry = start('EgJerry', {
@@ -55,15 +76,7 @@ jerry.joint([0, 0, 0], { moves: hover(7) }, () => {
     }
     jerry.tube('dark', [[[20, -2, 112], 0.8], [[20, 2, 112], 0.8]], 4).ball('skin', [20, 0, 106], [4, 3.6, 4], 8, 5)
   })
-  // The guitar, neck to his left.
-  const slab = (material, y, z, a, c, x0, x1) => { const ring = (x) => Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * 2 * Math.PI; return [x, y + Math.cos(t) * a, z + Math.sin(t) * c] }); jerry.solid(material, ring(x0), ring(x1)) }
-  for (const [y, z, a, c] of [[-13, 56, 16, 15], [6, 61, 12, 12]]) { slab('brass', y, z, a + 1.2, c + 1.2, 25, 28); slab('wood', y, z, a, c, 24, 30) }
-  slab('brass', -14, 56, 5, 4, 29, 31); jerry.box('dark', [29, -6, 55], [31.5, -3, 64]).box('dark', [29, 1, 57], [31.5, 4, 66])
-  jerry.tube('dark', [[[29, 6, 61], 3], [[27, 56, 77], 2.4]], 6).tube('wood', [[[27, 55, 76.5], 4.5], [[26, 68, 81], 3.5]], 6)
-  for (const o of [-1.4, 0, 1.4]) jerry.tube('brass', [[[32, -15, 55 + o], 0.4], [[30.5, 58, 78.5 + o * 0.6], 0.4]], 3)
-  jerry.tube('team', [[[22, -20, 66], 2.6], [[16, -6, 86], 2.6], [[0, 14, 98], 2.6], [[-18, 20, 86], 2.6]], 5) // the strap
-  jerry.joint([0, 29, 88], { turns: beat(Z, -4, 5, { stand: 3 }) }, () => jerry.tube('shirt', [[[0, 27, 89], 10], [[7, 38, 76], 9]], 8).tube('skin', [[[7, 38, 76], 6.5], [[25, 44, 73], 5]], 8).ball('skin', [28, 45, 73], [5, 5, 5], 8, 5))
-  jerry.joint([0, -29, 88], { turns: beat(Y, -9, 9, { stand: 6, walk: 3, big: 3 }) }, () => jerry.tube('shirt', [[[0, -27, 89], 10], [[4, -38, 72], 9]], 8).tube('skin', [[[4, -38, 72], 6.5], [[29, -20, 60], 5]], 8).ball('skin', [32, -17, 59], [5, 5, 5], 8, 5))
+  guitar(jerry)
 })
 jerry.halo('aura', [0, 0, 70], 85, 90)
 files[`${FOLDER}eg-jerry.mdx`] = jerry.save({ click: [[-34, -36, 0], [36, 40, 135]] })
@@ -96,6 +109,82 @@ neil.joint([0, 0, 0], { moves: hover(3) }, () => {
 })
 files[`${FOLDER}eg-neil.mdx`] = neil.save({ click: [[-30, -45, 0], [40, 45, 120]] })
 
+// The rest of the band: people on two legs. head paints hair, beard and hat around a face at [4, 0, 107].
+const skinTone = (seed) => plain([222, 176, 146], [240, 196, 168], 0.4, seed)
+const common = (seed) => ({ skin: skinTone(seed), dark: plain([22, 18, 20], [40, 34, 36], 0.3, seed + 1), brass: plain([222, 180, 80], [255, 226, 140], 0.4, seed + 2) })
+const person = (name, looks, { shorts, wide = 1, head, play }) => {
+  const m = start(name, looks)
+  m.joint([0, 0, 0], { moves: hover(3) }, () => {
+    for (const k of [-1, 1]) m.joint([0, k * 10, 46], { turns: beat(Y, -28, 28, { stand: 0, flip: k > 0, big: 0.3 }).filter(([t]) => t >= 7000) }, () => {
+      m.tube(shorts ? 'skin' : 'pants', [[[0, k * 10, 48], 8], [[2, k * 11, 26], 7], [[0, k * 11, 6], 6]], 8).ball('dark', [5, k * 11, 5], [12, 7, 5], 8, 5)
+      if (shorts) m.tube('pants', [[[0, k * 10, 52], 11], [[1, k * 11, 28], 11.5]], 8)
+    })
+    m.tube('shirt', [[[0, 0, 44], 15 * wide], [[0, 0, 62], 18 * wide], [[0, 0, 80], 19], [[0, 0, 91], 8]], 12).ball('shirt', [0, 0, 82], [14, 27, 11], 12, 6)
+    m.joint([0, 0, 92], { turns: beat(X, -5, 5, { stand: 2, big: 2 }) }, () => {
+      m.tube('skin', [[[0, 0, 86], 6], [[1, 0, 97], 6]], 8).ball('skin', [4, 0, 107], [14, 13, 17], 12, 8).ball('skin', [19, 0, 106], [3.6, 3, 3.8], 8, 5)
+      for (const k of [-1, 1]) m.ball('dark', [16.8, k * 5.4, 111], [1.6, 2, 2.2], 7, 4)
+      head(m)
+    })
+    play(m)
+  })
+  const file = name.slice(2).toLowerCase()
+  files[`${FOLDER}eg-${file}.mdx`] = m.save({ click: [[-30, -36, 0], [36, 40, 130]] })
+}
+// Locks of hair over the head. keep picks the spots, by direction from the middle of the head.
+const locks = (m, count, size, keep, [wx, wy, wz] = [14, 14, 16]) => {
+  for (let i = 0; i < count; i++) {
+    const up = 1 - (i / count) * 1.5, r = Math.sqrt(Math.max(0, 1 - up * up)), p = [Math.cos(i * 2.4) * r, Math.sin(i * 2.4) * r, up]
+    if ((p[0] > 0.3 && up < 0.7) || !keep(p)) continue
+    m.ball('hair', [1 + p[0] * wx, p[1] * wy, 109 + up * wz], [size, size, size], 7, 5)
+  }
+}
+const chin = (m, size, spots) => { for (const [y, z] of spots) m.ball('beard', [12 - Math.abs(y) * 0.4, y, z], [size * 0.85, size, size], 8, 5) }
+const lip = (m, wide, low) => { for (const k of [-1, 1]) m.ball('beard', [17, k * wide, 101 - low], [3, wide + 1.5, 2.4], 8, 4) }
+const glasses = (m, r) => {
+  for (const k of [-1, 1]) {
+    const rim = Array.from({ length: 11 }, (_, i) => [[18.6, k * 6 + Math.cos(i * Math.PI / 5) * r, 111 + Math.sin(i * Math.PI / 5) * r * 0.85], 0.8])
+    m.tube('dark', rim, 4).tube('dark', [[[18, k * (6 + r), 112], 0.8], [[2, k * 14, 112], 0.8]], 4)
+  }
+}
+
+// Bobby: cowboy hat, big grey moustache and beard, and the short shorts.
+person('EgBobby', { ...common(81), hair: plain([168, 166, 164], [214, 212, 210], 0.5, 84), beard: plain([190, 188, 186], [234, 232, 230], 0.5, 85), shirt: plain([176, 60, 48], [206, 92, 70], 0.4, 86), pants: plain([64, 92, 140], [96, 126, 176], 0.5, 87), hat: plain([120, 82, 50], [158, 112, 72], 0.4, 88), wood: wood([190, 120, 50], 89, 5) }, {
+  shorts: true, play: (m) => guitar(m), head: (m) => {
+    locks(m, 26, 6, (p) => p[2] < 0.35)
+    chin(m, 7, [[0, 92], [-7, 95], [7, 95], [-11, 101], [11, 101], [0, 87]]); lip(m, 5, 0)
+    for (const k of [-1, 1]) m.ball('beard', [15.5, k * 9.5, 97.5], [2.4, 2.4, 5], 7, 4)
+    m.tube('hat', [[[0, 0, 119], 30], [[0, 0, 121], 30]], 18).tube('hat', [[[0, 0, 120], 15.5], [[-1, 0, 131], 14], [[-1, 0, 137], 10]], 14).tube('dark', [[[0, 0, 121], 16], [[0, 0, 124.5], 15.6]], 14)
+    for (const k of [-1, 1]) m.box('hat', [-18, k > 0 ? 25 : -30, 119], [18, k > 0 ? 30 : -25, 127])
+  },
+})
+// Phil: short sandy hair, glasses, tie-dye and a long bass.
+const DYE = [[240, 70, 80], [250, 160, 50], [250, 226, 80], [80, 200, 110], [70, 130, 230], [160, 80, 210]]
+person('EgPhil', { ...common(91), hair: plain([176, 146, 100], [212, 184, 136], 0.5, 94), pants: plain([58, 72, 104], [84, 100, 134], 0.4, 95), wood: wood([120, 40, 34], 96, 5),
+  shirt: texture(64, (x, y) => { const a = Math.atan2(y - 32, x - 32) / (2 * Math.PI) + Math.hypot(x - 32, y - 32) / 46 + 2; return shade(DYE[Math.floor(a * 6) % 6], 0.8 + rough(x, y, 64, 97) * 0.4) }) }, {
+  play: (m) => guitar(m, 22), head: (m) => { locks(m, 40, 6, (p) => p[2] > -0.45, [12, 12, 14]); glasses(m, 5) },
+})
+// Pigpen: long black hair, bandana, goatee, denim vest, and a microphone stand to swing.
+person('EgPigpen', { ...common(101), hair: plain([30, 24, 24], [56, 46, 44], 0.5, 104), beard: plain([34, 28, 28], [60, 50, 48], 0.5, 105), shirt: plain([40, 58, 92], [66, 88, 128], 0.5, 106), pants: plain([34, 34, 40], [58, 58, 66], 0.4, 107), cloth: plain([170, 30, 36], [206, 60, 60], 0.4, 108), steel: plain([170, 174, 184], [230, 234, 242], 0.4, 109) }, {
+  wide: 1.25, head: (m) => {
+    locks(m, 40, 7, () => true, [13, 14, 15])
+    for (const k of [-1, 1]) m.tube('hair', [[[-2, k * 15, 108], 7], [[-1, k * 17, 94], 6.5], [[2, k * 17, 80], 4]], 7)
+    m.tube('hair', [[[-11, 0, 108], 11], [[-15, 0, 92], 10], [[-15, 0, 76], 5]], 8)
+    m.tube('cloth', [[[2, 0, 115], 17.5], [[2, 0, 120], 17]], 16); chin(m, 5.5, [[0, 92], [-4, 94], [4, 94], [0, 87]]); lip(m, 5, 0)
+  },
+  play: (m) => {
+    m.joint([0, 29, 86], { turns: beat(Y, -12, 12, { stand: 2, walk: 2, big: 2 }) }, () => m.tube('shirt', [[[0, 27, 87], 9.5], [[2, 35, 74], 8.5]], 8).tube('skin', [[[2, 35, 74], 6.5], [[10, 36, 54], 5.5]], 8).ball('skin', [11, 36, 50], [5, 5, 5], 8, 5))
+    m.joint([0, -29, 86], { turns: beat(Y, -10, 5, { stand: 2, walk: 2, big: 6 }) }, () => {
+      m.tube('shirt', [[[0, -27, 87], 9.5], [[5, -36, 74], 8.5]], 8).tube('skin', [[[5, -36, 74], 6.5], [[25, -32, 74], 5.5]], 8).ball('skin', [28, -31, 74], [5.5, 5.5, 5.5], 8, 5)
+      m.tube('steel', [[[28, -31, 8], 1.8], [[28, -31, 116], 1.8]], 6).tube('steel', [[[28, -31, 5], 13], [[28, -31, 9], 11]], 14).tube('dark', [[[26, -31, 115], 2.4], [[17, -27, 119], 2.6]], 7).ball('steel', [15, -26, 120], [4.4, 4.4, 4.4], 8, 6)
+      m.tube('team', [[[28, -31, 98], 3.4], [[28, -31, 106], 3.4]], 6)
+    })
+  },
+})
+// Trey: messy red hair, short red beard, glasses.
+person('EgTrey', { ...common(111), hair: plain([176, 78, 34], [222, 120, 60], 0.55, 114), beard: plain([166, 80, 42], [206, 116, 68], 0.5, 115), shirt: plain([44, 74, 70], [72, 108, 100], 0.4, 116), pants: plain([62, 60, 66], [92, 90, 98], 0.4, 117), wood: wood([206, 150, 84], 118, 5) }, {
+  play: (m) => guitar(m), head: (m) => { locks(m, 52, 7.5, () => true, [14, 15, 16]); chin(m, 4.8, [[0, 92], [-6, 94], [6, 94], [-10, 99], [10, 99]]); lip(m, 4, 0); glasses(m, 5) },
+})
+
 // Their faces for the buttons, and a grey copy for when the button is off.
 const oval = (x, y, a, b, c, d) => Math.hypot((x - a) / c, (y - b) / d) < 1
 const portrait = (name, back, paint) => {
@@ -113,9 +202,25 @@ portrait('Neil', [130, 20, 30], (x, y) =>
     : oval(x, y, 32, 36, 3, 4) ? [204, 152, 124] : pair(x, y, 4, 42, 5.5, 2.4) ? [92, 64, 44] : y > 11 && y < 24 && Math.abs(x - 32) < 15 ? (y > 19 ? [216, 170, 62] : (x + y) % 8 < 3 ? [190, 40, 40] : [28, 26, 36])
       : oval(x, y, 32, 35, 13, 17) ? [222, 176, 146] : oval(x, y, 32, 34, 16, 15) ? [88, 62, 44] : y > 50 && oval(x, y, 32, 64, 26, 14) ? [30, 30, 36] : null)
 
+const face = (x, y) => oval(x, y, 32, 34, 13, 16), rims = (x, y) => pair(x, y, 6.5, 31, 5.8, 5) && !pair(x, y, 6.5, 31, 4.6, 3.8), eyes = (x, y) => pair(x, y, 6, 31, 2.2, 1.9), nose = (x, y) => oval(x, y, 32, 37, 2.8, 3.6)
+const TAN = [224, 178, 148], NOSE = [206, 154, 126], INK = [22, 20, 24]
+const strands = (c, x, y, seed) => shade(c, 0.7 + hash(x >> 1, y >> 1, seed) * 0.5)
+portrait('Bobby', [200, 130, 60], (x, y) =>
+  oval(x, y, 32, 21, 26, 3.6) || (y < 21 && y > 6 && Math.abs(x - 32) < 15 - (y < 10 ? 3 : 0)) ? (y > 15 && y < 19 ? INK : [136, 94, 58]) : eyes(x, y) ? INK : nose(x, y) ? NOSE : pair(x, y, 6, 42, 8, 3.2) || pair(x, y, 12, 46, 2.6, 5) ? [236, 234, 230]
+    : oval(x, y, 32, 47, 12, 9) ? strands([196, 194, 192], x, y, 11) : face(x, y) ? TAN : oval(x, y, 32, 34, 18, 16) ? strands([176, 174, 172], x, y, 12) : y > 52 ? [190, 70, 56] : null)
+portrait('Phil', [60, 150, 120], (x, y) =>
+  rims(x, y) ? INK : eyes(x, y) ? [40, 50, 70] : nose(x, y) ? NOSE : oval(x, y, 32, 44, 5.5, 1.3) ? [170, 90, 84] : face(x, y) && y > 23 + hash(x >> 1, 1, 13) * 3 ? TAN : oval(x, y, 32, 28, 16.5, 16) ? strands([200, 170, 120], x, y, 14)
+    : y > 50 && oval(x, y, 32, 66, 28, 16) ? DYE[(Math.floor(Math.hypot(x - 32, y - 66) / 3)) % 6] : null)
+portrait('Pigpen', [120, 60, 30], (x, y) =>
+  y > 18 && y < 25 && Math.abs(x - 32) < 16 ? [190, 40, 44] : eyes(x, y) ? INK : nose(x, y) ? NOSE : pair(x, y, 4.5, 42, 6, 2) || oval(x, y, 32, 49, 6, 5) ? [44, 36, 36] : face(x, y) ? TAN
+    : oval(x, y, 32, 28, 19, 19) || pair(x, y, 16, 44, 7, 17) ? strands([52, 42, 42], x, y, 15) : y > 50 && oval(x, y, 32, 66, 28, 16) ? [58, 78, 116] : null)
+portrait('Trey', [70, 60, 150], (x, y) =>
+  rims(x, y) ? INK : eyes(x, y) ? [50, 60, 60] : nose(x, y) ? NOSE : pair(x, y, 4, 42, 5.5, 2) ? [186, 96, 50] : oval(x, y, 32, 47, 11, 6) ? strands([196, 104, 56], x, y, 16) : face(x, y) && y > 21 ? TAN
+    : oval(x + hash(y >> 1, 3, 17) * 4 - 2, y, 32, 27, 20, 19) ? strands([208, 104, 48], x, y, 18) : y > 51 && oval(x, y, 32, 66, 28, 16) ? [58, 92, 86] : null)
+
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [
-    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
+    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
     str('umdl', `${FOLDER}eg-${h.file}.mdx`), str('uico', `ReplaceableTextures\\CommandButtons\\BTNEg${h.file[0].toUpperCase()}${h.file.slice(1)}.blp`), real('usca', h.scale), str('usnd', h.sound), int('umvs', h.speed), int('ua1r', h.range),
     ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, v) : int(f, v))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))

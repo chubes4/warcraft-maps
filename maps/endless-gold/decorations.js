@@ -1,8 +1,8 @@
 // Things that only look nice: nobody can click, hit or bump into them. The script puts them on the map as effects.
-// kush: the Kush Palace in the middle of the map, a building that sells heroes and items: a giant burning bud (Chubes, Matt).
+// kush: the Kush Palace in the middle of the map, a building that sells heroes: a giant burning bud (Chubes, Matt).
 // bear: the dancing bear that Jerry summons (Chubes). The game tints each one in a color of its own.
-// bears: six dancing bears marching in a ring in Black Muddy River (Matt).
-// stealie: a giant skull with a lightning bolt in the middle of that ring (Chubes).
+// bears: six dancing bears marching around the palace (Matt).
+// stealie: a giant skull with a lightning bolt behind the palace (Chubes).
 // Look at them with: node scripts/preview-decorations.js <folder>
 const { Model } = require('../../scripts/models/kit')
 const { surfaces, texture, noise, rough, hash, mix, shade } = require('../../scripts/models/textures')

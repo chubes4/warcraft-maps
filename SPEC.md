@@ -40,7 +40,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The playable map is 294 by 294 tiles, 20% larger than before (Chubes): bases, entrances, walls, roads and the fortress all grew. Every mine is 6 to 6.5 tiles from its hall, as in the game's own melee maps (Chubes: some were too far; they were 7.8 to 9). The file is 320 by 320, because the game wants a multiple of 32.
 - Nine regions with their own ground and trees: grassland, forest, felwood, autumn, winter (snowfall), desert, badlands, ruins, wasteland (enemy base). The regions run into each other at their edges (Matt).
 - A giant pot leaf is painted on the ground around the Kush Palace, green with a frosted edge and dark veins, and bright on the minimap (Chubes, Matt).
-- Black Muddy River, once The Quarry, is a large, hard base (Matt; the song name is Chubes'). Six dancing bears (Matt) march around a giant stealie (Chubes) in its middle. Cosmetic only: buildings can stand on them.
+- The middle of the map is the Grateful Dead spot (Chubes): six dancing bears (Matt) march around the Kush Palace and a giant stealie stands behind it. Cosmetic only. Black Muddy River, once The Quarry, is a large, hard base that keeps its song name.
 - The six largest bases are marked "big" in the list. The sign over each base has the same number as the list and the picture.
 ### Rounds, both modes
 - Each round splits evenly over the entrances of every base in play, with a mix of unit types at each (Matt). Attackers follow a fixed road to their entrance, around all other bases. If a wall closes the entrance, they break it.
@@ -67,9 +67,10 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Trained units wait and march together with the next round. While an enemy is inside the base, they appear at the town hall at once and fight (Chubes).
 - (proposed) Each trained unit adds 10% of its price to the income per minute (Chubes asked for training income; shown above the building and in the round timer), and pays its killer a tenth of its price on top of the creep gold. They get their player's research. They cost food until they die (Matt); a pair from one training counts once. At most 240 march at once, shared by everyone, and never more than 80 each. The rest wait for a later round with room.
 ### Legendary Shop
-- The Kush Palace in the middle of the map (Chubes) sells the legendary items and the rock legends. It is a giant lit bud on a palace base, and its smoke trails off toward the enemy fortress.
+- The Kush Palace in the middle of the map (Chubes) sells the rock legends. The Legendary Shop beside it sells the legendary items. It is a giant lit bud on a palace base, and its smoke trails off toward the enemy fortress.
 - Rock legends (Matt, Chubes): heroes for every race, sold in the Kush Palace. Stronger than a normal hero, weaker than a titan. (numbers proposed) 1000 gold each, also as a first hero. They count toward the three heroes, one of each per player.
   - Jerry's Ghost (Jerry Garcia): large, slow, takes a beating, high intelligence, low agility. His ultimate summons dancing bears, each in its own color.
+  - Bobby (Bob Weir): quick, agility, cowboy with a guitar. Phil (Phil Lesh): sturdy, strength, drops bass bombs. Pigpen (Ron McKernan): tough strength melee with a microphone stand. Trey (Trey Anastasio): intelligence caster. (roles and spells proposed)
   - The Professor (Neil Peart): fast agility melee with drumsticks. His ultimate calls Kodo Beasts.
 - Legendary items (Chubes): eight very expensive, very powerful items for heroes, from 5,000 to 25,000 gold. (items and numbers proposed)
 ### Towers, walls, gates

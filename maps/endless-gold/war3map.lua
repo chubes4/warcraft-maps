@@ -637,10 +637,10 @@ function decorateFort()
   put("Doodads\\LordaeronSummer\\Props\\SkullPile\\SkullPile1.mdl", -1280.0, 1280.0, 1.5)
 end
 
--- Only for looks (decorations.js): a stealie in a ring of dancing bears.
+-- Only for looks (decorations.js): bears dance around the Kush Palace, and a stealie stands behind it.
 function decorateMap()
-  AddSpecialEffect("war3mapImported\\eg-stealie.mdx", BEAR_SPOT[1], BEAR_SPOT[2])
-  AddSpecialEffect("war3mapImported\\eg-bears.mdx", BEAR_SPOT[1], BEAR_SPOT[2])
+  AddSpecialEffect("war3mapImported\\eg-stealie.mdx", CENTER[1], CENTER[2] + 832.0)
+  AddSpecialEffect("war3mapImported\\eg-bears.mdx", CENTER[1], CENTER[2])
 end
 
 -- Remembers a unit's own health and damage, so it can grow from them every round.
@@ -1004,7 +1004,7 @@ end
 function startCoop()
   createKing()
   every(3.0, recallGuards)
-  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Buy legendary items and rock legends at the Kush Palace in the middle of the map. He grows stronger every round.")
+  say("Hold out against endless rounds. The units you train march on the enemy king by themselves. Kill him to win. Hire rock legends at the Kush Palace in the middle of the map, and buy legendary items next door. He grows stronger every round.")
 end
 
 -- Gold for kills
@@ -1483,6 +1483,7 @@ function startArmies()
   decorateFort()
   decorateMap()
   CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LS"), CENTER[1], CENTER[2], 270.0)
+  CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("n0LI"), CENTER[1] - 832.0, CENTER[2], 270.0)
   startPalace()
   startBears()
 end
@@ -1490,7 +1491,7 @@ end
 -- 1v1
 
 function startVersus()
-  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Buy legendary items and rock legends at the Kush Palace in the middle of the map.")
+  say("Destroy every enemy building to win. The last player standing wins. Creeps attack everyone every minute. The units you train march on the next player in line and raise your income. Hire rock legends at the Kush Palace in the middle of the map, and buy legendary items next door.")
 end
 
 -- Choosing mode, race and base
