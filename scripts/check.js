@@ -80,6 +80,12 @@ if (fs.existsSync(objectsFile)) {
     // Every hero in the middle of the map has the same total of attributes, and Rosa's Cantina sells José, Neil Peart and Geddy Lee.
     const { LEGENDS } = require('../maps/endless-gold/legends'), total = (h, keys) => Math.round(sum(keys.map((k) => h.stats[k])) * 10) / 10
     for (const h of LEGENDS) assert.deepEqual([total(h, ['ustr', 'uagi', 'uint']), total(h, ['ustp', 'uagp', 'uinp'])], [72, 8.3], h.name)
+    // And 10% on top of it in the game (Matt).
+    for (const h of LEGENDS) {
+      const mods = objects.units.custom[`${h.id}:${h.base}`], given = (id) => mods.find((m) => m.id === id).value
+      assert.equal(given('ustr'), Math.round(h.stats.ustr * 1.1), h.name)
+      assert(Math.abs(given('uinp') - h.stats.uinp * 1.1 * 0.95) < 0.011, h.name)
+    }
     assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O0GL', 'O0JC', 'O0NP'])
     // Geddy Lee's aura has half the regeneration of the two it comes from (Matt), and no speed.
     const at = (key, id, n) => objects.abilities.custom[key].find((m) => m.id === id && m.level === n).value

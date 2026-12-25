@@ -614,6 +614,18 @@ return {
     assert(other.agility == 30, "only him")
   end,
 
+  ["heroes from the middle deal 1% more damage per level, up to 10%"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local neil, other, foe = CreateUnit(Player(0), "O0NP", 0, 0, 0), CreateUnit(Player(0), "Obla", 0, 0, 0), CreateUnit(Player(1), "hfoo", 0, 0, 0)
+    for level, bonus in pairs({ [1] = 1.01, [5] = 1.05, [10] = 1.1, [60] = 1.1 }) do
+      neil.level, other.level = level, level
+      assert(math.abs(rockerDamage(neil) - bonus) < 0.0001, "level " .. level)
+      assert(rockerDamage(other) == 1.0 and rockerDamage(foe) == 1.0, "only them")
+      foe.life = 5000; assert(math.abs(hit(neil, foe, 100, false) - 100 * bonus) < 0.01, "spells")
+      foe.life = 5000; assert(math.abs(hit(neil, foe, 100, true) - 100 * bonus * HERO_DAMAGE) < 0.01, "attacks")
+    end
+  end,
+
   ["geddy's four spells deal their damage"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 10000, 10000; return u end
@@ -643,10 +655,11 @@ return {
     foe.life, foe.maxLife, cat.maxLife, cat.life = 5000, 5000, 1000, 100
     local before, mine = far.life, own.life
     cast(cat, CHEESE_STICK)
-    assert(foe.life == 5000 - CHEESE.blast[1] and foe.speed == 150, "explosion and slow")
+    local function took(n) return math.abs(5000 - foe.life - n * rockerDamage(cat)) < 0.01 end
+    assert(took(CHEESE.blast[1]) and foe.speed == 150, "explosion and slow")
     assert(cat.life == 100 + 10 * CHEESE.joy[1], "pure joy")
     advance(9)
-    assert(foe.life == 5000 - CHEESE.blast[1] - 8 * CHEESE.mud[1] and foe.speed == 300, "mud butt, then it wears off")
+    assert(took(CHEESE.blast[1] + 8 * CHEESE.mud[1]) and foe.speed == 300, "mud butt, then it wears off")
     assert(far.life == before and own.life == mine, "nobody else")
   end,
 

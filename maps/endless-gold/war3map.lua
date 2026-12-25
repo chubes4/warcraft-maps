@@ -1746,6 +1746,16 @@ function afterStrike(source, target, amount, mine, id)
   end
 end
 
+-- Heroes sold in the middle of the map deal more damage with every level, attacks and spells (Matt).
+function rockerDamage(u)
+  if not IsUnitType(u, UNIT_TYPE_HERO) then return 1.0 end
+  local type = GetUnitTypeId(u)
+  for _, hero in ipairs(ROCKERS) do
+    if type == FourCC(hero) then return 1.0 + math.min(ROCKER_DAMAGE.most, ROCKER_DAMAGE.each * GetHeroLevel(u)) end
+  end
+  return 1.0
+end
+
 -- Runs just before damage counts, after armor.
 function onDamage()
   if gameOver then return end
@@ -1753,6 +1763,7 @@ function onDamage()
   if not source or amount <= 0 or not IsUnitEnemy(target, GetOwningPlayer(source)) then return end
   local attack, old = BlzGetEventIsAttack(), amount
   if attack and IsUnitType(source, UNIT_TYPE_HERO) and GetPlayerId(GetOwningPlayer(source)) < SLOTS then amount = amount * HERO_DAMAGE end
+  amount = amount * rockerDamage(source)
   if next(powers) == nil then
     if amount ~= old then BlzSetEventDamage(amount) end
     return

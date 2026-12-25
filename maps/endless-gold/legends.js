@@ -10,7 +10,10 @@ const FOLDER = 'war3mapImported\\'
 const files = {}, TEXTURES = {}
 const add = (name, t) => { const path = `${FOLDER}eg-${name}.blp`; TEXTURES[path] = t; files[path] = t.blp; return path }
 
-// Final numbers. A normal hero starts with 58 attributes and gains 6.6 per level, a titan has 95 and 11.
+// Everyone sold in the middle of the map gets 10% more attributes, growth and extra health than the list says (Matt), and
+// deals 1% more damage per level, up to 10% (Matt; the script does it, attacks and spells).
+const LEGEND_POWER = 1.1, LEGEND_DAMAGE = { each: 0.01, most: 0.1 }
+// Before that bonus. A normal hero starts with 58 attributes and gains 6.6 per level, a titan has 95 and 11.
 const LEGEND_GOLD = 1000
 const LEGENDS = [
   { id: 'O0JG', base: 'Ofar', name: "Jerry's Ghost", proper: 'Jerry Garcia', key: 'J', x: 0, y: 0, file: 'jerry', scale: 1.35, sound: 'HeroArchMage', speed: 240, range: 600, armor: 4,
@@ -369,9 +372,9 @@ portrait('Cheese', [60, 90, 150], (x, y) => {
 
 function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
   return Object.fromEntries(LEGENDS.map((h) => [`${h.id}:${h.base}`, [
-    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
+    ...label('Hire', h.name, h.key, `${h.tip} ${kits[h.id].tip} Stronger than a normal hero. Deals ${LEGEND_DAMAGE.each * 100}% more damage per level, up to ${LEGEND_DAMAGE.most * 100}%. Counts as one of your three.`), ...button(h.x, h.y), int('ugol', LEGEND_GOLD), int('ulum', 0), int('usma', 4), int('usrg', 10), int('usst', 0), unreal('udef', h.armor), ...HERO_TIERS, ...(h.primary ? [str('upra', h.primary)] : []), str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids),
     str('umdl', `${FOLDER}eg-${h.file}.mdx`), str('uico', `ReplaceableTextures\\CommandButtons\\BTNEg${h.file[0].toUpperCase()}${h.file.slice(1)}.blp`), real('usca', h.scale), str('usnd', h.sound), int('umvs', h.speed), int('ua1r', h.range),
-    ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, v) : int(f, v))),
+    ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, Math.round(v * LEGEND_POWER * 100) / 100) : int(f, Math.round(v * LEGEND_POWER)))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))
 }
-module.exports = { LEGENDS, LEGEND_GOLD, files, TEXTURES, FOLDER, CLIPS, build }
+module.exports = { LEGENDS, LEGEND_GOLD, LEGEND_POWER, LEGEND_DAMAGE, files, TEXTURES, FOLDER, CLIPS, build }

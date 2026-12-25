@@ -494,6 +494,7 @@ const lua = [
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
+  `ROCKER_DAMAGE = { each = ${rockers.LEGEND_DAMAGE.each}, most = ${rockers.LEGEND_DAMAGE.most} }`,
   `ROCKER_GOLD = ${rockers.LEGEND_GOLD}`,
   `ALL_HEROES = ${names([...HEROES, ...CUSTOM_HEROES, ...ROCKERS, RANDOM_HERO])}`,
   `RANDOM_HERO = "${RANDOM_HERO}"`,

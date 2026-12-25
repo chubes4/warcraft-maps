@@ -8,26 +8,26 @@ No two heroes share a spell, titans included. The kits of the custom heroes and 
 
 ## Rock legends
 
-For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Abe Lincoln in the Legendary Shop beside it, José, Neil Peart and Geddy Lee in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. Models and numbers are in `legends.js`.
+For every race, sold in the middle of the map: the Grateful Dead in the Kush Palace, Trey and Abe Lincoln in the Legendary Shop beside it, José, Neil Peart and Geddy Lee in Rosa's Cantina on the other side. 1000 gold, count toward the three heroes, one of each per player. They deal 1% more damage per level, up to 10%. Models and numbers are in `legends.js`.
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
-| Jerry's Ghost (Jerry Garcia) | INT ranged | 31 (+3.14) | 11 (+0.86) | 30 (+3.9) | 500 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
-| Bobby (Bob Weir) | AGI ranged | 23 (+2.47) | 30 (+3.23) | 19 (+2.19) | 250 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Mexicali Blues | Trueshot |
-| Phil (Phil Lesh) | STR ranged | 32 (+3.52) | 15 (+1.33) | 25 (+3.04) | 350 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
-| Pigpen (Ron McKernan) | STR melee | 35 (+3.8) | 18 (+1.81) | 19 (+2.28) | 450 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Hog Wild | Vampiric |
-| Billy (Bill Kreutzmann) | STR melee | 33 (+3.61) | 22 (+2.28) | 17 (+2) | 400 | 290 | The Other One, Slipknot!, Not Fade Away, Stronger Than Dirt | Devotion |
-| Mickey (Mickey Hart) | AGI melee | 25 (+2.66) | 30 (+3.23) | 17 (+2) | 300 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
-| TC (Tom Constanten) | INT ranged | 18 (+2) | 19 (+1.9) | 35 (+3.99) | 200 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
-| Keith (Keith Godchaux) | INT ranged | 21 (+2.28) | 18 (+1.81) | 33 (+3.8) | 200 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
-| Donna Jean (Donna Jean Godchaux) | INT ranged | 19 (+2.09) | 23 (+2.47) | 30 (+3.33) | 200 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
-| Brent (Brent Mydland) | INT ranged | 24 (+2.57) | 18 (+1.9) | 30 (+3.42) | 250 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
-| Vince (Vince Welnick) | INT ranged | 21 (+2.28) | 21 (+2.19) | 30 (+3.42) | 220 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
-| Trey (Trey Anastasio) | INT ranged | 20 (+2.19) | 19 (+1.9) | 33 (+3.8) | 200 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
-| The Professor (Neil Peart) | AGI melee | 24 (+2.57) | 31 (+3.33) | 17 (+2) | 300 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
-| Honest Abe (Abraham Lincoln) | STR melee | 32 (+3.52) | 17 (+1.71) | 23 (+2.66) | 400 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
-| José | AGI melee | 27 (+2.85) | 32 (+3.33, +8.33 after level 50) | 13 (+1.71) | 1200 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
-| Geddy (Geddy Lee) | INT ranged | 19 (+2.09) | 18 (+1.81) | 35 (+3.99) | 200 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
+| Jerry's Ghost (Jerry Garcia) | INT ranged | 34 (+3.45) | 12 (+0.94) | 33 (+4.28) | 550 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
+| Bobby (Bob Weir) | AGI ranged | 25 (+2.72) | 33 (+3.55) | 21 (+2.4) | 275 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Mexicali Blues | Trueshot |
+| Phil (Phil Lesh) | STR ranged | 35 (+3.87) | 17 (+1.46) | 28 (+3.34) | 385 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
+| Pigpen (Ron McKernan) | STR melee | 39 (+4.18) | 20 (+1.99) | 21 (+2.51) | 495 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Hog Wild | Vampiric |
+| Billy (Bill Kreutzmann) | STR melee | 36 (+3.97) | 24 (+2.51) | 19 (+2.19) | 440 | 290 | The Other One, Slipknot!, Not Fade Away, Stronger Than Dirt | Devotion |
+| Mickey (Mickey Hart) | AGI melee | 28 (+2.93) | 33 (+3.55) | 19 (+2.19) | 330 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
+| TC (Tom Constanten) | INT ranged | 20 (+2.19) | 21 (+2.09) | 39 (+4.39) | 220 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
+| Keith (Keith Godchaux) | INT ranged | 23 (+2.51) | 20 (+1.99) | 36 (+4.18) | 220 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
+| Donna Jean (Donna Jean Godchaux) | INT ranged | 21 (+2.3) | 25 (+2.72) | 33 (+3.66) | 220 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
+| Brent (Brent Mydland) | INT ranged | 26 (+2.82) | 20 (+2.09) | 33 (+3.76) | 275 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
+| Vince (Vince Welnick) | INT ranged | 23 (+2.51) | 23 (+2.4) | 33 (+3.76) | 242 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
+| Trey (Trey Anastasio) | INT ranged | 22 (+2.4) | 21 (+2.09) | 36 (+4.18) | 220 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
+| The Professor (Neil Peart) | AGI melee | 26 (+2.82) | 34 (+3.66) | 19 (+2.19) | 330 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
+| Honest Abe (Abraham Lincoln) | STR melee | 35 (+3.87) | 19 (+1.88) | 25 (+2.93) | 440 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
+| José | AGI melee | 30 (+3.14) | 35 (+3.66, +8.66 after level 50) | 14 (+1.88) | 1320 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
+| Geddy (Geddy Lee) | INT ranged | 21 (+2.3) | 20 (+1.99) | 39 (+4.39) | 220 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
 
 ## Titans
 
