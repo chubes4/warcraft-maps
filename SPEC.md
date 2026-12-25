@@ -27,6 +27,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
 - Every town hall, of every race, has a Devotion Aura that gives units and heroes within 1000 extra armor: 3 at tier 1, 5 at tier 2, 7 at tier 3 (Matt). Adds up with hero auras (proposed).
 - Every hero has an aura (Matt). Heroes that had none get one on top of their own four spells. Nobody learns it: it gains a rank at hero levels 10, 20, 30, 40 and 50 (Matt). Auras among a hero's own spells are learned and level as normal.
+- No two heroes share a spell, titans included (Chubes). The 16 heroes of the normal game keep theirs. The other 24 have spells nobody else has: unused hero spells of the game, unit spells made into hero spells, and thirteen ultimates that each call a different kind of unit for 60 seconds. (spells and numbers proposed) The self-growing auras do repeat, because the game has only eight.
 - Titans (Matt): one end-game hero per race, tougher, chaos damage, 2500 gold, unlocked at a tier 3 town hall, levels twice as fast. (proposed) A fourth place beside the three normal heroes, one per player, and it needs a normal hero first so the free hero cannot be a titan. Who they are, their spells and numbers are proposed too: `maps/endless-gold/HEROES.md`.
 - Hero spells do not destroy trees (Matt). Flame Strike and Earthquake no longer touch them. Force of Nature has to use trees up, and they stand up again at once.
 - Picking a base (Matt): the map is visible with a name over every base, the list gives directions, and clicking a name flies the camera there, marks hall and mine, and asks before you take it. A picture of the map stands beside the list, with every base's number and a red mark on the one you look at (Chubes). The same picture is in the middle of the loading screen, with how the game works on its left and how to play on its right (Chubes; text in `loading.json`).
@@ -83,7 +84,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Blood Orcs
 - Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).
 - Chaos damage, 15% less damage (heroes about 13%), 10% slower. Same costs and health as Orc.
-- Fel Warlord (Cleave, Howl of Terror, War Stomp, Avatar), Blood Warlock (Life Drain, Soul Burn, Rain of Fire, Inferno), Wolf Rider (Net, Rending Throw, Critical Strike, Blood Pack).
+- Heroes: Fel Warlord, Blood Warlock, Wolf Rider. Spells are in `maps/endless-gold/HEROES.md`.
 - Own army research (numbers proposed): Fel Weapons and Demonhide (100 levels each), Blood Frenzy (+5% attack speed, 10 levels) and Demon Blood (+5% health, 10 levels). Spiked Barricades and the upgrades that unlock unit abilities are still the Orc ones.
 ### Naga, Murloc, Draenei, Pandaren
 - All in `maps/endless-gold/races.js`. Each has eight units, three heroes, own halls, farm, barracks, forge, altar and tech buildings, own weapon and armor upgrades (100 levels), and the game's own models. (numbers proposed)

@@ -13,6 +13,7 @@ const REPAIR = 'R00R' // the script reads its level and sets workers' repair lev
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
 const races = require('./races'), towers = require('./towers'), titans = require('./titans')
+const heroKits = require('./kits').build({ str, int, real, unreal }), { kits } = heroKits // unique spells for every hero
 const worker = (abilities, upgrades) => [
   int('ugol', 90), int('ulum', 0), int('ubld', 15), int('ufoo', 1), int('umvs', 220), int('uhpm', 240),
   str('uabi', abilities + ',Aeth'), str('upgr', [...upgrades, LUMBER, GOLD].join(',')),
@@ -159,16 +160,16 @@ const BLOOD_PEON = 'oB00'
 const HERO_TIERS = [int('urqc', 3), str('urq1', 'TWN2'), str('urq2', 'TWN3')]
 const BLOOD_HEROES = [
   { id: 'O0FW', base: 'Otch', name: 'Fel Warlord', proper: 'Gorrak Bloodfist', key: 'F', x: 0, model: 'ChaosHellscream', icon: 'ChaosGrom', scale: 1.2,
-    speed: 270, sides: 3, abilities: 'ANca,ANht,AOws,AHav', tip: 'Melee tank. Cleave, Howl of Terror, War Stomp and Avatar.' },
+    speed: 270, sides: 3, tip: 'Melee tank.' },
   { id: 'O0BW', base: 'Ofar', name: 'Blood Warlock', proper: 'Mazguul the Drinker', key: 'W', x: 1, model: 'ChaosWarlock', path: 'units\\orc\\OrcWarlockGuldan\\OrcWarlockGuldan', icon: 'Guldan', scale: 1.3,
-    speed: 320, sides: 1, abilities: 'ANdr,ANso,ANrf,AUin', tip: 'Caster. Life Drain, Soul Burn, Rain of Fire and Inferno.' },
+    speed: 320, sides: 1, tip: 'Caster.' },
   { id: 'O0WR', base: 'Obla', name: 'Wolf Rider', proper: 'Ruk Redfang', key: 'R', x: 2, model: 'ChaosWolfRider', path: 'units\\orc\\Thrall\\Thrall', icon: 'Thrall', scale: 1.15,
-    speed: 320, sides: 7, abilities: 'A0NE,A0RS,AOcr,A0WP', tip: 'Fast hunter. Net, Rending Throw, Critical Strike and Blood Pack.' },
+    speed: 320, sides: 7, tip: 'Fast hunter.' },
 ]
 const bloodHero = (h) => [
-  ...label('Summon', h.name, h.key, `${h.tip} Chaos damage.`), ...button(h.x, 0), ...look(h.model, h.icon), real('usca', h.scale),
+  ...label('Summon', h.name, h.key, `${h.tip} ${kits[h.id].tip} Chaos damage.`), ...button(h.x, 0), ...look(h.model, h.icon), real('usca', h.scale),
   ...(h.path ? [str('umdl', h.path)] : []), ...HERO_TIERS,
-  str('upro', h.proper), int('upru', 1), str('uhab', h.abilities), int('umvs', Math.round(h.speed * 0.9)),
+  str('upro', h.proper), int('upru', 1), str('uhab', kits[h.id].ids), int('umvs', Math.round(h.speed * 0.9)),
   str('ua1t', 'chaos'), int('ua1s', h.sides),
 ]
 const BLOOD_HALLS = ['oBh1', 'oBh2', 'oBh3']
@@ -223,7 +224,7 @@ const misc = [
 // Later co-op waves. A slow, armored abomination that breaks walls and towers.
 const PLATED = 'n00F'
 
-const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook })
+const more = races.build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook, kits })
 const defenses = towers.build({ str, int, real, unreal, label, button })
 const KING_SPELLS = ['AUcs', 'AUav', 'AHbh', 'AUin'] // Carrion Swarm, Vampiric Aura, Bash, Inferno
 const units = {
@@ -377,14 +378,7 @@ const upgrades = {
 // Ability data. The last number is the data column, which the file format wants for ability-specific fields.
 const data = (type, id, value, level, column) => ({ id, type, level, column, value })
 const each = (values, make) => values.flatMap((v, i) => make(v, i + 1))
-const heroText = (name, key, icon, x, about, levels) => [
-  str('anam', name), str('ahky', key), str('arhk', key), int('abpx', x), int('abpy', 2), int('arpx', x), int('arpy', 0),
-  str('aart', `ReplaceableTextures\\CommandButtons\\${icon}.blp`), str('arar', `ReplaceableTextures\\CommandButtons\\${icon}.blp`),
-  str('aret', `Learn ${name} [|cffffcc00${key}|r]`), str('arut', about),
-  ...each(levels, (text, n) => [str('atp1', `${name} [|cffffcc00${key}|r]`, n), str('aub1', text, n)]),
-]
 const levels = (count, make) => Array.from({ length: count }, (_, i) => make(i + 1))
-const netCooldown = (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3))
 // Hero spells past level 3, from scripts/hero-spells.py.
 const spells = require('./hero-spells.json')
 // Repair for each race. Ability level 1 is normal, and each research level adds one.
@@ -415,38 +409,13 @@ const abilities = {
       data('unreal', 'Ncl1', 0, 1, 1), data('int', 'Ncl2', 0, 1, 2), data('int', 'Ncl3', 1, 1, 3),
       data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', 'channel', 1, 6),
     ],
-    // Holds stop getting longer at level 3. After that Net only gets cheaper to repeat.
-    'A0NE:Aens': [
-      ...heroText('Net', 'E', 'BTNEnsnare', 0, 'Pins an enemy to the ground, flyers included.',
-        levels(30, (n) => `Pins a unit for ${3 + 3 * Math.min(n, 3)} seconds, or a hero for ${1 + Math.min(n, 3)}. ${netCooldown(n)} second cooldown.`)),
-      int('aher', 1), int('alev', 30), int('arlv', 1), int('alsk', 2), str('areq', ''),
-      ...each(levels(30, (n) => Math.min(n, 3)), (hold, n) => [
-        unreal('adur', 3 + 3 * hold, n), unreal('ahdu', hold + 1, n), unreal('acdn', netCooldown(n), n), int('amcs', 75, n), unreal('aran', 500, n),
-        str('atar', 'ground,air,enemy,neutral', n), str('abuf', 'Bena,Beng', n),
-        data('unreal', 'Ens1', 0.6, n, 1), data('unreal', 'Ens2', 200, n, 2), data('unreal', 'Ens3', 128, n, 3),
-      ]),
-    ],
-    // Custom spells do not inherit the longer level list, so it is copied here without its texts.
-    'A0RS:AEsh': [
-      ...spells.AEsh.filter((m) => !['atp1', 'aub1'].includes(m.id)),
-      ...heroText('Rending Throw', 'D', 'BTNShadowStrike', 1, 'A thrown blade that wounds, slows and leaves the target bleeding.',
-        levels(30, (n) => `Deals ${75 * n} damage, then slows the target and makes it bleed for 15 seconds.`)),
-    ],
-    'A0WP:AOsf': [
-      ...heroText('Blood Pack', 'T', 'BTNSpiritWolf', 3, 'Calls dire spirit wolves.', levels(10, (n) => `Calls ${n + 4} dire spirit wolves for 60 seconds.`)),
-      int('alev', 10), int('arlv', 6), int('alsk', 10),
-      ...each(levels(10, (n) => n + 4), (wolves, n) => [
-        unreal('acdn', 150, n), int('amcs', 150, n), unreal('adur', 60, n), unreal('ahdu', 60, n),
-        data('string', 'Osf1', 'osw3', n, 0), data('int', 'Osf2', wolves, n, 2),
-      ]),
-    ],
   },
 }
 
 // Titans join their race's altar. They stay out of the lists of normal heroes, so they take none of the three places.
-const giants = titans.build({ str, int, real, unreal, label, button, spells })
+const giants = titans.build({ str, int, real, unreal, label, button, kits })
 Object.assign(units.custom, giants.units)
-Object.assign(abilities.custom, giants.abilities)
+Object.assign(abilities.custom, heroKits.abilities)
 const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }
 for (const t of titans.TITANS) {
   if (STOCK_ALTARS[t.altar]) (units.original[t.altar] ||= []).push(str('utra', `${STOCK_ALTARS[t.altar]},${titans.titanId(t)}`))
@@ -592,9 +561,9 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0BW,O0MS'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0WR,O0DE'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW'],
-  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0NS'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0BW,O0MS,O0NO,O0PM,O0TD'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0FW,O0TB,O0TN'],
+  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0PE,O0DF'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
 const AURA_DOES = { AHad: 'more armor', AHab: 'faster mana regeneration', AOae: 'faster movement and attacks', AUau: 'faster movement and health regeneration',
@@ -611,7 +580,7 @@ for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
     const mods = own ? units.custom[own] : (units.original[id] ||= [])
     if (mods.some((m) => m.id === 'uabi')) throw new Error(id + ' has a list of abilities already')
     mods.push(str('uabi', `${BODY_ABILITIES[id] || 'AInv'},${copy}`))
-    if (own) mods.find((m) => m.id === 'utub').value += ` Has a ${name} that grows by itself up to level 50.`
+    if (own) mods.find((m) => m.id === 'utub').value += ` Has ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} that grows by itself up to level 50.`
     // The Demon Hunter's demon form is a unit of its own.
     if (id === 'Edem') units.original.Edmm = [str('uabi', `${BODY_ABILITIES.Edem},${copy}`)]
   }
@@ -767,4 +736,4 @@ units.custom['n0LS:ngme'] = [
   str('unam', 'Legendary Shop'), real('usca', 1.6), str('umki', ''), str('usei', LEGENDS.map((_, i) => `I0L${i + 1}`).join(',')),
 ]
 
-module.exports = { modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nDEFENSES = { ${placed.join(', ')} }\nDEFENSE_LINES = { ${lines.join(', ')} }\n` }
+module.exports = { heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + `GROWING_AURAS = ${names(Object.values(AURAS).map(([copy]) => copy))}\nAURA_RANKS = ${AURA_RANKS}\nUNIT_GOLD = { ${prices.join(', ')} }\nDEFENSES = { ${placed.join(', ')} }\nDEFENSE_LINES = { ${lines.join(', ')} }\n` }

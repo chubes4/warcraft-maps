@@ -24,7 +24,7 @@ def known(path):
     path = path.lower()
     return path in text or re.sub(r'\d\.mdl$', '', path) + '"' in text # numbered variations
 bad = [('id clash', i) for i in own if i in U or i in A or i in Q]
-num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int'}
+num = {'int': 'int', 'bool': 'int', 'attackBits': 'int', 'real': 'real', 'unreal': 'unreal', 'channelType': 'int', 'channelFlags': 'int', 'morphFlags': 'int', 'detectionType': 'int', 'stackFlags': 'int', 'silenceFlags': 'int', 'fullFlags': 'int'}
 lists = {'spb1': A, 'Ibl1': U, 'uabi': A, 'ures': Q, 'upgr': Q, 'ubui': U, 'utra': U, 'uupt': U, 'uhab': A}
 I = {i: {} for i in re.findall(r'^\[(\w{4})\]', open(ref + '/w3x2lni/template/Custom/item.ini', errors='replace').read(), re.M)}
 lists['umki'] = lists['usei'] = I
@@ -33,7 +33,7 @@ for typ, meta, base in (('units', um, U), ('items', um, I), ('upgrades', qm, Q),
         for k, mods in tab.items():
             if k.split(':')[-1] not in base: bad.append(('object', k))
             for m in mods:
-                r = meta.get(m['id'])
+                r = meta.get(m['id'].rstrip('\0'))
                 if not r: bad.append(('field', m['id'])); continue
                 if num.get(r['type'], 'string') != m['type']: bad.append(('type', k, m['id'], r['type'], m['type']))
                 if typ == 'abilities' and int(r.get('data') or 0) != m['column']: bad.append(('column', k, m['id']))

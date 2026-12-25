@@ -49,6 +49,24 @@ assert(script.endsWith(fs.readFileSync(path.join(dir, 'war3map.lua'), 'utf8')))
 const objectsFile = path.join(dir, 'objects.js')
 if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)
+  // No two heroes share a spell. Checks the finished units, so a list set anywhere else counts too.
+  if (objects.heroKits) {
+    const { KITS, STOCK_KITS } = require(path.join(dir, 'kits.js')), owner = {}
+    for (const hero of [...Object.keys(KITS), ...Object.keys(STOCK_KITS)]) {
+      const own = Object.keys(objects.units.custom).find((k) => k.startsWith(hero + ':'))
+      const list = (own ? objects.units.custom[own] : objects.units.original[hero]).find((m) => m.id === 'uhab')?.value || STOCK_KITS[hero]
+      for (const spell of list.split(',')) {
+        const key = Object.keys(objects.abilities.custom).find((k) => k.startsWith(spell + ':'))
+        const summons = key && objects.abilities.custom[key].find((m) => m.id === 'Osf1')
+        const effect = summons ? `army of ${summons.value}` : key ? key.split(':')[1] : spell
+        assert(!owner[effect], `${hero} and ${owner[effect]} share ${effect}`)
+        owner[effect] = hero
+      }
+    }
+    assert.equal(Object.keys(owner).length, 160)
+    const made = [...Object.keys(objects.units.custom).filter((k) => k.startsWith('O0')).map((k) => k.split(':')[0])]
+    for (const id of made) assert(KITS[id] || !objects.units.custom[Object.keys(objects.units.custom).find((k) => k.startsWith(id + ':'))].some((m) => m.id === 'uhab') , `${id} is not in kits.js`)
+  }
   for (const [type, name] of [['units', 'war3map.w3u'], ['upgrades', 'war3map.w3q'], ['abilities', 'war3map.w3a'], ['items', 'war3map.w3t'], ['destructables', 'war3map.w3b']]) {
     if (!objects[type]) continue
     const read = ObjectsTranslator.warToJson(type, file(name)).json

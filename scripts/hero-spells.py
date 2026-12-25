@@ -26,6 +26,12 @@ for h in 'Hamg Hmkg Hpal Hblm Obla Ofar Otch Oshd Edem Ekee Emoo Ewar Udea Udre 
 ids |= set('ANca ANht AOws AHav ANdr ANso ANrf AUin AOcr AEsh'.split()) # Blood Orc heroes
 ids |= set('ANfl ANfa ANms ANto'.split()) # Naga Sea Witch
 ids |= set('ANbf ANdh ANdb ANef'.split()) # Pandaren Brewmaster
+# The rest of the kits in kits.js: neutral and campaign heroes.
+ids |= set('ANsi ANba ANch ANsg ANsq ANsw ANst ANic ANlm ANvc ANhs ANab ANtm ANcs ANsy ANwm ANfb ANbr ANfd ANmo ANdp ANrc AHca AEpa ANdo'.split())
+LONG_ULTIMATES = {'ANmo', 'ANdp', 'ANrc'} # ultimates that already have three levels
+# Unit spells that kits.js turns into hero spells. Their level 1 values go to unit-spells.json.
+UNIT_SPELLS = ('AIva Aens Aven Absk Adef Awar Assk Arej Acyc Atau AId1 Arel AIsx Aspo Apsh Aslo Asta Alsh AIat Afbk Aivs Ahea Ainf Aams Amfl Aspl '
+               'Aply Ahwd Adsm AIrm Ablo Asal ANde Afae Acrs Acri Aprg Auhf Aliq ANpa Amls AIcb Aap3 Arpl Aamk').split()
 CAPS = {('AHbh', 'DataA'): 60, ('AOcr', 'DataA'): 60, ('ANdb', 'DataA'): 60, ('AOmi', 'DataA'): 6, ('AOcl', 'DataB'): 20, ('AOhw', 'DataB'): 20,
         ('AHbz', 'DataA'): 15, ('ANrf', 'DataA'): 15}
 FREE = {'AEar', 'AEah'} # damage auras may pass 75%
@@ -37,7 +43,7 @@ def numbers(v):
     try: return [float(x) for x in v.strip('{}').split(',')]
     except ValueError: return None
 
-SUMMONS = ('Hwe2', 'Osf2', 'Rai1') # how many units a spell calls
+SUMMONS = ('Hwe2', 'Osf2', 'Rai1', 'Nrc2', 'Ndp2', 'Ndp3') # how many units a spell calls
 
 def grow(ability, field, values, n, ultimate):
     last = values[-1]
@@ -56,7 +62,7 @@ out = {}
 for i in sorted(ids):
     a = abilities[i]
     old = int(a['levels'])
-    ultimate = old == 1
+    ultimate = old == 1 or i in LONG_ULTIMATES
     top = ULTIMATE if ultimate else NORMAL
     code = a.get('_code', a.get('code', '')).strip('"')
     mods = [{'id': 'alev', 'type': 'int', 'level': 0, 'column': 0, 'value': top},
@@ -93,6 +99,7 @@ for i in sorted(ids):
     extra = [('targs', 'atar', 0), ('BuffID', 'abuf', 0), ('EfctID', 'aeff', 0)]
     extra += [('Data' + chr(64 + int(r['data'])), mid, int(r['data'])) for mid, r in meta.items() if r.get('field') == 'Data'
               and i in str(r.get('useSpecific', '')).split(',') and r['type'] not in KIND]
+    extra += [('UnitID', mid, 0) for mid, r in meta.items() if r.get('field') == 'UnitID' and i in str(r.get('useSpecific', '')).split(',')]
     for f, mid, column in extra:
         v = re.findall(r'"([^"]*)"', a.get(f, '')) or ([] if numbers(a.get(f)) is None else [numbers(a[f])[-1]])
         if v and v[-1] != '':
@@ -104,6 +111,23 @@ for i in sorted(ids):
             if m['id'] == 'Nef1' and m['level'] >= 4: m['value'] = 'npn4,npn5,npn6'
     out[i] = mods
 json.dump(out, open(f'maps/{name}/hero-spells.json', 'w'), separators=(',', ':'))
+base = {}
+for i in UNIT_SPELLS:
+    a, fields = abilities[i], {}
+    for mid, r in meta.items():
+        f = r.get('field')
+        used = i in str(r.get('useSpecific', '')).split(',')
+        if f == 'Data' and used: f += chr(64 + int(r['data']))
+        elif not (used and f in ('UnitID', 'Cast')) and mid not in ('atar', 'acas', 'adur', 'ahdu', 'aran', 'abuf', 'aeff', 'acdn', 'amcs', 'aare'): continue
+        if f not in a: continue
+        v = numbers(a[f])
+        text = re.search(r'"([^"]*)"', a[f])
+        if v is None and not text: raise SystemExit(f'{i} {f}: {a[f]}')
+        kind = KIND.get(r['type']) or ('int' if v is not None else 'string')
+        value = text[1] if v is None else int(v[0]) if kind == 'int' else v[0]
+        fields[f if mid != 'Rpb6' and mid != 'Npa6' else mid] = {'id': mid, 'type': kind, 'column': int(r.get('data') or 0), 'value': value}
+    base[i] = fields
+json.dump(base, open(f'maps/{name}/unit-spells.json', 'w'), separators=(',', ':'))
 for i in sorted(out):
     show = {}
     for m in out[i]:

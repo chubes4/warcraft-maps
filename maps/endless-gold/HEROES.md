@@ -4,21 +4,23 @@ Every hero in Endless Gold, as a starting point for balancing. Numbers are at le
 
 A self-growing aura is not learned. It is there from the start and gains a rank at hero levels 10, 20, 30, 40 and 50. Auras among a hero's own spells are learned and level as usual.
 
+No two heroes share a spell, titans included. The kits of the custom heroes and titans are in `kits.js`. Only the self-growing auras repeat.
+
 ## Titans
 
 One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any normal hero. Chaos damage, 8 base armor, experience counts double. One per player, on top of the three normal heroes. All in `titans.js`. The +10% hero bonus is not added to these numbers.
 
-| Race | Titan | Type | Spells, ultimate last |
-|---|---|---|---|
-| Human | Lightbringer (Uther) | STR melee | Holy Light, Thunder Clap, Devotion Aura, Avatar |
-| Orc | Warsong Titan (Grom Hellscream) | STR melee | Cleave, Critical Strike, Endurance Aura, Bladestorm |
-| Night Elf | Archdruid (Malfurion) | INT ranged | Entangling Roots, Chain Lightning, Trueshot Aura, Starfall |
-| Undead | Defiler (Archimonde) | INT ranged | Carrion Swarm, Death Coil, Unholy Aura, Death and Decay |
-| Blood Orc | Pit Titan (Mannoroth) | STR melee | Cleave, Howl of Terror, Vampiric Aura, Inferno |
-| Naga | Betrayer (Illidan) | AGI melee | Immolation, Evasion, Vampiric Aura, Vengeance |
-| Murloc | Deep Titan (Old Clacker) | STR melee | Impale, Spiked Carapace, Endurance Aura, Earthquake |
-| Draenei | Crystal Colossus (Heart of Argus) | STR melee | Shockwave, Bash, Brilliance Aura, Reincarnation |
-| Pandaren | Great White Bear (Shan Bu) | STR melee | War Stomp, Storm Bolt, Devotion Aura, Tranquility |
+| Race | Titan | Type | Spells, ultimate last | Self-growing aura |
+|---|---|---|---|---|
+| Human | Lightbringer (Uther) | STR melee | Hammer of Justice, Light's Grace, Purge, Silver Hand | Devotion |
+| Orc | Warsong Titan (Grom Hellscream) | STR melee | Demon Blood, Gorehowl, Summon Quilbeast, Wyvern Raid | Endurance |
+| Night Elf | Archdruid (Malfurion) | INT ranged | Summon Hawk, Poison Arrows, Strangling Seed, Waking Mountains | Trueshot |
+| Undead | Defiler (Archimonde) | INT ranged | Black Arrow, Curse, Disease Cloud, Frozen Sky | Unholy |
+| Blood Orc | Pit Titan (Mannoroth) | STR melee | Pulverize, Cripple, Summon Lava Spawn, Dark Portal | Vampiric |
+| Naga | Betrayer (Illidan) | AGI melee | Feedback, Life Steal, Phase Shift, Out of the Void | Vampiric |
+| Murloc | Deep Titan (Old Clacker) | STR melee | Ancient Shell, Pincer Grip, Cluster Rockets, Tide Elders | Endurance |
+| Draenei | Crystal Colossus (Heart of Argus) | STR melee | Firebolt, Crystal Core, Pocket Factory, Crystal Guard | Brilliance |
+| Pandaren | Great White Bear (Shan Bu) | STR melee | Summon Bear, Cold Arrows, Acid Bomb, Mammoth Charge | Devotion |
 
 - STR: 45 (+6), AGI 22 (+2.5), INT 28 (+2.5), 1500 health before strength.
 - AGI: STR 36 (+4.5), AGI 45 (+4), INT 25 (+2.5), 1500 health before strength.
@@ -99,15 +101,15 @@ One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any
 ## Blood Orc
 
 **Fel Warlord (Gorrak Bloodfist)**: Melee tank.
-- Spells: Cleave, Howl of Terror, War Stomp. Ultimate: Avatar. Self-growing aura: Vampiric Aura.
+- Spells: Cleaving Attack, Howl of Terror, Berserk. Ultimate: Doom. Self-growing aura: Vampiric Aura.
 - STR hero, melee, speed 243. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Blood Warlock (Mazguul the Drinker)**: Caster.
-- Spells: Life Drain, Soul Burn, Rain of Fire. Ultimate: Inferno. Self-growing aura: Brilliance Aura.
+- Spells: Life Drain, Soul Burn, Rain of Fire. Ultimate: Rain of Chaos. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 288. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 **Wolf Rider (Ruk Redfang)**: Fast hunter.
-- Spells: Net, Rending Throw, Critical Strike. Ultimate: Blood Pack. Self-growing aura: Endurance Aura.
+- Spells: Net, Envenomed Blade, Pillage. Ultimate: Warband. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 288. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 ## Naga
@@ -117,39 +119,39 @@ One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 **Abyssal Champion (Warlord Kazj)**: Melee tank.
-- Spells: Shockwave, Spiked Carapace, Devotion Aura. Ultimate: Avatar.
+- Spells: Hardened Scales, Taunt, Shell Guard. Ultimate: Wake the Hydra. Self-growing aura: Devotion Aura.
 - STR hero, melee, speed 280. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Tide Oracle (Oracle Nerissa)**: Support caster.
-- Spells: Healing Wave, Water Elemental, Brilliance Aura. Ultimate: Tranquility.
+- Spells: Healing Spray, Cyclone, Watery Minion. Ultimate: Monsoon. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 ## Murloc
 
 **Murloc Chieftain (King Mrgl)**: Melee tank.
-- Spells: Storm Bolt, Thunder Clap, Endurance Aura. Ultimate: Reincarnation.
+- Spells: Battle Roar, Thick Slime, Big Claws. Ultimate: Stampede. Self-growing aura: Endurance Aura.
 - STR hero, melee, speed 290. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Night Stalker (Glrrk the Unseen)**: Assassin.
-- Spells: Wind Walk, Mirror Image, Evasion. Ultimate: Locust Swarm. Self-growing aura: Unholy Aura.
+- Spells: Crippling Venom, Vanish, Feeding Frenzy. Ultimate: Brood Call. Self-growing aura: Unholy Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Tide Shaman (Old Blrgl)**: Caster.
-- Spells: Frost Nova, Hex, Serpent Ward. Ultimate: Earthquake. Self-growing aura: Brilliance Aura.
+- Spells: Mudslow, Stasis Trap, Lightning Shield. Ultimate: Transmute. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 ## Draenei
 
 **Elder Sage (Sage Oronaar)**: Fast fighter.
-- Spells: Chain Lightning, Blink, Shadow Strike. Ultimate: Big Bad Voodoo. Self-growing aura: Endurance Aura.
+- Spells: Spirit Link, Faerie Fire, Elder Wisdom. Ultimate: Nether Flight. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Exarch (Exarch Maladaar)**: Holy melee tank.
-- Spells: Holy Light, Divine Shield, Bash. Ultimate: Resurrection. Self-growing aura: Devotion Aura.
+- Spells: Mending Light, Inner Fire, Anti-magic Shell. Ultimate: Judgment. Self-growing aura: Devotion Aura.
 - STR hero, melee, speed 270. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Far Seer of Argus (Seer Nobundis)**: Caster.
-- Spells: Entangling Roots, Banish, Thorns Aura. Ultimate: Starfall.
+- Spells: Silence, Mana Flare, Polymorph. Ultimate: Charm. Self-growing aura: Thorns Aura.
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 ## Pandaren
@@ -159,17 +161,15 @@ One per race, summoned at the altar. 2500 gold, needs a tier 3 town hall and any
 - STR hero, melee, speed 290. STR 28 (+3.52), AGI 11 (+1.65), INT 15 (+1.43).
 
 **Ember Monk (Lian of the Embers)**: Fast fighter.
-- Spells: Flame Strike, Blink, Critical Strike. Ultimate: Phoenix. Self-growing aura: Thorns Aura.
+- Spells: Incinerate, Bloodlust, Liquid Fire. Ultimate: Volcano. Self-growing aura: Thorns Aura.
 - AGI hero, melee, speed 320. STR 20 (+2.2), AGI 25 (+1.93), INT 18 (+2.48).
 
 **Mist Sage (Sage Mei Stillwater)**: Support caster.
-- Spells: Healing Wave, Banish, Brilliance Aura. Ultimate: Tornado.
+- Spells: Rejuvenation, Dispel Magic, Healing Ward. Ultimate: Mist Walkers. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 17 (+2.2), AGI 20 (+1.1), INT 21 (+3.3).
 
 ## Worth deciding
 
 - **Twins:** all 15 custom heroes borrow their stats from three Orc heroes. Tanks copy the Tauren Chieftain, fighters the Blademaster and casters the Far Seer, so the Sea Witch and the Blood Warlock have the same attributes.
-- **Borrowed spells:** nearly all custom heroes use the game's own spells. Only the Wolf Rider has changed ones: Net, Rending Throw and Blood Pack.
-- **Repeats:** Tide Oracle and Mist Sage both have Healing Wave and Brilliance Aura. Fel Warlord and Abyssal Champion both end in Avatar.
 - **Numbers of heroes:** the four original races have four heroes to pick from, the custom races three.
 - **Blood Orcs:** their heroes deal chaos damage, but hit about 13% weaker and walk 10% slower.

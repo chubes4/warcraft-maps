@@ -36,11 +36,11 @@ const RACES = [
     ],
     heroes: [
       { id: 'O0NS', base: 'Ofar', name: 'Sea Witch', proper: 'Lady Serathis', key: 'S', model: UNITS + 'naga\\HeroNagaSeawitch\\HeroNagaSeawitch', icon: 'NagaSeaWitch', scale: 1, sound: 'SeaWitch',
-        missile: 'NagaArrowMissile\\NagaArrowMissile', speed: 300, abilities: 'ANfl,ANfa,ANms,ANto', tip: 'Ranged caster. Forked Lightning, Frost Arrows, Mana Shield and Tornado.' },
+        missile: 'NagaArrowMissile\\NagaArrowMissile', speed: 300, tip: 'Ranged caster.' },
       { id: 'O0NC', base: 'Otch', name: 'Abyssal Champion', proper: 'Warlord Kazj', key: 'C', model: CREEP + 'SeaGiant\\SeaGiant', icon: 'SeaGiant', scale: 1.1, sound: 'SeaGiant',
-        speed: 280, abilities: 'AOsh,AUts,AHad,AHav', tip: 'Melee tank. Shockwave, Spiked Carapace, Devotion Aura and Avatar.' },
+        speed: 280, tip: 'Melee tank.' },
       { id: 'O0NO', base: 'Ofar', name: 'Tide Oracle', proper: 'Oracle Nerissa', key: 'O', model: UNITS + 'Naga\\NagaSummoner\\NagaSummoner', icon: 'NagaSummoner', scale: 1.3, sound: 'NagaSiren',
-        missile: 'NecromancerMissile\\NecromancerMissile', speed: 300, abilities: 'AOhw,AHwe,AHab,AEtq', tip: 'Support caster. Healing Wave, Water Elemental, Brilliance Aura and Tranquility.' },
+        missile: 'NecromancerMissile\\NecromancerMissile', speed: 300, tip: 'Support caster.' },
     ],
   },
   {
@@ -71,11 +71,11 @@ const RACES = [
     ],
     heroes: [
       { id: 'O0MC', base: 'Otch', name: 'Murloc Chieftain', proper: 'King Mrgl', key: 'C', model: CREEP + 'MurgulTideWarrior\\MurgulTideWarrior', icon: 'MurgulTideWarrior', scale: 1.8,
-        speed: 290, abilities: 'AHtb,AHtc,AOae,AOre', tip: 'Melee tank. Storm Bolt, Thunder Clap, Endurance Aura and Reincarnation.' },
+        speed: 290, tip: 'Melee tank.' },
       { id: 'O0MN', base: 'Obla', name: 'Night Stalker', proper: 'Glrrk the Unseen', key: 'N', model: CREEP + 'MurlocFlesheater\\MurlocFlesheater', icon: 'MurlocFlesheater', scale: 2.1,
-        speed: 320, abilities: 'AOwk,AOmi,AEev,AUls', tip: 'Assassin. Wind Walk, Mirror Image, Evasion and Locust Swarm.' },
+        speed: 320, tip: 'Assassin.' },
       { id: 'O0MS', base: 'Ofar', name: 'Tide Shaman', proper: 'Old Blrgl', key: 'S', model: CREEP + 'MurgulShadowCaster\\MurgulShadowCaster', icon: 'MurgulShadowCaster', scale: 1.5,
-        missile: 'MurgulMagicMissile\\MurgulMagicMissile', speed: 300, abilities: 'AUfn,AOhx,AOsw,AOeq', tip: 'Caster. Frost Nova, Hex, Serpent Ward and Earthquake.' },
+        missile: 'MurgulMagicMissile\\MurgulMagicMissile', speed: 300, tip: 'Caster.' },
     ],
   },
   {
@@ -106,11 +106,11 @@ const RACES = [
     ],
     heroes: [
       { id: 'O0DE', base: 'Obla', name: 'Elder Sage', proper: 'Sage Oronaar', key: 'E', model: UNITS + 'other\\DranaiAkama\\DranaiAkama', icon: 'DranaiAkama', scale: 1.5, sound: 'Akama',
-        speed: 320, abilities: 'AOcl,AEbl,AEsh,AOvd', tip: 'Fast fighter. Chain Lightning, Blink, Shadow Strike and Big Bad Voodoo.' },
+        speed: 320, tip: 'Fast fighter.' },
       { id: 'O0DX', base: 'Otch', name: 'Exarch', proper: 'Exarch Maladaar', key: 'X', model: UNITS + 'other\\DranaiWhite\\DranaiWhite', icon: 'Dranai', scale: 1.5,
-        speed: 270, abilities: 'AHhb,AHds,AHbh,AHre', tip: 'Holy melee tank. Holy Light, Divine Shield, Bash and Resurrection.' },
+        speed: 270, tip: 'Holy melee tank.' },
       { id: 'O0DF', base: 'Ofar', name: 'Far Seer of Argus', proper: 'Seer Nobundis', key: 'F', model: UNITS + 'demon\\EredarWarlockPurple\\EredarWarlockPurple', icon: 'EredarWarlockPurple', scale: 1.35,
-        missile: 'FarseerMissile\\FarseerMissile', speed: 300, abilities: 'AEer,AHbn,AEah,AEsf', tip: 'Caster. Entangling Roots, Banish, Thorns Aura and Starfall.' },
+        missile: 'FarseerMissile\\FarseerMissile', speed: 300, tip: 'Caster.' },
     ],
   },
   {
@@ -143,11 +143,11 @@ const RACES = [
     ],
     heroes: [
       { id: 'O0PB', base: 'Otch', name: 'Brewmaster', proper: 'Master Tao Goldpaw', key: 'B', model: CREEP + 'PandarenBrewmaster\\PandarenBrewmaster', icon: 'PandarenBrewmaster', scale: 1, sound: 'PandarenBrewmaster',
-        speed: 290, abilities: 'ANbf,ANdh,ANdb,ANef', tip: 'Melee tank. Breath of Fire, Drunken Haze, Drunken Brawler and Storm, Earth, And Fire.' },
+        speed: 290, tip: 'Melee tank.' },
       { id: 'O0PE', base: 'Obla', name: 'Ember Monk', proper: 'Lian of the Embers', key: 'E', model: CREEP + 'FirePandarenBrewmaster\\FirePandarenBrewmaster', icon: 'FireBrewmaster', scale: 1.05, sound: 'FirePandarenBrewmaster',
-        speed: 320, abilities: 'AHfs,AEbl,AOcr,AHpx', tip: 'Fast fighter. Flame Strike, Blink, Critical Strike and Phoenix.' },
+        speed: 320, tip: 'Fast fighter.' },
       { id: 'O0PM', base: 'Ofar', name: 'Mist Sage', proper: 'Sage Mei Stillwater', key: 'M', model: CREEP + 'StormPandarenBrewmaster\\StormPandarenBrewmaster', icon: 'StormBrewmaster', scale: 1, sound: 'StormPandarenBrewmaster',
-        missile: 'FarseerMissile\\FarseerMissile', speed: 300, abilities: 'AOhw,AHbn,AHab,ANto', tip: 'Support caster. Healing Wave, Banish, Brilliance Aura and Tornado.' },
+        missile: 'FarseerMissile\\FarseerMissile', speed: 300, tip: 'Support caster.' },
     ],
   },
 ]
@@ -162,7 +162,7 @@ const PARTS = {
   lodge: ['osld', 'sl', 'S', 1, 1, 'TWN2'], elite: ['otto', 'to', 'T', 2, 1, 'TWN3,FORGE'],
 }
 
-function build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook }) {
+function build({ str, int, real, unreal, label, button, hall, worker, farm, endless, HERO_TIERS, workerLook, kits }) {
   const units = {}, upgrades = {}, farms = []
   const skin = ([, model, art, scale, tint = [255, 255, 255]]) => [
     str('umdl', model), str('uico', icon(art)), real('usca', scale), str('uani', ''), str('ushb', ''),
@@ -224,8 +224,8 @@ function build({ str, int, real, unreal, label, button, hall, worker, farm, endl
     ]
     r.heroes.forEach((h, x) => {
       units[`${h.id}:${h.base}`] = [
-        ...label('Summon', h.name, h.key, h.tip), ...button(x, 0), str('umdl', h.model), str('uico', icon(h.icon)), real('usca', h.scale),
-        str('upro', h.proper), int('upru', 1), ...HERO_TIERS, str('uhab', h.abilities), int('umvs', h.speed), str('usnd', h.sound || r.sound),
+        ...label('Summon', h.name, h.key, `${h.tip} ${kits[h.id].tip}`), ...button(x, 0), str('umdl', h.model), str('uico', icon(h.icon)), real('usca', h.scale),
+        str('upro', h.proper), int('upru', 1), ...HERO_TIERS, str('uhab', kits[h.id].ids), int('umvs', h.speed), str('usnd', h.sound || r.sound),
         ...(h.missile ? [str('ua1m', `Abilities\\Weapons\\${h.missile}.mdl`)] : []),
       ]
     })
