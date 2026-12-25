@@ -793,6 +793,10 @@ return {
     local function reads(amount, want, name) assert(math.abs(amount - want) < 0.01, name .. ": " .. amount) end
     local function clean() techCount = {}; updatePowers(0); updatePowers(1); a.life, b.life = 1000, 1000; advance(5) end
     reads(hit(a, b, 100), 100, "nothing yet")
+    local hero, king = CreateUnit(Player(0), "Hpal", 0, 0, 0), CreateUnit(Player(FOE), "Hpal", 0, 0, 0)
+    HEROES.Hpal = true
+    reads(hit(hero, b, 100), 110, "a hero hits 10% harder"); reads(hit(hero, b, 100, false), 100, "not with spells"); reads(hit(king, b, 100), 100, "nor does the enemy's")
+    has(1, "shield", 3); hero.ranged = true; reads(hit(hero, b, 100), 77, "together with race upgrades"); clean()
     has(1, "shield", 3); a.ranged = true; reads(hit(a, b, 100), 70, "shield"); a.ranged = false; reads(hit(a, b, 100), 100, "melee"); clean()
     has(0, "brutal", 1); reads(hit(a, b, 100), 100, "no luck"); random = 0.0; reads(hit(a, b, 100), 200, "brutal"); reads(hit(a, b, 100, false), 100, "spell"); random = 1.0; clean()
     has(0, "rage", 1); reads(hit(a, b, 100), 100, "healthy"); a.life = 400; reads(hit(a, b, 100), 115, "rage"); clean()
@@ -814,7 +818,7 @@ return {
     has(1, "brew", 1); reads(hit(a, b, 100), 90, "brew"); b.life = 400; reads(hit(a, b, 100), 100, "low"); clean()
     has(0, "bloodbath", 1); a.life = 500; b.life = 10; hit(a, b, 100); reads(a.life, 650, "bloodbath"); b.life = 1000; clean()
     has(0, "medics", 2); a.life = 500; advance(1); assert(a.life >= 510 and a.life <= 520, "medics"); clean()
-    local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); has(0, "frenzy", 3); reads(hit(hero, b, 100), 100, "not heroes")
+    local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); has(0, "frenzy", 3); reads(hit(hero, b, 100), 110, "heroes get only their own 10%")
   end,
 
   ["race upgrades at a death"] = function()

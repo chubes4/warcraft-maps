@@ -1333,6 +1333,7 @@ end
 
 NUMB_TIME = 4.0
 STRIKES = 4
+HERO_DAMAGE = 1.1 -- attacks of players' heroes (Chubes)
 SWARM_MOST = 0.4
 RISEN = "uske"
 RISEN_TIME = 40.0
@@ -1460,10 +1461,15 @@ end
 
 -- Runs just before damage counts, after armor.
 function onDamage()
-  if racialDamage or gameOver or next(powers) == nil then return end
+  if racialDamage or gameOver then return end
   local source, target, amount = GetEventDamageSource(), BlzGetEventDamageTarget(), GetEventDamage()
   if not source or amount <= 0 or not IsUnitEnemy(target, GetOwningPlayer(source)) then return end
   local attack, old = BlzGetEventIsAttack(), amount
+  if attack and IsUnitType(source, UNIT_TYPE_HERO) and GetPlayerId(GetOwningPlayer(source)) < SLOTS then amount = amount * HERO_DAMAGE end
+  if next(powers) == nil then
+    if amount ~= old then BlzSetEventDamage(amount) end
+    return
+  end
   local mine, id = powersOf(source)
   local theirs = powersOf(target)
   if mine and attack then amount = strike(source, amount, mine, id) end
