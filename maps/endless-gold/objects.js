@@ -229,7 +229,7 @@ const CUSTOM_HEROES = [...BLOOD_HEROES, ...races.RACES.flatMap((r) => r.heroes)]
 const ROCKERS = rockers.LEGENDS.map((h) => h.id)
 const RANDOM_HERO = 'O0RH'
 const BOOTS = 'I0G5'
-const RANDOM_LEGEND = 75 // out of 1000
+const RANDOM_LEGEND = 10 // percent (Matt)
 const HEROES = 'Hamg,Hblm,Hmkg,Hpal,Obla,Ofar,Oshd,Otch,Edem,Ekee,Emoo,Ewar,Ucrl,Udea,Udre,Ulic,Npbm,Nbrn,Nngs,Nplh,Nbst,Nalc,Ntin,Nfir'.split(',')
 const TAVERN_HEROES = HEROES.slice(-8) // the normal game's tavern, sold in the Spring Lounge (Matt)
 const TAVERN_GOLD = 550 // like a hero from an altar
@@ -475,7 +475,7 @@ abilities.custom[`${KING_AURA}:AUav`] = spells.AUav.map((m) => {
 // Random Hero (Matt), sold at every altar. The script swaps it for a real hero, with boots. It has to be a hero itself, so that
 // the free first hero, the three places and the town hall tiers work for it. No altar hero uses G or this place.
 units.custom[`${RANDOM_HERO}:Hpal`] = [
-  ...label('Summon', 'Random Hero', 'G', `One of your race's heroes, picked by chance. It starts with Boots of Speed. There is a ${RANDOM_LEGEND / 10}% chance that someone from the Kush Palace shows up instead. You can do this only once.`),
+  ...label('Summon', 'Random Hero', 'G', `A hero of any race, picked by chance: every race is equally likely. It starts with Boots of Speed. There is a ${RANDOM_LEGEND}% chance that one of the stronger heroes from the middle of the map shows up instead. You can do this only once.`),
   ...button(1, 1), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn.blp'), ...HERO_TIERS, str('uhab', ''), str('usnd', ''),
 ]
 const STOCK_ALTARS = { halt: 'Hamg,Hmkg,Hpal,Hblm', oalt: 'Obla,Ofar,Otch,Oshd', eate: 'Edem,Ekee,Emoo,Ewar', uaod: 'Udea,Ulic,Udre,Ucrl' }
