@@ -39,14 +39,14 @@ const skins = require('./defense-skins')
 // Build menu icons (Matt), drawn from the models by scripts/icons.js, by race letter, shape and level. The game looks
 // for the dark version of a button that cannot be used under its own name, so each icon gets one with darker colors.
 const iconOf = (name) => `ReplaceableTextures\\CommandButtons\\BTNEg${name}.blp`
-const wallKind = ({ code, name, key, at, look, pathing, health, gold, lumber, abilities, tip }) =>
+const wallKind = ({ code, name, key, at, look, pathing, health, gold, lumber, abilities, tip, extra = [] }) =>
   [0, 1, 2].map((n) => [`h${code}${n + 1}:hwtw`, [
     ...label(n ? 'Upgrade to' : 'Build', `${name}${n ? ' ' + (n + 1) : ''}`, n ? 'U' : key, `${tip} ${health[n]} health, fortified armor.`),
     ...(n ? button(0, 0) : button(...at)), str('uico', iconOf(code + (n + 1))),
     int('ugol', gold * [1, 3, 7][n]), int('ulum', lumber * [1, 3, 7][n]), int('ubld', n ? 10 : 5), int('uhpm', health[n]),
     str('udty', 'fort'), str('uabi', ['Abds', abilities].filter(Boolean).join(',')),
     str('ureq', ['', 'TWN2', 'TWN3'][n]), str('uupt', n < 2 ? `h${code}${n + 2}` : ''),
-    str('umdl', look(n + 1)), real('usca', 1), real('ussc', 1.5), str('upat', pathing), str('ushb', ''), str('uubs', ''), int('usid', 500), int('usin', 500),
+    str('umdl', look(n + 1)), real('usca', 1), real('ussc', 1.5), str('upat', pathing), str('ushb', ''), str('uubs', ''), int('usid', 500), int('usin', 500), ...extra,
   ]])
 // Footprints are tiny images: 4 pixels per 128 units. Red blocks walking, blue blocks building.
 function footprint(width, height, red) {
@@ -64,7 +64,7 @@ const imports = Object.fromEntries(Object.entries(SHAPES).flatMap(([name, [w, h]
 ]))
 
 const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
-const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK',
+const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
 Object.assign(imports, skins.files, require('./decorations').files, rockers.files)
@@ -89,13 +89,14 @@ const GATES = skins.RACES.flatMap((r) => [
   ...wallKind({ ...gate, code: r + 'G', name: 'Horizontal Gate (4x1)', key: 'G', at: [0, 1], look: model(r, 'gatewide'), pathing: PATHS + 'open4x1.tga' }),
   ...wallKind({ ...gate, code: r + 'T', name: 'Vertical Gate (1x4)', key: 'T', at: [1, 1], look: model(r, 'gatedeep'), pathing: PATHS + 'open1x4.tga' }),
 ])
-// The doors, copied from the game's gates and named like their building with a B. The game turns them by the angle of the copied gate.
+// The doors, copied from the game's gates and named like their building with a B. The game turns model and footprint
+// by the angle of the copied gate, where 270 is as drawn. So the door along y (LTg3, angle 0) also uses the wide footprint.
 const doorOf = (r, n, shape) => [
   str('bfil', skins.fileOf(r, 'gate' + n)), str('bptx', `${PATHS}solid${shape}.tga`), str('bptd', `${PATHS}open${shape}.tga`), unreal('bmis', 1), unreal('bmas', 1),
   int('bgse', 0), // clicks go to the building behind it, so workers can repair it
 ]
 const destructables = { original: {}, custom: Object.fromEntries(skins.RACES.flatMap((r) => [1, 2, 3].flatMap((n) => [
-  [`B${r}G${n}:LTg1`, doorOf(r, n, '4x1')], [`B${r}T${n}:LTg3`, doorOf(r, n, '1x4')],
+  [`B${r}G${n}:LTg1`, doorOf(r, n, '4x1')], [`B${r}T${n}:LTg3`, doorOf(r, n, '4x1')],
 ]))) }
 
 // Farms. Every race's farm starts at 10 food and gains 10 per upgrade, up to 50.

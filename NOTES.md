@@ -29,7 +29,7 @@
 - Wall footprints are generated .tga files: 4 pixels per 128 units, red blocks walking, blue blocks building.
 - The map library splits destructable fields over two buffers, and using one loses fields. build.js writes them in the unit format, which is the same and does not split.
 - `growPart` sets the king's fortress health and damage from each unit's own starting values.
-- First playtest: closed gates did not block units. The door's footprint data was in the build, cause unknown. `blockDoorway` now blocks the ground with SetTerrainPathable. Not yet proven in game.
+- First playtest: closed gates did not block units. The door's footprint data was in the build. Found later for the vertical gate: the game turns a destructable's footprint by its angle + 90, so ours lay across the doorway until v0.38. The horizontal gate was right, cause unknown. `blockDoorway` now blocks the ground with SetTerrainPathable. Not yet proven in game.
 - Repair levels: R00R has no effect of its own. `updateRepair` copies its level to each worker's repair ability every 2 seconds.
 - Build times: the BUILDINGS list at the end of objects.js sets 2 seconds. Add new base buildings there.
 - Pandaren use code `P` (`oP00`, `nP01`-`08`, `oPh1`, `h0PB`, `tP..`, heroes `O0PB`, `O0PE`, `O0PM`). Not proven in game: the Brewmaster model on normal units may show a hero glow, and Incinerate (`ANic`) as a tower ability.

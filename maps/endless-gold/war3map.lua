@@ -22,6 +22,8 @@ WAVE_INCOME = 10 -- income grows this much each round
 REST_RANGE = 1000.0 -- units this near a town hall of their side recover
 REST_RATE = 0.03 -- part of their health and mana, every second
 GATE_ALARM = 700.0 -- gates close when a ground enemy is this near
+GATE_CLEAR = 900.0 -- and open again when none is this near, so they do not flap
+GATE_WAIT = 4 -- half seconds a gate waits for friends to clear the doorway before it closes
 
 RACES = {
   { name = "Human", key = "H", hall = "htow", worker = "hpea" },
@@ -293,7 +295,7 @@ end
 
 function addGate(u, shape)
   SetUnitVertexColor(u, 255, 255, 255, 0)
-  gates[#gates + 1] = { unit = u, door = hangDoor(u, shape), open = false, locked = false, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
+  gates[#gates + 1] = { unit = u, door = hangDoor(u, shape), open = false, locked = false, waited = 0, x = GetUnitX(u), y = GetUnitY(u), wide = shape.wide }
 end
 
 function enemyNear(u, range) return nearestAttacker(u, range) ~= nil end
@@ -313,13 +315,36 @@ function nearestAttacker(u, range)
   return found
 end
 
+-- A friend on the way through. Closing on them would move them and cancel their order.
+function friendInDoorway(gate)
+  local halfX, halfY = gate.wide and 144 or 96, gate.wide and 96 or 144
+  local g, found = CreateGroup(), false
+  GroupEnumUnitsInRange(g, gate.x, gate.y, 200.0, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if isAlive(u) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+      and not IsUnitEnemy(u, GetOwningPlayer(gate.unit))
+      and math.abs(GetUnitX(u) - gate.x) <= halfX and math.abs(GetUnitY(u) - gate.y) <= halfY then found = true end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return found
+end
+
 function moveGates()
   local living = {}
   for _, gate in ipairs(gates) do
     if isAlive(gate.unit) then
       living[#living + 1] = gate
       SetUnitVertexColor(gate.unit, 255, 255, 255, 0) -- the game can reset this after building or upgrading
-      local open = not gate.locked and not enemyNear(gate.unit, GATE_ALARM)
+      local open = not gate.locked and not enemyNear(gate.unit, gate.open and GATE_ALARM or GATE_CLEAR)
+      if gate.open and not open and gate.waited < GATE_WAIT and friendInDoorway(gate) then
+        gate.waited = gate.waited + 1
+        open = true
+      elseif open == gate.open or not open then
+        gate.waited = 0
+      end
       if open ~= gate.open then
         gate.open = open
         ModifyGateBJ(open and bj_GATEOPERATION_OPEN or bj_GATEOPERATION_CLOSE, gate.door)

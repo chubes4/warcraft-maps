@@ -212,7 +212,12 @@ return {
     local flyer = CreateUnit(Player(FOE), "ugar", 5000, 5100, 0.0)
     advance(1); assert(gate.door.open, "ignores friends and flyers")
     local enemy = CreateUnit(Player(FOE), "ugho", 5000, 5100, 0.0)
+    advance(1); assert(gate.door.open, "waits for the friend in the doorway")
+    advance(2); assert(not gate.door.open, "but not for long")
+    kill(enemy); advance(1); assert(gate.door.open)
+    friend.x = 5400; enemy = CreateUnit(Player(FOE), "ugho", 5000, 5100, 0.0)
     advance(1); assert(not gate.door.open, "closes on enemies")
+    enemy.y = 5800; advance(1); assert(not gate.door.open, "does not flap"); enemy.y = 5100
     assert(blockedCount() == 16 and blockedCells["5016,5080"], "blocks 2x8 cells")
     kill(enemy); advance(1); assert(gate.door.open and blockedCount() == 0, "opens again")
     cast(u, "A0LK"); assert(not gate.door.open and gate.locked, "locks")

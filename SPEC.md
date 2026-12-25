@@ -87,7 +87,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - Murloc towers are cheap and weak, Naga ones strong and expensive, Draenei ones have the most health, Night Elf ones reach further.
 - Horizontal (4x1) and Vertical (1x4) Walls and Gates, and 1x1 Wall Stubs, in build squares, named that way in the game (Matt). Same prices and health for every race. Three levels tied to the hall tier. Health: walls 800 / 1800 / 3500, stubs 400 / 900 / 1750, gates 1000 / 2200 / 4200.
 - The script blocks the ground under a closed gate. Friends cannot pass a closed gate either.
-- Gates stay open until a ground enemy is near, and can be locked. Attackers stuck at a wall break it. Gates have doors that swing open.
+- Gates stay open until a ground enemy is within 700, open again when none is within 900, and can be locked. A closing gate waits up to 2 seconds for friends in the doorway. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
 - Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
