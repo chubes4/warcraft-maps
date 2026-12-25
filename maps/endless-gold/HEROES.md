@@ -12,22 +12,23 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 
 | Hero | Type | STR | AGI | INT | Extra health | Speed | Spells, ultimate last | Self-growing aura |
 |---|---|---|---|---|---|---|---|---|
-| Jerry's Ghost (Jerry Garcia) | INT ranged | 34 (+3.45) | 12 (+0.94) | 33 (+4.28) | 550 | 240 | Ripple, Touch of Grey, Smoke Break, Dancing Bears | Brilliance |
-| Bobby (Bob Weir) | AGI ranged | 25 (+2.72) | 33 (+3.55) | 21 (+2.4) | 275 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Mexicali Blues | Trueshot |
+| Jerry's Ghost (Jerry Garcia) | INT ranged | 34 (+3.45) | 12 (+0.94) | 33 (+4.28) | 550 | 240 | Ripple, Touch of Grey, Dancing Bears, Morning Dew | Brilliance |
+| Bobby (Bob Weir) | AGI ranged | 25 (+2.72) | 33 (+3.55) | 21 (+2.4) | 275 | 310 | Hell in a Bucket, Cold Rain and Snow, Me and My Uncle, Throwing Stones | Trueshot |
 | Phil (Phil Lesh) | STR ranged | 35 (+3.87) | 17 (+1.46) | 28 (+3.34) | 385 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
-| Pigpen (Ron McKernan) | STR melee | 39 (+4.18) | 20 (+1.99) | 21 (+2.51) | 495 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Hog Wild | Vampiric |
-| Billy (Bill Kreutzmann) | STR melee | 36 (+3.97) | 24 (+2.51) | 19 (+2.19) | 440 | 290 | The Other One, Slipknot!, Not Fade Away, Stronger Than Dirt | Devotion |
+| Pigpen (Ron McKernan) | STR melee | 39 (+4.18) | 20 (+1.99) | 21 (+2.51) | 495 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Turn On Your Lovelight | Vampiric |
+| Billy (Bill Kreutzmann) | STR melee | 36 (+3.97) | 24 (+2.51) | 19 (+2.19) | 440 | 290 | The Other One, Slipknot!, Not Fade Away, The Eleven | Devotion |
 | Mickey (Mickey Hart) | AGI melee | 28 (+2.93) | 33 (+3.55) | 19 (+2.19) | 330 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |
 | TC (Tom Constanten) | INT ranged | 20 (+2.19) | 21 (+2.09) | 39 (+4.39) | 220 | 300 | China Cat Sunflower, What's Become of the Baby, Mountains of the Moon, Dark Star | Unholy |
 | Keith (Keith Godchaux) | INT ranged | 23 (+2.51) | 20 (+1.99) | 36 (+4.18) | 220 | 300 | Let Me Sing Your Blues Away, Eyes of the World, Here Comes Sunshine, Wake of the Flood | Brilliance |
 | Donna Jean (Donna Jean Godchaux) | INT ranged | 21 (+2.3) | 25 (+2.72) | 33 (+3.66) | 220 | 310 | From the Heart of Me, The Music Never Stopped, Scarlet Begonias, Bird Song | Brilliance |
 | Brent (Brent Mydland) | INT ranged | 26 (+2.82) | 20 (+2.09) | 33 (+3.76) | 275 | 300 | Far From Me, Tons of Steel, Just a Little Light, Gentlemen, Start Your Engines | Trueshot |
 | Vince (Vince Welnick) | INT ranged | 23 (+2.51) | 23 (+2.4) | 33 (+3.76) | 242 | 300 | Easy Answers, Samba in the Rain, Way to Go Home, Infrared Roses | Thorns |
-| Trey (Trey Anastasio) | INT ranged | 22 (+2.4) | 21 (+2.09) | 36 (+4.18) | 220 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, Wolfman's Brother | Brilliance |
+| Trey (Trey Anastasio) | INT ranged | 22 (+2.4) | 21 (+2.09) | 36 (+4.18) | 220 | 300 | It's Ice, Chalk Dust Torture, Divided Sky, You Enjoy Myself | Brilliance |
 | The Professor (Neil Peart) | AGI melee | 26 (+2.82) | 34 (+3.66) | 19 (+2.19) | 330 | 310 | War Drums, Red Barchetta, Cymbal Crash, Drum Line | Endurance |
 | Honest Abe (Abraham Lincoln) | STR melee | 35 (+3.87) | 19 (+1.88) | 25 (+2.93) | 440 | 300 | Honest Abe, Emancipation Proclamation, Gettysburg Address, Union Army | Devotion |
 | José | AGI melee | 30 (+3.14) | 35 (+3.66, +8.66 after level 50) | 14 (+1.88) | 1320 | 270 | Hairball, Zoomies, Nine Lives, Cheese Stick | Devotion |
 | Geddy (Geddy Lee) | INT ranged | 21 (+2.3) | 20 (+1.99) | 39 (+4.39) | 220 | 300 | Limelight, YYZ, Tom Sawyer, Cygnus X-1 | The Spirit of Radio (half health, half mana regeneration) |
+| Alex (Alex Lifeson) | STR ranged | 32 (+3.7) | 19 (+2.1) | 21 (+2.5) | 350 | 300 | By-Tor and the Snow Dog, Closer to the Heart, Working Man, 2112 | Devotion |
 | 007 (James Bond) | AGI ranged | 21 (+2.19) | 41 (+4.6) | 18 (+1.88) | 220 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
 | The Big Fella | STR melee | 40 (+4.28) | 23 (+2.61) | 17 (+1.78) | 495 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
 
@@ -159,7 +160,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 - STR hero, melee, speed 290. STR 26 (+2.82), AGI 18 (+2.19), INT 14 (+1.25).
 
 **Night Stalker (Glrrk the Unseen)**: Assassin.
-- Spells: Crippling Venom, Vanish, Feeding Frenzy. Ultimate: Brood Call. Self-growing aura: Unholy Aura.
+- Spells: Crippling Venom, Vanish, Feeding Frenzy. Ultimate: Feeding Time. Self-growing aura: Unholy Aura.
 - AGI hero, melee, speed 320. STR 18 (+1.88), AGI 28 (+2.72), INT 13 (+1.67).
 
 **Tide Shaman (Old Blrgl)**: Caster.
@@ -169,7 +170,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 ## Draenei
 
 **Elder Sage (Sage Oronaar)**: Fast fighter.
-- Spells: Spirit Link, Faerie Fire, Elder Wisdom. Ultimate: Nether Flight. Self-growing aura: Endurance Aura.
+- Spells: Spirit Link, Faerie Fire, Elder Wisdom. Ultimate: Embrace of the Naaru. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 320. STR 19 (+1.88), AGI 21 (+2.3), INT 19 (+2.09).
 
 **Exarch (Exarch Maladaar)**: Holy melee tank.
@@ -191,7 +192,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 - AGI hero, melee, speed 320. STR 21 (+2.4), AGI 24 (+2.19), INT 13 (+1.67).
 
 **Mist Sage (Sage Mei Stillwater)**: Support caster.
-- Spells: Rejuvenation, Dispel Magic, Healing Ward. Ultimate: Mist Walkers. Self-growing aura: Brilliance Aura.
+- Spells: Rejuvenation, Dispel Magic, Healing Ward. Ultimate: Dance of the Jade Serpent. Self-growing aura: Brilliance Aura.
 - INT hero, ranged, speed 300. STR 21 (+2.4), AGI 17 (+1.15), INT 21 (+2.72).
 
 ## Worth deciding

@@ -31,7 +31,7 @@ const CASTS = {
   ...TITANS.CASTS,
 }
 
-module.exports = ({ units, abilities, upgrades }, heroes) => {
+module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}) => {
   const byId = (table) => Object.assign({ ...table.original }, Object.fromEntries(Object.entries(table.custom).map(([k, v]) => [k.split(':')[0], v])))
   const unit = byId(units), upgrade = byId(upgrades), base = Object.fromEntries(Object.keys(abilities.custom).map((k) => k.split(':')))
   const field = (mods, id) => (mods || []).filter((m) => m.id === id).pop()?.value
@@ -66,7 +66,7 @@ module.exports = ({ units, abilities, upgrades }, heroes) => {
     const spells = parts(id, 'uhab').length ? parts(id, 'uhab') : (STOCK_HEROES[id]?.[2]?.uhab || '').split(',').filter(Boolean)
     if (!spells.length) continue
     kits.push(`${id} = ${q(spells)}`)
-    for (const s of spells) { const c = CASTS[base[s] || s]; if (c) casts[s] = c }
+    for (const s of spells) { const c = scripted[s] || CASTS[base[s] || s]; if (c) casts[s] = c }
   }
   return ['COMPUTER_PLANS = {', ...plans, '}',
     `COMPUTER_PRICES = { ${Object.entries(prices).map(([id, p]) => `${id} = { ${p.join(', ')} }`).join(', ')} }`,

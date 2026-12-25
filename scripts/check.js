@@ -75,7 +75,7 @@ if (fs.existsSync(objectsFile)) {
         owner[effect] = hero
       }
     }
-    assert.equal(Object.keys(owner).length, 231)
+    assert.equal(Object.keys(owner).length, 235)
     // Custom heroes differ, but nobody gets more attributes than another.
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
@@ -89,7 +89,7 @@ if (fs.existsSync(objectsFile)) {
       assert.equal(given('ustr'), Math.round(h.stats.ustr * 1.1), h.name)
       assert(Math.abs(given('uinp') - h.stats.uinp * 1.1 * 0.95) < 0.011, h.name)
     }
-    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JC', 'O0NP', 'O0TR'])
+    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JC', 'O0LX', 'O0NP', 'O0TR'])
     assert.equal(objects.units.custom['n0LI:ngme'].find((m) => m.id === 'useu').value, '', 'the Legendary Shop sells only items (Chubes)')
     // Geddy Lee's aura has half the regeneration of the two it comes from (Matt), and no speed.
     const at = (key, id, n) => objects.abilities.custom[key].find((m) => m.id === id && m.level === n).value

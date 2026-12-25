@@ -54,6 +54,8 @@ const LEGENDS = [
     stats: { ustr: 19, uagi: 37, uint: 16, ustp: 2.1, uagp: 4.4, uinp: 1.8, uhpm: 200 }, tip: 'Assassin with a pistol. Shoots far and fast, kills one enemy or a whole crowd.' },
   { id: 'O0BF', base: 'Otch', name: 'The Big Fella', proper: 'The Big Fella', key: 'F', x: 0, y: 1, cantina: true, file: 'fella', scale: 1.35, sound: 'PandarenBrewmaster', speed: 340, range: 100, armor: 4, primary: 'STR',
     stats: { ustr: 36, uagi: 21, uint: 15, ustp: 4.1, uagp: 2.5, uinp: 1.7, uhpm: 450 }, tip: 'Big, brawny, thirsty and surprisingly light on his feet.' },
+  { id: 'O0LX', base: 'Ofar', name: 'Alex', proper: 'Alex Lifeson', key: 'X', x: 3, y: 1, cantina: true, file: 'alex', scale: 1.15, sound: 'HeroArchMage', speed: 300, range: 500, armor: 3, primary: 'STR',
+    stats: { ustr: 32, uagi: 19, uint: 21, ustp: 3.7, uagp: 2.1, uinp: 2.5, uhpm: 350 }, tip: 'Sturdy guitarist who keeps the band alive.' },
 ]
 
 const CLIPS = { walk: [7000, 8000], attack: [8500, 9300], spell: [9500, 10700] }
@@ -291,6 +293,12 @@ person('EgGeddy', player(261, [54, 38, 32], [226, 224, 230], [40, 40, 50], { woo
   },
 })
 
+// Alex: wavy blond hair to the shoulders, no beard, a white jacket, and a white guitar with two necks.
+person('EgAlex', player(281, [206, 164, 88], [232, 232, 238], [36, 36, 44], { wood: plain([232, 230, 222], [255, 254, 248], 0.3, 290) }), {
+  play: (m) => { guitar(m); m.tube('dark', [[[28, 4, 70], 2.6], [[26, 44, 86], 2]], 6).tube('wood', [[[26, 43, 85.6], 4], [[25, 55, 90], 3.2]], 6) },
+  head: (m) => { locks(m, 50, 6.8, (p) => p[2] > -0.4, [13.5, 14, 14.5]); curtain(m, 84, 7.5) },
+})
+
 // 007: black dinner jacket, white shirt, bow tie, short dark hair with a side parting, and a pistol with a silencer.
 person('EgBond', player(281, [44, 32, 26], [24, 24, 30], [22, 22, 28], { steel: plain([62, 64, 72], [120, 124, 134], 0.4, 290), lapel: plain([44, 44, 54], [74, 74, 88], 0.4, 291), rose: plain([170, 20, 34], [220, 50, 60], 0.4, 292) }), {
   wide: 0.86,
@@ -420,6 +428,7 @@ portrait('Bond', [60, 70, 90], (x, y) => pair(x, y, 5, 57, 4.5, 3) ? INK : y > 5
 portrait('Fella', [190, 130, 40], (x, y) => oval(x, y, 32, 36, 4.2, 4) ? [226, 124, 104] : eyes(x, y) ? INK : pair(x, y, 6, 27, 4.4, 1.4) ? [150, 74, 40] : y < 23 && oval(x, y, 32, 23, 19, 17) ? (y > 19 ? [220, 180, 70] : [44, 74, 140]) : pair(x, y, 11, 38, 4, 3) ? [232, 150, 128]
   : oval(x, y, 32, 44, 5, 1.6) ? [120, 40, 40] : oval(x, y, 32, 47, 17, 12) && y > 39 ? strands([176, 84, 42], x, y, 24) : oval(x, y, 32, 34, 18, 17) ? TAN : y > 48 && oval(x, y, 32, 66, 31, 17) ? [206, 58, 44] : null)
 simple('Geddy', [150, 30, 40], [66, 46, 38], [228, 226, 232], { long: 60, round: true })
+simple('Alex', [40, 70, 130], [216, 172, 92], [232, 232, 240], { long: 56, bush: 2 })
 portrait('Abe', [120, 130, 150], (x, y) => y < 17 && Math.abs(x - 32) < 14 ? (y > 12 ? [170, 30, 36] : INK) : y >= 17 && y < 21 && Math.abs(x - 32) < 23 ? INK : eyes(x, y) ? INK : nose(x, y) ? NOSE
   : oval(x, y, 32, 44, 5, 1.4) ? [170, 90, 84] : oval(x, y, 32, 47, 14, 11) && !oval(x, y, 32, 40, 10, 9) ? strands([58, 44, 38], x, y, 21) : face(x, y) ? TAN : oval(x, y, 32, 30, 16, 15) ? strands([52, 40, 34], x, y, 22)
     : y > 54 && Math.abs(x - 32) < 5 ? [236, 234, 224] : y > 50 && oval(x, y, 32, 66, 28, 16) ? [34, 34, 40] : null)

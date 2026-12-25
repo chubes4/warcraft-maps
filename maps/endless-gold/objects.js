@@ -503,6 +503,7 @@ const lua = [
   `BOOTS = "${BOOTS}"`,
   `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(), require('./kits').geddyLua(kits.O0GL.ids.split(',')),
   require('./kits').spellsLua('BOND', 'O007', kits.O007.ids.split(',')), require('./kits').spellsLua('FELLA', 'O0BF', kits.O0BF.ids.split(',')),
+  require('./ultimates').lua(kits, require('./kits').KITS),
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LATE_AGILITY = { ${rockers.LEGENDS.filter((h) => h.late).map((h) => `${h.id} = { after = ${h.late.after}, each = ${h.late.agility} }`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina).map((h) => h.id))}`,
@@ -698,7 +699,7 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0DX,O0PB,O0NC,O0TH,O0TP'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD'],
   AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0WR,O0DE,O0MC,O0TO,O0TM'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF'],
 }
@@ -951,9 +952,9 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
 // player, so these know the weapon and armor research of every race; a player only ever has their own.
 const RACE_RESEARCH = Object.values(ARMY_RESEARCH).flat()
 const SUMMONS = (
-  'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns nsgt nndr npn1 npn2 npn3 npn4 npn5 npn6 ' +
-  'nwna nba2 nbal nfel nqb1 nqb2 nqb3 nqbh nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ncea ngst nwlg ' +
-  'ngrk nsth nsel nhrq nfot ngir nenp n0DB n0SR n0SK n0SU'
+  'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns npn1 npn2 npn3 npn4 npn5 npn6 ' +
+  'nba2 nbal nfel nqb1 nqb2 nqb3 nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ' +
+  'n0DB n0SR n0SK n0SU'
 ).split(' ')
 // Raiders, Kodo Beasts and Riflemen are trained too and know only their own race's research. The called ones are copies,
 // so the trained ones do not count two kinds of weapon research.
@@ -1067,6 +1068,6 @@ for (const [id, stock] of Object.entries(SIZES)) units.original[id] = smaller(un
 
 require('./icons').apply({ units, abilities, upgrades, items, str })
 
-const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS])
+const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
 
 module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...CUSTOM_HEROES, ...ROCKERS, ...titans.TITANS.map(titans.titanId)]) + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

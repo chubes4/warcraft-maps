@@ -20,6 +20,7 @@ function startBuildings()
       onGeddy()
       onBond()
       onFella()
+      onUltimate()
       swapMenu(id)
     end))
   end

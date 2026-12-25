@@ -83,7 +83,7 @@ function impl.GetConstructingStructure() return trained end
 function build(id, type, x, y) trained = CreateUnit(Player(id), type, x, y, 270.0); run(trainers[id .. EVENT_PLAYER_UNIT_CONSTRUCT_FINISH]); return trained end
 function upgrade(u) u.color = nil; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_UPGRADE_FINISH]) end
 function impl.GetSpellAbilityId() return spell end
-function impl.GetSpellTargetUnit() return spellTarget end
+function impl.GetSpellTargetUnit() return spellTarget or nil end
 function impl.GetUnitFoodUsed(u) return 2 end
 keys = {}
 function impl.BlzPauseUnitEx(u, on) u.paused = (u.paused or 0) + (on and 1 or -1); assert(u.paused >= 0, "unpaused too often") end
@@ -95,11 +95,12 @@ selected = {}
 function impl.IsUnitSelected(u, p) return selected[u] == true end
 function impl.SelectUnit(u, on) selected[u] = on or nil end
 function impl.ForceUIKey(key) keys[#keys + 1] = key end
-function impl.GetSpellTargetX() return spellTarget.x end
-function impl.GetSpellTargetY() return spellTarget.y end
-function cast(u, id, target) spell, spellTarget = id, target; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
+function impl.GetSpellTargetX() return spellTarget and spellTarget.x or 0.0 end
+function impl.GetSpellTargetY() return spellTarget and spellTarget.y or 0.0 end
+function cast(u, id, target) spell, spellTarget = id, target or false; dying = u; run(trainers[u.owner.id .. EVENT_PLAYER_UNIT_SPELL_EFFECT]) end
 function impl.GetPlayerId(p) return p.id end
 function impl.IsUnitEnemy(u, p) return u.owner ~= p and alliance[u.owner.id .. "-" .. p.id] == bj_ALLIANCE_UNALLIED end
+function impl.IsUnitAlly(u, p) local s = alliance[u.owner.id .. "-" .. p.id]; return u.owner == p or (s ~= nil and s ~= bj_ALLIANCE_UNALLIED) end
 function impl.IssueTargetOrder(u, order, t) u.order, u.victim, u.spell = 1, t, order; return true end
 function impl.SetUnitVertexColor(u, r, g, b, a) u.color = { r, g, b, a } end
 function impl.ModifyGateBJ(op, d) d.open = op == bj_GATEOPERATION_OPEN end
@@ -120,7 +121,7 @@ function impl.IssuePointOrder(u, order, x, y) assert(u.life > 0, "ordered a dead
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true, O007 = true, O0BF = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true, O007 = true, O0BF = true, O0LX = true }
 function impl.GetHeroAgi(u, bonus) return u.agility or 0 end
 function impl.SetHeroAgi(u, v, permanent) assert(math.type(v) == "integer", "agility must be an integer"); u.agility = v end
 function impl.GetHeroLevel(u) return u.level or 1 end

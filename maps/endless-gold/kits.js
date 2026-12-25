@@ -4,22 +4,22 @@
 const heroSpells = require('./hero-spells.json'), unitSpells = require('./unit-spells.json') // from scripts/hero-spells.py
 const NORMAL = 30, ULTIMATE = 10
 
-const KITS = { // the ultimate comes last. A summoning ultimate is written as 'army:' and the unit.
+const KITS = { // the ultimate comes last. Summoning is written as 'army:' and the unit, a spell the script does as 'script:'.
   // Blood Orc
   O0FW: ['ANca', 'ANht', 'Absk', 'ANdo'], O0BW: ['ANdr', 'ANso', 'ANrf', 'ANrc'], O0WR: ['Aens', 'Aven', 'Asal', 'army:n0SR'],
   // Naga
   O0NS: ['ANfl', 'ANfa', 'ANms', 'ANto'], O0NC: ['Assk', 'Atau', 'Adef', 'army:nahy'], O0NO: ['ANhs', 'Acyc', 'ANwm', 'ANmo'],
   // Murloc
-  O0MC: ['ANbr', 'Arel', 'AIat', 'ANst'], O0MN: ['Aspo', 'Aivs', 'AIsx', 'army:nsgt'], O0MS: ['Aslo', 'Asta', 'Alsh', 'ANtm'],
+  O0MC: ['ANbr', 'Arel', 'AIat', 'ANst'], O0MN: ['Aspo', 'Aivs', 'AIsx', 'script:bites'], O0MS: ['Aslo', 'Asta', 'Alsh', 'ANtm'],
   // Draenei
-  O0DE: ['Aspl', 'Afae', 'Aamk', 'army:nndr'], O0DX: ['Ahea', 'Ainf', 'Aams', 'ANfd'], O0DF: ['ANsi', 'Amfl', 'Aply', 'ANch'],
+  O0DE: ['Aspl', 'Afae', 'Aamk', 'script:naaru'], O0DX: ['Ahea', 'Ainf', 'Aams', 'ANfd'], O0DF: ['ANsi', 'Amfl', 'Aply', 'ANch'],
   // Pandaren
-  O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'army:nwna'],
+  O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace
-  O0JG: ['Arpm', 'Aroa', 'Aclf', 'army:n0DB'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:n0SK'],
-  O0PL: ['ACtc', 'ACnr', 'AIsr', 'army:ngst'], O0BB: ['Afzy', 'Afra', 'Asps', 'army:ncea'], O0PP: ['ANse', 'Aasl', 'Adda', 'army:nqbh'], O0TR: ['ACbf', 'AIlb', 'ACde', 'army:nwlg'],
-  O0BK: ['ACtb', 'Aweb', 'AIlf', 'army:ngrk'], O0MH: ['AIfb', 'ACad', 'Atdg', 'army:nsth'], O0TC: ['Aadm', 'Acmg', 'AImb', 'army:nfot'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'army:nsel'],
-  O0DJ: ['ANre', 'ACac', 'AIpb', 'army:nhrq'], O0BM: ['AIob', 'Acor', 'AIx1', 'army:ngir'], O0VW: ['ANss', 'Apo2', 'ANia', 'army:nenp'],
+  O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'army:n0SK'],
+  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'Afra', 'Asps', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'AIlb', 'ACde', 'script:bouncing'],
+  O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
+  O0DJ: ['ANre', 'ACac', 'AIpb', 'script:birds'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
   O0JC: ['Apxf', 'AIsp', 'ACrn', 'script:cheese'], // José the cat. The script does his ultimate
   O0GL: ['script:limelight', 'script:yyz', 'script:sawyer', 'script:cygnus'], // Geddy Lee, all damage (Matt). The script does all four
@@ -30,6 +30,7 @@ const KITS = { // the ultimate comes last. A summoning ultimate is written as 'a
   // Added later, so everybody else's spell ids stay the same
   O007: ['script:licence', 'script:martini', 'script:goldeneye', 'script:skyfall'], // James Bond (Matt). The script does all four
   O0BF: ['script:bodyslam', 'script:coldone', 'again:ANdb', 'script:lastcall'], // The Big Fella: beers and body slams (Matt)
+  O0LX: ['script:bytor', 'script:heart', 'script:working', 'script:suite'], // Alex Lifeson (Matt)
 }
 // Matt asked for Drunken Brawler on the Big Fella, so he shares it with the Pandaren Brewmaster. 'again:' marks that.
 const STOCK_KITS = {
@@ -42,15 +43,15 @@ const STOCK_KITS = {
 // Summoning ultimates: [name, icon, plural, how many at level 1]. Twice as many at level 10. The counts even out health times
 // damage: about 500 for a normal hero and 650 for a titan, as the square root of total health times damage a second.
 const ARMIES = {
-  n0SR: ['Warband', 'Raider', 'Raiders', 6], nahy: ['Wake the Hydra', 'GreenHydra', 'Ancient Hydras', 2], nsgt: ['Brood Call', 'Spider', 'Giant Spiders', 6],
-  nndr: ['Nether Flight', 'NetherDragon', 'Nether Dragons', 2], nwna: ['Mist Walkers', 'Wendigo', 'Ancient Wendigos', 2], hkni: ['Silver Hand', 'Knight', 'Knights', 5],
+  n0SR: ['Warband', 'Raider', 'Raiders', 6], nahy: ['Wake the Hydra', 'GreenHydra', 'Ancient Hydras', 2],
+  hkni: ['Silver Hand', 'Knight', 'Knights', 5],
   owyv: ['Wyvern Raid', 'WyvernRider', 'Wind Riders', 6], emtg: ['Waking Mountains', 'MountainGiant', 'Mountain Giants', 5], ufro: ['Frozen Sky', 'FrostWyrm', 'Frost Wyrms', 3],
   nvdg: ['Out of the Void', 'VoidWalker', 'Greater Voidwalkers', 5], ntrd: ['Tide Elders', 'SeaTurtleRed', 'Dragon Turtles', 2],
   nsgg: ['Crystal Guard', 'ArmorGolem', 'Siege Golems', 3], nmdr: ['Mammoth Charge', 'BlackMammoth', 'Dire Mammoths', 2],
-  n0DB: ['Dancing Bears', 'GrizzlyBear', 'Dancing Bears', 4], n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
-  ngst: ['Wall of Sound', 'RockGolem', 'Rock Golems', 4], ncea: ['Mexicali Blues', 'CentaurArcher', 'Centaur Archers', 8], nqbh: ['Hog Wild', 'Razorback', 'Razormanes', 7], nwlg: ["Wolfman's Brother", 'TimberWolf', 'Giant Wolves', 6],
-  ngrk: ['Stronger Than Dirt', 'RockGolem', 'Mud Golems', 10], nsth: ['Rhythm Devils', 'Satyr', 'Satyr Hellcallers', 3], nfot: ['Dark Star', 'FacelessOne', 'Faceless Terrors', 3], nsel: ['Wake of the Flood', 'SeaElemental', 'Sea Elementals', 5],
-  nhrq: ['Bird Song', 'HarpyQueen', 'Harpy Queens', 5], ngir: ['Gentlemen, Start Your Engines', 'JunkGolem', 'Goblin Shredders', 4], nenp: ['Infrared Roses', 'CorruptedEnt', 'Poison Treants', 8], n0SU: ['Union Army', 'Rifleman', 'Riflemen', 8],
+  n0SK: ['Drum Line', 'KotoBeast', 'Kodo Beasts', 3],
+ 
+ 
+  n0SU: ['Union Army', 'Rifleman', 'Riflemen', 8],
 }
 
 const CHEESE = { range: 500, seconds: 8, blast: (n) => 200 + 100 * n, joy: (n) => 25 + 5 * n, mud: (n) => 30 + 20 * n }
@@ -92,7 +93,7 @@ const FELLA = {
   lastcall: { name: 'Last Call', icon: 'BTNStormEarth&Fire', aim: 0, order: 'stomp', count: ULTIMATE, cool: (n) => 125 - 5 * n, cost: 150, range: 0, area: () => 500, damage: (n) => 100 + 60 * n, waves: 5, stun: 0.5, heroStun: 0.25,
     text: (n) => `Empties the keg, then belly flops once a second, 5 times, wherever he walks: each ${100 + 60 * n} damage to every enemy within 500 and a short stun.` },
 }
-const SCRIPTED = { ...GEDDY, ...BOND, ...FELLA }
+const SCRIPTED = { ...GEDDY, ...BOND, ...FELLA, ...require('./ultimates').SPELLS }
 // The numbers of a hero's scripted spells for the script. ids are the ids those spells got.
 const spellsLua = (name, hero, ids) => {
   const list = (s, f) => `{ ${Array.from({ length: s.count }, (_, i) => s[f](i + 1) + '.0').join(', ')} }`
@@ -133,7 +134,6 @@ const bloodlust = (n) => upTo(0.75, 0.16 + 0.04 * n), slow = (n) => upTo(0.6, 0.
 const UNITS = {
   Arpm: { name: 'Ripple', icon: 'BTNReplenishManaOn', auto: true, cost: 10, B: (n) => 4 * n, E: (n) => upTo(15, 5 + Math.floor(n / 3)), targets: 'ground,air,friend,notself,organic,vuln,invu', text: (n) => `Gives up to ${upTo(15, 5 + Math.floor(n / 3))} friends nearby ${4 * n} mana.` },
   Aroa: { name: 'Touch of Grey', icon: 'BTNBattleRoar', cool: 10, cost: 75, dur: 45, hero: 45, A: (n) => upTo(1, 0.22 + 0.03 * n), B: (n) => Math.ceil(n / 2), area: (n) => upTo(900, 490 + 15 * n), text: (n) => `Friends within ${upTo(900, 490 + 15 * n)} deal ${pct(upTo(1, 0.22 + 0.03 * n))} more damage and get ${Math.ceil(n / 2)} armor for 45 seconds.` },
-  Aclf: { name: 'Smoke Break', icon: 'BTNCloudOfFog', cool: down(20, 12), cost: 100, dur: (n) => upTo(30, 10 + n), hero: (n) => upTo(30, 10 + n), area: (n) => upTo(500, 290 + 10 * n), targets: 'enemy,structure,vuln,invu', text: (n) => `A thick cloud. Enemy towers in it cannot shoot for ${upTo(30, 10 + n)} seconds.` },
   Aakb: { name: 'War Drums', icon: 'BTNDrum', A: even(0.1, 0.6), text: (n) => `Friends nearby deal ${exact(even(0.1, 0.6)(n))} more damage.` },
   AIms: { name: 'Red Barchetta', icon: 'BTNBootsOfSpeed', A: (n) => 10 + 2 * n, text: (n) => `Moves ${10 + 2 * n} faster.` },
   Apig: { name: 'Cymbal Crash', icon: 'BTNImmolationOn', A: (n) => 8 * n, text: (n) => `Enemies on the ground beside this hero take ${8 * n} damage a second.` },
@@ -272,6 +272,14 @@ function build({ str, int, real, unreal }) {
         unreal('adur', 60, n), unreal('ahdu', 60, n), str('abuf', 'BOsf', n), data('string', 'Osf1', unit, n, 0), data('int', 'Osf2', count(n), n, 2)])]
   }
 
+  // Jerry's bears: a normal spell since Chubes gave him a guitar solo as his ultimate. Fewer of them, more often.
+  function bears(x, key) {
+    const name = 'Dancing Bears', count = (n) => 1 + Math.floor((n - 1) / 6)
+    return [int('alev', NORMAL), ...placed(x, key, false), ...named(name, key, NORMAL), str('arut', 'Calls Dancing Bears to fight for 45 seconds. More of them at higher levels.'), str('aart', icon('BTNGrizzlyBear')), str('arar', icon('BTNGrizzlyBear')),
+      ...each(NORMAL, (n) => [str('aub1', `Calls ${count(n)} Dancing Bear${count(n) === 1 ? '' : 's'} for 45 seconds.`, n), unreal('acdn', at(down(60, 45), n), n), int('amcs', 125, n), unreal('aran', 800, n), unreal('aare', 200, n),
+        unreal('adur', 45, n), unreal('ahdu', 45, n), str('abuf', 'BOsf', n), data('string', 'Osf1', 'n0DB', n, 0), data('int', 'Osf2', count(n), n, 2)])]
+  }
+
   // Cheese Stick (Chubes): an empty spell. onCheese in the script reads the same numbers from CHEESE.
   function cheese(x, key) {
     const name = 'Cheese Stick', c = CHEESE
@@ -295,15 +303,16 @@ function build({ str, int, real, unreal }) {
     used.set(spell, hero)
   }
   for (const [hero, list] of Object.entries(STOCK_KITS)) for (const spell of list.split(',')) use(spell, hero)
-  const abilities = {}, kits = {}
+  const abilities = {}, kits = {}, casts = {}
   Object.entries(KITS).forEach(([hero, list], h) => {
     const names = []
     const ids = list.map((entry, x) => {
       const shared = entry.startsWith(again), spell = shared ? entry.slice(again.length) : entry
       if (!shared) use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
-      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell === 'army:n0DB' ? ['AOsf', bears(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
       abilities[`${id}:${base}`] = mods
+      if (spell.startsWith('script:') && SCRIPTED[spell.slice(7)]?.cast) casts[id] = SCRIPTED[spell.slice(7)].cast
       const name = mods.find((m) => m.id === 'anam').value
       if (!shared) use(name, hero)
       names.push(name)
@@ -311,7 +320,7 @@ function build({ str, int, real, unreal }) {
     })
     kits[hero] = { ids: ids.join(','), names, tip: `${names.slice(0, 3).join(', ')} and ${names[3]}.` }
   })
-  return { abilities, kits }
+  return { abilities, kits, casts }
 }
 const HERO_TEXT = {
   ANhs: (n) => `Sprays healing over an area, ${25 + 15 * n} health a wave. 12 second cooldown.`,

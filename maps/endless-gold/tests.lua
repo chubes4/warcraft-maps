@@ -935,6 +935,72 @@ return {
     impl.UnitDamageTarget = plain
   end,
 
+  ["alex lifeson's four spells"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local S = HERO_SPELLS
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    local alex, foe, far, own, army = unit(0, "O0LX", 0), unit(1, "hfoo", 300), unit(1, "hfoo", 3000), unit(0, "hfoo", 200), unit(FOE + 1, "hfoo", 250)
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function lost(u) local d = dealt[u] or 0; dealt[u] = nil; return d end
+    cast(alex, S.bytor.id, foe); assert(lost(foe) == S.bytor.damage[1] and foe.paused == 1, "the snow dog bites"); advance(2); assert(foe.paused == 0)
+    alex.life, own.life, army.life, foe.life = 1000, 1000, 1000, 1000
+    cast(alex, S.heart.id); for _, u in ipairs({ alex, own, army }) do assert(u.life == 1000 + S.heart.heal[1], "heals friends") end
+    assert(foe.life == 1000, "not enemies")
+    foe.life = 100000; local before = hit(foe, alex, 100, false)
+    cast(alex, S.working.id); assert(math.abs(hit(foe, alex, 100, false) - before * 0.8) < 0.01, "working man"); advance(11)
+    assert(hit(foe, alex, 100, false) == before, "wears off")
+    own.life = 1000; cast(alex, S.suite.id); advance(2.5); assert(foe.paused == 1, "the temples of syrinx"); advance(8)
+    assert(lost(foe) == 8 * S.suite.damage[1] and foe.paused == 0 and lost(far) == 0 and lost(own) == 0 and own.life >= 1000 + S.suite.heal[1], "2112")
+    impl.UnitDamageTarget = plain
+  end,
+
+  ["the ultimates that are no summons"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local S = HERO_SPELLS
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    local dealt, plain = {}, impl.UnitDamageTarget
+    local function count(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function near(a, b) return math.abs(a - b) < 0.01 end
+    -- Every spell gets fresh units: the hero, an enemy, an enemy hero, a friend and an enemy far away.
+    local me, foe, hero, own, far
+    local function scene(type)
+      for _, u in ipairs({ me, foe, hero, own, far }) do RemoveUnit(u) end
+      me, foe, hero, own, far = unit(0, type, 0), unit(1, "hfoo", 200), unit(1, "Obla", 300), unit(0, "hfoo", 100), unit(1, "hfoo", 5000)
+      dealt, impl.UnitDamageTarget = {}, count
+    end
+    local function lost(u) return dealt[u] or 0 end
+    local function clean(what) assert(lost(own) == 0 and lost(far) == 0 and (foe.paused or 0) == 0 and (hero.paused or 0) == 0 and (me.paused or 0) == 0, what) end
+    local spot = { x = 250, y = 0 }
+
+    scene("O0JG"); cast(me, S.dew.id); assert(foe.paused == 1 and hero.paused == 1, "spellbound"); advance(2); assert(foe.paused == 1 and hero.paused == 0, "heroes wake first"); advance(8)
+    local alone = lost(foe); clean("dew"); assert(near(alone, 8 * S.dew.damage[1] * 1.04), "one deadhead")
+    scene("O0JG"); local heads = {}; for i = 1, 60 do heads[i] = unit(FOE + 1, "hfoo", -100) end
+    cast(me, S.dew.id); advance(9); assert(near(lost(foe), 8 * S.dew.damage[1] * 2.6), "forty deadheads at most"); for _, u in ipairs(heads) do RemoveUnit(u) end
+    scene("O0MN"); local safe = {}; impl.SetUnitInvulnerable = function(u, on) if u == me then safe[#safe + 1] = on end end
+    cast(me, S.bites.id); advance(4); assert(lost(foe) + lost(hero) == S.bites.waves[1] * S.bites.damage[1] and #safe == 2 and safe[1] and not safe[2], "bites"); clean("bites")
+    impl.SetUnitInvulnerable = nil
+    scene("O0DE"); impl.UnitDamageTarget = plain; cast(me, S.naaru.id); own.life = 50; hit(foe, own, 500, false); assert(own.life == 1, "cannot die"); hit(foe, own, 500, false); assert(own.life == 1, "still not")
+    advance(5); hit(foe, own, 500, false); assert(own.life <= 0, "over")
+    scene("O0PM"); own.life = 1000; cast(me, S.serpent.id); advance(9); assert(lost(foe) == 8 * S.serpent.damage[1] and own.life >= 1000 + 8 * S.serpent.heal[1], "serpent"); clean("serpent")
+    scene("O0PL"); cast(me, S.sound.id, spot); advance(2); assert(lost(foe) == S.sound.damage[1] and lost(hero) == S.sound.damage[1] and foe.x > 1100 and hero.x == 300 and own.x == 100, "pushed"); clean("sound")
+    scene("O0BB"); cast(me, S.stones.id); advance(6); assert(lost(foe) == 10 * S.stones.damage[1] and lost(hero) == lost(foe), "stones"); clean("stones")
+    scene("O0PP"); impl.UnitDamageTarget = plain; local before = hit(own, foe, 100, false); own.life = 1000; cast(me, S.lovelight.id)
+    assert(near(hit(own, foe, 100, false), before * (1 + S.lovelight.more[1] / 100)) and own.life > 1000, "lovelight"); advance(13); assert(near(hit(own, foe, 100, false), before), "lights out")
+    scene("O0TR"); cast(me, S.bouncing.id, spot); advance(0.5); assert(foe.paused == 1 and hero.paused == 1); advance(4); assert(lost(foe) == 4 * S.bouncing.damage[1] and lost(hero) == 2 * S.bouncing.damage[1], "bounces"); clean("bouncing")
+    scene("O0BK"); cast(me, S.eleven.id); advance(7); assert(lost(foe) == 66 * S.eleven.damage[1], "eleven"); clean("eleven")
+    scene("O0MH"); cast(me, S.devils.id); hit(own, foe, 1000, false); advance(1)
+    assert(near(lost(hero) * rockerDamage(me), 1000 * S.devils.share[1] / 100) and lost(foe) == 0, "one rhythm"); advance(10); hit(own, foe, 1000, false); advance(1); assert(near(lost(hero) * rockerDamage(me), 1000 * S.devils.share[1] / 100), "ends"); clean("devils")
+    scene("O0MH"); impl.UnitDamageTarget = plain; cast(me, S.devils.id); foe.life, hero.life = 100000, 100000; hit(own, foe, 1000, false); local after_ = foe.life; advance(9); assert(near(100000 - hero.life, 1000 * S.devils.share[1] / 100) and foe.life >= after_, "no echo of the echo")
+    scene("O0TC"); cast(me, S.darkstar.id, spot); advance(1); assert(foe.paused == 1 and lost(foe) == 0); advance(3); assert(lost(foe) == S.darkstar.damage[1], "dark star"); clean("darkstar")
+    scene("O0KG"); foe.speed = 300; cast(me, S.flood.id, spot); advance(1.5); assert(foe.speed == 150, "wet"); advance(9); assert(near(lost(foe), 8 * 100000 * S.flood.share[1] / 100) and near(lost(hero) * 3, lost(foe)) and foe.speed == 300, "flood"); clean("flood")
+    scene("O0DJ"); foe.life = 500; cast(me, S.birds.id); advance(5); assert(lost(foe) == S.birds.waves[1] * S.birds.damage[1] and lost(hero) == 0, "the weakest"); clean("birds")
+    scene("O0BM"); cast(me, S.engines.id, { x = 900, y = 0 }); advance(1); assert(me.x == 900 and lost(foe) == S.engines.damage[1], "runs over"); advance(7); assert(lost(foe) == S.engines.damage[1] + 6 * S.engines.burn[1], "burns"); clean("engines")
+    scene("O0VW"); foe.x, hero.x = 3000, 3000; cast(me, S.roses.id, spot); advance(3); assert(lost(foe) == 0); foe.x = 550; advance(1); assert(lost(foe) >= S.roses.damage[1], "bursts")
+    local once = lost(foe); advance(2); assert(lost(foe) == once, "only once"); advance(40); clean("roses")
+    impl.UnitDamageTarget = plain
+  end,
+
   ["jose's cheese stick hurts, slows and heals"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local cat, foe, far, own = CreateUnit(Player(0), "O0JC", 0, 0, 0), CreateUnit(Player(1), "hfoo", 100, 0, 0), CreateUnit(Player(1), "hfoo", 900, 0, 0), CreateUnit(Player(0), "hfoo", 50, 0, 0)
@@ -1052,7 +1118,7 @@ return {
       end
     end
     assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 6, "ten shops")
-    assert(#ROCKERS == 18, "the Grateful Dead, six guests and a cat")
+    assert(#ROCKERS == 19, "the Grateful Dead, six guests and a cat")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()

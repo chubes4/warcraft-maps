@@ -1,0 +1,396 @@
+-- Alex Lifeson's spells and the ultimates that are more than a summon (Matt), and Jerry's guitar solo (Chubes).
+-- The numbers come from ultimates.js, as HERO_SPELLS.
+soaking, undying, lit, rhythm = {}, {}, {}, {} -- unit: the effect it has now
+RHYTHM_EVERY = 0.5 -- the shared damage is dealt this often, all at once
+
+-- Living friends of a player around a spot, their army and allies too. Buildings are not counted.
+function friendsAround(p, x, y, range)
+  local found, g = {}, CreateGroup()
+  GroupEnumUnitsInRange(g, x, y, range, nil)
+  local u = FirstOfGroup(g)
+  while u do
+    if isAlive(u) and (GetOwningPlayer(u) == p or IsUnitAlly(u, p)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then found[#found + 1] = u end
+    GroupRemoveUnit(g, u)
+    u = FirstOfGroup(g)
+  end
+  DestroyGroup(g)
+  return found
+end
+
+-- Gives units an effect for a while. The last one counts.
+function give(list, units, effect, seconds, model, where)
+  for _, u in ipairs(units) do
+    local glow = AddSpecialEffectTarget(model, u, where)
+    list[u] = effect
+    after(seconds, function()
+      DestroyEffect(glow)
+      if list[u] == effect then list[u] = nil end
+    end)
+  end
+end
+
+function hold(foe, seconds, heroSeconds) stun(foe, { stun = seconds, heroStun = heroSeconds }) end
+
+-- What every spell gets: the hero, his player, the spell's numbers, its level, and where it was aimed.
+ULTIMATE = {}
+
+function ULTIMATE.bytor(u, p, s, n, _, _, foe)
+  if not foe then return end
+  boom("Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl", GetUnitX(foe), GetUnitY(foe), 1.3)
+  spellDamage(u, foe, s.damage[n])
+  hold(foe, s.stun, s.heroStun)
+end
+
+function ULTIMATE.heart(u, p, s, n)
+  for _, friend in ipairs(friendsAround(p, GetUnitX(u), GetUnitY(u), s.area[n])) do
+    flash("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", friend)
+    heal(friend, s.heal[n])
+  end
+end
+
+function ULTIMATE.working(u, p, s, n)
+  give(soaking, { u }, s.soak[n] / 100.0, s.seconds, "Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl", "origin")
+end
+
+SUITE = { "I. Overture", "II. The Temples of Syrinx", "III. Discovery", "IV. Presentation", "V. Oracle: The Dream", "VI. Soliloquy", "VII. Grand Finale" }
+function ULTIMATE.suite(u, p, s, n)
+  for part, title in ipairs(SUITE) do
+    after(part * 1.0, function()
+      if not isAlive(u) then return end
+      local x, y, last = GetUnitX(u), GetUnitY(u), part == #SUITE
+      floatText(p, x, y, title)
+      if part == 3 then
+        for _, friend in ipairs(friendsAround(p, x, y, s.area[n])) do
+          flash("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", friend)
+          heal(friend, s.heal[n])
+        end
+        return
+      end
+      boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, last and 3.0 or 2.0)
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+        spellDamage(u, foe, s.damage[n] * (last and 3.0 or 1.0))
+        if part == 2 or last then hold(foe, s.stun, s.heroStun) end
+      end
+    end)
+  end
+end
+
+-- Jerry's guitar solo: spellbinds his enemies, and every Deadhead around him makes it stronger (Chubes).
+function ULTIMATE.dew(u, p, s, n)
+  local x, y = GetUnitX(u), GetUnitY(u)
+  floatText(p, x, y, "Morning Dew")
+  for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do hold(foe, s.stun, s.heroStun) end
+  for second = 1, s.seconds do
+    after(second * 1.0, function()
+      if not isAlive(u) then return end
+      x, y = GetUnitX(u), GetUnitY(u)
+      local heads = math.min(s.most, #friendsAround(p, x, y, s.area[n]) - 1) -- without himself
+      boom("Abilities\\Spells\\Other\\Silence\\SilenceAreaBirth.mdl", x, y, 1.0 + heads / 40.0)
+      if second % 2 == 0 and heads > 0 then floatText(p, x, y, heads .. (heads == 1 and " Deadhead" or " Deadheads")) end
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n] * (1.0 + heads * s.more / 100.0)) end
+    end)
+  end
+end
+
+function ULTIMATE.bites(u, p, s, n)
+  local x, y = GetUnitX(u), GetUnitY(u)
+  local bites = s.waves[n]
+  SetUnitInvulnerable(u, true)
+  for bite = 1, bites do
+    after(bite * 0.25, function()
+      if isAlive(u) then
+        local foes = foesAround(p, x, y, s.area[n])
+        if #foes > 0 then
+          local foe = foes[GetRandomInt(1, #foes)]
+          SetUnitPosition(u, GetUnitX(foe) - 60.0, GetUnitY(foe))
+          flash("Objects\\Spawnmodels\\Human\\HumanBlood\\HumanBloodFootman.mdl", foe)
+          spellDamage(u, foe, s.damage[n])
+        end
+      end
+      if bite == bites then SetUnitInvulnerable(u, false) end
+    end)
+  end
+end
+
+function ULTIMATE.naaru(u, p, s, n)
+  give(undying, friendsAround(p, GetUnitX(u), GetUnitY(u), s.area[n]), {}, s.seconds[n], "Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl", "origin")
+end
+
+function ULTIMATE.serpent(u, p, s, n)
+  for second = 1, s.waves do
+    after(second * 1.0, function()
+      if not isAlive(u) then return end
+      local x, y = GetUnitX(u), GetUnitY(u)
+      for i = 0, 3 do
+        local angle = second * 0.7 + i * 0.4
+        local e = AddSpecialEffect("Abilities\\Spells\\Other\\BreathOfFire\\BreathOfFireTarget.mdl", x + math.cos(angle) * 350.0, y + math.sin(angle) * 350.0)
+        BlzSetSpecialEffectColor(e, 60, 255, 140)
+        DestroyEffect(e)
+      end
+      for _, friend in ipairs(friendsAround(p, x, y, s.area[n])) do
+        flash("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", friend)
+        heal(friend, s.heal[n])
+      end
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n]) end
+    end)
+  end
+end
+
+SOUND_STEP, SOUND_STEPS = 75.0, 16
+function ULTIMATE.sound(u, p, s, n, x, y)
+  local fromX, fromY, hit = GetUnitX(u), GetUnitY(u), {}
+  local angle = math.atan(y - fromY, x - fromX)
+  local dx, dy = math.cos(angle) * SOUND_STEP, math.sin(angle) * SOUND_STEP
+  for step = 1, SOUND_STEPS do
+    after(step * 0.06, function()
+      local atX, atY = fromX + dx * step, fromY + dy * step
+      if step % 2 == 0 then boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", atX, atY, 1.0) end
+      for _, foe in ipairs(foesAround(p, atX, atY, s.area[n])) do
+        if not hit[foe] then
+          hit[foe] = true
+          spellDamage(u, foe, s.damage[n])
+        end
+        -- SetUnitPosition keeps them off walls and trees, but they forget their orders. pushAttackers sends them on.
+        if isAlive(foe) and not IsUnitType(foe, UNIT_TYPE_HERO) then SetUnitPosition(foe, GetUnitX(foe) + dx, GetUnitY(foe) + dy) end
+      end
+    end)
+  end
+end
+
+function ULTIMATE.stones(u, p, s, n)
+  for stone = 1, s.waves do
+    after(stone * 0.4, function()
+      if not isAlive(u) then return end
+      local foes = foesAround(p, GetUnitX(u), GetUnitY(u), s.area[n])
+      if #foes == 0 then return end
+      local at = foes[GetRandomInt(1, #foes)]
+      local x, y = GetUnitX(at), GetUnitY(at)
+      boom("Abilities\\Weapons\\AncientProtectorMissile\\AncientProtectorMissile.mdl", x, y, 1.8)
+      for _, foe in ipairs(foesAround(p, x, y, s.splash)) do
+        spellDamage(u, foe, s.damage[n])
+        hold(foe, s.stun, s.heroStun)
+      end
+    end)
+  end
+end
+
+function ULTIMATE.lovelight(u, p, s, n)
+  floatText(p, GetUnitX(u), GetUnitY(u), "Turn it on!")
+  give(lit, friendsAround(p, GetUnitX(u), GetUnitY(u), s.area[n]), { more = s.more[n] / 100.0, heal = s.heal[n] / 100.0 }, s.seconds, "Abilities\\Spells\\Orc\\Bloodlust\\BloodlustTarget.mdl", "overhead")
+end
+
+BOUNCE = 0.8 -- seconds in the air
+function ULTIMATE.bouncing(u, p, s, n, x, y)
+  floatText(p, x, y, "Boy! Man! God!")
+  for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+    local times = IsUnitType(foe, UNIT_TYPE_HERO) and s.waves // 2 or s.waves
+    local ground = GetUnitDefaultFlyHeight(foe)
+    if not IsUnitType(foe, UNIT_TYPE_FLYING) then
+      UnitAddAbility(foe, FourCC("Amrf")) -- lets a unit on foot leave the ground
+      UnitRemoveAbility(foe, FourCC("Amrf"))
+    end
+    BlzPauseUnitEx(foe, true)
+    for bounce = 1, times do
+      after((bounce - 1) * BOUNCE, function() if isAlive(foe) then SetUnitFlyHeight(foe, ground + 350.0, 900.0) end end)
+      after((bounce - 0.5) * BOUNCE, function() if isAlive(foe) then SetUnitFlyHeight(foe, ground, 900.0) end end)
+      after(bounce * BOUNCE - 0.02, function()
+        if bounce == times then BlzPauseUnitEx(foe, false) end
+        if not isAlive(foe) then return end
+        flash("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", foe)
+        spellDamage(u, foe, s.damage[n])
+      end)
+    end
+  end
+end
+
+function ULTIMATE.eleven(u, p, s, n)
+  local at = 0.0
+  for beat = 1, s.waves do
+    at = at + 0.75 - beat * 0.05
+    after(at, function()
+      if not isAlive(u) then return end
+      local x, y = GetUnitX(u), GetUnitY(u)
+      boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, 0.6 + beat * 0.12)
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n] * beat) end
+    end)
+  end
+end
+
+-- Everyone in the rhythm feels what the others feel. It is counted up and dealt twice a second, so big fights stay smooth.
+function ULTIMATE.devils(u, p, s, n)
+  local band, group = {}, { from = u, share = s.share[n] / 100.0 }
+  for _, foe in ipairs(foesAround(p, GetUnitX(u), GetUnitY(u), s.area[n])) do
+    if #band < s.most then band[#band + 1] = foe end
+  end
+  group.band, group.took = band, {}
+  give(rhythm, band, group, s.seconds, "Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkTarget.mdl", "chest")
+  for beat = 1, math.floor(s.seconds / RHYTHM_EVERY) do
+    after(beat * RHYTHM_EVERY - 0.01, function()
+      local took, all = group.took, 0.0
+      group.took = {}
+      for _, amount in pairs(took) do all = all + amount end
+      if all <= 0.0 then return end
+      local bonus = rockerDamage(u) -- it comes on top of spell damage again
+      group.echo = true -- what is shared is not shared again
+      for _, foe in ipairs(band) do
+        local others = all - (took[foe] or 0.0)
+        if others > 0.0 then spellDamage(u, foe, others * group.share / bonus) end
+      end
+      group.echo = false
+    end)
+  end
+end
+
+function ULTIMATE.darkstar(u, p, s, n, x, y)
+  local seconds, held = s.seconds[n], foesAround(p, x, y, s.area[n])
+  local star = AddSpecialEffect("Abilities\\Spells\\Undead\\DarkSummoning\\DarkSummonTarget.mdl", x, y)
+  BlzSetSpecialEffectScale(star, 2.0)
+  BlzSetSpecialEffectColor(star, 60, 60, 200)
+  for _, foe in ipairs(held) do hold(foe, seconds, seconds / 2.0) end
+  after(seconds, function()
+    DestroyEffect(star)
+    boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, 2.5)
+    for _, foe in ipairs(held) do spellDamage(u, foe, s.damage[n]) end
+  end)
+end
+
+function ULTIMATE.flood(u, p, s, n, x, y)
+  local wet = {}
+  local function dry(foe)
+    wet[foe] = nil
+    if isAlive(foe) then SetUnitMoveSpeed(foe, GetUnitDefaultMoveSpeed(foe)) end
+  end
+  for second = 1, s.waves do
+    after(second * 1.0, function()
+      for i = 1, 6 do
+        local angle = i / 3.0 * math.pi + second
+        boom("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", x + math.cos(angle) * s.area[n] * 0.6, y + math.sin(angle) * s.area[n] * 0.6, 1.5)
+      end
+      local now = {}
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+        now[foe] = true
+        if not wet[foe] then
+          wet[foe] = true
+          SetUnitMoveSpeed(foe, GetUnitDefaultMoveSpeed(foe) * 0.5)
+        end
+        spellDamage(u, foe, GetUnitState(foe, UNIT_STATE_MAX_LIFE) * s.share[n] / 100.0 / (IsUnitType(foe, UNIT_TYPE_HERO) and 3.0 or 1.0))
+      end
+      local out = {}
+      for foe in pairs(wet) do if not now[foe] or second == s.waves then out[#out + 1] = foe end end
+      for _, foe in ipairs(out) do dry(foe) end
+    end)
+  end
+end
+
+function ULTIMATE.birds(u, p, s, n)
+  for bird = 1, s.waves[n] do
+    after(bird * 0.3, function()
+      if not isAlive(u) then return end
+      local weakest
+      for _, foe in ipairs(foesAround(p, GetUnitX(u), GetUnitY(u), s.area[n])) do
+        if not weakest or GetWidgetLife(foe) < GetWidgetLife(weakest) then weakest = foe end
+      end
+      if not weakest then return end
+      boom("Abilities\\Weapons\\DruidoftheTalonMissile\\DruidoftheTalonMissile.mdl", GetUnitX(weakest), GetUnitY(weakest), 2.0)
+      spellDamage(u, weakest, s.damage[n])
+    end)
+  end
+end
+
+RACE_STEPS = 16 -- of 0.04 seconds
+function ULTIMATE.engines(u, p, s, n, x, y)
+  local fromX, fromY, hit, track = GetUnitX(u), GetUnitY(u), {}, {}
+  after(0.05, function() -- the spell has to be over first
+    if not isAlive(u) then return end
+    BlzPauseUnitEx(u, true)
+    for step = 1, RACE_STEPS do
+      after(step * 0.04, function()
+        local part, last = step / RACE_STEPS, step == RACE_STEPS
+        if last then BlzPauseUnitEx(u, false) end
+        if not isAlive(u) then return end
+        local atX, atY = fromX + (x - fromX) * part, fromY + (y - fromY) * part
+        if last then
+          SetUnitPosition(u, x, y) -- finds room when somebody stands there
+        else
+          SetUnitX(u, atX)
+          SetUnitY(u, atY)
+        end
+        if step % 2 == 0 then track[#track + 1] = { atX, atY, AddSpecialEffect("Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl", atX, atY) } end
+        for _, foe in ipairs(foesAround(p, atX, atY, s.area[n])) do
+          if not hit[foe] then
+            hit[foe] = true
+            spellDamage(u, foe, s.damage[n])
+          end
+        end
+      end)
+    end
+    for second = 1, s.seconds do
+      after(RACE_STEPS * 0.04 + second, function()
+        local burned = {}
+        for _, spot in ipairs(track) do
+          for _, foe in ipairs(foesAround(p, spot[1], spot[2], 150.0)) do
+            if not burned[foe] then
+              burned[foe] = true
+              spellDamage(u, foe, s.burn[n])
+            end
+          end
+          if second == s.seconds then DestroyEffect(spot[3]) end
+        end
+      end)
+    end
+  end)
+end
+
+function ULTIMATE.roses(u, p, s, n, x, y)
+  local roses = {}
+  for i = 1, s.waves do
+    local angle, far = i / s.waves * 2.0 * math.pi, s.area[n] * (i % 2 == 0 and 0.45 or 0.9)
+    local rose = { x = x + math.cos(angle) * far, y = y + math.sin(angle) * far }
+    rose.effect = AddSpecialEffect("Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl", rose.x, rose.y)
+    BlzSetSpecialEffectColor(rose.effect, 255, 60, 120)
+    roses[i] = rose
+  end
+  local ticks = s.seconds * 2
+  for tick = 2, ticks do
+    after(tick * 0.5, function()
+      for _, rose in ipairs(roses) do
+        local near = not rose.gone and #foesAround(p, rose.x, rose.y, 150.0) > 0
+        if not rose.gone and (near or tick == ticks) then
+          rose.gone = true
+          DestroyEffect(rose.effect)
+        end
+        if near then
+          boom("Abilities\\Spells\\Human\\FlakCannons\\FlakTarget.mdl", rose.x, rose.y, 2.0)
+          for _, foe in ipairs(foesAround(p, rose.x, rose.y, s.splash)) do spellDamage(u, foe, s.damage[n]) end
+        end
+      end
+    end)
+  end
+end
+
+function onUltimate()
+  local id = GetSpellAbilityId()
+  for name, spell in pairs(HERO_SPELLS) do -- finds one, so the order does not matter
+    if id == FourCC(spell.id) then
+      local u = GetTriggerUnit()
+      return ULTIMATE[name](u, GetOwningPlayer(u), spell, math.max(1, GetUnitAbilityLevel(u, id)), GetSpellTargetX(), GetSpellTargetY(), GetSpellTargetUnit())
+    end
+  end
+end
+
+-- After everything else that changes damage. An undying friend keeps 1 health.
+function onLastDamage()
+  if gameOver then return end
+  local source, target, amount = GetEventDamageSource(), BlzGetEventDamageTarget(), GetEventDamage()
+  if amount <= 0 then return end
+  local old, light = amount, source and lit[source]
+  if light and IsUnitEnemy(target, GetOwningPlayer(source)) then
+    amount = amount * (1.0 + light.more)
+    heal(source, amount * light.heal)
+  end
+  if soaking[target] then amount = amount * (1.0 - soaking[target]) end
+  local group = rhythm[target]
+  if group and not group.echo then group.took[target] = (group.took[target] or 0.0) + amount end
+  if undying[target] then amount = math.min(amount, math.max(0.0, GetWidgetLife(target) - 1.0)) end
+  if amount ~= old then BlzSetEventDamage(amount) end
+end
