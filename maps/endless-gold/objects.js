@@ -395,6 +395,15 @@ const upgrades = {
   },
 }
 
+// Unit armor research of every race also raises health (Matt), on top of the separate Unit Health research.
+const ARMOR_HEALTH = 0.03
+const ARMOR_RESEARCH = ['Rhar', 'Rhla', 'Roar', 'Rema', 'Rerh', 'Ruar', 'Rucr', 'R0BA:Roar', ...races.RACES.map((r) => `R0${r.code}A:Roar`)]
+for (const key of ARMOR_RESEARCH) {
+  const mods = upgrades[key.includes(':') ? 'custom' : 'original'][key]
+  for (const m of mods) if (m.id === 'gub1') m.value = `Level ${m.level}. Every level adds armor and ${ARMOR_HEALTH * 100}% health.`
+  mods.push(str('gef2', 'rhpo'), unreal('gba2', ARMOR_HEALTH), unreal('gmo2', ARMOR_HEALTH))
+}
+
 // Ability data. The last number is the data column, which the file format wants for ability-specific fields.
 const data = (type, id, value, level, column) => ({ id, type, level, column, value })
 const each = (values, make) => values.flatMap((v, i) => make(v, i + 1))

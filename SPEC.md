@@ -91,7 +91,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Gates stay open until a ground enemy is within 700, open again when none is within 900, and can be locked. A closing gate waits up to 2 seconds for friends in the doorway. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
 - Every race's forge has unit health and attack speed research (Chubes): +5% a level each, 100 levels of health and 20 of attack speed (numbers proposed). For all trained units, not heroes or workers. Units summoned by heroes also get their owner's weapon, armor, health and attack speed research (Chubes). It replaces the Blood Orcs' Blood Frenzy and Demon Blood.
-- Weapon and armor upgrades: 100 levels, each adding what a normal level adds. The normal price step continues.
+- Weapon and armor upgrades: 100 levels, each adding what a normal level adds. Every unit armor upgrade, of every race, also adds 3% health a level (Matt; number proposed), on top of the separate Unit Health research. The normal price step continues.
 - Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step.
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
 ### Blood Orcs
