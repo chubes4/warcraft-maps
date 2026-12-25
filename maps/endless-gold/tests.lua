@@ -369,6 +369,18 @@ return {
     advance(10); assert(#trees == planned, "and none after that")
   end,
 
+  ["a hero who appears gives the script little to do"] = function()
+    start(4, "Free for all", { "Human", "Undead", "Orc", "Night Elf" }); advance(5)
+    local function total() local n = 0; for _, c in pairs(calls) do n = n + c end return n end
+    local function worst() local most = 0; for _ = 1, 100 do local before = total(); advance(0.02); most = math.max(most, total() - before) end return most end
+    local quiet, before = worst(), total()
+    train(0, "Hpal")
+    local own = total() - before
+    local after = worst()
+    note("calls when a hero appears: " .. own .. ", worst frame in the 2 seconds after: " .. after .. ", without a hero: " .. quiet)
+    assert(own < 200 and after < quiet + 200, "too much work for one hero")
+  end,
+
   ["spells and models of every hero load before the game starts"] = function()
     local added, removed, shown, gone = {}, {}, 0, 0
     impl.UnitAddAbility = function(_, a) added[a] = true; return true end
@@ -376,6 +388,7 @@ return {
     impl.AddSpecialEffect = function(path) if path:find("[Hh]ero") or path:find("eg%-") then shown = shown + 1 end; return { path = path } end
     impl.DestroyEffect = function() gone = gone + 1 end
     config(); main()
+    assert(gone == 0, "models stay while the map loads"); advance(4)
     assert(#LOAD_SPELLS > 200 and #LOAD_MODELS > 50, #LOAD_SPELLS .. " spells, " .. #LOAD_MODELS .. " models")
     for _, spell in ipairs(LOAD_SPELLS) do assert(removed[FourCC(spell)], spell .. " loaded and taken away") end
     assert(shown > 16 and gone >= #LOAD_MODELS, "models loaded and taken away")

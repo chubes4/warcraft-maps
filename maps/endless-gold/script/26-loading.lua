@@ -12,10 +12,13 @@ function loadHeroes()
     UnitRemoveAbility(reader, FourCC(spell))
   end
   RemoveUnit(reader)
-  for _, model in ipairs(LOAD_MODELS) do
+  local shapes = {}
+  for i, model in ipairs(LOAD_MODELS) do
     local shape = AddSpecialEffect(model, x, y)
     BlzSetSpecialEffectScale(shape, 0.01)
     BlzSetSpecialEffectZ(shape, -2000.0) -- under the ground, out of sight
-    DestroyEffect(shape)
+    shapes[i] = shape
   end
+  -- They stay until play has begun, in case the game only loads what is still there when it first draws the map.
+  after(3.0, function() for _, shape in ipairs(shapes) do DestroyEffect(shape) end end)
 end

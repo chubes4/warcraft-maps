@@ -18,7 +18,10 @@ module.exports = (units, heroes) => {
     for (const spell of [...value('uhab').split(','), ...value('uabi').split(',').filter((a) => /^A\d/.test(a))]) if (spell) spells.add(spell)
     const model = value('umdl') || (STOCK_MODELS[id] && 'units\\' + STOCK_MODELS[id])
     if (!model) throw new Error(`${id} has no model to load`)
-    models.add(model.replace(/\.md[lx]$/i, '') + '.mdl')
+    const file = model.replace(/\.md[lx]$/i, '')
+    models.add(file + '.mdl')
+    // The talking head of a selected hero is a model of its own. Our models and the golem have none.
+    if (!/war3mapImported|GolemStatue/i.test(file)) models.add(file + '_Portrait.mdl')
   }
   const list = (set) => `{ ${[...set].map((s) => JSON.stringify(s)).join(', ')} }`
   return `LOAD_SPELLS = ${list(spells)}\nLOAD_MODELS = ${list(models)}\n`
