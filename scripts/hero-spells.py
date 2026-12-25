@@ -34,6 +34,8 @@ UNIT_SPELLS = ('AIva Aens Aven Absk Adef Awar Assk Arej Acyc Atau AId1 Arel AIsx
                'Aply Ahwd Adsm AIrm Ablo Asal ANde Afae Acrs Acri Aprg Auhf Aliq ANpa Amls AIcb Aap3 Arpl Aamk Arpm Aroa Aclf Apig AIms Aakb ACtc ACnr AIsr Afzy Afra Asps ANse Aasl Adda ACde ACbf AIlb ACtb Aweb AIlf AIfb ACad Atdg Aadm Acmg AImb Arpb AIsi ANpi ANre ACac AIpb AIob Acor ANss Apo2 AIx1 Adch Aabr Adts Atru ACrn Apxf AIsp').split()
 CAPS = {('AHbh', 'DataA'): 60, ('AOcr', 'DataA'): 60, ('ANdb', 'DataA'): 60, ('AOmi', 'DataA'): 6, ('AOcl', 'DataB'): 20, ('AOhw', 'DataB'): 20,
         ('AHbz', 'DataA'): 15, ('ANrf', 'DataA'): 15}
+# Spells that would run away at the normal step grow evenly to this value at the last level instead (Matt: Evasion).
+SLOW = {('AEev', 'DataA'): 0.5}
 FREE = {'AEar', 'AEah'} # damage auras may pass 75%
 FIELDS = {'Cool': 'acdn', 'Cost': 'amcs', 'Area': 'aare'}
 KIND = {'int': 'int', 'bool': 'int', 'real': 'real', 'unreal': 'unreal'}
@@ -50,6 +52,7 @@ def grow(ability, field, values, n, ultimate):
     if ultimate:
         if field == 'Cool': return last * max(0.5, 1 - 0.05 * (n - 1))
         return last * (1 + 0.25 * (n - 1)) if field.startswith('Data') and abs(last) > 10 else last
+    if (ability, field) in SLOW: return last + (SLOW[ability, field] - last) * (n - len(values)) / (NORMAL - len(values))
     step = last - values[-2]
     v = last + step * (n - len(values))
     if field in ('Cool', 'Cost') and step < 0: return max(v, last / 2)
@@ -86,7 +89,8 @@ for i in sorted(ids):
             if flat and f == 'Cool' and v == values[-1]: v = values[-1] * max(0.5, 1 - 0.02 * (n - old))
             v = int(round(v)) if kind == 'int' else round(v, 3)
             mods.append({'id': mid, 'type': kind, 'level': n, 'column': column, 'value': v})
-            if f == 'DataA' and v: facts.append(f'Main effect {v:g}')
+            if i == 'AEev' and f == 'DataA': facts.append(f'{v * 100:.0f}% chance to dodge an attack')
+            elif f == 'DataA' and v: facts.append(f'Main effect {v:g}')
             if f == 'Cost' and v: facts.append(f'{v:g} mana')
             if f == 'Cool' and v: facts.append(f'{v:g} second cooldown')
         mods.append({'id': 'atp1', 'type': 'string', 'level': n, 'column': 0, 'value': f'{title} - [|cffffcc00Level {n}|r]'})

@@ -109,7 +109,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
   - Draenei: Crystal Barrier (stops an attack every few seconds), Light of the Naaru (attacks heal friends), Unbroken (each unit survives one killing blow).
   - Pandaren: Flowing Strikes (every fourth attack hits harder), Iron Brew (less damage above half health), Master's Teachings (more hero experience).
 - Weapon and armor upgrades: 100 levels, each adding what a normal level adds. Every unit armor upgrade, of every race, also adds 3% health a level (Matt; number proposed), on top of the separate Unit Health research. The normal price step continues.
-- Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step.
+- Heroes reach level 100. Normal spells have 30 levels and ultimates 10, which uses all 100 skill points. Heroes level slightly slower the higher they are (Matt): each level takes 300 experience plus 2 for each level reached (number proposed). Numbers grow by the normal step. The Demon Hunter's Evasion grows slower (Matt): 10, 20 and 30% like the normal game, then evenly up to 50% at level 30 (number proposed).
 - (proposed) Stuns, slows and holds stop getting longer. Dodge chance and most percentages stop at 75%. Spells with nothing left to grow get shorter cooldowns. Summoning spells call one more unit every five levels.
 ### Blood Orcs
 - Own halls, farm, barracks, forge, altar and tech buildings, separate from Orc, with demonic and wild models from the game (Demon Gate as town hall).

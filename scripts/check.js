@@ -73,6 +73,9 @@ if (fs.existsSync(objectsFile)) {
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
     assert.equal(new Set(Object.values(STATS).map(String)).size, 15)
+    // Evasion grows slowly past its third level, up to 50% (Matt).
+    const dodge = require('../maps/endless-gold/hero-spells.json').AEev.filter((m) => m.id === 'Eev1').map((m) => m.value)
+    assert(dodge.length === 27 && dodge.every((v, n) => v > (dodge[n - 1] || 0.3) && v < 0.301 + (n + 1) * 0.0075) && dodge[26] === 0.5, 'Evasion')
     // Every race can research unit health and attack speed, and its units use it.
     const listOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).find((m) => m.id === name).value.split(',') }
     assert.equal(objects.forges.length, 9)
