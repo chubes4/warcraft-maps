@@ -66,6 +66,7 @@ function impl.BlzGetUnitMaxHP(u) return u.maxLife end
 function impl.BlzSetUnitMaxHP(u, v) assert(math.type(v) == "integer", "HP must be an integer"); u.maxLife = v end
 function impl.BlzGetUnitBaseDamage(u, i) return u.damage[i] end
 function impl.BlzSetUnitBaseDamage(u, v, i) assert(math.type(v) == "integer", "damage must be an integer"); u.damage[i] = v end
+function impl.BlzGetUnitDiceSides(u, i) return i == 0 and 3 or 0 end
 function impl.GetUnitTypeId(u) return u.type end
 function impl.SetUnitOwner(u, p) u.owner = p end
 function impl.SetUnitPosition(u, x, y) u.x, u.y = x, y end

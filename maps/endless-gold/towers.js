@@ -259,9 +259,9 @@ function build({ str, int, real, unreal, label, button }) {
     ]),
   ]
   upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 1)
-  upgrades['R0TH:Rhme'] = research('Tower Health', 'H', 'BTNStoneArchitecture', 2, 100, 'Your towers have 10% more health per level.', 'rhpo', 0.1)
-  // Copied from an armor upgrade, so the game shows its level on the tower's armor icon. The step is the unit's own `udup`.
-  upgrades['R0TA:Rhar'] = research('Tower Armor', 'A', 'BTNHumanArmorUpThree', 1, 100, 'Your towers have 1 more armor per level.', 'rarm', 0, 2) // Chubes
+  upgrades['R0TH:Rhme'] = research('Building Health', 'H', 'BTNStoneArchitecture', 2, 100, 'All your buildings, towers, walls and gates have 10% more health per level.', 'rhpo', 0.1) // every building (Chubes), see objects.js
+  // Copied from an armor upgrade, so the game shows its level on the building's armor icon. The step is the unit's own `udup`.
+  upgrades['R0TA:Rhar'] = research('Building Armor', 'A', 'BTNHumanArmorUpThree', 1, 100, 'All your buildings, towers, walls and gates have 1 more armor per level.', 'rarm', 0, 2) // Chubes
   upgrades['R0TR:Rhme'] = research('Tower Range', 'N', 'BTNDwarvenLongRifle', 3, 10, 'Your towers reach 50 further per level.', 'ratr', 50) // Chubes
   return { units, abilities, upgrades }
 }

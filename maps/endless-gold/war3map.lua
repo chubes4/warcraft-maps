@@ -1553,9 +1553,45 @@ function racialDeath(u, killer)
   end
 end
 
+-- Weapon research of the new races. In v0.45 it did nothing for Pandaren units, for no reason visible in the map's data.
+-- So the script adds the damage itself, every second: each level is worth one more average roll of the unit's damage die,
+-- which is what a normal weapon upgrade adds. Every unit of the player and their army counts, summoned ones too.
+function forgeArmies()
+  local known = forged
+  forged = {}
+  for _, id in ipairs(standing()) do
+    local tech = SCORE_RESEARCH[RACES[race[id]].name][1][1]
+    if tech:sub(1, 2) == "R0" then
+      local level = GetPlayerTechCount(Player(id), FourCC(tech), true)
+      for _, owner in ipairs({ id, FOE + 1 + id }) do
+        local g = CreateGroup()
+        GroupEnumUnitsOfPlayer(g, Player(owner), nil)
+        local u = FirstOfGroup(g)
+        while u do
+          -- Risen units already have half the damage of the fallen one.
+          if isAlive(u) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitTypeId(u) ~= FourCC(RISEN) then
+            local had = known[u] or {}
+            forged[u] = {}
+            for weapon = 0, 1 do
+              local sides, old = BlzGetUnitDiceSides(u, weapon), had[weapon] or 0
+              local bonus = sides > 0 and level * (sides + 1) // 2 or 0
+              if bonus ~= old then BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, weapon) + bonus - old, weapon) end
+              forged[u][weapon] = bonus
+            end
+          end
+          GroupRemoveUnit(g, u)
+          u = FirstOfGroup(g)
+        end
+        DestroyGroup(g)
+      end
+    end
+  end
+end
+
 -- Every second: how large each army is, and the healing of Field Medics.
 function tendArmies()
   if gameOver then return end
+  forgeArmies()
   armySize = {}
   for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + 1 end end
   for _, id in ipairs(standing()) do
@@ -1577,7 +1613,7 @@ function tendArmies()
 end
 
 function startRacial()
-  powers, armySize, racialClock = {}, {}, 0.0
+  powers, armySize, racialClock, forged = {}, {}, 0.0, {}
   soaked, numbed, barrier, strikes = {}, {}, {}, {}
   local damaged = CreateTrigger()
   for id = 0, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(damaged, Player(id), EVENT_PLAYER_UNIT_DAMAGED, nil) end

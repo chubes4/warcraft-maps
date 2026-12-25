@@ -450,6 +450,23 @@ return {
     research(0, "Rume", 3); advance(1); assert(techCount["9Rume"] == 3, "armies get their player's research")
   end,
 
+  ["weapon research of the new races reaches their units"] = function()
+    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc" }) do
+      start(2, "1v1", { name, "Human" }); advance(1)
+      local tech = SCORE_RESEARCH[name][1][1]
+      local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
+      local foe, hero = CreateUnit(Player(10), "hfoo", 0, 0, 0), CreateUnit(Player(0), "Hpal", 0, 0, 0)
+      HEROES.Hpal = true
+      advance(2); assert(army.damage[0] == 10, "nothing without research")
+      research(0, tech, 1); advance(2); assert(army.damage[0] == 12 and own.damage[0] == 12, name .. " level 1")
+      research(0, tech, 3); advance(5); assert(army.damage[0] == 16 and army.damage[1] == 0, "every level counts once")
+      local late = CreateUnit(Player(9), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 16, "new units too")
+      assert(foe.damage[0] == 10 and hero.damage[0] == 10, "nobody else")
+    end
+    start(2, "1v1", { "Human", "Orc" }); advance(1)
+    local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 10, "the game does the old races")
+  end,
+
   ["every unit comes twice, in front of the entrance"] = function()
     for i, base in ipairs(BASES) do
       local function spots(id)

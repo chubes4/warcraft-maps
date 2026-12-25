@@ -803,7 +803,7 @@ const RESEARCHES = (
   'Robs Roen Rolf Rome Ropg Ropm Rora Rorb Rosp Rost Rotr Rovs Rowd Rows Rowt Ruac Ruar Ruba ' +
   'Rubu Rucr Ruex Rufb Rugf Rume Rune Rupc Rupm Rura Rusf Rusl Rusm Rusp Ruwb Rwdm '
 ).trim().split(' ')
-// Pillage and Nature's Blessing had the same button spot as Tower Health at the town hall.
+// Pillage and Nature's Blessing had the same button spot as Building Health at the town hall.
 for (const id of ['Ropg', 'Renb']) (upgrades.original[id] ||= []).push(int('gbpx', 2), int('gbpy', 2))
 const fast = (mods) => [...mods.filter((m) => !['gtib', 'gtim'].includes(m.id)), int('gtib', 2), int('gtim', 0)]
 for (const id of new Set([...RESEARCHES, ...Object.keys(upgrades.original)])) upgrades.original[id] = fast(upgrades.original[id] || [])
@@ -921,7 +921,17 @@ for (const id of SUMMONS) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
   addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED, ARMY_HEALTH])
 }
-;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms makes room for Tower Armor
+// Building health and armor research works for everything a player can build (Chubes). Ancients would gain 5 armor a level.
+for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
+  const [id, base = id] = key.split(':'), mods = table[key]
+  if (!isBuilding(base)) continue
+  const has = mods.find((m) => m.id === 'upgr')?.value.split(',') || []
+  addTo(mods, 'upgr', STOCK_UPGRADES[base].upgrades, ['R0TH', 'R0TA'].filter((up) => !has.includes(up)))
+  if (!mods.some((m) => m.id === 'udup')) mods.push(unreal('udup', 1))
+}
+// The weapon research of the new races has no effect of its own: the script adds the damage (forgeArmies in war3map.lua).
+for (const key of Object.keys(upgrades.custom)) if (/^R0[BNMDP]W:/.test(key)) upgrades.custom[key].push(unreal('gba1', 0), unreal('gmo1', 0))
+;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms makes room for Building Armor
 const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
 
 // What each army unit costs, for the income it adds and the gold it is worth to its killer.

@@ -120,6 +120,13 @@ if (fs.existsSync(objectsFile)) {
     for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
     // Towers use every tower research, and summoned units the weapon and armor research of every race.
     for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
+    // Building health and armor work for everything a player can build, one armor a level.
+    for (const [key, mods] of [...Object.entries(objects.units.original), ...Object.entries(objects.units.custom)]) {
+      const [id, base = id] = key.split(':')
+      if (!objects.BUILDINGS.includes(base)) continue
+      for (const up of ['R0TH', 'R0TA']) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
+      assert.equal(mods.find((m) => m.id === 'udup').value, 1, id)
+    }
     assert(['R0TD', 'R0TH', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
     for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0UH']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
     // Whatever a hero's ultimate calls uses the owner's research. Titans always belong to their own race, so theirs may be trained units.
