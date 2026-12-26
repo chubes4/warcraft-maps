@@ -405,16 +405,18 @@ local TESTS = {
     config(); main(); assert(not loaded(LOAD_ALWAYS), "off for now"); restart()
     LOAD_AHEAD = true
     config(); main()
-    assert(gone == 0, "models stay while the map loads")
-    assert(loaded(LOAD_ALWAYS), "heroes for everyone load under the loading screen")
+    assert(select(2, loaded(LOAD_ALWAYS)) == 0, "nothing holds up the loading screen")
+    advance(1); assert(select(2, loaded(LOAD_ALWAYS)) == 0)
+    for _ = 1, 55 do advance(1) end
+    assert(loaded(LOAD_ALWAYS), "heroes for everyone load in the first minute")
     assert(#LOAD_RACES == #RACES)
     local late = 0
     for n, list in ipairs(LOAD_RACES) do
       assert(#list.spells >= 12 and #list.models >= 4, RACES[n].name .. " has something to load")
       assert(select(2, loaded(list)) == 0, RACES[n].name .. " waits"); late = late + #list.spells
     end
-    note(#LOAD_ALWAYS.spells .. " spells and " .. #LOAD_ALWAYS.models .. " models load at once, " .. late .. " spells wait for their race")
-    advance(1); click(0, "Co-op against waves"); click(0, "Orc"); click(1, "Orc"); assert(started)
+    note(#LOAD_ALWAYS.spells .. " spells and " .. #LOAD_ALWAYS.models .. " models load one by one, " .. late .. " spells wait for their race")
+    click(0, "Co-op against waves"); click(0, "Orc"); click(1, "Orc"); assert(started)
     for n, list in ipairs(LOAD_RACES) do assert(loaded(list) == (RACES[n].name == "Orc"), RACES[n].name) end
     for _, model in ipairs(LOAD_RACES[2].models) do assert(shown[model] == 1, "loaded once: " .. model) end
     advance(4); assert(gone >= #LOAD_ALWAYS.models + #LOAD_RACES[2].models, "models are taken away")
@@ -531,6 +533,26 @@ local TESTS = {
     end)
     GetRandomInt = plain
     assert(fine, problem)
+  end,
+
+  ["the race menu fits on the screen, with Random on top, and one clock for both pages"] = function()
+    HUMANS = 1
+    config(); main(); advance(1); click(0, "Co-op against waves")
+    local function shown()
+      local open
+      for _, d in ipairs(dialogs) do if d.shownTo == 0 then assert(not open, "one menu at a time"); open = d end end
+      return open
+    end
+    assert(shown().buttons[1].text == "Random")
+    local seen = {}
+    for _ = 1, 2 do
+      assert(#shown().buttons <= 8, "the menu fits")
+      for _, b in ipairs(shown().buttons) do seen[b.text] = true end
+      if seen["Back"] then click(0, "Back") else click(0, "More races") end
+    end
+    for _, r in ipairs(RACES) do assert(seen[r.name], r.name .. " can be picked") end
+    advance(40); click(0, "More races"); assert(not started)
+    advance(21); assert(started and race[0] == 1 and not shown(), "time runs out on any page")
   end,
 
   ["a player who leaves while others pick a race holds nobody up"] = function()

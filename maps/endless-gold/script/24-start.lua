@@ -1,6 +1,7 @@
 -- Choosing mode, race and base
 
-function ask(id, title, options, onPick)
+-- Returns a function that closes the menu. untimed: the caller decides when time is up.
+function ask(id, title, options, onPick, untimed)
   local dialog, done = DialogCreate(), false
   local function pick(choice, idle)
     if done then return end
@@ -16,7 +17,11 @@ function ask(id, title, options, onPick)
     TriggerAddAction(clicked, safe(function() pick(i) end))
   end
   DialogDisplay(Player(id), dialog, true)
-  after(PICK_TIME, function() pick(1, true) end)
+  if not untimed then after(PICK_TIME, function() pick(1, true) end) end
+  return function()
+    done = true
+    DialogDisplay(Player(id), dialog, false)
+  end
 end
 
 function beginMatch()
@@ -80,20 +85,37 @@ function beginMatch()
   every(1.0, restUnits, 0.3)
 end
 
+-- Two pages, because thirteen buttons did not fit on the screen: Random was the last one (Chubes: it did not work).
+RACES_A_PAGE = 6
+
 function chooseRaces()
   for _, id in ipairs(people()) do
-    local options = {}
-    for i, r in ipairs(RACES) do options[i] = r end
-    options[#options + 1] = { name = "Random", key = "R" }
-    ask(id, "Choose your race", options, function(choice, idle)
+    local close
+    local function pick(choice, idle)
+      if race[id] then return end
       if idle then say(GetPlayerName(Player(id)) .. " did not pick a race in time and plays |cffffcc00" .. RACES[choice].name .. "|r.") end
-      if choice > #RACES then
+      if choice == 0 then
         choice = GetRandomInt(1, #RACES)
         tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
       end
       race[id] = choice
       loadRace(choice)
       beginMatch()
+    end
+    local function page(first)
+      local options, last = {}, math.min(first + RACES_A_PAGE - 1, #RACES)
+      if first == 1 then options[1] = { name = "Random", key = "R", race = 0 } end
+      for i = first, last do options[#options + 1] = { name = RACES[i].name, key = RACES[i].key, race = i } end
+      options[#options + 1] = last < #RACES and { name = "More races", page = last + 1 } or { name = "Back", page = 1 }
+      close = ask(id, "Choose your race", options, function(n)
+        if options[n].page then page(options[n].page) else pick(options[n].race) end
+      end, true)
+    end
+    page(1)
+    after(PICK_TIME, function() -- one clock for all pages
+      if race[id] or not isPlaying(id) then return end
+      close()
+      pick(1, true)
     end)
   end
 end
@@ -191,12 +213,13 @@ function main()
   SetAmbientDaySound("LordaeronSummerDay")
   SetAmbientNightSound("LordaeronSummerNight")
   SetMapMusic("Music", true, 0)
-  InitBlizzard()
+  timed("game", InitBlizzard)
   for id = 0, FOE do SetPlayerColor(Player(id), ConvertPlayerColor(id)) end -- the lobby lets people change it
-  safe(createForests)()
+  timed("trees", safe(createForests))
   safe(startSnow)()
   safe(watchLeavers)()
-  safe(function() loadHeroes(LOAD_ALWAYS) end)()
+  after(2.0, function() loadSlowly(LOAD_ALWAYS) end)
+  after(3.0, tellTimes)
   after(1.0, chooseMode)
   every(1.0, watchStart, 1.5)
 end

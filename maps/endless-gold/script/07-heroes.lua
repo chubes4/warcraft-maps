@@ -165,7 +165,7 @@ function roadFrom(u, road)
   local first = 1
   for n = 2, #road do if distanceTo(u, road[n]) < distanceTo(u, road[first]) then first = n end end
   local here, next = road[first], road[first + 1]
-  if next and distanceTo(u, next) <= math.sqrt((next[1] - here[1]) ^ 2 + (next[2] - here[2]) ^ 2) then first = first + 1 end
+  if next and distanceTo(u, next) <= math.sqrt((next[1] - here[1]) * (next[1] - here[1]) + (next[2] - here[2]) * (next[2] - here[2])) then first = first + 1 end
   local rest = table.move(road, first, #road, 1, {})
   return #rest > 1 and rest or nil -- as good as there
 end

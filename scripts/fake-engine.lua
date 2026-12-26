@@ -294,9 +294,11 @@ function click(id, text)
       for _, b in ipairs(d.buttons) do if b.text == text then run(b.trigger); return end end
     end
   end
+  if text ~= "More races" and pcall(click, id, "More races") then return click(id, text) end
   error("player " .. id .. " has no button " .. text)
 end
 
+impl.Sin, impl.Cos, impl.Atan2 = math.sin, math.cos, math.atan
 function impl.GetRandomInt(a) return a end
 function impl.GetRandomReal(a) return a end
 function impl.CustomVictoryBJ(p) results[p.id] = "win" end

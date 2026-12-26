@@ -35,7 +35,7 @@ function onGeddy()
     flash("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", x, y, 2.5)
     for i = 1, 6 do
       local angle = i / 3.0 * math.pi
-      flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", x + math.cos(angle) * spell.area[n] * 0.6, y + math.sin(angle) * spell.area[n] * 0.6, 1.5)
+      flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", x + Cos(angle) * spell.area[n] * 0.6, y + Sin(angle) * spell.area[n] * 0.6, 1.5)
     end
     for _, foe in ipairs(foesAround(p, x, y, spell.area[n])) do hurt(foe, spell.damage[n]) end
 
@@ -107,7 +107,7 @@ function onCheese()
   local function splash(model, distance, count, scale, color, stay)
     for i = 1, count do
       local angle = i / count * 2.0 * math.pi
-      local e = AddSpecialEffect(model, x + math.cos(angle) * distance, y + math.sin(angle) * distance)
+      local e = AddSpecialEffect(model, x + Cos(angle) * distance, y + Sin(angle) * distance)
       BlzSetSpecialEffectScale(e, scale)
       BlzSetSpecialEffectColor(e, color[1], color[2], color[3])
       if stay then after(stay, function() DestroyEffect(e) end) else DestroyEffect(e) end
@@ -201,7 +201,7 @@ function onBond()
       after(wave * 0.5, function()
         for i = 1, 4 do
           local angle, far = (i / 2.0 + wave / 7.0) * math.pi, spell.area[n] * (0.25 + 0.6 * (wave * i % 3) / 2.0)
-          boom("Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl", x + math.cos(angle) * far, y + math.sin(angle) * far, 0.8)
+          boom("Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl", x + Cos(angle) * far, y + Sin(angle) * far, 0.8)
         end
         for _, foe in ipairs(foesAround(p, x, y, spell.area[n])) do spellDamage(u, foe, spell.damage[n]) end
       end)

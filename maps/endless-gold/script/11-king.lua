@@ -183,11 +183,11 @@ function growPart(part)
   local gained = BlzGetUnitMaxHP(u)
   -- A hero gets 25 health per strength from the game, which setting the total would undo.
   local levels = part.strength and (GetHeroStr(u, false) - part.strength) * 25 or 0
-  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * 1.05 ^ wave * FURY_HEALTH ^ fury + levels, 1000000000.0)))
+  BlzSetUnitMaxHP(u, math.floor(math.min(part.health * compound(1.05, wave) * compound(FURY_HEALTH, fury) + levels, 1000000000.0)))
   gained = BlzGetUnitMaxHP(u) - gained
   SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_LIFE) + gained)
   if part.damage > 0 then
-    BlzSetUnitBaseDamage(u, math.floor(math.min(part.damage * 1.03 ^ wave * FURY_DAMAGE ^ fury, 1000000000.0)), 0)
+    BlzSetUnitBaseDamage(u, math.floor(math.min(part.damage * compound(1.03, wave) * compound(FURY_DAMAGE, fury), 1000000000.0)), 0)
   end
 end
 

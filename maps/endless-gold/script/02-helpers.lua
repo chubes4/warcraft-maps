@@ -8,6 +8,14 @@ function safe(fn)
   end
 end
 
+-- base to the power n, a whole number. Lua's own ^, sin, cos and atan come from each computer's system and can differ in the last
+-- digit, which desyncs players. Use compound and the game's Sin, Cos and Atan2, which are the same everywhere.
+function compound(base, n)
+  local all = 1.0
+  for _ = 1, n do all = all * base end
+  return all
+end
+
 function after(delay, fn)
   local t = CreateTimer()
   TimerStart(t, delay, false, safe(function()

@@ -245,8 +245,8 @@ function info() {
       name: version ? `${def.name} v${version}` : def.name, author: def.author, description: def.description, recommendedPlayers: def.recommendedPlayers,
       playableArea: { width: SIZE - EDGE.left - EDGE.right, height: SIZE - EDGE.bottom - EDGE.top },
       mainTileType: 'L',
-      // Player settings are not fixed, so that the host can put computers in the slots.
-      flags: { maskedPartiallyVisible: true, fixedPlayerSetting: false, useCustomForces: true },
+      // Fixed, or the lobby shows the enemy's slot as open (Chubes). It is always a computer.
+      flags: { maskedPartiallyVisible: true, fixedPlayerSetting: true, useCustomForces: true },
     },
     camera: {
       bounds: [left, bottom, right, top, left, top, right, bottom],

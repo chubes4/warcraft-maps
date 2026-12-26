@@ -306,7 +306,7 @@ function ULTIMATE.acid(u, p, s, n, x, y)
       local color = second % 3
       for i = 1, 6 do
         local angle = i / 3.0 * math.pi + second * 0.5
-        local e = AddSpecialEffect("Abilities\\Spells\\Other\\Silence\\SilenceAreaBirth.mdl", x + math.cos(angle) * s.area[n] * 0.6, y + math.sin(angle) * s.area[n] * 0.6)
+        local e = AddSpecialEffect("Abilities\\Spells\\Other\\Silence\\SilenceAreaBirth.mdl", x + Cos(angle) * s.area[n] * 0.6, y + Sin(angle) * s.area[n] * 0.6)
         BlzSetSpecialEffectColor(e, color == 0 and 255 or 80, color == 1 and 255 or 80, color == 2 and 255 or 80)
         DestroyEffect(e)
       end
@@ -317,7 +317,7 @@ function ULTIMATE.acid(u, p, s, n, x, y)
             bend(foe, 1.0 - s.slow, 1.5)
           else
             local angle = GetRandomInt(0, 359) * math.pi / 180.0
-            IssuePointOrder(foe, "move", GetUnitX(foe) + math.cos(angle) * 250.0, GetUnitY(foe) + math.sin(angle) * 250.0)
+            IssuePointOrder(foe, "move", GetUnitX(foe) + Cos(angle) * 250.0, GetUnitY(foe) + Sin(angle) * 250.0)
           end
         end
       end
@@ -368,8 +368,8 @@ end
 -- The bus starts behind him and drives through the spot. Its nose points to the left of where the model looks.
 BUS_STEPS, BUS_STEP = 40, 40.0
 function ULTIMATE.wheel(u, p, s, n, x, y)
-  local angle = math.atan(y - GetUnitY(u), x - GetUnitX(u))
-  local dx, dy = math.cos(angle) * BUS_STEP, math.sin(angle) * BUS_STEP
+  local angle = Atan2(y - GetUnitY(u), x - GetUnitX(u))
+  local dx, dy = Cos(angle) * BUS_STEP, Sin(angle) * BUS_STEP
   local fromX, fromY, met = GetUnitX(u) - dx * 5, GetUnitY(u) - dy * 5, {}
   local bus = AddSpecialEffect("war3mapImported\\eg-furthur.mdx", fromX, fromY)
   BlzSetSpecialEffectYaw(bus, angle - math.pi / 2.0)

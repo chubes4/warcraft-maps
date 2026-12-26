@@ -26,7 +26,7 @@ function sendCreep(id, kind, slots, health, damage)
     road = { { GetUnitX(slots.enemy), GetUnitY(slots.enemy) }, table.unpack(road) }
   end
   local u = CreateUnit(Player(FOE), FourCC(kind), x, y, 270.0)
-  strengthen(u, waveHealth(n) * wavePack(n) * health * FURY_CREEPS ^ fury, waveDamage(n) * wavePack(n) * damage * FURY_CREEPS ^ fury)
+  strengthen(u, waveHealth(n) * wavePack(n) * health * compound(FURY_CREEPS, fury), waveDamage(n) * wavePack(n) * damage * compound(FURY_CREEPS, fury))
   bounty[u] = math.floor(creepBounty(n) * wavePack(n))
   packed[u] = wavePack(n)
   addAttacker(u, id, road)

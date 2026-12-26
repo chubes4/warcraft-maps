@@ -123,7 +123,7 @@ function ULTIMATE.serpent(u, p, s, n)
       local x, y = GetUnitX(u), GetUnitY(u)
       for i = 0, 3 do
         local angle = second * 0.7 + i * 0.4
-        local e = AddSpecialEffect("Abilities\\Spells\\Other\\BreathOfFire\\BreathOfFireTarget.mdl", x + math.cos(angle) * 350.0, y + math.sin(angle) * 350.0)
+        local e = AddSpecialEffect("Abilities\\Spells\\Other\\BreathOfFire\\BreathOfFireTarget.mdl", x + Cos(angle) * 350.0, y + Sin(angle) * 350.0)
         BlzSetSpecialEffectColor(e, 60, 255, 140)
         DestroyEffect(e)
       end
@@ -139,8 +139,8 @@ end
 SOUND_STEP, SOUND_STEPS = 75.0, 16
 function ULTIMATE.sound(u, p, s, n, x, y)
   local fromX, fromY, hit = GetUnitX(u), GetUnitY(u), {}
-  local angle = math.atan(y - fromY, x - fromX)
-  local dx, dy = math.cos(angle) * SOUND_STEP, math.sin(angle) * SOUND_STEP
+  local angle = Atan2(y - fromY, x - fromX)
+  local dx, dy = Cos(angle) * SOUND_STEP, Sin(angle) * SOUND_STEP
   for step = 1, SOUND_STEPS do
     after(step * 0.06, function()
       local atX, atY = fromX + dx * step, fromY + dy * step
@@ -303,7 +303,7 @@ function ULTIMATE.flood(u, p, s, n, x, y)
     after(second * 1.0, function()
       for i = 1, 6 do
         local angle = i / 3.0 * math.pi + second
-        boom("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", x + math.cos(angle) * s.area[n] * 0.6, y + math.sin(angle) * s.area[n] * 0.6, 1.5)
+        boom("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", x + Cos(angle) * s.area[n] * 0.6, y + Sin(angle) * s.area[n] * 0.6, 1.5)
       end
       local now = {}
       for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
@@ -373,8 +373,8 @@ function ULTIMATE.band(u, p, s, n)
       for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
         if half % 2 == 0 then spellDamage(u, foe, s.damage[n]) end
         if isAlive(foe) then
-          local angle = math.atan(GetUnitY(foe) - y, GetUnitX(foe) - x)
-          IssuePointOrder(foe, "move", GetUnitX(foe) + math.cos(angle) * s.flee, GetUnitY(foe) + math.sin(angle) * s.flee)
+          local angle = Atan2(GetUnitY(foe) - y, GetUnitX(foe) - x)
+          IssuePointOrder(foe, "move", GetUnitX(foe) + Cos(angle) * s.flee, GetUnitY(foe) + Sin(angle) * s.flee)
         end
       end
     end)
@@ -429,7 +429,7 @@ function ULTIMATE.roses(u, p, s, n, x, y)
   local roses = {}
   for i = 1, s.waves do
     local angle, far = i / s.waves * 2.0 * math.pi, s.area[n] * (i % 2 == 0 and 0.45 or 0.9)
-    local rose = { x = x + math.cos(angle) * far, y = y + math.sin(angle) * far }
+    local rose = { x = x + Cos(angle) * far, y = y + Sin(angle) * far }
     rose.effect = AddSpecialEffect("Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl", rose.x, rose.y)
     BlzSetSpecialEffectColor(rose.effect, 255, 60, 120)
     roses[i] = rose
@@ -466,7 +466,7 @@ function ULTIMATE.solo(u, p, s, n, x, y)
       boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, beat % 2 == 0 and 1.9 or 1.2)
       for i = 1, 4 do -- the toms, around the kit
         local angle = i / 2.0 * math.pi + beat * 0.4
-        boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x + math.cos(angle) * s.area[n] * 0.65, y + math.sin(angle) * s.area[n] * 0.65, 0.8)
+        boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x + Cos(angle) * s.area[n] * 0.65, y + Sin(angle) * s.area[n] * 0.65, 0.8)
       end
       for _, foe in ipairs(foesAround(p, x, y, s.area[n], true)) do
         local less = foe == king and s.king or IsUnitType(foe, UNIT_TYPE_STRUCTURE) and s.buildings or IsUnitType(foe, UNIT_TYPE_HERO) and 3 or 1
@@ -510,7 +510,7 @@ function ULTIMATE.burger(u, p, s, n, x, y)
   local burger = AddSpecialEffect(CHEESEBURGER, x, y)
   BlzSetSpecialEffectScale(burger, 1.6)
   for step = 0, 12 do
-    after(step / 12 * BURGER_FALL, function() BlzSetSpecialEffectHeight(burger, 900.0 * (1.0 - (step / 12) ^ 2)) end)
+    after(step / 12 * BURGER_FALL, function() BlzSetSpecialEffectHeight(burger, 900.0 * (1.0 - (step / 12) * (step / 12))) end)
   end
   after(BURGER_FALL + 0.02, function()
     boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x, y, 2.0)
@@ -535,7 +535,7 @@ VASE, VASE_FALL = "war3mapImported\\eg-vase.mdx", 0.4 -- seconds in the air
 function ULTIMATE.shelf(u, p, s, n, x, y)
   local vase = AddSpecialEffect(VASE, x, y)
   for step = 0, 8 do
-    after(step / 8 * VASE_FALL, function() BlzSetSpecialEffectHeight(vase, 500.0 * (1.0 - (step / 8) ^ 2)) end)
+    after(step / 8 * VASE_FALL, function() BlzSetSpecialEffectHeight(vase, 500.0 * (1.0 - (step / 8) * (step / 8))) end)
   end
   after(VASE_FALL + 0.02, function()
     DestroyEffect(vase)
@@ -618,7 +618,7 @@ function ULTIMATE.standup(u, p, s, n, x, y)
   local slims = {}
   for i = 1, 6 do
     local angle = i * math.pi / 3
-    slims[i] = AddSpecialEffect(SLIM, x + 200.0 * math.cos(angle), y + 200.0 * math.sin(angle))
+    slims[i] = AddSpecialEffect(SLIM, x + 200.0 * Cos(angle), y + 200.0 * Sin(angle))
     BlzSetSpecialEffectYaw(slims[i], angle + math.pi)
   end
   for second = 1, s.seconds do

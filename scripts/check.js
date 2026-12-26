@@ -53,6 +53,7 @@ if (info.loadingScreen.path) {
   assert.equal(file(picture).toString('latin1', 0, 4), 'BLP1')
   assert.equal(file(picture).readUInt32LE(24), 1, 'the loading picture has no smaller copies')
 }
+assert(info.map.flags.fixedPlayerSetting && info.players[slots - 1].type === 2, 'the enemy is always a computer, never an open slot (Chubes)')
 const script = file('war3map.lua').toString()
 const scriptParts = require('./map-script')(dir)
 assert(script.endsWith(scriptParts.map((part) => part.text).join('')))
@@ -60,6 +61,14 @@ assert(script.endsWith(scriptParts.map((part) => part.text).join('')))
 for (const part of scriptParts) part.text.split('\n').forEach((line, i) => {
   assert(!/(^|[^i\w])pairs\(/.test(line) || line.includes('order does not matter'), `${part.name}:${i + 1} uses pairs, which can desync the game. Go through a list with ipairs, or say why the order does not matter`)
 })
+// The same goes for Lua's own sin, cos, atan, exp, log and ^, which come from each computer's system.
+for (const part of scriptParts) part.text.split('\n').forEach((line, i) => {
+  const code = line.replace(/"[^"]*"/g, '').replace(/--.*/, '')
+  assert(!/math\.(sin|cos|tan|asin|acos|atan|exp|log|pow|random)\b|\^/.test(code), `${part.name}:${i + 1} uses maths that can differ per computer. Use Sin, Cos, Atan2 or compound`)
+})
+// A second function of the same name silently replaces the first.
+const functionNames = scriptParts.flatMap((part) => [...part.text.matchAll(/^function ([\w.]+)\(/gm)].map((m) => m[1]))
+assert.deepEqual(functionNames.filter((name, i) => functionNames.indexOf(name) !== i), [], 'two functions share a name')
 const objectsFile = path.join(dir, 'objects.js')
 if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)

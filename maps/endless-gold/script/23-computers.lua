@@ -70,8 +70,8 @@ end
 function findTrees(id)
   local near, x, y = {}, home(id)
   for _, t in ipairs(forest) do
-    local away = (t.x - x) ^ 2 + (t.y - y) ^ 2
-    if away < 2560.0 ^ 2 and inBase(site[id], t.x, t.y) then near[#near + 1] = { tree = t.tree, away = away, n = #near } end
+    local away = (t.x - x) * (t.x - x) + (t.y - y) * (t.y - y)
+    if away < 2560.0 * 2560.0 and inBase(site[id], t.x, t.y) then near[#near + 1] = { tree = t.tree, away = away, n = #near } end
   end
   table.sort(near, function(a, b) if a.away ~= b.away then return a.away < b.away end return a.n < b.n end)
   for i = 1, math.min(6, #near) do bots[id].trees[i] = near[i].tree end
