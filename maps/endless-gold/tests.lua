@@ -36,7 +36,7 @@ local function restart()
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
   scoreboard, scoreRows, watched = nil, {}, {}
-  packed, trainingHero = {}, {}
+  packed, trainingHero, raceLoaded = {}, {}, {}
   king, queued, bounty, fort, guards, toldToWait = nil, {}, {}, {}, {}, {}
   fury, provoked, fortTowers, citadel = 0, {}, {}, nil
 end
@@ -162,6 +162,12 @@ local TESTS = {
     local cast = 0
     for _, a in ipairs(attackers) do if a.unit.spell then cast = cast + 1 end end
     note("calls to the game in the worst frame: " .. worst)
+    if DEBUG then -- what the fight costs: calls to the game in 10 seconds, the most frequent first
+      local kinds = {}
+      for name, n in pairs(calls) do kinds[#kinds + 1] = { name, n } end
+      table.sort(kinds, function(x, y) return x[2] > y[2] end)
+      for i = 1, 14 do note(kinds[i][2] .. " " .. kinds[i][1]) end
+    end
     assert(cast > 0, "still casts")
     assert(worst < 10000, "too much in one frame: " .. worst) -- 126000 in v0.83
   end,
@@ -384,18 +390,37 @@ local TESTS = {
     assert(own < 200 and after < quiet + 200, "too much work for one hero")
   end,
 
-  ["spells and models of every hero load before the game starts"] = function()
-    local added, removed, shown, gone = {}, {}, 0, 0
+  ["heroes load ahead of time, those of a race once it is picked"] = function()
+    local added, removed, shown, gone = {}, {}, {}, 0
     impl.UnitAddAbility = function(_, a) added[a] = true; return true end
     impl.UnitRemoveAbility = function(_, a) removed[a] = added[a]; return true end
-    impl.AddSpecialEffect = function(path) if path:find("[Hh]ero") or path:find("eg%-") then shown = shown + 1 end; return { path = path } end
+    impl.AddSpecialEffect = function(path) shown[path] = (shown[path] or 0) + 1; return { path = path } end
     impl.DestroyEffect = function() gone = gone + 1 end
+    local function loaded(list)
+      local n = 0
+      for _, spell in ipairs(list.spells) do if removed[FourCC(spell)] then n = n + 1 end end
+      for _, model in ipairs(list.models) do if shown[model] then n = n + 1 end end
+      return n == #list.spells + #list.models, n
+    end
     config(); main()
-    assert(gone == 0, "models stay while the map loads"); advance(4)
-    assert(#LOAD_SPELLS > 200 and #LOAD_MODELS > 50, #LOAD_SPELLS .. " spells, " .. #LOAD_MODELS .. " models")
-    for _, spell in ipairs(LOAD_SPELLS) do assert(removed[FourCC(spell)], spell .. " loaded and taken away") end
-    assert(shown > 16 and gone >= #LOAD_MODELS, "models loaded and taken away")
-    for _, u in ipairs(units) do assert(u.type ~= FourCC("hpea"), "the reader is gone") end
+    assert(gone == 0, "models stay while the map loads")
+    assert(loaded(LOAD_ALWAYS), "heroes for everyone load under the loading screen")
+    assert(#LOAD_RACES == #RACES)
+    local late = 0
+    for n, list in ipairs(LOAD_RACES) do
+      assert(#list.spells >= 12 and #list.models >= 4, RACES[n].name .. " has something to load")
+      assert(select(2, loaded(list)) == 0, RACES[n].name .. " waits"); late = late + #list.spells
+    end
+    note(#LOAD_ALWAYS.spells .. " spells and " .. #LOAD_ALWAYS.models .. " models load at once, " .. late .. " spells wait for their race")
+    advance(1); click(0, "Co-op against waves"); click(0, "Orc"); click(1, "Orc"); assert(started)
+    for n, list in ipairs(LOAD_RACES) do assert(loaded(list) == (RACES[n].name == "Orc"), RACES[n].name) end
+    for _, model in ipairs(LOAD_RACES[2].models) do assert(shown[model] == 1, "loaded once: " .. model) end
+    advance(4); assert(gone >= #LOAD_ALWAYS.models + #LOAD_RACES[2].models, "models are taken away")
+  end,
+
+  ["a race and its titan have the same number"] = function()
+    local letters = { "H", "O", "E", "U", "B", "N", "M", "D", "P", "Q", "S", "Y" }
+    for n in ipairs(RACES) do assert(TITANS[n] == "O0T" .. letters[n], RACES[n].name .. " gets " .. TITANS[n]) end
   end,
 
   ["trees never fall, and mines refill"] = function()

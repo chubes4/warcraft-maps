@@ -399,18 +399,12 @@ end
 
 -- Heroes sold in the middle of the map deal more damage with every level, attacks and spells (Matt).
 function rapidFire(u) -- Machine Gun Trey (Chubes): many weak shots
-  local type = GetUnitTypeId(u)
-  for hero, part in pairs(RAPID_FIRE) do if type == FourCC(hero) then return part end end -- the order does not matter
-  return 1.0
+  return rapidTypes[GetUnitTypeId(u)] or 1.0
 end
 
 function rockerDamage(u)
   if not IsUnitType(u, UNIT_TYPE_HERO) then return 1.0 end
-  local type = GetUnitTypeId(u)
-  for _, hero in ipairs(ROCKERS) do
-    if type == FourCC(hero) then return 1.0 + math.min(ROCKER_DAMAGE.most, ROCKER_DAMAGE.each * GetHeroLevel(u)) end
-  end
-  return 1.0
+  return rockerTypes[GetUnitTypeId(u)] and 1.0 + math.min(ROCKER_DAMAGE.most, ROCKER_DAMAGE.each * GetHeroLevel(u)) or 1.0
 end
 
 -- Runs just before damage counts, after armor.

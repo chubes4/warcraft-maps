@@ -9,7 +9,7 @@ function restUnits()
       local u = FirstOfGroup(g)
       while u do
         if isAlive(u) then
-          if isHall[GetUnitTypeId(u)] then halls[#halls + 1] = u end
+          if isHall[GetUnitTypeId(u)] then halls[#halls + 1] = { unit = u, x = GetUnitX(u), y = GetUnitY(u) } end
           if not IsUnitType(u, UNIT_TYPE_STRUCTURE) then resting[#resting + 1] = u end
         end
         GroupRemoveUnit(g, u)
@@ -19,8 +19,10 @@ function restUnits()
     end
   end
   for _, u in ipairs(resting) do
+    local x, y, owner = GetUnitX(u), GetUnitY(u), GetOwningPlayer(u)
     for _, hall in ipairs(halls) do
-      if not IsUnitEnemy(hall, GetOwningPlayer(u)) and distanceTo(u, { GetUnitX(hall), GetUnitY(hall) }) <= REST_RANGE then
+      local dx, dy = x - hall.x, y - hall.y
+      if dx * dx + dy * dy <= REST_RANGE * REST_RANGE and not IsUnitEnemy(hall.unit, owner) then
         local life, mana = GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_MAX_MANA)
         SetUnitState(u, UNIT_STATE_LIFE, math.min(life, GetUnitState(u, UNIT_STATE_LIFE) + life * REST_RATE))
         SetUnitState(u, UNIT_STATE_MANA, math.min(mana, GetUnitState(u, UNIT_STATE_MANA) + mana * REST_RATE))

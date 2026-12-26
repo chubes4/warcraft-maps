@@ -25,6 +25,20 @@ function smooth(mesh) {
   }
 }
 
+// Corners that are the same in everything become one, so the game has less to load and draw. It looks exactly the same.
+function merge(mesh) {
+  const seen = new Map(), to = [], out = { points: [], normals: [], uvs: [], doors: [] }
+  mesh.points.forEach((p, i) => {
+    const key = [...Float32Array.from([...p, ...mesh.normals[i], ...mesh.uvs[i]]), mesh.doors[i]].join()
+    if (!seen.has(key)) {
+      seen.set(key, out.points.length)
+      for (const list of Object.keys(out)) out[list].push(mesh[list][i])
+    }
+    to.push(seen.get(key))
+  })
+  return { ...out, faces: mesh.faces.map((f) => to[f]) }
+}
+
 class Model {
   constructor(name) {
     this.name = name
@@ -282,9 +296,10 @@ class Model {
     })
     const used = [...this.meshes].filter(([, mesh]) => mesh.points.length)
     let player = -1 // the texture that is the player's color, for materials over it
-    used.forEach(([name, mesh], id) => {
-      const look = this.materials.get(name), bones = [...new Set(mesh.doors)], texture = new Texture(), layer = new Layer(), material = new Material(), g = new Geoset()
-      if (look.rect) smooth(mesh)
+    used.forEach(([name, raw], id) => {
+      const look = this.materials.get(name)
+      if (look.rect) smooth(raw)
+      const mesh = merge(raw), bones = [...new Set(mesh.doors)], texture = new Texture(), layer = new Layer(), material = new Material(), g = new Geoset()
       Object.assign(texture, look.team ? { replaceableId: 1 } : { path: look.texture }, { wrapMode: 3 })
       const textureId = model.textures.push(texture) - 1
       if (look.over) {

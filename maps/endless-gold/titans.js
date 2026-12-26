@@ -8,6 +8,7 @@ const KINDS = { // attributes with growth per level, extra health
   agility: { base: 'Obla', ustr: 36, ustp: 4.5, uagi: 45, uagp: 4, uint: 25, uinp: 2.5, uhpm: 1500, range: 150 },
   intelligence: { base: 'Ofar', ustr: 34, ustp: 4.5, uagi: 22, uagp: 2, uint: 45, uinp: 6, uhpm: 1300, range: 600 },
 }
+// In the order of RACES in the script: a computer player finds its titan by the number of its race.
 const TITANS = [
   { code: 'H', altar: 'halt', kind: 'strength', name: 'Lightbringer', proper: 'Uther', key: 'T', model: 'units\\human\\Uther\\Uther', icon: 'HeroPaladin', scale: 1.8, sound: 'Uther' },
   { code: 'O', altar: 'oalt', kind: 'strength', name: 'Warsong Titan', proper: 'Grom Hellscream', key: 'T', model: 'units\\orc\\Hellscream\\Hellscream', icon: 'HellScream', scale: 1.7, sound: 'Grom' },
@@ -20,10 +21,10 @@ const TITANS = [
   { code: 'M', altar: 'oMal', kind: 'strength', name: 'Deep Titan', proper: 'Old Clacker', key: 'T', model: 'Units\\Creeps\\Lobstrokkgreen\\Lobstrokkgreen', icon: 'LobstrokkBlue', scale: 1.3, sound: 'Lobstrokk' },
   { code: 'D', altar: 'oDal', kind: 'strength', name: 'Crystal Colossus', proper: 'Heart of Argus', key: 'T', model: 'units\\creeps\\GolemStatue\\GolemStatue', icon: 'ArmorGolem', scale: 1.6, sound: 'RockGolem', tint: [190, 150, 255] },
   { code: 'P', altar: 'oPal', kind: 'strength', name: 'Great White Bear', proper: 'Shan Bu', key: 'T', model: 'units\\creeps\\PolarBear\\PolarBear', icon: 'FrostBear', scale: 2, sound: 'GrizzlyBear' },
+  { code: 'Q', altar: 'oQal', kind: 'strength', name: 'Great Boar', proper: 'Gorrhak the First', key: 'T', model: 'units\\critters\\Felboar\\Felboar', icon: 'FelBoar', scale: 4, sound: 'QuillBeast', speed: 340 },
   { code: 'S', altar: 'oSal', kind: 'agility', name: 'Nightmare Satyr', proper: 'Zhar the Thousandfold', key: 'T', model: 'Units\\Creeps\\satyrhellcaller\\satyrhellcaller', icon: 'Satyr', scale: 3, tint: [190, 130, 255], sound: 'Satyr', speed: 320 },
   { code: 'Y', altar: 'oYal', kind: 'intelligence', name: 'Sun Phoenix', proper: 'Belanor the First Dawn', key: 'T', model: 'units\\human\\phoenix\\phoenix', icon: 'MarkOfFire', scale: 1.7, sound: 'Phoenix', range: 1000,
     missile: 'PhoenixMissile\\Phoenix_Missile' },
-  { code: 'Q', altar: 'oQal', kind: 'strength', name: 'Great Boar', proper: 'Gorrhak the First', key: 'T', model: 'units\\critters\\Felboar\\Felboar', icon: 'FelBoar', scale: 4, sound: 'QuillBeast', speed: 340 },
 ]
 const { SPELLS } = require('./race-spells') // scripted spells: aim 0 self, 1 enemy, 3 spot
 const titanId = (t) => `O0T${t.code}`

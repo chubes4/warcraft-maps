@@ -682,14 +682,17 @@ function ULTIMATE.spaghetti(u, p, s, n)
   end)
 end
 
+ultimateOf = {} -- the name of each scripted hero spell by its id
+
 function onUltimate()
   local id = GetSpellAbilityId()
-  for name, spell in pairs(HERO_SPELLS) do -- finds one, so the order does not matter
-    if id == FourCC(spell.id) then
-      local u = GetTriggerUnit()
-      return ULTIMATE[name](u, GetOwningPlayer(u), spell, math.max(1, GetUnitAbilityLevel(u, id)), GetSpellTargetX(), GetSpellTargetY(), GetSpellTargetUnit())
-    end
+  if not next(ultimateOf) then -- worked out once: this runs for every spell in the game
+    for name, spell in pairs(HERO_SPELLS) do ultimateOf[FourCC(spell.id)] = name end -- the order does not matter
   end
+  local name = ultimateOf[id]
+  if not name then return end
+  local u = GetTriggerUnit()
+  return ULTIMATE[name](u, GetOwningPlayer(u), HERO_SPELLS[name], math.max(1, GetUnitAbilityLevel(u, id)), GetSpellTargetX(), GetSpellTargetY(), GetSpellTargetUnit())
 end
 
 -- After everything else that changes damage. An undying friend keeps 1 health.

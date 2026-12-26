@@ -510,6 +510,7 @@ for (const m of [units.original, units.custom].flatMap((t) => Object.values(t)).
 }
 
 const names = (ids) => `{ ${ids.map((id) => `"${id}"`).join(', ')} }`
+const RACE_HEROES = [...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))] // in the order of RACES in the script
 const lua = [
   towers.lua,
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
@@ -538,7 +539,7 @@ const lua = [
   `LEGEND_MAIN = { ${rockers.LEGENDS.map((h) => `${h.id} = "${rockers.mainOf(h)}"`).join(', ')} }`,
   `PALACE_HEROES = ${names(rockers.LEGENDS.filter((h) => !h.cantina && !h.bus).map((h) => h.id))}`,
   // By race, in the order of RACES in script/.
-  `RACE_HEROES = { ${[...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_ALTARS[altar].split(',')), BLOOD_HEROES.map((h) => h.id), ...races.RACES.map((r) => r.heroes.map((h) => h.id))].map(names).join(', ')} }`,
+  `RACE_HEROES = { ${RACE_HEROES.map(names).join(', ')} }`,
   `TITANS = ${names(titans.TITANS.map(titans.titanId))}`,
   titans.lua(kits, require('./kits').KITS),
   `TIER_HALLS = { ${TIER_HALLS.map(names).join(', ')} }`,
@@ -1133,4 +1134,4 @@ require('./icons').apply({ units, abilities, upgrades, items, str })
 
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...CUSTOM_HEROES, ...ROCKERS, ...titans.TITANS.map(titans.titanId)]) + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

@@ -82,6 +82,10 @@ function startRacial()
   hasty, cuts, repelled, faded, pierced = {}, {}, {}, {}, {}
   titanTypes = {}
   for _, titan in ipairs(TITANS) do titanTypes[FourCC(titan)] = true end
+  -- Looked up on every hit, so the ids are worked out once.
+  rockerTypes, rapidTypes = {}, {}
+  for _, hero in ipairs(ROCKERS) do rockerTypes[FourCC(hero)] = true end
+  for hero, part in pairs(RAPID_FIRE) do rapidTypes[FourCC(hero)] = part end -- the order does not matter
   local damaged = CreateTrigger()
   for id = 0, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(damaged, Player(id), EVENT_PLAYER_UNIT_DAMAGED, nil) end
   TriggerAddAction(damaged, safe(function() onDamage() onLastDamage() end))

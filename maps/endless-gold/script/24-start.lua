@@ -94,6 +94,7 @@ function chooseRaces()
         tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
       end
       race[id] = choice
+      loadRace(choice)
       beginMatch()
     end)
   end
@@ -155,6 +156,7 @@ function seatComputers()
   for n, id in ipairs(seatedComputers()) do
     bots[id] = newComputer()
     race[id] = GetRandomInt(1, #RACES)
+    loadRace(race[id])
     SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ")")
   end
 end
@@ -189,7 +191,7 @@ function main()
   safe(createForests)()
   safe(startSnow)()
   safe(watchLeavers)()
-  safe(loadHeroes)()
+  safe(function() loadHeroes(LOAD_ALWAYS) end)()
   after(1.0, chooseMode)
 end
 
