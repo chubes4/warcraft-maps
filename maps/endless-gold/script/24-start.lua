@@ -241,7 +241,7 @@ START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, 
 
 function config()
   SetMapName("Endless Gold")
-  SetMapDescription("Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing. Players vs computers: all people together against the computers in the lobby.")
+  SetMapDescription("Unlimited gold mines and thirteen races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing. Players vs computers: all people together against the computers in the lobby.")
   -- The enemy is not in the lobby, or its slot shows as open (Chubes). Like the armies, it only owns units.
   SetPlayers(SLOTS)
   SetTeams(1)
