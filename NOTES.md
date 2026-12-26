@@ -134,3 +134,4 @@
 - Computers only cast hero spells listed in `HERO_CASTS`, which needs a `cast` on the spell. The Draenei have it. The Quilboar, Satyr and High Elf heroes and most other custom heroes do not, so computers never use those spells by hand. Adding it makes computers harder.
 - Tests that start several matches must call `restart()` between them, or the old match leaks into the next. That kept v0.120.4 from releasing.
 - `button-layout.js` places the upgrades of unit buildings under their units. An upgrade has one place in the whole game, so buildings that share one (Ensnare, Burning Oil) are solved together. Not seen in game yet.
+- Orbs reach air through `Iob5` (enabled attack index 2) on the game's orb abilities: it turns on a melee hero's second attack, range 500. Plain damage (`AItn`) does not, so orbs use `AIlb` for that. Not proven in game: the air attack, and the effects of the Blood Orc, Draenei, Pandaren, High Elf, Satyr and Quilboar orbs on it.

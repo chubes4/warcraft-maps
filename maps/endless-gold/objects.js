@@ -554,7 +554,7 @@ const items = { original: {}, custom: {} }
 const gear = (id, [name, key, icon, gold, [x, y], tip, gives]) => {
   const ids = gives.map(([base, values], n) => {
     const spell = `A${3 + n}${id.slice(2)}`
-    abilities.custom[`${spell}:${base}`] = values.map(([type, field, column, value]) => (column ? data(type, field, value, 1, column) : unreal(field, value, 1)))
+    abilities.custom[`${spell}:${base}`] = values.map(([type, field, column, value]) => (type === 'string' ? str(field, value) : column ? data(type, field, value, 1, column) : unreal(field, value, 1)))
     return spell
   })
   items.custom[`${id}:ckng`] = [
@@ -587,26 +587,28 @@ gear(BOOTS, ['Boots of Speed', 'V', 'BTNBootsOfSpeed', 1000, [3, 2], 'The hero m
 // One orb per race with an effect of its own: 40 damage at shop level 2, and 80 with a stronger effect at level 3.
 const orbs = (best) => {
 const hit = best ? 80 : 40
+// Damage that also turns on the attack a melee hero has against air, as the game's own orbs do (Iob5). The missile is what he throws.
+const reach = (missile) => ['AIlb', [['int', 'Idic', 1, hit], ['int', 'Iob5', 5, 2], ['string', 'amat', 0, `Abilities\\Weapons\\${missile}.mdl`], ['string', 'atat', 0, ''], ['string', 'asat', 0, '']]]
 const fire = (type, field, more = []) => [[type, field, 1, hit], ...more]
 return {
   H: ['Orb of Fire', 'BTNOrbOfFire', 'Attacks also burn enemies next to the target.', [['AIfb', fire('unreal', 'Idam')]]],
   O: ['Orb of Lightning', 'BTNOrbOfLightning', 'Attacks have a chance to purge the target, which slows it and removes magic.', [['AIll', fire('unreal', 'Idam')]]],
   E: ['Orb of Venom', 'BTNOrbOfVenom', 'Attacks poison the target for 8 seconds.', [['AIpb', fire('int', 'Idic')], ['Apo2', []]]],
   U: ['Orb of Corruption', 'BTNOrbOfCorruption', 'Attacks lower the armor of the target by ' + (best ? 30 : 15) + '.', [['AIcb', fire('int', 'Idic', [['int', 'Iarp', 2, best ? 30 : 15]])]]],
-  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for ' + (best ? 60 : 40) + '% of their damage.', [damage(hit), ['AIva', [['unreal', 'Ivam', 1, best ? 0.6 : 0.4]]]]],
+  B: ['Orb of Blood', 'BTNOrbOfDarkness', 'Attacks heal the hero for ' + (best ? 60 : 40) + '% of their damage.', [reach('NecromancerMissile\\NecromancerMissile'), ['AIva', [['unreal', 'Ivam', 1, best ? 0.6 : 0.4]]]]],
   N: ['Orb of Frost', 'BTNOrbOfFrost', 'Attacks chill the target, which slows its movement and attacks.', [['AIob', fire('unreal', 'Idam')]]],
   M: ['Orb of the Tides', 'BTNOrbofSlowness', 'Attacks have a chance to slow the target.', [['AIsb', fire('unreal', 'Idam')]]],
   D: ['Orb of Crystal', 'BTNOrbOfDeathOff', 'Attacks have a 15% chance to stun the target for 1 second and deal ' + (best ? 200 : 100) + ' more damage.',
-    [damage(hit), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, best ? 200 : 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
-  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 20% chance to deal ' + (best ? 'four times the' : 'triple') + ' damage.', [damage(hit), ['AIcs', [['unreal', 'Ocr1', 1, 20], ['unreal', 'Ocr2', 2, best ? 4 : 3]]]]],
-  Y: ['Orb of the Sunwell', 'BTNManaStone', 'Attacks burn ' + (best ? 80 : 40) + ' mana of the target and deal that much more damage.', [damage(hit), ['Afbk', [['unreal', 'fbk1', 1, best ? 80 : 40], ['unreal', 'fbk2', 2, 1], ['unreal', 'fbk3', 3, best ? 80 : 40], ['unreal', 'fbk4', 4, 1]]]]],
-  S: ['Orb of Nightmares', 'BTNOrbOfCorruption', 'Attacks have a 25% chance to deal ' + (best ? 'triple' : 'double') + ' damage.', [damage(hit), ['AIcs', [['unreal', 'Ocr1', 1, 25], ['unreal', 'Ocr2', 2, best ? 3 : 2]]]]],
-  Q: ['Orb of the Hunt', 'BTNOrbOfSlowness', 'Attacks come ' + (best ? 40 : 25) + '% faster.', [damage(hit), ['AIsx', [['unreal', 'Isx1', 1, best ? 0.4 : 0.25]]]]],
+    [reach('SpiritOfVengeanceMissile\\SpiritOfVengeanceMissile'), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, best ? 200 : 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
+  P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 20% chance to deal ' + (best ? 'four times the' : 'triple') + ' damage.', [reach('DruidoftheTalonMissile\\DruidoftheTalonMissile'), ['AIcs', [['unreal', 'Ocr1', 1, 20], ['unreal', 'Ocr2', 2, best ? 4 : 3]]]]],
+  Y: ['Orb of the Sunwell', 'BTNManaStone', 'Attacks burn ' + (best ? 80 : 40) + ' mana of the target and deal that much more damage.', [reach('BloodElfSpellThiefMISSILE\\BloodElfSpellThiefMISSILE'), ['Afbk', [['unreal', 'fbk1', 1, best ? 80 : 40], ['unreal', 'fbk2', 2, 1], ['unreal', 'fbk3', 3, best ? 80 : 40], ['unreal', 'fbk4', 4, 1]]]]],
+  S: ['Orb of Nightmares', 'BTNOrbOfCorruption', 'Attacks have a 25% chance to deal ' + (best ? 'triple' : 'double') + ' damage.', [reach('AvengerMissile\\AvengerMissile'), ['AIcs', [['unreal', 'Ocr1', 1, 25], ['unreal', 'Ocr2', 2, best ? 3 : 2]]]]],
+  Q: ['Orb of the Hunt', 'BTNOrbOfSlowness', 'Attacks come ' + (best ? 40 : 25) + '% faster.', [reach('HunterMissile\\HunterMissile'), ['AIsx', [['unreal', 'Isx1', 1, best ? 0.4 : 0.25]]]]],
 }
 }
 const orbId = (code, level) => `I0${level === 3 ? 'Q' : 'O'}${code}`
 for (const level of [2, 3]) for (const [code, [name, icon, effect, gives]] of Object.entries(orbs(level === 3))) {
-  gear(orbId(code, level), [level === 3 ? `${name} 2` : name, 'O', icon, level === 3 ? 1200 : 600, [3, 1], `+${level === 3 ? 80 : 40} attack damage. ${effect}`, gives])
+  gear(orbId(code, level), [level === 3 ? `${name} 2` : name, 'O', icon, level === 3 ? 1200 : 600, [3, 1], `+${level === 3 ? 80 : 40} attack damage. ${effect} Melee heroes can attack flying units.`, gives])
 }
 const shopId = (code, level) => `hV${code}${level}`
 const place = (id, x, y, more = []) => { items.original[id] = [int('ubpx', x), int('ubpy', y), str('ureq', ''), ...more] }
