@@ -78,7 +78,7 @@ local function computerMatch(n, level)
   GetRandomInt = function(a, b) return b == #RACES and n or a end
   HUMANS = 1; SEATED = { [1] = level or true }; config(); main(); advance(1)
   click(0, "Free for all"); click(0, "Human")
-  assert(race[1] == n and bots[1].level == (level and BOT_LEVELS.easy or BOT_LEVELS.normal))
+  assert(race[1] == n and bots[1].level == (level == AI_DIFFICULTY_INSANE and BOT_LEVELS.insane or level and BOT_LEVELS.easy or BOT_LEVELS.normal))
   GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
   local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
   techCount["1" .. plan.halls[1]] = 1
@@ -106,11 +106,13 @@ local function computerMatch(n, level)
     end
     return true
   end
+  SetPlayerState(Player(1), PLAYER_STATE_GOLD_GATHERED, 10); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 10); advance(0.2) -- the first load
   local lowest = math.huge -- gold in the last five minutes
   for minute = 1, 28 do
     for _ = 1, 6 do
       advance(10)
       SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 150)
+      SetPlayerState(Player(1), PLAYER_STATE_GOLD_GATHERED, mined(1) + 150)
       SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_LUMBER, select(2, purse(1)) + 80)
       local cap = 12; for _, u in ipairs(owned(1)) do for i, f in ipairs(plan.farms) do if u.type == f then cap = cap + 10 * i end end end
       SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_FOOD_CAP, cap)
@@ -138,7 +140,7 @@ local function computerMatch(n, level)
   end end
   assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
   assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
-  assert(lowest < 4000 * (1 + bots[1].level.more), who .. " does not hoard, though it may save up for a moment: " .. lowest)
+  assert(lowest < (bots[1].double and 6000 or 4000), who .. " does not hoard, though it may save up for a moment: " .. lowest)
   note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
   IssueImmediateOrderById, GetRandomInt = order, dice
   SEATED = {}
@@ -1609,10 +1611,16 @@ local TESTS = {
     advance(2); assert(a.target == 1, "then on to the enemy base")
   end,
 
-  ["computers on Normal get more than people do"] = function()
+  ["Insane computers mine double gold, as in the normal game, and only once"] = function()
     local spent = {}
-    for i, level in ipairs({ AI_DIFFICULTY_NEWBIE, false }) do local _, gold = computerMatch(1, level or nil); spent[i] = gold; note((level and "Easy" or "Normal") .. " spends " .. gold) end
-    assert(spent[2] > 1.1 * spent[1], "harder is richer")
+    for i, level in ipairs({ AI_DIFFICULTY_NEWBIE, false, AI_DIFFICULTY_INSANE }) do local _, gold = computerMatch(1, level or nil); spent[i] = gold; note(({ "Easy", "Normal", "Insane" })[i] .. " spends " .. gold) end
+    assert(spent[3] > 1.1 * spent[2], "Insane is richer")
+    for _, case in ipairs({ { AI_DIFFICULTY_INSANE, 10, true }, { AI_DIFFICULTY_INSANE, 20, false }, { AI_DIFFICULTY_NORMAL, 10, nil } }) do
+      restart(); techCount = {}; HUMANS = 1; SEATED = { [1] = case[1] }; config(); main(); advance(1)
+      click(0, "Free for all"); click(0, "Human"); advance(1)
+      SetPlayerState(Player(1), PLAYER_STATE_GOLD_GATHERED, case[2]); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + case[2]); advance(0.2)
+      assert(bots[1].double == case[3], "first load of " .. case[2])
+    end
   end,
 
   ["every race has its own walls and gates"] = function()

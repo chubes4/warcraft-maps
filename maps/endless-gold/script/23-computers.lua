@@ -13,13 +13,34 @@ BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
 BOT_MINERS = 6 -- of those, on gold
 BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
 BOT_UPGRADES = 175 -- gold a round for upgrades, before new buildings, the third hero and titans
--- How hard each one is comes from its slot in the lobby (Chubes): Easy, Normal or Insane. more: how much more it gets of all
--- gold and lumber that comes in. tier3: the round from which it saves for a tier 3 town hall.
+-- How hard each one is comes from its slot in the lobby (Chubes), and works as in the normal game: Easy and Normal play by the same
+-- income as people, and the workers of an Insane one bring in double gold. Income of the rounds is never doubled, or it snowballs.
+-- slow: it thinks only every so many turns, so it is slower to spend, like Easy in the normal game.
+-- tier3: the round from which it saves for a tier 3 town hall. upgrades: how much more of its gold may go there.
 BOT_LEVELS = {
-  easy = { name = "Easy", more = 0.0, tier3 = 5 },
-  normal = { name = "Normal", more = 0.15, tier3 = 5 },
-  insane = { name = "Insane", more = 0.5, tier3 = 4 },
+  easy = { name = "Easy", tier3 = 5, upgrades = 1.0, slow = 4 },
+  normal = { name = "Normal", tier3 = 5, upgrades = 1.0 },
+  insane = { name = "Insane", tier3 = 4, upgrades = 1.25, double = true },
 }
+CARRY = 10 -- gold a worker brings, and CARRY_MORE for each level of Gold Gathering
+CARRY_MORE = 5
+
+function mined(id) return GetPlayerState(Player(id), PLAYER_STATE_GOLD_GATHERED) end
+
+-- The game may double the gold of an Insane computer by itself. The first load that a worker brings tells, and then the script adds nothing.
+function watchFirstLoad(id)
+  local b, t = bots[id], CreateTimer()
+  local before = purse(id)
+  TimerStart(t, 0.1, true, function()
+    local gold, load = purse(id), mined(id)
+    if load > 0 then
+      local carry = CARRY + CARRY_MORE * GetPlayerTechCount(Player(id), FourCC("R00G"), true)
+      b.double = math.max(load, gold - before) < 2 * carry
+      DestroyTimer(t)
+    end
+    before = gold
+  end)
+end
 
 function lobbyLevel(id)
   local set = GetAIDifficulty(Player(id))
@@ -27,7 +48,7 @@ function lobbyLevel(id)
 end
 
 function newComputer(level)
-  return { level = level, clock = 0.0, debt = 0, pot = 0, had = 0, hadLumber = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+  return { level = level, clock = 0.0, debt = 0, pot = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -182,7 +203,7 @@ function nextGoal(id, own, tier)
       end
     end
     -- Some upgrades every round, before it saves for the expensive things.
-    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * (1 + b.level.more) * wave then upgrade() end
+    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * b.level.upgrades * wave then upgrade() end
     for i = 2, #plan.army - 1 do building(plan.army[i].id) end
     tower(2)
     if wave >= b.level.tier3 then hall(3) end
@@ -227,6 +248,8 @@ function think(id)
   local b, plan, p = bots[id], COMPUTER_PLANS[race[id]], Player(id)
   b.clock = b.clock + THINK_EVERY
   if #b.trees == 0 then findTrees(id) end
+  b.turn = (b.turn or 0) + 1
+  if b.level.slow and b.turn % b.level.slow ~= 1 then return end
   local own, tier = survey(id), heroLimit(id)
   local function rested(name) return (b.rest[name] or 0.0) <= b.clock end
   local function leave(name, seconds) b.rest[name] = b.clock + seconds end
@@ -235,14 +258,14 @@ function think(id)
   local hall
   for n = 1, 3 do hall = hall or (own.buildings[FourCC(plan.halls[n])] or {})[1] end
   local gold, lumber = purse(id)
-  if b.level.more > 0 then
-    gold = gold + math.floor(math.max(0, gold - b.had) * b.level.more)
-    lumber = lumber + math.floor(math.max(0, lumber - b.hadLumber) * b.level.more)
+  if b.double then
+    local all = mined(id)
+    gold = gold + all - b.mined
+    b.mined = all
     SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold)
-    SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, lumber)
   end
   b.pot = b.pot + math.max(0, gold - b.had) // 2
-  b.had, b.hadLumber = gold, lumber
+  b.had = gold
   if not hall then
     if gold >= COMPUTER_PRICES[plan.halls[1]][1] then placeBuilding(id, plan.halls[1], "hall", { site[id].halls[1] }) end
     return
@@ -306,7 +329,7 @@ function think(id)
     end
     b.want = nil
   end
-  b.had, b.hadLumber = purse(id)
+  b.had = purse(id)
   b.pot = math.min(b.pot, b.had)
 end
 
@@ -382,6 +405,7 @@ function startComputers()
   local ids = {}
   for id = 0, SLOTS - 1 do if bots[id] then ids[#ids + 1] = id end end
   if #ids == 0 then return end
+  for _, id in ipairs(ids) do if bots[id].level.double then watchFirstLoad(id) end end
   local function each(fn)
     for _, id in ipairs(ids) do if not gameOver and not out[id] then fn(id) end end
   end
