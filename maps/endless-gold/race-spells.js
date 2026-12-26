@@ -142,10 +142,39 @@ const HIGHELF = {
   firstdawn: ability({ name: 'The First Dawn', icon: 'BTNFireForTheCannon', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 1000, damage: (n) => 55 + 42 * n, does: ['volley', 'zone'], follow: true, slow: 0.3, slowFor: 1.2, waves: 12, each: 1, fx: 'flame', ring: 10,
     text: (n) => `The sun comes down for 12 seconds. Every second all enemies within 1000 of the phoenix take ${55 + 42 * n} damage and move 30% slower, and one of them is hit twice.` }),
 }
-const KITS = { O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'],
+// The Draenei heroes only had buffs and curses of normal units, and hardly any damage (Matt: they suck). cast: how computer players use a spell, as in ultimates.js.
+const DRAENEI = {
+  // Elder Sage
+  ancestorstep: ability({ name: 'Step of the Ancestors', icon: 'BTNSpiritLink', aim: 1, order: 'thunderbolt', cool: () => 9, cost: 75, range: 800, damage: (n) => 90 + 55 * n, does: ['step'], stun: 1, heroStun: 0.5, fx: 'spirit', cast: ['thunderbolt', 'foe', 0],
+    text: (n) => `The ancestors carry him behind an enemy up to 800 away: ${90 + 55 * n} damage, and the enemy cannot do anything for 1 second, heroes for half a second.` }),
+  spiritwave: ability({ name: 'March of the Ancestors', icon: 'BTNFeralSpirit', aim: 3, order: 'shockwave', cool: () => 10, cost: 90, range: 900, area: () => 200, damage: (n) => 75 + 45 * n, does: ['herd'], slow: 0.4, seconds: 3, fx: 'spirit', cast: ['shockwave', 'spot', 0],
+    text: (n) => `Ancestors march 900 far: ${75 + 45 * n} damage to every enemy in the way and 40% slower for 3 seconds.` }),
+  vengeance: ability({ name: 'Vengeance of Karabor', icon: 'BTNStatUp', aim: 0, order: 'roar', cool: () => 18, cost: 80, does: ['quicken', 'mend'], quick: (n) => 55 + 4 * n, heal: (n) => 100 + 60 * n, seconds: 8, fx: 'light', cast: ['roar', 'self', 0, 400],
+    text: (n) => `Attacks ${55 + 4 * n}% faster for 8 seconds and heals ${100 + 60 * n} health in that time.` }),
+  // Exarch
+  naaruhammer: ability({ name: 'Hammer of the Naaru', icon: 'BTNStormBolt', aim: 3, order: 'flamestrike', cool: () => 10, cost: 90, range: 600, area: () => 275, damage: (n) => 70 + 45 * n, does: ['hit'], stun: 1.5, heroStun: 0.75, fx: 'light', ring: 5, cast: ['flamestrike', 'spot', 0],
+    text: (n) => `A hammer of light falls: ${70 + 45 * n} damage to every enemy within 275, who cannot do anything for 1.5 seconds, heroes for 0.75.` }),
+  mendinglight: ability({ name: 'Mending Light', icon: 'BTNHealingWave', aim: 0, order: 'roar', cool: () => 14, cost: 100, area: () => 600, does: ['heal'], heal: (n) => 80 + 40 * n, fx: 'heal', cast: ['roar', 'self', 0, 500],
+    text: (n) => `Heals ${80 + 40 * n} health for him and every friend within 600.` }),
+  holyground: ability({ name: 'Holy Ground', icon: 'BTNThunderClap', aim: 0, order: 'stomp', cool: () => 13, cost: 90, area: () => 350, damage: (n) => 14 + 10 * n, does: ['zone'], follow: true, waves: 8, each: 1, fx: 'light', ring: 6, cast: ['stomp', 'self', 0, 350],
+    text: (n) => `The ground burns with light around him for 8 seconds: ${14 + 10 * n} damage a second to every enemy within 350.` }),
+  judgment: ability({ name: 'Judgment of the Light', icon: 'BTNAvatar', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 700, damage: (n) => 220 + 170 * n, does: ['hit', 'heal'], heal: (n) => 300 + 120 * n, stun: 2, heroStun: 1, fx: 'light', ring: 10, cast: ['whirlwind', 'self', 0, 450],
+    text: (n) => `${220 + 170 * n} damage to every enemy within 700, heroes too, who cannot do anything for 2 seconds, heroes for 1. Friends there heal ${300 + 120 * n} health.` }),
+  // Far Seer of Argus
+  stormcall: ability({ name: 'Storm of Argus', icon: 'BTNChainLightning', aim: 1, order: 'chainlightning', cool: () => 9, cost: 95, range: 800, area: () => 500, damage: (n) => 75 + 50 * n, does: ['chain'], jumps: 6, keep: 0.88, fx: 'arcane', cast: ['chainlightning', 'foe', 0],
+    text: (n) => `Lightning strikes an enemy for ${75 + 50 * n} damage and jumps to up to 6 more, 12% less each time.` }),
+  crystalprison: ability({ name: 'Crystal Prison', icon: 'BTNManaFlare', aim: 3, order: 'flamestrike', cool: () => 13, cost: 100, range: 750, area: () => 300, damage: (n) => 60 + 40 * n, does: ['hit'], stun: 2, heroStun: 1, fx: 'arcane', ring: 6, cast: ['flamestrike', 'spot', 0],
+    text: (n) => `Crystal closes around enemies within 300: ${60 + 40 * n} damage, and they cannot do anything for 2 seconds, heroes for 1.` }),
+  shardrain: ability({ name: 'Rain of Shards', icon: 'BTNCharm', aim: 3, order: 'rainoffire', cool: () => 12, cost: 110, range: 800, area: () => 325, damage: (n) => 18 + 13 * n, does: ['zone'], waves: 6, each: 1, slow: 0.3, seconds: 1.2, fx: 'star', ring: 5, cast: ['rainoffire', 'spot', 0],
+    text: (n) => `Shards rain on an area of 325 for 6 seconds: ${18 + 13 * n} damage a second, and enemies there move 30% slower.` }),
+  fallofargus: ability({ name: 'The Fall of Argus', icon: 'BTNMonsoon', aim: 3, order: 'blizzard', count: ULTIMATE, cool: last, cost: 150, range: 900, area: () => 550, damage: (n) => 60 + 42 * n, does: ['zone'], waves: 10, each: 0.6, slow: 0.4, slowFor: 1, fx: 'star', ring: 10, cast: ['blizzard', 'spot', 0],
+    text: (n) => `His lost world comes down in pieces for 6 seconds: 10 waves of ${60 + 42 * n} damage to every enemy within 550, heroes too, who move 40% slower.` }),
+}
+const KITS = { O0DE: ['ancestorstep', 'spiritwave', 'vengeance', 'naaru'], O0DX: ['naaruhammer', 'mendinglight', 'holyground', 'judgment'], O0DF: ['stormcall', 'crystalprison', 'shardrain', 'fallofargus'], // naaru is in ultimates.js
+  O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'],
   O0SK: ['flurry', 'shadowstep', 'hamstring', 'thousandknives'], O0SH: ['packfrenzy', 'nightmare', 'feast', 'longnight'], O0SW: ['hexbolt', 'mirebog', 'madden', 'unravel'], O0TS: ['thousandfold', 'rakingclaws', 'terror', 'nevertowake'],
   O0YF: ['farshot', 'vault', 'volleyline', 'arrowsky'], O0YM: ['sunlance', 'repulse', 'fallingstars', 'secondsun'], O0YW: ['dawnward', 'galewall', 'sunbreak', 'untouchable'], O0TY: ['solarflare', 'burningtrail', 'rekindle', 'firstdawn'] }
-const SPELLS = { ...QUILBOAR, ...SATYR, ...HIGHELF }
+const SPELLS = { ...QUILBOAR, ...SATYR, ...HIGHELF, ...DRAENEI }
 
 // The same numbers for the script. idOf gives the id that a spell got in kits.js.
 const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally', 'quicken', 'step', 'snipe', 'away']

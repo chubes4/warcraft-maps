@@ -7,7 +7,7 @@ ARENA_PILLARS = 1920.0 -- from the fountain to the fires around the arena
 holder = nil
 fountain = nil
 HOLD_TIME = 10.0 -- seconds to hold it before the army marches on (Free for all)
-MIDDLE_INCOME = 20 -- percent more income for who controls the middle (Free for all)
+MIDDLE_INCOME = 10 -- percent more income for who controls the middle (Free for all)
 MIDDLE_RANGE = 900.0 -- who is this close has arrived
 heldSince, controlTold = 0.0, false
 

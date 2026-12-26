@@ -12,8 +12,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0NS: ['ANfl', 'ANfa', 'ANms', 'ANto'], O0NC: ['Assk', 'Atau', 'Adef', 'army:nahy'], O0NO: ['ANhs', 'Acyc', 'ANwm', 'ANmo'],
   // Murloc
   O0MC: ['ANbr', 'Arel', 'AIat', 'ANst'], O0MN: ['Aspo', 'Aivs', 'AIsx', 'script:bites'], O0MS: ['Aslo', 'Asta', 'Alsh', 'ANtm'],
-  // Draenei
-  O0DE: ['Aspl', 'Afae', 'Aamk', 'script:naaru'], O0DX: ['Ahea', 'Ainf', 'Aams', 'ANfd'], O0DF: ['ANsi', 'Amfl', 'Aply', 'ANch'],
+  O0DE: [], O0DX: [], O0DF: [], // Draenei: in race-spells.js. They keep their place here, because it decides the spell ids
   // Pandaren
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace

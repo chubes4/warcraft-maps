@@ -17,8 +17,8 @@ BOT_UPGRADES = 175 -- gold a round for upgrades, before new buildings, the third
 -- gold and lumber that comes in. tier3: the round from which it saves for a tier 3 town hall.
 BOT_LEVELS = {
   easy = { name = "Easy", more = 0.0, tier3 = 5 },
-  normal = { name = "Normal", more = 0.4, tier3 = 4 },
-  insane = { name = "Insane", more = 1.0, tier3 = 3 },
+  normal = { name = "Normal", more = 0.15, tier3 = 5 },
+  insane = { name = "Insane", more = 0.5, tier3 = 4 },
 }
 
 function lobbyLevel(id)

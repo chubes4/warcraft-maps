@@ -1066,6 +1066,34 @@ local TESTS = {
     impl.UnitDamageTarget = plain
   end,
 
+  ["the spells of the draenei heroes, by people and computers"] = function()
+    start(2, "Free for all", { "Draenei", "Orc" })
+    local by, known = {}, {}
+    for _, spell in ipairs(RACE_SPELLS) do by[spell.key] = spell end
+    for _, spell in ipairs(HERO_CASTS) do known[spell.id] = spell end
+    local dealt, plain = {}, impl.UnitDamageTarget
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
+    local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
+    for type, keys in pairs({ O0DE = { "ancestorstep", "spiritwave", "vengeance" }, O0DX = { "naaruhammer", "mendinglight", "holyground", "judgment" }, O0DF = { "stormcall", "crystalprison", "shardrain", "fallofargus" } }) do
+      local hero = unit(0, type, 0)
+      for _, key in ipairs(keys) do
+        local spell = by[key]
+        for _, u in ipairs({ hero, own }) do u.x, u.y, u.life = 0, 0, 50000 end
+        foe.x, foe.y, big.x, big.y, foe.life, big.life, dealt = 150, 0, 170, 0, 50000, 50000, {}
+        cast(hero, spell.id, foe); advance(16)
+        if spell.damage[1] > 0 then assert((dealt[foe] or 0) + (dealt[big] or 0) >= spell.damage[1], key .. " deals damage") end
+        if spell.area[1] > 0 and spell.damage[1] > 0 then assert(dealt[big], key .. " hits heroes too") end
+        if spell.heal then assert(hero.life > 50000, key .. " heals") end
+        assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
+        assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (hero.paused or 0) == 0 and not bent[foe], key .. " lets everyone go")
+        assert(known[spell.id], key .. " is cast by computers")
+      end
+      hero.life = 0
+    end
+    impl.UnitDamageTarget = plain
+  end,
+
   ["the spells of the high elf heroes and their titan"] = function()
     start(2, "Free for all", { "High Elf", "Orc" })
     local by = {}
@@ -1465,7 +1493,7 @@ local TESTS = {
     assert(holder == 0 and not controls(0) and a.target == "center" and goldIncome(0) == gold, "not yet")
     advance(8)
     assert(controls(0) and a.target == foe and a.road, "on to the next base")
-    assert(goldIncome(0) == income[0] * 90 * 120 // 10000 and goldIncome(0) > gold and lumberIncome(0) > lumber, "and more income")
+    assert(goldIncome(0) == income[0] * 90 * 110 // 10000 and goldIncome(0) > gold and lumberIncome(0) > lumber, "and more income")
     assert(goldIncome(1) == income[1] * 90 // 100, "nobody else")
     assert(b.target == "center", "the one still on its way goes to the middle first")
     kill(fountain, CreateUnit(Player(10), "hfoo", 0, 0, 0)); advance(1)
@@ -1579,7 +1607,7 @@ local TESTS = {
   ["computers on Normal get more than people do"] = function()
     local spent = {}
     for i, level in ipairs({ AI_DIFFICULTY_NEWBIE, false }) do local _, gold = computerMatch(1, level or nil); spent[i] = gold; note((level and "Easy" or "Normal") .. " spends " .. gold) end
-    assert(spent[2] > 1.3 * spent[1], "harder is richer")
+    assert(spent[2] > 1.1 * spent[1], "harder is richer")
   end,
 
   ["every race has its own walls and gates"] = function()

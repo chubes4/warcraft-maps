@@ -191,15 +191,15 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 ## Draenei
 
 **Elder Sage (Sage Oronaar)**: Fast fighter.
-- Spells: Spirit Link, Faerie Fire, Elder Wisdom. Ultimate: Embrace of the Naaru. Self-growing aura: Endurance Aura.
+- Spells: Step of the Ancestors, March of the Ancestors, Vengeance of Karabor. Ultimate: Embrace of the Naaru. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 320. STR 19 (+1.88), AGI 21 (+2.3), INT 19 (+2.09).
 
 **Exarch (Exarch Maladaar)**: Holy melee tank.
-- Spells: Mending Light, Inner Fire, Anti-magic Shell. Ultimate: Judgment. Self-growing aura: Devotion Aura.
+- Spells: Hammer of the Naaru, Mending Light, Holy Ground. Ultimate: Judgment of the Light. Self-growing aura: Devotion Aura.
 - STR hero, melee, speed 270. STR 25 (+2.82), AGI 11 (+1.15), INT 22 (+2.3).
 
 **Far Seer of Argus (Seer Nobundis)**: Caster.
-- Spells: Silence, Mana Flare, Polymorph. Ultimate: Charm. Self-growing aura: Thorns Aura.
+- Spells: Storm of Argus, Crystal Prison, Rain of Shards. Ultimate: The Fall of Argus. Self-growing aura: Thorns Aura.
 - INT hero, ranged, speed 300. STR 15 (+1.67), AGI 17 (+1.05), INT 26 (+3.55).
 
 ## Pandaren
