@@ -236,6 +236,8 @@ function build({ str, int, real, unreal }) {
     str('ahky', key), str('arhk', key), str('auhk', key), int('aher', 1), int('arlv', last ? 6 : 1), int('alsk', last ? 10 : 2), str('areq', '')]
   const named = (name, key, count) => [str('anam', name), str('aret', `Learn ${name} [|cffffcc00${key}|r] - [|cffffcc00Level %d|r]`),
     ...each(count, (n) => str('atp1', `${name} [|cffffcc00${key}|r] - [|cffffcc00Level ${n}|r]`, n))]
+  // The learn button shows the first and the last level.
+  const learn = (text, count) => str('arut', text(1) === text(count) ? text(1) : `${text(1)}|n|n|cffffcc00Level ${count}|r - ${text(count)}`)
   const off = (name, key, count) => each(count, (n) => [str('aut1', `Stop ${name} [|cffffcc00${key}|r]`, n), str('auu1', 'Stops casting it automatically.', n)])
 
   function fromHero(base, x, key, last) {
@@ -243,9 +245,9 @@ function build({ str, int, real, unreal }) {
     const name = change.name || mods.find((m) => m.id === 'atp1').value.split(' - ')[0]
     const replaced = new Set(['atp1', 'alsk', ...(change.cool ? ['acdn'] : []), ...(change.cost ? ['amcs'] : []), ...(change.targets ? ['atar'] : []), ...Object.keys(change.data || {})])
     // The generated texts list numbers that a change makes wrong.
-    if (change.cool || change.cost || change.data) replaced.add('aub1')
+    if (change.cool || change.cost || change.data) replaced.add('aub1').add('arut')
     return [...mods.filter((m) => !replaced.has(m.id)), ...placed(x, key, last), ...named(name, key, count),
-      ...(['ANfa', 'ANba', 'AHca', 'AEpa', 'ANms', 'ANia'].includes(base) ? off(name, key, count) : []),
+      ...(replaced.has('arut') ? [learn(HERO_TEXT[base], count)] : []),
       ...each(count, (n) => [
         ...(change.cool ? [unreal('acdn', at(change.cool, n), n)] : []), ...(change.cost ? [int('amcs', change.cost, n)] : []), ...(change.targets ? [str('atar', change.targets, n)] : []),
         ...Object.entries(change.data || {}).map(([id, [column, v]]) => data(heroSpells[base].find((m) => m.id === id)?.type || 'int', id, at(v, n), n, column)),
@@ -259,8 +261,8 @@ function build({ str, int, real, unreal }) {
     const own = { Cool: s.cool, Cost: s.cost, Dur: s.dur, HeroDur: s.hero, Area: s.area, Rng: s.range, targs: s.targets, UnitID: s.UnitID }
     for (const c of 'ABCDEF') own[`Data${c}`] = s[c]
     for (const f of Object.keys(own)) if (own[f] !== undefined && !fields[f]) throw new Error(`${base} has no ${f}`)
-    return [int('alev', NORMAL), int('achd', 0), int('aite', 0), ...placed(x, key, last), ...named(s.name, key, NORMAL), str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
-      ...(s.auto ? off(s.name, key, NORMAL) : []),
+    return [int('alev', NORMAL), int('achd', 0), int('aite', 0), ...placed(x, key, last), ...named(s.name, key, NORMAL), learn(s.text, NORMAL), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
+      ...(!fields.aut1 && s.auto ? off(s.name, key, NORMAL) : []),
       ...each(NORMAL, (n) => [str('aub1', s.text(n), n), ...Object.entries(fields).flatMap(([f, m]) => {
         let v = own[f] === undefined ? m.value : at(own[f], n)
         if (s.attributes && ['Iagi', 'Iint', 'Istr'].includes(m.id)) v = s.attributes(n)
@@ -271,15 +273,15 @@ function build({ str, int, real, unreal }) {
 
   // Always on, and the script does the work: an item's bonus of 0 intelligence, so the button is a passive one.
   function passive(s, x, key) {
-    return [int('alev', s.count), int('achd', 0), int('aite', 0), ...placed(x, key, false), ...named(s.name, key, s.count), str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
+    return [int('alev', s.count), int('achd', 0), int('aite', 0), ...placed(x, key, false), ...named(s.name, key, s.count), learn(s.text, s.count), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
       ...each(s.count, (n) => [str('aub1', s.text(n), n), ...['DataA', 'DataB', 'DataC', 'DataD'].map((f) => { const m = unitSpells.AIx1[f]; return data(m.type, m.id, 0, n, m.column) })])]
   }
 
   // Jimmy's own Wind Walk (Chubes): the game makes him invisible, without the Blademaster's extra damage. The script adds the wave.
   function sail(s, x, key) {
     const set = { acdn: s.cool, amcs: () => s.cost, Owk2: (n) => s.haste(n) / 100, Owk3: () => 0, Owk4: () => 0, adur: s.seconds, ahdu: s.seconds, aub1: s.text }
-    return [...heroSpells.AOwk.filter((m) => m.id !== 'atp1' && m.id !== 'alsk').map((m) => (set[m.id] ? { ...m, value: set[m.id](m.level) } : m)), ...placed(x, key, false), ...named(s.name, key, s.count),
-      str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon))]
+    return [...heroSpells.AOwk.filter((m) => !['atp1', 'alsk', 'arut'].includes(m.id)).map((m) => (set[m.id] ? { ...m, value: set[m.id](m.level) } : m)), ...placed(x, key, false), ...named(s.name, key, s.count),
+      learn(s.text, s.count), str('aart', icon(s.icon)), str('arar', icon(s.icon))]
   }
 
   function army(unit, x, key) {
@@ -307,7 +309,7 @@ function build({ str, int, real, unreal }) {
   }
 
   function scripted(s, x, key, last) {
-    return [int('alev', s.count), int('aher', 1), int('achd', 0), ...placed(x, key, last), ...named(s.name, key, s.count), str('arut', s.text(1) + ' Grows with every level.'), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
+    return [int('alev', s.count), int('aher', 1), int('achd', 0), ...placed(x, key, last), ...named(s.name, key, s.count), learn(s.text, s.count), str('aart', icon(s.icon)), str('arar', icon(s.icon)),
       str('acat', ''), str('aeat', ''), str('atat', ''), str('aani', 'spell'),
       ...each(s.count, (n) => [str('aub1', s.text(n), n), unreal('acdn', s.cool(n), n), int('amcs', s.cost, n), unreal('aran', s.range, n), unreal('aare', s.area(n), n), ...(s.aim === 1 ? [str('atar', 'air,ground,enemy,neutral,organic,mechanical', n)] : []),
         data('unreal', 'Ncl1', 0, n, 1), data('int', 'Ncl2', s.aim === 3 ? 2 : s.aim, n, 2), data('int', 'Ncl3', s.aim === 3 ? 3 : 1, n, 3), data('unreal', 'Ncl4', 0, n, 4), data('int', 'Ncl5', 0, n, 5), data('string', 'Ncl6', s.order, n, 6)])]
@@ -328,6 +330,11 @@ function build({ str, int, real, unreal }) {
       if (!shared) use(spell, hero)
       const id = `A${5 + Math.floor(h / 36)}${(h % 36).toString(36).toUpperCase()}${x + 1}`, key = 'QWER'[x], last = x === 3
       const [base, mods] = spell === 'script:cheese' ? ['ANcl', cheese(x, key)] : spell === 'script:latitudes' ? ['AOwk', sail(SCRIPTED.latitudes, x, key)] : SCRIPTED[spell.slice(7)]?.passive && spell.startsWith('script:') ? ['AIi3', passive(SCRIPTED[spell.slice(7)], x, key)] : spell.startsWith('script:') ? ['ANcl', scripted(SCRIPTED[spell.slice(7)], x, key, last)] : spell === 'army:n0DB' ? ['AOsf', bears(x, key)] : spell.startsWith('army:') ? ['AOsf', army(spell.slice(5), x, key)] : [spell, heroSpells[spell] ? fromHero(spell, x, key, last) : fromUnit(spell, x, key, last)]
+      // How long until it works again, unless the text says so already.
+      for (const m of mods) {
+        const cool = m.id === 'aub1' && mods.filter((c) => c.id === 'acdn' && c.level === m.level).pop()?.value
+        if (cool > 0 && !/cooldown|every [\d.]+ seconds|again after/i.test(m.value)) m.value += `|n|cffffcc00Cooldown:|r ${tenth(cool)} second${tenth(cool) === '1' ? '' : 's'}.`
+      }
       abilities[`${id}:${base}`] = mods
       if (spell.startsWith('script:') && SCRIPTED[spell.slice(7)]?.cast) casts[id] = SCRIPTED[spell.slice(7)].cast
       const name = mods.find((m) => m.id === 'anam').value

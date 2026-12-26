@@ -1166,6 +1166,15 @@ for (const [id, stock] of Object.entries(SIZES)) units.original[id] = smaller(un
 
 require('./icons').apply({ units, abilities, upgrades, items, str })
 
+// The game shows "Tooltip missing!" for a hero spell without a text at some level, so the build stops at one.
+for (const [key, mods] of [...Object.keys(spells).map((id) => [id, abilities.original[id]]), ...Object.entries(heroKits.abilities)]) {
+  const has = (field, level) => mods.some((m) => m.id === field && (m.level || 0) === level && m.value)
+  if (!has('arut', 0)) throw new Error(`${key} has no text on its learn button`)
+  for (let n = 1; n <= mods.find((m) => m.id === 'alev').value; n++) {
+    for (const field of ['aub1', ...(mods.some((m) => m.id === 'aut1') ? ['aut1', 'auu1'] : [])]) if (!has(field, n)) throw new Error(`${key} has no ${field} at level ${n}`)
+  }
+}
+
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
 
 module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

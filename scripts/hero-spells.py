@@ -10,12 +10,13 @@ NORMAL, ULTIMATE = 30, 10
 text = open(ref + '/w3x2lni/template/Custom/ability.ini', errors='replace').read()
 meta = load(ref + '/w3x2lni/script/meta/units/abilitymetadata.slk')
 heroes = open(ref + '/w3x2lni/template/Custom/unit.ini', errors='replace').read()
-strings = {}
+strings, tips = {}, {} # tips: every text of a spell, one entry per level
 for f in glob.glob(ref + '/ap/gamedata/2_0/enus-strings/units/*abilitystrings.txt'):
     body = open(f, encoding='utf-8-sig', errors='replace').read()
     for m in re.finditer(r'^\[(\w{4})\]\s*$(.*?)(?=^\[|\Z)', body, re.M | re.S):
         n = re.search(r'^Name=(.*)$', m[2], re.M)
         if n: strings[m[1]] = n[1].strip().strip('"')
+        tips[m[1]] = {k.lower(): [q or w for q, w in re.findall(r'"([^"]*)"|([^,"]+)', v.strip())] for k, v in re.findall(r'^(\w+)=(.*)$', m[2], re.M)}
 abilities = {}
 for m in re.finditer(r'^\[(\w{4})\]$(.*?)(?=^\[|\Z)', text, re.M | re.S):
     abilities[m[1]] = dict(re.findall(r'^(\w+) = (\{.*?\}|.*?)$', m[2], re.M | re.S))
@@ -54,6 +55,27 @@ EVEN = {
 }
 FIELDS = {'Cool': 'acdn', 'Cost': 'amcs', 'Area': 'aare'}
 KIND = {'int': 'int', 'bool': 'int', 'real': 'real', 'unreal': 'unreal'}
+
+# Texts of the game that leave out what the spell does, or have fixed numbers in them. <DataA> is this spell's own value.
+TEXT = {
+    'ANfb': 'Hurls a fiery bolt that deals <DataA> damage to an enemy unit and stuns it for <Dur> seconds, heroes for <HeroDur>.',
+    'AHfs': 'Conjures a pillar of flame that burns ground units for <DataA> damage every <DataB> seconds, for 3 seconds. Units that stay in the fire after that take a little more damage.',
+    'ANcs': 'Bombards an area with rockets. Each one deals up to <DataA> damage to enemy units nearby and stuns them for <Dur> seconds. Also hits mechanical units and buildings.',
+    'AEbl': 'Teleports the hero up to <DataA> away.',
+    'AHca': "Attacks deal <DataA> bonus damage and chill the target, which attacks <DataB,%>% and moves <DataC,%>% slower for <Dur> seconds. Every shot costs mana.",
+    'AEpa': 'Attacks deal <DataA> bonus damage and poison the target for <DataB> damage a second. Every shot costs mana.',
+    'ANso': 'Sets an enemy unit on fire for <DataA> damage a second, for <Dur> seconds. It cannot cast spells and its attacks deal <DataC,%>% less damage.',
+    'AOre': 'When the hero dies, he comes back to life.',
+    'ANdr': 'Drains <DataA> health a second from an enemy unit and gives it to the hero, for <Dur> seconds.',
+}
+HERO_NAMES = ('Pit Lord|Dark Ranger|Beastmaster|Archmage|Mountain King|Paladin|Blood Mage|Blademaster|Far Seer|Tauren Chieftain|Shadow Hunter|Demon Hunter|'
+              'Keeper of the Grove|Priestess of the Moon|Warden|Death Knight|Dreadlord|Lich|Crypt Lord|Naga Sea Witch|Sea Witch|Pandaren Brewmaster|Brewmaster|Firelord|Alchemist|Tinker')
+
+def closed(text): # some of the game's texts leave a color open
+    return text + '|r' if text.count('|c') > text.count('|r') else text
+
+def shown(v):
+    return f'{v:.{2 if abs(v) < 1 else 1}f}'.rstrip('0').rstrip('.') if v % 1 else f'{v:.0f}'
 
 def numbers(v):
     if v is None: return None
@@ -95,7 +117,6 @@ for i in sorted(ids):
     title = strings.get(i, i)
     flat = all(f in ('Cool', 'Cost') or mid in SUMMONS or grow(i, f, v, top, ultimate) == v[-1] for f, mid, _, _, v in per)
     for n in range(old + 1, top + 1):
-        facts = []
         for f, mid, column, kind, values in per:
             v = grow(i, f, values, n, ultimate)
             if mid in SUMMONS and v > 0: v = values[-1] + (n - old) // (3 if ultimate else 5)
@@ -103,11 +124,7 @@ for i in sorted(ids):
             if flat and f == 'Cool' and v == values[-1]: v = values[-1] * max(0.5, 1 - 0.02 * (n - old))
             v = int(round(v)) if kind == 'int' else round(v, 3)
             mods.append({'id': mid, 'type': kind, 'level': n, 'column': column, 'value': v})
-            if f == 'DataA' and v: facts.append(f'Main effect {v:g}')
-            if f == 'Cost' and v: facts.append(f'{v:g} mana')
-            if f == 'Cool' and v: facts.append(f'{v:g} second cooldown')
         mods.append({'id': 'atp1', 'type': 'string', 'level': n, 'column': 0, 'value': f'{title} - [|cffffcc00Level {n}|r]'})
-        mods.append({'id': 'aub1', 'type': 'string', 'level': n, 'column': 0, 'value': (', '.join(facts) or 'Stronger than the level before') + '.'})
     # Everything that does not grow keeps its last normal value.
     for f, mid in (('Rng', 'aran'), ('Dur', 'adur'), ('HeroDur', 'ahdu'), ('Cast', 'acas')):
         values = numbers(a.get(f))
@@ -126,10 +143,52 @@ for i in sorted(ids):
     if i == 'ANef': # the game has stronger versions of all three pandaren
         for m in mods:
             if m['id'] == 'Nef1' and m['level'] >= 4: m['value'] = 'npn4,npn5,npn6'
+    # What the spell does, with the numbers of each level. The game's own texts stop at level 3.
+    stock, made = tips.get(i, {}), {(m['id'], m['level']): m['value'] for m in mods}
+    raw = {f: numbers(a.get(f)) for f in [*fields, 'Rng', 'Dur', 'HeroDur', 'Cast']}
+    def value(f, n):
+        v = made.get((fields[f][0], n)) if f in fields else None
+        if v is None and raw.get(f): v = raw[f][min(n, old, len(raw[f])) - 1]
+        return v
+    def fill(template, n):
+        def number(m):
+            v = value(m[2], n) if m[1] in (None, i, {'AUfu': 'AUfa'}.get(i)) else None
+            return m[0] if v is None else shown(v * 100 if m[3] else v) # numbers of other units and spells: the game fills them in
+        text = re.sub(r'<(?:(\w{4}),)?([A-Za-z]+?)\d*(,%)?>', number, template)
+        text = re.sub(r'([Tt]he) (?:%s)\b' % HERO_NAMES, r'\1 hero', text).replace(' |n', '|n').strip()
+        text = text.replace('knives damaging, nearby enemies', 'knives that damage nearby enemies')
+        text = re.sub(r'\b([2-9]|\d\d+) Beetle\b', r'\1 Beetles', text)
+        return re.sub(r'(?<![\d.])1 seconds', '1 second', text)
+    count = next((f for f, (mid, _) in fields.items() if mid in SUMMONS and f.startswith('Data')), None)
+    def tip(n):
+        templates = [TEXT[i]] if i in TEXT else stock['ubertip']
+        template = templates[min(n, len(templates)) - 1]
+        text = fill(template, n)
+        if count and f'{count}' not in template and (value(count, n) or 0) > 1: text += f'|nSummons {shown(value(count, n))} at this level.'
+        if value('Cool', n) and 'cooldown' not in text.lower(): text += f"|n|cffffcc00Cooldown:|r {shown(value('Cool', n))} seconds."
+        return text
+    mods = [m for m in mods if m['id'] != 'aub1']
+    for n in range(1, top + 1):
+        mods.append({'id': 'aub1', 'type': 'string', 'level': n, 'column': 0, 'value': tip(n)})
+        if 'untip' in stock: # the texts of a spell that is on, or that casts by itself
+            for f, mid, other in (('untip', 'aut1', f'Turn off {title}'), ('unubertip', 'auu1', 'Turns it off.')):
+                mods.append({'id': mid, 'type': 'string', 'level': n, 'column': 0, 'value': closed((stock.get(f) or [other])[0] or other)})
+    # The learn button: what it does, and the first, a middle and the last level.
+    about = '' if i in TEXT else (stock.get('researchubertip') or [''])[0]
+    lines = re.findall(r'\|cffffcc00Level \d\|r - (.*?)(?=\|n|$)', about)
+    if len(lines) > 1:
+        learn = fill(re.split(r'(?:\|n|\s)*\|cffffcc00Level 1\|r', about)[0], 1) + '|n' + ''.join(
+            f'|n|cffffcc00Level {n}|r - {fill(lines[min(n, len(lines)) - 1], n)}' for n in sorted({1, 10, top}))
+    else: # the last level only repeats the sentences that change
+        parts = lambda text: re.split(r'(?<=\.) |\|n', text)
+        first = parts(tip(1))
+        changed = ' '.join(x for x in parts(tip(top)) if x not in first)
+        learn = tip(1) + (f'|n|n|cffffcc00Level {top}|r - {changed}' if changed else '')
+    mods.append({'id': 'arut', 'type': 'string', 'level': 0, 'column': 0, 'value': learn})
     if i in EVEN:
         parts, words = EVEN[i]
         text = lambda n: words.format(*[f'{(low + (high - low) * (n - 1) / (top - 1)) * scale:.1f}'.removesuffix('.0') for _, low, high, scale in parts])
-        mods = [m for m in mods if m['id'] not in ['aub1'] + [fields['Data' + p[0]][0] for p in parts]]
+        mods = [m for m in mods if m['id'] not in ['aub1', 'arut'] + [fields['Data' + p[0]][0] for p in parts]]
         for n in range(1, top + 1):
             for letter, low, high, _ in parts:
                 mid, column = fields['Data' + letter]
@@ -153,6 +212,8 @@ for i in UNIT_SPELLS:
         kind = KIND.get(r['type']) or ('int' if v is not None else 'string')
         value = text[1] if v is None else int(v[0]) if kind == 'int' else v[0]
         fields[f if mid != 'Rpb6' and mid != 'Npa6' else mid] = {'id': mid, 'type': kind, 'column': int(r.get('data') or 0), 'value': value}
+    for f, mid in (('untip', 'aut1'), ('unubertip', 'auu1')): # the game's own hints about casting by itself
+        if tips.get(i, {}).get(f): fields[mid] = {'id': mid, 'type': 'string', 'column': 0, 'value': closed(tips[i][f][0])}
     base[i] = fields
 json.dump(base, open(f'maps/{name}/unit-spells.json', 'w'), separators=(',', ':'))
 for i in sorted(out):

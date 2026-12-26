@@ -84,6 +84,7 @@ isWall = {} -- unit types that are walls or gates
 isGate = {}
 started = false
 gameOver = false
+revealed = {} -- players who see the whole map, because they lost
 roundDialog = nil
 scoreboard = nil
 scoreRows = {} -- the player on each row of the scoreboard

@@ -30,7 +30,7 @@ local function restart()
   reset()
   site, mines, income, gates, isWall, isGate = {}, {}, {}, {}, {}, {}
   bots, forest = {}, {}
-  mode, race, out, started, gameOver, attackers, wave = nil, {}, {}, false, false, {}, 0
+  mode, race, out, started, gameOver, attackers, wave, revealed = nil, {}, {}, false, false, {}, 0, {}
   nextRoad, spawnMarks = {}, {}
   fortRoads, roundDialog = {}, nil
   meals, spelled, castClock = {}, {}, 0.0
@@ -239,7 +239,7 @@ local TESTS = {
   ["co-op is won by killing the king"] = function()
     start(2, "Co-op against waves", { "Human", "Night Elf" })
     advance(300); kill(king)
-    assert(results[0] == "win" and results[1] == "win")
+    advance(LOOK_AROUND); assert(results[0] == "win" and results[1] == "win")
   end,
 
   ["creeps appear beside the king while enemies are in his base"] = function()
@@ -281,7 +281,7 @@ local TESTS = {
     advance(60)
     for i = #attackers - 2, #attackers do assert(attackers[i].target == 1, "new waves target the survivor") end
     razeBase(1)
-    assert(results[0] == "loss" and results[1] == "loss")
+    advance(LOOK_AROUND); assert(results[0] == "loss" and results[1] == "loss")
   end,
 
   ["solo co-op works, and Free for all alone needs a computer in the lobby"] = function()
@@ -290,7 +290,7 @@ local TESTS = {
     assert(not hasButton("Free for all"), "Free for all hidden")
     click(0, "Co-op against waves"); click(0, "Undead")
     advance(250); assert(#attackers == waveSize(1))
-    razeBase(0); assert(results[0] == "loss")
+    razeBase(0); advance(LOOK_AROUND); assert(results[0] == "loss")
   end,
 
   ["Free for all has rounds without creeps and ends when a base falls"] = function()
@@ -303,7 +303,7 @@ local TESTS = {
     assert(not king and income[1] == before + WAVE_INCOME, "no king, and income grows")
     advance(60 * 12); assert(wave == 13 and #owned(FOE) == 0, "one round a minute, never a creep")
     razeBase(1)
-    assert(results[0] == "win" and results[1] == "loss")
+    advance(LOOK_AROUND); assert(results[0] == "win" and results[1] == "loss")
   end,
 
   ["computer players come only from the lobby, and the game ends when no person is left"] = function()
@@ -316,10 +316,11 @@ local TESTS = {
     for _, id in ipairs({ 1, 3, 5, 6, 7 }) do assert(#owned(id) == 0, "nothing for empty slot " .. id) end
     assert(alliance["0-2"] == bj_ALLIANCE_UNALLIED and alliance["2-4"] == bj_ALLIANCE_UNALLIED, "everyone for themselves")
     razeBase(2); assert(out[2] and not next(results), "one computer left")
-    razeBase(4); assert(results[0] == "win")
+    razeBase(4); assert(gameOver and revealed[0] and not next(results), "time to look at the whole map")
+    advance(LOOK_AROUND); assert(results[0] == "win")
     restart(); results = {}; HUMANS = 1; config(); main(); advance(1)
     click(0, "Free for all"); click(0, "Human")
-    razeBase(0); assert(results[0] == "loss" and gameOver and not results[2], "computers do not play on alone")
+    razeBase(0); advance(LOOK_AROUND); assert(results[0] == "loss" and gameOver and not results[2], "computers do not play on alone")
     SEATED = {}
   end,
 
@@ -377,7 +378,7 @@ local TESTS = {
 
   ["Free for all is won when the opponent leaves"] = function()
     start(2, "Free for all", { "Orc", "Human" })
-    leave(1); assert(results[0] == "win")
+    leave(1); advance(LOOK_AROUND); assert(results[0] == "win")
   end,
 
   ["idle players get defaults"] = function()
@@ -507,7 +508,7 @@ local TESTS = {
     advance(5); assert(a.order == 1 and not a.victim, "then goes for the base")
     build(0, "hHH1", 0, 0)
     for _, u in ipairs(owned(0)) do if u.type == "htow" then kill(u) end end
-    advance(2); assert(results[0] == "loss", "a wall is not a base")
+    advance(2 + LOOK_AROUND); assert(results[0] == "loss", "a wall is not a base")
   end,
 
   ["eight players in co-op"] = function()
@@ -519,19 +520,20 @@ local TESTS = {
     for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
     for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
     train(7, "hfoo"); advance(60); assert(#owned(16) == 2 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
-    kill(king); for id = 0, 7 do assert(results[id] == "win") end
+    kill(king); advance(LOOK_AROUND); for id = 0, 7 do assert(results[id] == "win") end
   end,
 
   ["eight players in Free for all"] = function()
     start(8, "Free for all", { "Human", "Orc" })
     assert(alliance["0-7"] == bj_ALLIANCE_UNALLIED and alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
     razeBase(1); assert(not next(results), "the others play on")
+    assert(revealed[1] and not revealed[0], "only who is out sees the whole map")
     train(0, "hfoo"); train(7, "hfoo"); advance(211)
     local aims = {}
     for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > 8 then aims[o] = a.target end end
     assert(aims[9] == "center" and aims[16] == "center", "armies go to the middle first")
     for id = 2, 7 do razeBase(id) end
-    assert(results[0] == "win" and results[7] == "loss", "last one wins")
+    advance(LOOK_AROUND); assert(results[0] == "win" and results[7] == "loss", "last one wins")
   end,
 
   ["everyone gets a random base of their own, without a menu"] = function()

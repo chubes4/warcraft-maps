@@ -85,22 +85,37 @@ end
 
 -- Winning and losing
 
+LOOK_AROUND = 20.0 -- seconds to see the whole map before the last window, which covers it
+
+-- Who has lost sees the whole map (Chubes). Every computer makes the same fog modifier, so nobody drops out of sync.
+function reveal(id)
+  if revealed[id] or not isPerson(id) then return end
+  revealed[id] = true
+  FogModifierStart(CreateFogModifierRect(Player(id), FOG_OF_WAR_VISIBLE, GetWorldBounds(), false, false))
+end
+
 function finish(winners)
   if gameOver then return end
   gameOver = true
-  for _, id in ipairs(people()) do
-    if winners[id] then
-      CustomVictoryBJ(Player(id), true, true)
-    else
-      CustomDefeatBJ(Player(id), "Your base has fallen.")
+  local ids = people()
+  for _, id in ipairs(ids) do reveal(id) end
+  say("The game is over. Look around: the whole map is revealed for " .. math.floor(LOOK_AROUND) .. " seconds.")
+  after(LOOK_AROUND, function()
+    for _, id in ipairs(ids) do
+      if winners[id] then
+        CustomVictoryBJ(Player(id), true, true)
+      else
+        CustomDefeatBJ(Player(id), "Your base has fallen.")
+      end
     end
-  end
+  end)
 end
 
 function knockOut(id)
   if not started or gameOver or out[id] then return end
   out[id] = true
   if mode == "versus" then clearPlayer(id) end
+  reveal(id)
   local left, person = standing(), false
   for _, other in ipairs(left) do person = person or not bots[other] end
   if not person then -- computer players do not play on by themselves
