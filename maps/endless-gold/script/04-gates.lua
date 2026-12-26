@@ -134,3 +134,52 @@ function onLock()
   moveGates()
 end
 
+-- Passages between neighboring bases (Chubes). Each has a gate that nobody owns or can attack: two doors side by side.
+-- It is open while friends live on both sides, and shut otherwise, also next to an empty base.
+function startPassages()
+  for n, p in ipairs(PASSAGES) do
+    p.open, p.parts = false, {}
+    for i, off in ipairs({ -128.0, 128.0 }) do
+      local part = { x = p.across and p.x or p.x + off, y = p.across and p.y + off or p.y, wide = not p.across }
+      part.door = CreateDestructable(FourCC(part.wide and "BHG3" or "BHT3"), part.x, part.y, part.wide and 270.0 or 0.0, 1.0, 0)
+      SetDestructableInvulnerable(part.door, true)
+      blockDoorway(part, true)
+      p.parts[i] = part
+    end
+    after(0.1 * n, function() -- no buildings in the way
+      for _, r in ipairs(p.rooms) do
+        for x = r[1] + 16.0, r[3], 32.0 do
+          for y = r[2] + 16.0, r[4], 32.0 do SetTerrainPathable(x, y, PATHING_TYPE_BUILDABILITY, false) end
+        end
+      end
+    end)
+  end
+  movePassages()
+  every(1.0, movePassages)
+end
+
+function friendsLiveIn(a, b)
+  local found = false
+  for _, id in ipairs(standing()) do
+    for _, other in ipairs(standing()) do
+      if site[id] == BASES[a] and site[other] == BASES[b] then
+        if mode ~= "co-op" and not sameSide(id, other) then return false end
+        found = true
+      end
+    end
+  end
+  return found
+end
+
+function movePassages()
+  for _, p in ipairs(PASSAGES) do
+    local open = friendsLiveIn(p.a, p.b)
+    if open ~= p.open then
+      p.open = open
+      for _, part in ipairs(p.parts) do
+        ModifyGateBJ(open and bj_GATEOPERATION_OPEN or bj_GATEOPERATION_CLOSE, part.door)
+        blockDoorway(part, not open)
+      end
+    end
+  end
+end

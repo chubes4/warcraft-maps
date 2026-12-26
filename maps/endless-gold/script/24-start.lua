@@ -55,7 +55,7 @@ function beginMatch()
     SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)
   end
   -- One step that fails must not keep the others, and the bases, from appearing.
-  for _, step in ipairs({ startBuildings, startArmies, startBounty, startRacial }) do safe(step)() end
+  for _, step in ipairs({ startPassages, startBuildings, startArmies, startBounty, startRacial }) do safe(step)() end
   MeleeStartingHeroLimit()
   watched, trainingHero = {}, {}
   -- The game's own limit of three heroes is off: it seemed to count a titan (Chubes). limitHeroes does it.
@@ -133,16 +133,19 @@ end
 function randomBase(free) return GetRandomInt(1, #free) end
 
 -- Everyone starts in a random base of their own (Chubes). Only allies hear who is where. In Players vs computers, people start
--- together (Chubes): two in a base, which has two places for a town hall and a mine for each, and the next two in the base beside it.
+-- together (Chubes): two in a base, which has two places for a town hall and a mine for each, and the next two in the base beside it, through an open passage.
 function dealBases()
   local free, shared = {}, {}
   plot = {}
   if teams then
     local big = {}
-    for i, base in ipairs(BASES) do if base.big then big[#big + 1] = i end end
+    -- No passage leads from the last base to the first, so the row of shared bases must not go past the end.
+    local last = #BASES + 1 - (#people() + 1) // 2
+    for i, base in ipairs(BASES) do if base.big and i <= last then big[#big + 1] = i end end
+    if #big == 0 then big[1] = 1 end
     local first = big[randomBase(big)]
     for n, id in ipairs(people()) do
-      local i = (first - 1 + (n - 1) // 2) % #BASES + 1
+      local i = first + (n - 1) // 2
       site[id], plot[id], shared[i] = BASES[i], (n - 1) % 2 + 1, true
     end
   end

@@ -368,6 +368,30 @@ local TESTS = {
     restart(); results = {}; begin()
     razeBase(0); assert(not gameOver, "the other one plays on")
     razeBase(1); advance(LOOK_AROUND); assert(results[0] == "loss" and results[1] == "loss")
+    -- Three people: the third lives next door, and only the gate between them is open.
+    for pick = 1, 5 do
+      restart()
+      local plain = randomBase
+      randomBase = function(free) return math.min(pick, #free) end
+      HUMANS = 3; SEATED = { [4] = AI_DIFFICULTY_NEWBIE, [5] = AI_DIFFICULTY_NEWBIE }; config(); main(); advance(1)
+      click(0, "Players vs computers"); for id = 0, 2 do click(id, "Human") end
+      randomBase = plain
+      local function checkDoors()
+        for _, p in ipairs(PASSAGES) do
+          for _, part in ipairs(p.parts) do
+            assert((part.door.open or false) == p.open, "doors as told")
+            assert((blockedCells[math.floor(part.x + 16) .. "," .. math.floor(part.y + 16)] == nil) == p.open, "shut means shut")
+          end
+        end
+      end
+      local between
+      for _, p in ipairs(PASSAGES) do if BASES[p.a] == site[0] and BASES[p.b] == site[2] then between = p end end
+      assert(between and between.open, "open between friends")
+      for _, p in ipairs(PASSAGES) do if p.open then assert(friendsLiveIn(p.a, p.b)) end end
+      checkDoors()
+      razeBase(2); advance(1.1); assert(not between.open, "shut once nobody lives there"); checkDoors()
+    end
+    HUMANS = 1
     SEATED = {}
   end,
 
@@ -417,6 +441,7 @@ local TESTS = {
     local mine, theirs = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0), CreateUnit(Player(FOE + 3), "hfoo", 100, 0, 0)
     assert(IsUnitEnemy(mine, Player(FOE + 3)) and IsUnitEnemy(theirs, Player(FOE + 1)), "hostile both ways")
     assert(not IsUnitEnemy(mine, Player(0)) and IsUnitEnemy(theirs, Player(0)), "own army stays a friend")
+    for _, p in ipairs(PASSAGES) do assert(not p.open, "no way through between enemies") end
     restart(); start(2, "Co-op against waves", { "Orc", "Human" })
     mine = CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0)
     assert(not IsUnitEnemy(mine, Player(FOE + 2)), "co-op armies are allies")
@@ -520,6 +545,7 @@ local TESTS = {
 
   ["gates open, close and lock, and die with their building"] = function()
     start(2, "Co-op against waves", { "Blood Orc", "Human" })
+    local shut = blockedCount() -- the passages between the bases
     local u = build(0, "hBT1", 5000, 5000)
     local gate = gates[1]
     advance(1); assert(gate.door.type == "BBT1" and gate.door.open and u.color[4] == 0, "vertical gate starts open")
@@ -533,16 +559,16 @@ local TESTS = {
     friend.x = 5400; enemy = CreateUnit(Player(FOE), "ugho", 5000, 5100, 0.0)
     advance(1); assert(not gate.door.open, "closes on enemies")
     enemy.y = 5800; advance(1); assert(not gate.door.open, "does not flap"); enemy.y = 5100
-    assert(blockedCount() == 16 and blockedCells["5016,5080"], "blocks 2x8 cells")
-    kill(enemy); advance(1); assert(gate.door.open and blockedCount() == 0, "opens again")
+    assert(blockedCount() == shut + 16 and blockedCells["5016,5080"], "blocks 2x8 cells")
+    kill(enemy); advance(1); assert(gate.door.open and blockedCount() == shut, "opens again")
     cast(u, "A0LK"); assert(not gate.door.open and gate.locked, "locks")
     cast(u, "A0LK"); assert(gate.door.open, "unlocks")
-    cast(u, "A0LK"); assert(blockedCount() == 16, "a locked gate blocks")
+    cast(u, "A0LK"); assert(blockedCount() == shut + 16, "a locked gate blocks")
     local old = gate.door
     u.type = "hBT2"; upgrade(u)
     assert(old.removed and gate.door.type == "BBT2" and not gate.door.open, "new look, still locked")
     assert(u.color[4] == 0, "still hidden after an upgrade")
-    kill(u); advance(1); assert(gate.door.removed and #gates == 0 and blockedCount() == 0, "gone with the building")
+    kill(u); advance(1); assert(gate.door.removed and #gates == 0 and blockedCount() == shut, "gone with the building")
   end,
 
   ["walls do not keep a player alive, and stuck attackers break them"] = function()

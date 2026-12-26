@@ -179,6 +179,43 @@ for (const b of BASES) {
   assert(b.main, b.name + ' has no place for an entrance')
   for (const t of squareOf(b.main)) if (onMap(t)) squares.add(key(...t))
 }
+for (const b of BASES) b.main.fill.forEach((k) => b.room.add(k))
+
+// Passages (Chubes): a straight way through the walls between neighboring bases, with a gate in the middle that only the script opens.
+// The two bases beside the fortress have none between them. across: how the way runs, line: its first row or column, from and to: its first and last tile.
+const PASS = 4 // tiles wide
+const passages = []
+BASES.slice(1).forEach((b, i) => {
+  const a = BASES[i], found = []
+  for (const across of [true, false]) for (const [m, n] of [[a, b], [b, a]]) for (let line = BOTTOM; line < TOP - PASS; line++) {
+    const rows = Array.from({ length: PASS }, (_, w) => line + w), tile = (t, r) => (across ? [t, r] : [r, t])
+    const has = (o, t) => rows.every((r) => inside(o, ...tile(t, r)))
+    for (let from = LEFT; from < RIGHT; from++) {
+      if (!has(m, from - 1) || rows.every((r) => inside(m, ...tile(from, r)))) continue
+      let to = from
+      while (to < from + 32 && !has(n, to + 1)) to++
+      if (to === from + 32) continue
+      // Room to walk at both ends, and nothing else in the way.
+      const ends = [...Array(6).keys()].every((d) => [-1, 0, 1, 2, 3, 4].every((w) => inside(m, ...tile(from - 2 - d, line + w)) && inside(n, ...tile(to + 2 + d, line + w))))
+      const middle = tile((from + to) / 2, line + 1.5)
+      if (!ends || [a, b].some((o) => far(doorMiddle(o.main), middle) < 26)) continue
+      const rim = Math.min(...[a, b].map((o) => Math.min(...[...o.room].filter((k) => { const [x, y] = point(k); return (across ? y < line - 8 || y > line + 12 : x < line - 8 || x > line + 12) }).map((k) => far(point(k), middle)))))
+      found.push({ a, b, across, line, from, to, score: to - from + Math.abs(rim - 12) / 4 })
+    }
+  }
+  const way = found.sort((p, q) => p.score - q.score)[0]
+  assert(way, a.name + ' and ' + b.name + ' have no place for a passage')
+  const tile = (t, r) => (way.across ? [t, r] : [r, t]), room = (k) => a.room.has(k) || b.room.has(k)
+  way.tiles = []; way.sides = []; way.mouths = []
+  for (let t = way.from - 6; t <= way.to + 6; t++) for (let w = -3; w < PASS + 3; w++) {
+    const k = key(...tile(t, way.line + w)), inner = w >= 0 && w < PASS
+    if (room(k)) { if (w >= -1 && w <= PASS) way.mouths.push(k) } else if (inner) way.tiles.push(k); else if (t >= way.from && t <= way.to) way.sides.push(k)
+  }
+  way.middle = tile(Math.round((way.from + way.to + 1) / 2), way.line + PASS / 2)
+  passages.push(way)
+})
+const passageTiles = new Set(passages.flatMap((p) => p.tiles)), mouths = new Set(passages.flatMap((p) => p.mouths))
+
 for (const b of BASES) {
   const width = DOOR[b.level]
   b.gates = [b.main]
@@ -190,7 +227,7 @@ for (const b of BASES) {
   const spots = () => candidates = candidates.filter((s) => {
     const mine = Array.from({ length: RAMP }, (_, i) => tileAt(s.side, s.edge, s.start + i, 0))
     const clear = (t, side, edge, from, to) => mine.every((p) => { for (let a = from; a <= to; a++) if (far(p, tileAt(side, edge, a, 0)) < 2) return false; return true })
-    return b.gates.every((g) => clear(s, g.side, g.edge, g.start, g.start + width - 1)) && b.platforms.every((p) => clear(s, p.side, p.edge, p.start, p.start + RAMP - 1) && far(foot(p), foot(s)) > 11)
+    return mine.every((p) => passages.every((way) => way.tiles.every((k) => far(p, point(k)) >= 4))) && b.gates.every((g) => clear(s, g.side, g.edge, g.start, g.start + width - 1)) && b.platforms.every((p) => clear(s, p.side, p.edge, p.start, p.start + RAMP - 1) && far(foot(p), foot(s)) > 11)
   })
   const add = (s) => { s.fill.forEach((k) => b.room.add(k)); b.platforms.push(s) }
   for (const g of b.gates) {
@@ -198,6 +235,15 @@ for (const b of BASES) {
       const [gx, gy] = doorMiddle(g), upright = 'ew'.includes(g.side)
       const beside = spots().filter((s) => ((upright ? foot(s)[1] - gy : foot(s)[0] - gx)) * dir > 0 && far(foot(s), [gx, gy]) < 24)
       const next = beside.sort((p, q) => far(foot(p), [gx, gy]) + p.fill.length - far(foot(q), [gx, gy]) - q.fill.length)[0]
+      if (next) add(next)
+    }
+  }
+  // A passage cuts the walkway, so it has a ramp on both sides too.
+  for (const way of passages.filter((w) => w.a === b || w.b === b)) {
+    const past = (s) => foot(s)[way.across ? 1 : 0] - way.middle[way.across ? 1 : 0], near = (s) => far(foot(s), way.middle)
+    for (const dir of [-1, 1]) {
+      if (b.platforms.some((s) => past(s) * dir > 0 && near(s) < 26)) continue
+      const next = spots().filter((s) => past(s) * dir > 0 && near(s) < 40).sort((p, q) => near(p) - near(q))[0]
       if (next) add(next)
     }
   }
@@ -210,8 +256,11 @@ for (const b of BASES) {
 }
 
 for (const b of BASES) b.wall = wallOf(b)
+// Rock closes the gap between the two walls beside a passage.
+for (const way of passages) for (const k of [...way.tiles, ...way.sides]) if (!BASES.some((b) => b.wall.has(k) || b.room.has(k))) way.a.wall.add(k)
 walls = new Set(BASES.flatMap((b) => [...b.wall]))
 const doorway = new Set(BASES.flatMap((b) => b.gates.flatMap((g) => gateTiles(b, g))).map(([x, y]) => key(x, y)))
+for (const k of passageTiles) doorway.add(k)
 for (const b of BASES) {
   const width = DOOR[b.level], gates = doorway, at = doorMiddle
   const xs = [...b.room].map((k) => point(k)[0]), ys = [...b.room].map((k) => point(k)[1])
@@ -223,7 +272,7 @@ for (const b of BASES) {
     const [x, y] = point(k)
     if (!gates.has(k)) grid.set(k, AROUND.every(([i, j]) => b.wall.has(key(x + i, y + j)) && !gates.has(key(x + i, y + j))) ? '^' : '#')
   }
-  const used = new Set() // tiles inside that must stay open
+  const used = new Set(mouths) // tiles inside that must stay open
   for (const { side, edge, start } of b.platforms) {
     for (let i = 1; i < 7; i++) {
       const slope = i >= 2 && i <= 4
@@ -403,7 +452,7 @@ function regionAt(x, y) {
 // The tiles of every entrance. The gates of the fortress are [side, start, width] from its middle.
 const doorsOf = (b) => (b === KING ? KING.gates.map(([side, start, width]) => Array.from({ length: width * 7 }, (_, i) => fortTile(side, start + (i % width), Math.floor(i / width)))) : b.gates.map((g) => gateTiles(b, g)))
 const doorTiles = (b) => doorsOf(b).flat()
-const worn = new Set() // bare ground around entrances
+const worn = new Set(passageTiles) // bare ground around entrances
 for (const b of [...BASES, KING]) {
   for (const [x, y] of doorTiles(b)) {
     for (let i = -1; i <= 2; i++) for (let j = -1; j <= 2; j++) worn.add(key(x + i, y + j))
@@ -471,7 +520,7 @@ const report = []
 for (const b of [...BASES, KING]) {
   const check = (ok, text) => { if (!ok) problems.push(b.name + ': ' + text) }
   const [cx, cy] = middle(b)
-  const blocked = new Set()
+  const blocked = new Set(passageTiles)
   for (const [sx, sy] of [...b.halls, ...b.mines.flat()]) {
     for (let i = -2; i < 2; i++) {
       for (let j = -2; j < 2; j++) {
@@ -511,6 +560,12 @@ for (const b of [...BASES, KING]) {
     report.push([b.name, 'level ' + b.level, 'ramps ' + b.platforms.length, 'hall ' + (n + 1), 'room ' + reach.size, 'trees ' + trees, 'entrances ' + gates.length].join(', '))
   })
 }
+for (const { a, b, tiles } of passages) {
+  const hall = (o) => [o.center[0] + o.halls[0][0], o.center[1] + o.halls[0][1] - 3], own = new Set(tiles)
+  const reach = flood(hall(a), new Set([...doorway].filter((k) => !own.has(k))))
+  if (!reach.has(key(...hall(b)))) problems.push(a.name + ': no way through to ' + b.name)
+  if (reach.has(key(...CENTER))) problems.push(a.name + ': the passage to ' + b.name + ' leaks')
+}
 for (let x = LEFT; x < RIGHT; x++) {
   for (let y = BOTTOM; y < TOP; y++) {
     const [a, c, d, e] = [height(x, y), height(x + 1, y), height(x, y + 1), height(x + 1, y + 1)]
@@ -527,7 +582,7 @@ for (const b of BASES) {
   const grove = b.groves[0], woods = [(grove[0] + grove[2]) / 2, (grove[1] + grove[3]) / 2]
   const ways = [[mine, 4.5], [door, 4], [woods, 4.5]]
   const toWay = (p, to) => { const [ux, uy] = [to[0] - hall[0], to[1] - hall[1]], t = Math.max(0, Math.min(1, ((p[0] - hall[0]) * ux + (p[1] - hall[1]) * uy) / (ux * ux + uy * uy))); return Math.hypot(p[0] - hall[0] - ux * t, p[1] - hall[1] - uy * t) }
-  const clear = (p, half) => { for (let i = -half; i < half; i++) for (let j = -half; j < half; j++) { const k = key(p[0] + i, p[1] + j); if (!b.room.has(k) || grid.has(k)) return false } return true }
+  const clear = (p, half) => { for (let i = -half; i < half; i++) for (let j = -half; j < half; j++) { const k = key(p[0] + i, p[1] + j); if (!b.room.has(k) || grid.has(k) || mouths.has(k)) return false } return true }
   const spots = [...b.room].map(point).sort((p, q) => far(p, hall) - far(q, hall) || p[0] - q[0] || p[1] - q[1])
   const apart = (p, list, d) => list.every((q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])) >= d)
   const inWay = (p, more) => ways.some(([to, d]) => toWay(p, to) < d - more)
@@ -699,6 +754,8 @@ const lua = [
     ', yards = ' + roadList([b.yards]).slice(2, -2) + ', guards = ' + roadList([b.guards]).slice(2, -2) +
     ', mines = ' + list(b.mines.map((m) => list(m.map((s) => spot(b, s))))) + ' },'),
   '}',
+  // a and b: the bases on both sides. across: the way runs along x, so its gate stands along y.
+  'PASSAGES = ' + list(passages.map((p) => `{ a = ${BASES.indexOf(p.a) + 1}, b = ${BASES.indexOf(p.b) + 1}, across = ${p.across}, x = ${p.middle[0] * T}.0, y = ${p.middle[1] * T}.0, rooms = ${list(rectangles(new Set(p.tiles)).map((r) => list(r.map((v) => v * T + '.0'))))} }`)),
   'KING_LANES = ' + roadList(kingLanes),
   'FRONT_LANE = ' + roadList([frontLane]),
   'TAVERNS = ' + list(taverns.map(place)),
@@ -713,7 +770,7 @@ const lua = [
   'VIEW = { left = ' + ((EDGE.left - SIZE / 2) * T + 512) + '.0, right = ' + ((SIZE / 2 - EDGE.right) * T - 512) + '.0, bottom = ' + ((EDGE.bottom - SIZE / 2) * T + 256) + '.0, top = ' + ((SIZE / 2 - EDGE.top) * T - 256) + '.0 } -- camera bounds',
 ].join('\n') + '\n'
 
-module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, leafAt, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, report, lua }
+module.exports = { isRamp, height, blocks, CENTER_TILE: CENTER, GROUND, CLIFFS, groundAt, leafAt, cliffAt, regionAt, SIZE, EDGE, BASES, KING, middle, grid, raised, passages, report, lua }
 if (require.main === module) {
   console.log(report.join('\n'))
   for (let y = SIZE / 2; y >= -SIZE / 2; y -= 2) {
