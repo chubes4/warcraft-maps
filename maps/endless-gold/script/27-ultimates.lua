@@ -215,21 +215,58 @@ function ULTIMATE.uncle(u, p, s, n)
   end
 end
 
-function ULTIMATE.stones(u, p, s, n)
-  for stone = 1, s.waves do
-    after(stone * 0.4, function()
-      if not isAlive(u) then return end
-      local foes = foesAround(p, GetUnitX(u), GetUnitY(u), s.area[n])
-      if #foes == 0 then return end
-      local at = foes[GetRandomInt(1, #foes)]
-      local x, y = GetUnitX(at), GetUnitY(at)
-      boom("Abilities\\Weapons\\AncientProtectorMissile\\AncientProtectorMissile.mdl", x, y, 1.8)
-      for _, foe in ipairs(foesAround(p, x, y, s.splash)) do
-        spellDamage(u, foe, s.damage[n])
-        hold(foe, s.stun, s.heroStun)
+-- The Terrapin Station Suite (Chubes). It stays where he began it.
+function ULTIMATE.terrapin(u, p, s, n)
+  local x, y, over, turtle = GetUnitX(u), GetUnitY(u), false, nil
+  local function part(second, act)
+    after(second, function()
+      if over then return end
+      if not isAlive(u) then
+        over = true
+        if turtle then DestroyEffect(turtle) end
+        return
       end
+      act()
     end)
   end
+  local function ring(model, count, reach, turn, scale)
+    for i = 1, count do
+      local angle = i * 2.0 * math.pi / count + turn
+      boom(model, x + Cos(angle) * reach, y + Sin(angle) * reach, scale)
+    end
+  end
+  local function strike(damage, stun, heroStun)
+    for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+      spellDamage(u, foe, damage)
+      if stun and isAlive(foe) then hold(foe, stun, heroStun) end
+    end
+  end
+  floatText(p, x, y, "Lady with a Fan")
+  ring("Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl", 8, s.area[n] * 0.5, 0.0, 1.2)
+  strike(s.fan[n], s.stun, s.heroStun)
+  part(2.0, function()
+    floatText(p, x, y, "Terrapin Station")
+    turtle = AddSpecialEffect("Units\\Creeps\\GiantSeaTurtle\\GiantSeaTurtle.mdl", x, y)
+    BlzSetSpecialEffectScale(turtle, 2.5)
+    give(soaking, friendsAround(p, x, y, s.area[n]), s.shell, s.seconds - 2.0, "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl", "overhead")
+  end)
+  for second = 3, s.seconds do
+    part(second * 1.0, function()
+      for _, friend in ipairs(friendsAround(p, x, y, s.area[n])) do heal(friend, GetUnitState(friend, UNIT_STATE_MAX_LIFE) * s.share[n] / 100.0) end
+      if second < 5 or second == s.seconds then return end
+      if second == 5 then floatText(p, x, y, "Terrapin Flyer") end
+      ring("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", 5, s.area[n] * 0.6, second * 0.5, 1.0)
+      strike(s.damage[n])
+    end)
+  end
+  part(s.seconds + 0.1, function()
+    over = true
+    floatText(p, x, y, "Terrapin!")
+    boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, 3.0)
+    ring("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", 6, s.area[n] * 0.6, 0.0, 1.2)
+    strike(s.refrain[n], s.lastStun, s.lastHeroStun)
+    DestroyEffect(turtle)
+  end)
 end
 
 function ULTIMATE.lovelight(u, p, s, n)

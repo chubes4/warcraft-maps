@@ -17,7 +17,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace
   O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'script:solo'],
-  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['script:direwolf', 'script:rain', 'script:uncle', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
+  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['script:direwolf', 'script:rain', 'script:uncle', 'script:terrapin'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
   O0DJ: ['script:siren', 'script:wail', 'script:dancin', 'script:band'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln

@@ -722,6 +722,13 @@ portrait('Spaghetti', [50, 90, 60], (x, y) => [[32, 21], [23, 27], [41, 27]].som
 // Bobby's six-shooter: a revolver seen from the side, at sunset.
 portrait('SixShooter', [214, 110, 50], (x, y) => y > 19 && y < 26 && x > 5 && x < 40 || x > 5 && x < 9 && y > 15 && y < 20 ? shade([150, 158, 172], 1.3 - (y - 19) * 0.06) : x >= 26 && x < 42 && y > 17 && y < 34 ? shade([176, 184, 198], (y - 18) % 5 < 1 ? 0.55 : 1.15 - (y - 18) * 0.02)
   : x >= 40 && x < 50 && y > 17 && y < 33 || Math.abs(x - 49 - (18 - y) * 0.5) < 2 && y > 9 && y < 19 ? [120, 128, 142] : y >= 30 && y < 56 && Math.abs(x - 45 - (y - 30) * 0.4) < 6 ? shade([128, 70, 36], y % 5 === 0 ? 0.8 : 1.15) : oval(x, y, 35, 37, 7, 6) && !oval(x, y, 35, 37, 5, 4) ? [110, 116, 130] : null)
+// The terrapin of Bobby's suite: a shell from above with its plates, under a night sky.
+portrait('Terrapin', [30, 34, 96], (x, y) => {
+  if (oval(x, y, 32, 36, 19, 16)) return !oval(x, y, 32, 36, 17, 14) ? [214, 190, 90] : Math.abs(x - 32) > 6 && Math.abs(Math.abs(x - 32) - 7) < 1.2 || Math.abs(Math.abs(y - 36) - 5) < 1 ? [40, 74, 34] : shade([88, 160, 70], 1.35 - (y - 20) * 0.022)
+  if (oval(x, y, 32, 15, 6, 7)) return oval(x, y, 29, 13, 1.3, 1.3) || oval(x, y, 35, 13, 1.3, 1.3) ? [20, 24, 18] : [150, 196, 96]
+  if ([[13, 24], [51, 24], [14, 50], [50, 50]].some(([a, b]) => oval(x, y, a, b, 7, 5))) return [136, 182, 88]
+  return (x * 7 + y * 13) % 97 < 2 ? [255, 244, 190] : null
+})
 // Neil's drum solo: a red drum from above, two sticks and the shock around it.
 portrait('Solo', [70, 10, 16], (x, y) => {
   for (const k of [-1, 1]) { const along = (x - 32) * k * 0.6 + (32 - y) * 0.8, off = (x - 32) * k * 0.8 - (32 - y) * 0.6; if (Math.hypot(along - 3, off) < 3 || (along > 3 && along < 33 && Math.abs(off) < 1.7)) return [240, 204, 140] }
