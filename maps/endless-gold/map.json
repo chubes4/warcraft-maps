@@ -5,7 +5,8 @@
  "recommendedPlayers": "1-8",
  "file": "endless-gold.w3x",
  "size": 224,
- "startLocations": [
+ "enemyInLobby": false,
+  "startLocations": [
   [
    1664,
    10112

@@ -85,7 +85,7 @@ function beginMatch()
   every(1.0, restUnits, 0.3)
 end
 
--- Two pages, because thirteen buttons did not fit on the screen: Random was the last one (Chubes: it did not work).
+-- Two pages, because Random was button 13 and did nothing (Chubes). A menu is said to handle 12.
 RACES_A_PAGE = 6
 
 function chooseRaces()
@@ -101,6 +101,10 @@ function chooseRaces()
       race[id] = choice
       loadRace(choice)
       beginMatch()
+      if started then return end
+      local waiting = {} -- so that a pick never looks like it did nothing
+      for _, other in ipairs(playing()) do if not race[other] then waiting[#waiting + 1] = GetPlayerName(Player(other)) end end
+      tell(id, "You play |cffffcc00" .. RACES[choice].name .. "|r. Waiting for " .. table.concat(waiting, ", ") .. ".")
     end
     local function page(first)
       local options, last = {}, math.min(first + RACES_A_PAGE - 1, #RACES)
@@ -215,6 +219,7 @@ function main()
   SetMapMusic("Music", true, 0)
   timed("game", InitBlizzard)
   for id = 0, FOE do SetPlayerColor(Player(id), ConvertPlayerColor(id)) end -- the lobby lets people change it
+  SetPlayerName(Player(FOE), "The Wave")
   timed("trees", safe(createForests))
   safe(startSnow)()
   safe(watchLeavers)()
@@ -229,19 +234,20 @@ START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, 
 function config()
   SetMapName("Endless Gold")
   SetMapDescription("Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing.")
-  SetPlayers(SLOTS + 1)
-  SetTeams(2)
+  -- The enemy is not in the lobby, or its slot shows as open (Chubes). Like the armies, it only owns units.
+  SetPlayers(SLOTS)
+  SetTeams(1)
   SetGamePlacement(MAP_PLACEMENT_TEAMS_TOGETHER)
-  for id = 0, FOE do
+  for id = 0, SLOTS - 1 do
     local p = Player(id)
-    local spot = START_BASES[id] and BASES[START_BASES[id]].halls[1] or KING_SPOT
+    local spot = BASES[START_BASES[id]].halls[1]
     DefineStartLocation(id, spot[1], spot[2])
     SetPlayerStartLocation(p, id)
     ForcePlayerStartLocation(p, id)
     SetPlayerColor(p, ConvertPlayerColor(id))
-    SetPlayerRacePreference(p, id == FOE and RACE_PREF_UNDEAD or RACE_PREF_HUMAN)
+    SetPlayerRacePreference(p, RACE_PREF_HUMAN)
     SetPlayerRaceSelectable(p, false)
-    SetPlayerController(p, id == FOE and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER)
-    SetPlayerTeam(p, id == FOE and 1 or 0)
+    SetPlayerController(p, MAP_CONTROL_USER)
+    SetPlayerTeam(p, 0)
   end
 end

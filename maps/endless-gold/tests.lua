@@ -535,6 +535,26 @@ local TESTS = {
     assert(fine, problem)
   end,
 
+  ["the enemy has no slot in the lobby but still fights"] = function()
+    local plain, slots = impl.SetPlayers, nil
+    impl.SetPlayers = function(n) slots = n end
+    config(); impl.SetPlayers = plain
+    assert(slots == SLOTS, "only people in the lobby: " .. tostring(slots))
+    assert(GetPlayerSlotState(Player(FOE)) == PLAYER_SLOT_STATE_EMPTY)
+    start(1, "Co-op against waves", { "Random" })
+    advance(212); assert(king.owner == Player(FOE) and #attackers > 0, "king and waves")
+  end,
+
+  ["a pick says who everyone waits for"] = function()
+    HUMANS = 2; config(); main(); advance(1.1)
+    click(0, "Co-op against waves")
+    local plain, said = impl.DisplayTimedTextToPlayer, {}
+    impl.DisplayTimedTextToPlayer = function(p, _, _, _, text) if p.id == 0 then said[#said + 1] = text end end
+    click(0, "Random"); impl.DisplayTimedTextToPlayer = plain
+    assert(race[0] and not started and said[#said]:find("Waiting for Player 2", 1, true), "feedback")
+    click(1, "Random"); assert(started)
+  end,
+
   ["the race menu fits on the screen, with Random on top, and one clock for both pages"] = function()
     HUMANS = 1
     config(); main(); advance(1); click(0, "Co-op against waves")

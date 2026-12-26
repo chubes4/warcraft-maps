@@ -22,9 +22,9 @@ const file = (name) => {
 
 const info = InfoTranslator.warToJson(file('war3map.w3i')).json
 assert.equal(info.scriptLanguage, 1)
-const slots = def.startLocations.length
+const hasEnemy = def.enemyInLobby !== false, slots = def.startLocations.length - (hasEnemy ? 0 : 1)
 assert.equal(info.players.length, slots)
-assert.deepEqual(info.forces.map((f) => f.players), [PLAYER_COLORS.slice(0, slots - 1), [PLAYER_COLORS[slots - 1]]])
+assert.deepEqual(info.forces.map((f) => f.players), hasEnemy ? [PLAYER_COLORS.slice(0, slots - 1), [PLAYER_COLORS[slots - 1]]] : [PLAYER_COLORS.slice(0, slots)])
 // Terrain format 11: a header, then 7 bytes per map point.
 const terrain = file('war3map.w3e')
 const tiles = terrain.readInt32LE(13), cliffs = terrain.readInt32LE(17 + tiles * 4)
@@ -53,7 +53,7 @@ if (info.loadingScreen.path) {
   assert.equal(file(picture).toString('latin1', 0, 4), 'BLP1')
   assert.equal(file(picture).readUInt32LE(24), 1, 'the loading picture has no smaller copies')
 }
-assert(info.map.flags.fixedPlayerSetting && info.players[slots - 1].type === 2, 'the enemy is always a computer, never an open slot (Chubes)')
+assert(hasEnemy || info.players.every((p) => p.type === 1 && p.name !== 'The Wave'), 'the enemy has no slot in the lobby (Chubes)')
 const script = file('war3map.lua').toString()
 const scriptParts = require('./map-script')(dir)
 assert(script.endsWith(scriptParts.map((part) => part.text).join('')))

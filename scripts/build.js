@@ -226,9 +226,10 @@ function pathing() {
   return out
 }
 
+const lobbyStarts = (d) => (d.enemyInLobby === false ? d.startLocations.slice(0, -1) : d.startLocations)
 const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray']
 function info() {
-  const people = def.startLocations.length - 1
+  const starts = lobbyStarts(def), hasEnemy = def.enemyInLobby !== false, people = starts.length - (hasEnemy ? 1 : 0)
   const half = SIZE * 64
   const left = -half + EDGE.left * 128 + 512, right = half - EDGE.right * 128 - 512
   const bottom = -half + EDGE.bottom * 128 + 256, top = half - EDGE.top * 128 - 256
@@ -245,8 +246,8 @@ function info() {
       name: version ? `${def.name} v${version}` : def.name, author: def.author, description: def.description, recommendedPlayers: def.recommendedPlayers,
       playableArea: { width: SIZE - EDGE.left - EDGE.right, height: SIZE - EDGE.bottom - EDGE.top },
       mainTileType: 'L',
-      // Fixed, or the lobby shows the enemy's slot as open (Chubes). It is always a computer.
-      flags: { maskedPartiallyVisible: true, fixedPlayerSetting: true, useCustomForces: true },
+      // Player settings are not fixed, so that the host can put computers in the slots.
+      flags: { maskedPartiallyVisible: true, fixedPlayerSetting: false, useCustomForces: true },
     },
     camera: {
       bounds: [left, bottom, right, top, left, top, right, bottom],
@@ -256,17 +257,17 @@ function info() {
     fog: { type: 0, startHeight: 3000, endHeight: 5000, density: 0.5, color: [0, 0, 0] },
     globalWeather: '', customSoundEnvironment: '', customLightEnv: '\0', water: [255, 255, 255],
     forceDefaultCameraZoom: 0, forceMaxCameraZoom: 0, forceMinCameraZoom: 0,
-    // The last start location is the enemy's. The others are people.
-    players: def.startLocations.map((_, i) => (i < people
+    // The last start location is the enemy's. With enemyInLobby false it gets no slot, so nobody can join as it (Chubes).
+    players: starts.map((_, i) => (i < people
       ? { playerNum: i, type: 1, race: 1, name: 'Player ' + (i + 1), startingPos: start(i) }
       : { playerNum: i, type: 2, race: 3, name: 'The Wave', startingPos: start(i) })),
-    forces: [force('Defenders', PLAYER_COLORS.slice(0, people)), force('The Wave', [PLAYER_COLORS[people]])],
+    forces: [force('Defenders', PLAYER_COLORS.slice(0, people)), ...(hasEnemy ? [force('The Wave', [PLAYER_COLORS[people]])] : [])],
     upgrades: [], techtree: [], randomGroupTable: [], randomItemTable: [],
   }).buffer
 }
 
 function units() {
-  return UnitsTranslator.jsonToWar(def.startLocations.map(([x, y], i) => ({
+  return UnitsTranslator.jsonToWar(lobbyStarts(def).map(([x, y], i) => ({
     type: 'sloc', variation: 0, position: [x, y, 0], rotation: 270, player: i, id: i,
   }))).buffer
 }
