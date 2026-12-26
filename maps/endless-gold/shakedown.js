@@ -69,4 +69,13 @@ const GLASS = make('lotglass', ['rug', 'glow', 'wood', 'white', ...COLORS], 55, 
   for (let i = 0; i < 12; i++) { const x = -22 + (i % 3) * 20, y = -38 + Math.floor(i / 3) * 21, look = COLORS[i % 5]; m.ball(look, [x, y, 7], [5.5, 5.5, 5.5], 8, 5).tube(look, [[[x, y, 9], 2.4], [[x + 5, y, 19], 2]], 6) }
   m.tube('wood', [[[-24, 40, 2], 9], [[-24, 40, 24], 11]], 10).tube('white', [[[-24, 40, 24], 11.4], [[-24, 40, 26], 11.4]], 10).halo('glow', [0, 0, 16], 50, 26)
 })
+// The disco ball of Donna Jean's Dancin' in the Streets: it turns above a ring of lights.
+make('disco', ['steel', 'white', 'glow', ...COLORS], 60, (m) => {
+  m.joint([0, 0, 190], { loop: 3000, turns: [[0, [0, 0, 1], 0], [1000, [0, 0, 1], 120], [2000, [0, 0, 1], 240], [3000, [0, 0, 1], 360]] }, () => {
+    m.ball('steel', [0, 0, 190], [30, 30, 30], 14, 10)
+    for (let i = 0; i < 40; i++) { const z = 1 - (i + 0.5) / 20, a = i * 2.4, r = Math.sqrt(1 - z * z) * 30; m.ball(i % 3 ? COLORS[i % 5] : 'white', [Math.cos(a) * r, Math.sin(a) * r, 190 + z * 30], [4, 4, 4], 5, 3) }
+    for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10; m.ball(COLORS[i % 5], [Math.cos(a) * 280, Math.sin(a) * 280, 6], [16, 16, 4], 8, 3) }
+  })
+  m.halo('glow', [0, 0, 190], 130)
+})
 module.exports = { FILE, SHIRTS, GRIDDLE, GLASS, files, TEXTURES }

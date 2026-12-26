@@ -344,15 +344,19 @@ function ULTIMATE.wail(u, p, s, n)
   end
 end
 
-function ULTIMATE.offkey(u, p, s, n, _, _, first)
-  if not first then return end
-  for second = 1, s.waves do
-    after(second * 1.0, function()
-      if not isAlive(first) then return end
-      local x, y = GetUnitX(first), GetUnitY(first)
-      boom("Abilities\\Spells\\Undead\\Curse\\CurseTarget.mdl", x, y, 1.5)
-      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n]) end
-    end)
+function ULTIMATE.dancin(u, p, s, n, x, y)
+  local floor = AddSpecialEffect("war3mapImported\\eg-disco.mdx", x, y)
+  after(s.stun, function() DestroyEffect(floor) end)
+  for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+    local seconds = IsUnitType(foe, UNIT_TYPE_HERO) and s.heroStun or s.stun
+    hold(foe, s.stun, s.heroStun)
+    for step = 1, seconds * 4 do -- they spin, a quarter turn at a time
+      after(step * 0.25 - 0.05, function()
+        if not isAlive(foe) then return end
+        BlzSetUnitFacingEx(foe, GetUnitFacing(foe) + 90.0)
+        if step % 4 == 0 then spellDamage(u, foe, s.damage[n]) end
+      end)
+    end
   end
 end
 
