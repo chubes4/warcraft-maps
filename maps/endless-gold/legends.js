@@ -504,20 +504,25 @@ person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { bee
 }
 
 // Salem and Rosie (Chubes): two kittens, one black, one white with grey patches. One hero with two bodies, like the Mortar Team.
+let pod // the two lying in a little bed, only for the loading screen (Matt)
 {
-  const m = start('EgKittens', { black: plain([14, 14, 18], [34, 33, 40], 0.5, 801), white: plain([232, 230, 226], [255, 254, 250], 0.4, 802), grey: plain([112, 116, 126], [148, 152, 162], 0.5, 803),
+  const looks = { black: plain([14, 14, 18], [34, 33, 40], 0.5, 801), white: plain([232, 230, 226], [255, 254, 250], 0.4, 802), grey: plain([112, 116, 126], [148, 152, 162], 0.5, 803),
     gold: plain([226, 172, 40], [252, 214, 96], 0.3, 804), green: plain([110, 190, 120], [170, 232, 160], 0.3, 805), dark: plain([4, 4, 6], [10, 10, 12], 0.3, 806), pink: plain([226, 140, 154], [246, 176, 186], 0.3, 807),
-    shine: plain([250, 250, 250], [255, 255, 255], 0.2, 808), whisker: plain([170, 170, 178], [200, 200, 206], 0.3, 809) })
+    shine: plain([250, 250, 250], [255, 255, 255], 0.2, 808), whisker: plain([170, 170, 178], [200, 200, 206], 0.3, 809) }
+  let m = start('EgKittens', looks)
   // A kitten at x, y: big head, big ears, short legs, tail straight up. first: who pounces first when they attack.
-  const kitten = (x, y, fur, eye, first, patches) => {
+  const kitten = (x, y, fur, eye, first, patches, turn) => { // turn: lies down, looking that way
     const leap = (from, to) => { const t = (k) => Math.round(from + (to - from) * k); return first ? [[from, 0, 0], [t(0.22), 26, 24], [t(0.45), 0, 0], [to, 0, 0]] : [[from, 0, 0], [t(0.5), 0, 0], [t(0.75), 26, 24], [to, 0, 0]] }
     const bounce = [[0, 0, 0], [first ? 1100 : 1900, 0, 2], [3000, 0, 0], [7000, 0, 0], [7250, 0, 7], [7500, 0, 0], [7750, 0, 7], [8000, 0, 0]]
     const moves = [...bounce, ...leap(...CLIPS.attack), ...leap(...CLIPS.spell)].map(([t, dx, dz]) => [t, [dx, 0, dz]])
-    m.place(([a, b, c]) => [a + x, b + y, c], () => m.joint([0, 0, 0], { moves }, () => {
+    const lies = turn !== undefined, c0 = Math.cos(turn || 0), s0 = Math.sin(turn || 0)
+    m.place(([a, b, c]) => [a * c0 - b * s0 + x, a * s0 + b * c0 + y, c - (lies ? 8 : 0)], () => m.joint([0, 0, 0], { moves }, () => {
       m.ball(fur, [-10, 0, 27], [27, 17, 16], 16, 10).ball(fur, [10, 0, 29], [15, 15, 15], 14, 9)
-      for (const k of [-1, 1]) for (const [lx, front] of [[13, true], [-24, false]]) m.joint([lx, k * 9, 20], { turns: beat(Y, -30, 30, { stand: 0, flip: (k > 0) === front, big: front ? 1.5 : 0.3 }).filter(([t]) => t >= 7000) }, () =>
+      if (lies) for (const k of [-1, 1]) m.tube(fur, [[[14, k * 10, 20], 7], [[34, k * 10, 16], 5.5], [[46, k * 9, 15], 5]], 9).ball(fur, [48, k * 9, 15], [7, 6, 5], 9, 6).ball(fur, [-20, k * 14, 20], [15, 9, 11], 10, 7)
+      else for (const k of [-1, 1]) for (const [lx, front] of [[13, true], [-24, false]]) m.joint([lx, k * 9, 20], { turns: beat(Y, -30, 30, { stand: 0, flip: (k > 0) === front, big: front ? 1.5 : 0.3 }).filter(([t]) => t >= 7000) }, () =>
         m.tube(fur, [[[lx, k * 9, 24], 7], [[lx + 1, k * 9, 10], 5], [[lx + 1, k * 9, 4], 5]], 9).ball(fur, [lx + 4, k * 9, 4], [7.5, 5.6, 4], 9, 6))
-      m.joint([-34, 0, 32], { turns: beat(X, first ? -14 : -20, first ? 14 : 20, { stand: 2, walk: 2, big: 1.3, flip: !first }) }, () => m.tube(fur, [[[-32, 0, 30], 5], [[-42, 0, 38], 4.8], [[-45, 0, 54], 4.6], [[-43, 0, 68], 4.2], [[-38, 0, 76], 2]], 9))
+      if (lies) m.tube(fur, [[[-32, 0, 24], 5], [[-40, 12, 20], 4.8], [[-30, 27, 18], 4.6], [[-10, 31, 18], 4.2], [[4, 28, 18], 2]], 9)
+      else m.joint([-34, 0, 32], { turns: beat(X, first ? -14 : -20, first ? 14 : 20, { stand: 2, walk: 2, big: 1.3, flip: !first }) }, () => m.tube(fur, [[[-32, 0, 30], 5], [[-42, 0, 38], 4.8], [[-45, 0, 54], 4.6], [[-43, 0, 68], 4.2], [[-38, 0, 76], 2]], 9))
       m.joint([18, 0, 40], { turns: beat(X, first ? -9 : -13, first ? 9 : 13, { stand: 1, walk: 1, flip: !first }) }, () => {
         m.ball(fur, [24, 0, 54], [19, 23, 19.5], 18, 12)
         for (const k of [-1, 1]) {
@@ -535,6 +540,12 @@ person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { bee
   kitten(6, 31, 'black', 'gold', true, false)
   kitten(-6, -31, 'white', 'green', false, true)
   files[`${FOLDER}eg-kittens.mdx`] = m.save({ click: [[-52, -62, 0], [54, 62, 92]] })
+  m = start('EgKittens', looks)
+  m.tube('pink', [[[0, 0, 0], 66], [[0, 0, 9], 66]], 28)
+  m.tube('team', Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * 2 * Math.PI; return [[Math.cos(a) * 66, Math.sin(a) * 66, 11], 10] }), 10)
+  kitten(2, 28, 'black', 'gold', true, false, -0.3)
+  kitten(2, -28, 'white', 'green', false, true, 0.3)
+  pod = m.save({ click: [[-76, -76, 0], [76, 76, 80]] })
 }
 // The vase that they push off the shelf.
 {
@@ -736,4 +747,4 @@ function build({ str, int, real, unreal, label, button, HERO_TIERS, kits }) {
     ...Object.entries(h.stats).map(([f, v]) => (f.endsWith('p') ? unreal(f, v) : int(f, v))),
   ].filter((m, i, all) => all.findLastIndex((o) => o.id === m.id) === i)]))
 }
-module.exports = { LEGENDS, LEGEND_GOLD, LEGEND_DAMAGE, LEGEND_LATE, mainOf, files, TEXTURES, FOLDER, CLIPS, build }
+module.exports = { POD: pod, LEGENDS, LEGEND_GOLD, LEGEND_DAMAGE, LEGEND_LATE, mainOf, files, TEXTURES, FOLDER, CLIPS, build }
