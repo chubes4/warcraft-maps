@@ -52,10 +52,25 @@ function fromMiddle(a, foe)
   for n = 2, #lane do a.road[#a.road + 1] = lane[n] end
 end
 
--- True when the unit got a new goal.
+-- An enemy player's hero or unit in the middle. Asked once for each player every half second.
+DEFEND_RANGE = 1500.0
+threats = {}
+function middleThreat(id)
+  local known = threats[id]
+  if known and known.at == racialClock then return known.unit end
+  known = { at = racialClock }
+  threats[id] = known
+  for _, u in ipairs(foesAround(Player(id), CENTER[1], CENTER[2], DEFEND_RANGE)) do
+    local owner = GetPlayerId(GetOwningPlayer(u))
+    if not known.unit and (owner < SLOTS or owner > FOE and owner <= FOE + SLOTS) and IsUnitVisible(u, Player(id)) then known.unit = u end
+  end
+  return known.unit
+end
+
+-- True when the unit got a new goal. Nobody leaves the middle while enemies are in it (Chubes).
 function battleForMiddle(a)
   if a.target == "center" then
-    local foe = controls(a.from) and (not a.road or distanceTo(a.unit, CENTER) < MIDDLE_RANGE) and nextFoe(a.from)
+    local foe = controls(a.from) and (not a.road or distanceTo(a.unit, CENTER) < MIDDLE_RANGE) and not middleThreat(a.from) and nextFoe(a.from)
     if foe then fromMiddle(a, foe) end
     return foe
   elseif a.from and a.target ~= "king" and out[a.target] then
@@ -68,6 +83,9 @@ end
 function fightForMiddle(a, idle)
   if #around(a.unit, 700.0) > 0 then
     if idle then march(a) end
+  elseif holder == a.from and middleThreat(a.from) then
+    local foe = middleThreat(a.from)
+    IssuePointOrder(a.unit, "attack", GetUnitX(foe), GetUnitY(foe))
   elseif fountain and holder ~= a.from then
     IssueTargetOrder(a.unit, "attack", fountain)
   elseif idle and distanceTo(a.unit, CENTER) > MIDDLE_RANGE then

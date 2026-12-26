@@ -24,7 +24,7 @@ const RACIAL = {
     { power: 'elune', name: 'Blessing of Elune', icon: 'ElunesBlessing', values: [0.08, 0.16, 0.24], tip: (v) => `Attacks of your units deal ${pct(v)} more damage, and ${pct(v * 2)} more at night.` },
     { power: 'dodge', name: 'Elusive Grace', icon: 'Evasion', values: [0.06, 0.12, 0.18], tip: (v) => `Your units have a ${pct(v)} chance to dodge an attack.` },
     { power: 'ambush', name: 'From the Shadows', icon: 'LesserInvisibility', values: [0.25, 0.5, 0.75], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to enemies that are still almost unhurt.` },
-    { power: 'farsight', name: 'Eyes of the Owl', icon: 'SnowOwl', values: [0.2, 0.4, 0.6], tip: (v) => `Attacks of your units deal ${pct(v)} more damage to enemies more than 400 away.` },
+    { power: 'regrowth', name: 'Return to Nature', icon: 'HealthStone', values: [0.05, 0.1, 0.15], tip: (v) => `When one of your units falls, your units around it recover ${pct(v)} of the health it had.` },
   ],
   // The dead keep fighting.
   U: [
@@ -79,7 +79,7 @@ const RACIAL = {
   S: [
     { power: 'quick', name: 'Restless Claws', icon: 'StrengthOfTheWild', values: [0.12, 0.24, 0.36], tip: (v) => `Your units attack ${pct(v)} faster.` },
     { power: 'cuts', name: 'Thousand Cuts', icon: 'ArcaniteMelee', values: [0.01, 0.02, 0.03], tip: (v) => `Every hit of your units makes the enemy take ${pct(v)} more damage from their next ones, up to 15 hits deep. The cuts close after 4 seconds without a hit.` },
-    { power: 'echo', name: 'Both Hands', icon: 'BoneChimes', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units have a ${pct(v)} chance to strike a second time at once.` },
+    { power: 'echo', name: 'Both Hands', icon: 'BoneChimes', values: [0.1, 0.2, 0.3], tip: (v) => `Attacks of your units have a ${pct(v)} chance to strike with the other hand too, at a second enemy beside the target. With nobody there it hits the same one again.` },
     { power: 'rush', name: 'Killing Spree', icon: 'BloodLustOn', values: [0.25, 0.5, 0.75], tip: (v) => `A unit that kills an enemy attacks ${pct(v)} faster for 5 seconds.` },
   ],
   // Range (Martinglage): the further away the better, and nobody gets close.

@@ -66,7 +66,7 @@ local function razeBase(id)
 end
 
 -- A whole match of 28 minutes for a computer player of one race.
-local function computerMatch(n)
+local function computerMatch(n, level)
   local order, dice = IssueImmediateOrderById, GetRandomInt
   local roll, structures = 7, {}
   for _, plan in ipairs(COMPUTER_PLANS) do
@@ -77,8 +77,8 @@ local function computerMatch(n)
   restart(); techCount = {}
   GetRandomInt = function(a, b) return b == #RACES and n or a end
   HUMANS = 1; SEATED = { [1] = true }; config(); main(); advance(1)
-  click(0, "Free for all"); click(0, "Human")
-  assert(race[1] == n)
+  click(0, "Free for all"); click(0, level or "Hard"); click(0, "Human")
+  assert(race[1] == n and botLevel.name == (level or "Hard"))
   GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
   local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
   techCount["1" .. plan.halls[1]] = 1
@@ -138,10 +138,11 @@ local function computerMatch(n)
   end end
   assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
   assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
-  assert(lowest < 4000, who .. " does not hoard, though it may save up for a moment: " .. lowest)
+  assert(lowest < 4000 * (1 + botLevel.more), who .. " does not hoard, though it may save up for a moment: " .. lowest)
   note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
   IssueImmediateOrderById, GetRandomInt = order, dice
   SEATED = {}
+  return made, spent
 end
 
 local TESTS = {
@@ -303,7 +304,8 @@ local TESTS = {
 
   ["computer players come only from the lobby, and the game ends when no person is left"] = function()
     HUMANS = 1; SEATED = { [2] = true, [4] = true }; config(); main(); advance(1)
-    click(0, "Free for all"); click(0, "Human")
+    click(0, "Free for all"); assert(not mode, "asks how hard first"); click(0, "Insane"); click(0, "Human")
+    assert(botLevel.name == "Insane")
     assert(started and #playing() == 3 and #people() == 1 and mode == "versus" and bots[2] and bots[4] and not bots[1])
     assert(#mines == 3 and not site[1] and not site[3], "three bases")
     advance(30)
@@ -312,7 +314,7 @@ local TESTS = {
     razeBase(2); assert(out[2] and not next(results), "one computer left")
     razeBase(4); assert(results[0] == "win")
     restart(); results = {}; HUMANS = 1; config(); main(); advance(1)
-    click(0, "Free for all"); click(0, "Human")
+    click(0, "Free for all"); click(0, "Normal"); click(0, "Human")
     razeBase(0); assert(results[0] == "loss" and gameOver and not results[2], "computers do not play on alone")
     SEATED = {}
   end,
@@ -783,6 +785,7 @@ local TESTS = {
 
   ["weapon research of the new races reaches their units"] = function()
     for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar", "Satyr", "High Elf" }) do
+      restart(); techCount = {}
       start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
       local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
@@ -794,6 +797,7 @@ local TESTS = {
       local late = CreateUnit(Player(9), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 19, "new units too")
       assert(foe.damage[0] == 10 and hero.damage[0] == 10, "nobody else")
     end
+    restart(); techCount = {}
     start(2, "Free for all", { "Human", "Orc" }); advance(1)
     local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 19, "the old races too")
     a.damage[0] = 40; advance(2); assert(a.damage[0] == 49, "a new form starts over")
@@ -1529,6 +1533,42 @@ local TESTS = {
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
   end,
 
+  ["buildings, workers and heroes pay their killer"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
+    local soldier, x, y = CreateUnit(Player(9), "hfoo", 0, 0, 0), 5000, 5000
+    local function paid(type, killer) local before = gold(0); kill(CreateUnit(Player(1), type, x, y, 0), killer); return gold(0) - before end
+    for _, type in ipairs({ "opeo", "wO00", "ogre", "ofrt", "tO11" }) do
+      local got = paid(type, soldier); assert(got == (BOUNTY_PRICES[type] or -5) // BASE_BOUNTY, type .. ' paid ' .. got .. ' of ' .. tostring(BOUNTY_PRICES[type]))
+    end
+    HEROES.Obla = true
+    assert(paid("Obla", soldier) >= HERO_BOUNTY.base + HERO_BOUNTY.level, "hero")
+    assert(paid("ogre") == 0, "sold or replaced")
+    assert(paid("uske", soldier) == 0, "summons")
+    local image = CreateUnit(Player(1), "Obla", x, y, 0); image.illusion = true; local had = gold(0); kill(image, soldier); assert(gold(0) == had, "illusions")
+    local before = gold(1); kill(CreateUnit(Player(1), "ogre", x, y, 0), CreateUnit(Player(10), "ogru", x, y, 0)); assert(gold(1) == before, "not your own")
+    for _, r in ipairs(RACES) do assert(BOUNTY_PRICES[r.worker], "a price for the worker of " .. r.name) end
+  end,
+
+  ["an army clears the middle that it holds before it marches on"] = function()
+    start(2, "Free for all", { "Human", "Orc" }); advance(1)
+    train(0, "hfoo"); advance(211)
+    local a; for _, other in ipairs(attackers) do if other.from == 0 then a = a or other end end
+    holder, heldSince = 0, racialClock - HOLD_TIME; assert(controls(0))
+    local foe = CreateUnit(Player(10), "ogru", CENTER[1] + 1200, CENTER[2], 0)
+    a.unit.x, a.unit.y = CENTER[1] - 200, CENTER[2]; a.step = #a.road; a.unit.order = 0; advance(2)
+    assert(a.target == "center", "stays while enemies are there")
+    a.road = nil; a.unit.sent = nil; a.unit.order = 0; pushAttackers(); assert(a.unit.sent and a.unit.sent[1] == "attack" and a.unit.sent[2] == foe.x, "and goes for them")
+    foe.x = CENTER[1] + 9000; for _, other in ipairs(attackers) do if other.from == 1 then other.unit.x, other.unit.y = 20000, 20000 end end
+    advance(2); assert(a.target == 1, "then on to the enemy base")
+  end,
+
+  ["computers on Hard get more than people do"] = function()
+    local spent = {}
+    for _, level in ipairs({ "Normal", "Hard" }) do local _, gold = computerMatch(1, level); spent[#spent + 1] = gold; note(level .. " spends " .. gold) end
+    assert(spent[2] > 1.3 * spent[1], "harder is richer")
+  end,
+
   ["every race has its own walls and gates"] = function()
     start(2, "Co-op against waves", { "Human", "Orc" })
     for r in ("HOEUBNMDP"):gmatch(".") do
@@ -1849,7 +1889,8 @@ local TESTS = {
     set(0, "quake", 1); random = 0.0; hit(a, b, 100); advance(0.1); reads(c.life, 950, "quake"); reads(b.life, 900, "not twice")
     set(0, "overkill", 1); b.life = 100; hit(a, b, 300); advance(0.1); reads(c.life, 900, "overkill")
     set(0, "ambush", 1); reads(hit(a, b, 200), 250, "ambush"); reads(hit(a, b, 200), 200, "hurt")
-    set(0, "farsight", 1); reads(hit(a, b, 100), 100, "close"); b.x = 90500; reads(hit(a, b, 100), 120, "far")
+    set(0, "regrowth", 2); local d = unit(9, 90020); a.life = 500; d.life = 0; kill(d, b); reads(a.life, 600, "regrowth"); reads(b.life, 1000, "not enemies")
+    set(0, "echo", 1); random = 0.0; hit(a, b, 100); advance(0.2); reads(b.life, 900, "echo hits another"); reads(c.life, 900, "the one beside it"); c.life = 0; hit(a, b, 100); advance(0.2); reads(b.life, 700, "or the same one")
     set(1, "burst", 3); a.maxLife = 800; a.life = 800; kill(b, a); advance(0.1); reads(a.life, 600, "burst, a quarter at most"); reads(c.life, 1000, "not friends")
     set(0, "reap", 1); b.life = 90; hit(a, b, 1); assert(not isAlive(b), "reap"); c.life = 110; reads(hit(a, c, 1), 1, "not yet")
     set(1, "boil", 2); random = 0.0; hit(a, b, 100); advance(0.1); reads(a.life, 920, "boil"); a.ranged = true; hit(a, b, 100); advance(0.1); reads(a.life, 920, "not ranged")

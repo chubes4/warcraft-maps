@@ -5,8 +5,6 @@ const TITANS = require('./titans')
 const STOCK_TRAINERS = require('./stock-upgrades.json')
 const STOCK_RESEARCH = require('./stock-research.json')
 const HALL_TIER = { TWN2: 2, TWN3: 3, hkee: 2, hcas: 3, ostr: 2, ofrt: 3, etoa: 2, etoe: 3, unp1: 2, unp2: 3 }
-// Left alone, because they only help someone who gives orders: burrowing, stone form, corpses, sentries, flares and clouds.
-const USELESS = ['Rubu', 'Rusf', 'Ruex', 'Rhse', 'Rhfl', 'Rhcd']
 
 // In the order of RACES in the script. army: buildings that train units, in the order they are built.
 const RACES = [
@@ -45,7 +43,7 @@ module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}) => {
   const plans = RACES.map((r) => {
     const heroIds = parts(r.altar, 'utra').filter((id) => heroes.includes(id))
     const research = [...parts(r.forge, 'ures').map((id) => [r.forge, id, 'army']), ...Object.entries(HALL_RESEARCH).map(([id, kind]) => [need(parts(r.halls[0], 'ures').includes(id) ? r.halls[0] : undefined, id), id, kind]),
-      ...r.army.flatMap((b) => (field(unit[b], 'ures') === undefined ? (STOCK_TRAINERS[b]?.researches || '').split(',').filter(Boolean) : parts(b, 'ures')).filter((id) => !USELESS.includes(id)).map((id) => [b, id, 'units']))]
+      ...r.army.flatMap((b) => (field(unit[b], 'ures') === undefined ? (STOCK_TRAINERS[b]?.researches || '').split(',').filter(Boolean) : parts(b, 'ures')).map((id) => [b, id, 'units']))]
     for (const [, id] of research) {
       const get = (name) => field(upgrade[id], name)
       const stock = STOCK_RESEARCH[id]

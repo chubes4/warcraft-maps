@@ -263,6 +263,8 @@ function hit(source, target, amount, attack)
   end
   return mine.amount
 end
+function impl.IsUnitIllusion(u) return u.illusion == true end
+function impl.IsUnitVisible(u, p) return not u.hidden end
 function impl.GetKillingUnit() return killer end
 function kill(u, by)
   u.life = 0

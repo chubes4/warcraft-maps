@@ -2,7 +2,7 @@
 -- repeat are switched to automatic. Units without the spell ignore the order.
 AUTOCASTS = { "healon", "slowon", "innerfireon", "bloodluston", "curseon", "raisedeadon", "faeriefireon", "autodispelon", "frostarmoron",
   "webon", "spellstealon", "parasiteon", "unstableconcoctionon", "replenishlifeon", "replenishmanaon", "phaseshifton",
-  "blackarrowon", "poisonarrows", "coldarrows" }
+  "blackarrowon", "poisonarrows", "coldarrows", "flamingarrows" }
 
 -- The script casts the rest. at: foe, friend, hurt (a wounded friend), self (no target), spot (the ground at
 -- a foe), ward (the ground at the caster, for wounded friends). wait: seconds before the same unit gets it again.

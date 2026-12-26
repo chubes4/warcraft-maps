@@ -20,7 +20,7 @@ const RESEARCH = {
   ],
   N: [
     { at: 'oNba', name: 'Freezing Claws', icon: 'FreezingBreath', tier: 1, for: ['nN01'], spell: 'Afra', tip: 'Attacks of Mur\'gul Reavers chill enemies, who then move and attack slower.' },
-    { at: 'oNba', name: 'Barbed Spines', icon: 'QuillSpray', tier: 2, for: ['nN02'], stats: [RANGE(150)], tip: 'Snap Dragons attack from 150 further away.' },
+    { at: 'oNba', name: 'Launched Spines', icon: 'QuillSpray', tier: 2, for: ['nN02'], stats: [RANGE(150)], tip: 'Snap Dragons attack from 150 further away.' },
     { at: 'oNba', name: 'Barnacled Plates', icon: 'ReinforcedHides', tier: 2, for: ['nN04'], stats: [HP(200)], tip: 'Siege Turtles have 200 more health.' },
     { at: 'oNba', name: 'Myrmidon Fury', icon: 'NagaWeaponUp1', tier: 3, for: ['nN03'], stats: [HASTE(0.25)], tip: 'Naga Myrmidons attack 25% faster.' },
     { at: 'oNsl', name: 'Storm Wings', icon: 'Hippogriff', tier: 2, for: ['nN06'], stats: [HP(100), MOVE(40)], tip: 'Couatls have 100 more health and fly 40 faster.' },
@@ -34,7 +34,7 @@ const RESEARCH = {
   M: [
     { at: 'oMba', name: 'War Gurgle', icon: 'Command', tier: 1, for: ['nM01'], spell: 'ACac', tip: 'Murloc Tiderunners gurgle so wildly that all friends around them deal 10% more damage.' },
     { at: 'oMba', name: 'Spit Volley', icon: 'CorrosiveBreath', tier: 2, for: ['nM02'], stats: [HASTE(0.3)], tip: 'Blood-Gill Spitters spit 30% faster.' },
-    { at: 'oMba', name: 'Bigger Rocks', icon: 'HumanArtilleryUpOne', tier: 2, for: ['nM04'], stats: [RANGE(150)], tip: 'Snapjaw Turtles attack from 150 further away.' },
+    { at: 'oMba', name: 'Longer Flings', icon: 'HumanArtilleryUpOne', tier: 2, for: ['nM04'], stats: [RANGE(150)], tip: 'Snapjaw Turtles attack from 150 further away.' },
     { at: 'oMba', name: 'Frenzied Gills', icon: 'GhoulFrenzy', tier: 3, for: ['nM01', 'nM03'], stats: [HASTE(0.25), MOVE(30)], tip: 'Tiderunners and Huntsmen attack 25% faster and move 30 faster.' },
     { at: 'oMsl', name: 'Snarecaster Training', icon: 'SorceressAdept', for: ['nM07'], unit: 'Snarecasters', spells: [
       { name: 'Swamp Hex', icon: 'Hex', spell: 'AChx', tip: 'can turn an enemy into a harmless critter for 15 seconds' },
@@ -84,22 +84,22 @@ const RESEARCH = {
     { at: 'oPto', name: 'Jade Fury', icon: 'GhoulFrenzy', tier: 3, for: ['nP08'], stats: [HASTE(0.25)], tip: 'Jade Dragons attack 25% faster.' },
   ],
   Y: [
-    { at: 'oYba', name: 'Longer Limbs', icon: 'SteelRanged', tier: 1, for: ['nY01'], stats: [RANGE(75)], tip: 'Farstriders shoot 75 further.' },
-    { at: 'oYba', name: 'Tempered Glaives', icon: 'UpgradeMoonGlaive', tier: 1, for: ['nY02'], stats: [HP(100)], tip: 'Glaive Guards have 100 more health.' },
-    { at: 'oYba', name: "Hawk's Eye", icon: 'Marksmanship', tier: 2, for: ['nY01'], stats: [RANGE(75), HASTE(0.1)], tip: 'Farstriders shoot 75 further and 10% faster.' },
-    { at: 'oYba', name: 'Long Throw', icon: 'SpellSteal', tier: 2, for: ['nY02'], stats: [RANGE(100)], tip: 'Glaive Guards throw 100 further.' },
-    { at: 'oYba', name: 'Ground Lenses', icon: 'ScatterRockets', tier: 3, for: ['nY03'], stats: [RANGE(150)], tip: 'Sunpiercers shoot 150 further.' },
+    { at: 'oYba', name: 'Sunfire Arrows', icon: 'FireBolt', tier: 1, for: ['nY01'], spell: 'ACsa', free: true, tip: 'Arrows of Farstriders burn, for 10 more damage each.' },
+    { at: 'oYba', name: 'Sunforged Shields', icon: 'Defend', tier: 1, for: ['nY02'], stats: [HP(100)], tip: 'Glaive Guards have 100 more health.' },
+    { at: 'oYba', name: 'Practiced Draw', icon: 'Marksmanship', tier: 2, for: ['nY01'], stats: [HASTE(0.2)], tip: 'Farstriders shoot 20% faster.' },
+    { at: 'oYba', name: 'Returning Glaives', icon: 'UpgradeMoonGlaive', tier: 2, for: ['nY02'], stats: [HASTE(0.2)], tip: 'Glaive Guards throw 20% faster.' },
+    { at: 'oYba', name: 'Quick Lenses', icon: 'ScatterRockets', tier: 3, for: ['nY03'], stats: [HASTE(0.25)], tip: 'Sunpiercers shoot 25% faster.' },
     { at: 'oYsl', name: 'Sunpriest Training', icon: 'PriestAdept', for: ['nY04'], unit: 'Sunpriests', spells: [
       { name: 'Blessing of the Sun', icon: 'InnerFireOn', spell: 'ACif', tip: 'can bless a friend, who then has more armor and hits harder' },
       { name: 'Cleansing Light', icon: 'DispelMagic', spell: 'ACdm', tip: 'can wash bad magic off friends and good magic off enemies' }] },
     { at: 'oYsl', name: 'Windcaller Training', icon: 'SorceressAdept', for: ['nY05'], unit: 'Windcallers', spells: [
       { name: 'Updraft', icon: 'Cyclone', spell: 'ACcy', tip: 'can lift an enemy off the ground, where it can do nothing' },
       { name: 'Harmless Shape', icon: 'Polymorph', spell: 'ACpy', tip: 'can turn an enemy into a sheep. Not heroes' }] },
-    { at: 'oYsl', name: 'Star Charts', icon: 'StarWand', tier: 3, for: ['nY06'], stats: [RANGE(150)], tip: 'Stargazers strike from 150 further away.' },
-    { at: 'oYto', name: 'Long Lances', icon: 'DwarvenLongRifle', tier: 3, for: ['nY07'], stats: [RANGE(100)], tip: 'Dragonhawk Lancers strike from 100 further away.' },
+    { at: 'oYsl', name: 'Starlit Minds', icon: 'StarWand', tier: 3, for: ['nY06'], spell: 'ACba', tip: 'Friends around a Stargazer recover mana faster.' },
+    { at: 'oYto', name: 'Tailwind', icon: 'WindWalkOn', tier: 3, for: ['nY07'], stats: [HASTE(0.15), MOVE(40)], tip: 'Dragonhawk Lancers attack 15% faster and fly 40 faster.' },
     { at: 'oYto', name: 'Silver Barding', icon: 'AnimalWarTraining', tier: 3, for: ['nY07'], stats: [HP(150)], tip: 'Dragonhawk Lancers have 150 more health.' },
     { at: 'oYto', name: 'Royal Plate', icon: 'ArcaniteArmor', tier: 3, for: ['nY08'], stats: [HP(250)], tip: 'Royal Sunguards have 250 more health.' },
-    { at: 'oYto', name: 'Blades of Light', icon: 'ControlMagic', tier: 3, for: ['nY08'], stats: [RANGE(100), HASTE(0.1)], tip: 'Royal Sunguards throw 100 further and 10% faster.' },
+    { at: 'oYto', name: 'Sunlit Ward', icon: 'ControlMagic', tier: 3, for: ['nY08'], spell: 'Assk', data: [['Ssk3', 20, 3]], tip: 'Every attack on a Royal Sunguard deals 20 less damage.' },
   ],
   S: [
     { at: 'oSba', name: 'Honed Knives', icon: 'SteelMelee', tier: 1, for: ['nS01'], stats: [HASTE(0.2)], tip: 'Knifehooves attack 20% faster.' },
@@ -121,7 +121,7 @@ const RESEARCH = {
     { at: 'oQba', name: 'Sharpened Tusks', icon: 'SteelMelee', tier: 1, for: ['nQ01'], stats: [HASTE(0.15), MOVE(20)], tip: 'Thornrunners attack 15% faster and move 20 faster.' },
     { at: 'oQba', name: 'Hollow Quills', icon: 'EnvenomedSpear', tier: 2, for: ['nQ02'], stats: [RANGE(150)], tip: 'Quill Throwers attack from 150 further away.' },
     { at: 'oQba', name: 'Fast Hands', icon: 'GhoulFrenzy', tier: 3, for: ['nQ02'], stats: [HASTE(0.3)], tip: 'Quill Throwers throw 30% faster.' },
-    { at: 'oQba', name: 'Longer Spines', icon: 'VorpalBlades', tier: 2, for: ['nQ03'], stats: [RANGE(150)], tip: 'Spinebeasts attack from 150 further away.' },
+    { at: 'oQba', name: 'Loose Spines', icon: 'VorpalBlades', tier: 2, for: ['nQ03'], stats: [HASTE(0.2), MOVE(20)], tip: 'Spinebeasts attack 20% faster and move 20 faster.' },
     { at: 'oQba', name: 'Coat of Thorns', icon: 'SpikedBarricades', tier: 3, for: ['nQ01'], spell: 'ANth', free: true, tip: 'Thornrunners raise their thorns in a fight, which hurt whoever hits them in melee.' },
     { at: 'oQsl', name: 'Thornweaver Training', icon: 'ShamanAdept', for: ['nQ04'], unit: 'Thornweavers', spells: [
       { name: 'Grasping Briars', icon: 'EntanglingRoots', spell: 'Aenr', tip: 'can tie an enemy down with thorns that hurt, but not heroes' },
@@ -134,6 +134,24 @@ const RESEARCH = {
     { at: 'oQto', name: 'Lead the Herd', icon: 'UnholyAura', tier: 3, for: ['nQ08'], spell: 'ACua', tip: 'Friends around a Kraul Warlord move 10% faster and recover health faster.' },
     { at: 'oQto', name: 'Trophy Armor', icon: 'ReinforcedHides', tier: 3, for: ['nQ08'], stats: [HP(250)], tip: 'Kraul Warlords have 250 more health.' },
   ],
+}
+// Research of the normal races that only helps someone who gives orders (Defend, Burrow, Stone Form, ...). Armies march by
+// themselves, so it did nothing for its price. Each now does something for the same unit, for the same price and on the same button.
+const REWORKED = {
+  Rhde: { name: 'Shield Drill', icon: 'HumanArmorUpOne', for: ['hfoo'], stats: [HP(100)], tip: 'Footmen have 100 more health.' },
+  Rhse: { name: 'Runed Blades', for: ['hspt'], stats: [HASTE(0.2)], tip: 'Spell Breakers attack 20% faster.' },
+  Rhss: { name: 'Runed Shields', icon: 'RunedBracers', for: ['hspt'], stats: [HP(125)], tip: 'Spell Breakers have 125 more health.' },
+  Rhfl: { name: 'Powder Drill', icon: 'ClusterRockets', for: ['hmtm'], stats: [HASTE(0.2)], tip: 'Mortar Teams fire 20% faster.' },
+  Rhcd: { name: 'Storm Riding', icon: 'WindWalkOn', for: ['hdhw'], stats: [HP(100), MOVE(40)], tip: 'Dragonhawk Riders have 100 more health and fly 40 faster.' },
+  Resc: { name: 'Night Patrol', icon: 'MoonArmor', for: ['esen'], stats: [HP(75), MOVE(20)], tip: 'Huntresses have 75 more health and move 20 faster.' },
+  Reeb: { name: 'Mark of the Claw', for: ['edoc'], stats: [HP(150)], tip: 'Druids of the Claw have 150 more health.' },
+  Reec: { name: 'Mark of the Talon', for: ['edot'], stats: [HP(75), MOVE(20)], tip: 'Druids of the Talon have 75 more health and move 20 faster.' },
+  Reht: { name: 'Sharpened Talons', for: ['ehip'], stats: [HASTE(0.2)], tip: 'Hippogryphs attack 20% faster.' },
+  Ruac: { name: 'Fresh Meat', icon: 'MurlocFlesheater', for: ['ugho'], stats: [HP(75)], tip: 'Ghouls have 75 more health.' },
+  Rubu: { name: 'Thick Chitin', icon: 'NagaArmorUp1', for: ['ucry'], stats: [HP(125)], tip: 'Crypt Fiends have 125 more health.' },
+  Rusf: { name: 'Stone Skin', icon: 'ArmorGolem', for: ['ugar'], stats: [HP(125)], tip: 'Gargoyles have 125 more health.' },
+  Ruex: { name: 'Reinforced Frame', for: ['umtw'], stats: [HP(150)], tip: 'Meat Wagons have 150 more health.' },
+  Rusp: { name: 'Obsidian Plates', icon: 'ThoriumArmor', for: ['uobs'], stats: [HP(200)], tip: 'Obsidian Statues have 200 more health.' },
 }
 const LETTERS = '123456789ABCDEFGHIJ'
 const researchId = (code, n) => `R2${code}${LETTERS[n]}` // R2N1
@@ -149,6 +167,9 @@ function build({ str, int, unreal, data, art, units, abilities, upgrades }) {
   const keyOf = (id) => Object.keys(units.custom).find((k) => k.startsWith(id + ':'))
   const get = (mods, f) => mods.filter((m) => m.id === f).pop()?.value
   const add = (mods, f, id) => { const m = mods.find((x) => x.id === f); if (m) m.value = [...m.value.split(',').filter(Boolean), id].join(','); else throw new Error(`no ${f} for ${id}`) }
+  for (const [id, r] of Object.entries(REWORKED)) upgrades.original[id] = [...(upgrades.original[id] || []),
+    str('gnam', r.name, 1), str('gtp1', `Research ${r.name} [|cffffcc00${STOCK[id].key}|r]`, 1), str('gub1', r.tip, 1), ...(r.icon ? [str('gar1', art(r.icon), 1)] : []),
+    ...[0, 1, 2, 3].flatMap((i) => (r.stats[i] ? [str(`gef${i + 1}`, r.stats[i][0]), unreal(`gba${i + 1}`, r.stats[i][1]), unreal(`gmo${i + 1}`, r.stats[i][1])] : [str(`gef${i + 1}`, '')]))]
   const taken = {} // by building: places and keys
   for (const { at } of all()) if (!taken[at]) {
     const mods = units.custom[keyOf(at)], used = (taken[at] = { places: new Set(), keys: new Set(['Y']) })
@@ -191,4 +212,4 @@ function build({ str, int, unreal, data, art, units, abilities, upgrades }) {
 const lua = `UNIT_RESEARCH = { ${Object.keys(RESEARCH).map((code) => `${code} = { ${all().filter((r) => r.code === code).map((r) => `"${r.id}"`).join(', ')} }`).join(', ')} }\n` +
   `UNIT_SPELLS = { ${all().flatMap((r) => r.teaches).map((s) => `{ id = "${s.id}", like = "${s.spell}" }`).join(', ')} }\n`
 
-module.exports = { RESEARCH, all, build, lua, STOCK }
+module.exports = { RESEARCH, REWORKED, all, build, lua, STOCK }

@@ -1004,6 +1004,7 @@ for (const id of SUMMONS) {
 }
 // Skeletons, raised by Necromancers and by Endless Legion, know the Undead attack and defense research but not agility.
 for (const id of ['uske', 'uskm']) addTo((units.original[id] ||= []), 'upgr', 'Ruar,Rume,Rusl,Rguv', [ARMY_SPEED])
+for (const [up, r] of Object.entries(unitResearch.REWORKED)) for (const id of r.for) if (!units.original[id].find((m) => m.id === 'upgr').value.split(',').includes(up)) addTo(units.original[id], 'upgr', '', [up])
 // Building health and armor research works for everything a player can build (Chubes). Ancients would gain 5 armor a level.
 for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
   const [id, base = id] = key.split(':'), mods = table[key]
@@ -1035,6 +1036,11 @@ for (const o of objects) { // the income is in the tooltip too (Matt)
 }
 const farmPrices = [...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [1, 2, 3, 4, 5].map((n) => farmId(f, n)))
   .map((id) => `${id} = ${field(objects.find((o) => o.id === id), 'ugol')}`)
+// Workers and buildings pay their killer too (Chubes). Heroes pay by level.
+const COSTS = require('./stock-costs.json')
+const bounties = objects.filter((o) => o.building || WORKERS.includes(o.id)).map((o) => [o.id, field(o, 'ugol') ?? COSTS[o.base]?.[0] ?? 0]).filter(([, gold]) => gold > 0)
+  .flatMap(([id, gold]) => [[id, gold], ...towers.TOWERS.filter((r) => r.worker === id).map((r) => [`w${r.code}00`, gold])]) // a worker's other menu is another unit
+  .map(([id, gold]) => `${id} = ${gold}`)
 const prices = objects.filter((o) => !o.building && trainable.has(o.id)).map((o) => `${o.id} = ${field(o, 'ugol')}`)
 
 // The Legendary Shop beside the Kush Palace in the middle of the map (Chubes): very expensive, very powerful items. Heroes carry six items.
@@ -1134,4 +1140,4 @@ require('./icons').apply({ units, abilities, upgrades, items, str })
 
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

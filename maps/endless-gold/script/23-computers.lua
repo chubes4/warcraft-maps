@@ -4,7 +4,7 @@ function startVersus()
   say("Destroy every enemy building to win. The last player standing wins. The units you train raise your income and march to the middle every minute. Destroy the fountain there and hold it for 10 seconds, and you earn " .. MIDDLE_INCOME .. "% more income and your army goes on to the next base counterclockwise. The fountain also heals your side. Hire the Grateful Dead at the Kush Palace north of the arena in the middle, and buy legendary items in the same ring.")
 end
 
--- Computer players (Chubes), enemies in Free for all. They play by the same prices, income and limits as people. Units are
+-- Computer players (Chubes), enemies in Free for all. They play by the same prices and limits as people, and on Normal with the same income. Units are
 -- trained and researched with normal orders. Buildings are paid for and then stand at once on spots from layout.js, because
 -- a worker who gets stuck on the way would stop the whole base. What each race can buy comes from computers.js.
 
@@ -13,9 +13,17 @@ BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
 BOT_MINERS = 6 -- of those, on gold
 BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
 BOT_UPGRADES = 175 -- gold a round for upgrades, before new buildings, the third hero and titans
+-- How hard they are, chosen with the mode (Chubes: they were too easy to be fun alone). more: how much more they get of all
+-- gold and lumber that comes in. tier3: the round from which they save for a tier 3 town hall. The first one is the default.
+BOT_LEVELS = {
+  { name = "Hard", key = "H", more = 0.4, tier3 = 4 },
+  { name = "Insane", key = "I", more = 1.0, tier3 = 3 },
+  { name = "Normal", key = "N", more = 0.0, tier3 = 5 },
+}
+botLevel = BOT_LEVELS[1]
 
 function newComputer()
-  return { clock = 0.0, debt = 0, pot = 0, had = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+  return { clock = 0.0, debt = 0, pot = 0, had = 0, hadLumber = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -170,10 +178,10 @@ function nextGoal(id, own, tier)
       end
     end
     -- Some upgrades every round, before it saves for the expensive things.
-    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * wave then upgrade() end
+    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * (1 + botLevel.more) * wave then upgrade() end
     for i = 2, #plan.army - 1 do building(plan.army[i].id) end
     tower(2)
-    if wave >= 5 then hall(3) end
+    if wave >= botLevel.tier3 then hall(3) end
     if tier >= 3 then
       building(plan.army[#plan.army].id)
       if altar and heroes == 2 then -- the third hero comes from the Kush Palace, for the same price as for people
@@ -223,8 +231,14 @@ function think(id)
   local hall
   for n = 1, 3 do hall = hall or (own.buildings[FourCC(plan.halls[n])] or {})[1] end
   local gold, lumber = purse(id)
+  if botLevel.more > 0 then
+    gold = gold + math.floor(math.max(0, gold - b.had) * botLevel.more)
+    lumber = lumber + math.floor(math.max(0, lumber - b.hadLumber) * botLevel.more)
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold)
+    SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, lumber)
+  end
   b.pot = b.pot + math.max(0, gold - b.had) // 2
-  b.had = gold
+  b.had, b.hadLumber = gold, lumber
   if not hall then
     if gold >= COMPUTER_PRICES[plan.halls[1]][1] then placeBuilding(id, plan.halls[1], "hall", { site[id].halls[1] }) end
     return
@@ -288,7 +302,7 @@ function think(id)
     end
     b.want = nil
   end
-  b.had = purse(id)
+  b.had, b.hadLumber = purse(id)
   b.pot = math.min(b.pot, b.had)
 end
 

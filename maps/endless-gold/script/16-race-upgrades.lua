@@ -9,7 +9,7 @@ RISEN = "uske"
 RISEN_TIME = 40.0
 AVENGE_TIME = 6.0
 COMBINED_TIME = 3.0
-FAR_SHOT = 400.0
+ECHO_FAR = 200.0
 QUAKE_CHANCE = 0.1
 BOIL_CHANCE = 0.25
 RAMPAGE_MOST = 10 -- kills
@@ -284,10 +284,6 @@ function strike(source, target, amount, mine, id)
     if last and last.till > racialClock and last.ranged ~= ranged then amount = amount * (1 + mine.combined) end
     struck[target] = { till = racialClock + COMBINED_TIME, ranged = ranged }
   end
-  if mine.farsight then
-    local dx, dy = GetUnitX(source) - GetUnitX(target), GetUnitY(source) - GetUnitY(target)
-    if dx * dx + dy * dy > FAR_SHOT * FAR_SHOT then amount = amount * (1 + mine.farsight) end
-  end
   if mine.distance then
     local dx, dy = GetUnitX(source) - GetUnitX(target), GetUnitY(source) - GetUnitY(target)
     amount = amount * (1 + mine.distance * math.max(0, math.min(SIGHT_MOST, (math.sqrt(dx * dx + dy * dy) - SIGHT_FROM) / 100.0)))
@@ -378,7 +374,15 @@ function afterStrike(source, target, amount, mine, id)
   end
   if mine.pierce and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then pierce(source, target, mine.pierce * amount) end
   if mine.echo and chance(mine.echo) then
-    after(0.1, function() if not gameOver and isAlive(source) and isAlive(target) then burn(source, target, amount) end end) -- not inside this damage event
+    local x, y = GetUnitX(target), GetUnitY(target)
+    after(0.1, function() -- not inside this damage event
+      if gameOver or not isAlive(source) then return end
+      local other = target
+      for _, foe in ipairs(foesAround(GetOwningPlayer(source), x, y, ECHO_FAR)) do
+        if foe ~= target then other = foe break end
+      end
+      burn(source, other, amount)
+    end)
   end
   if mine.leech and not building and isAlive(source) then
     heal(source, mine.leech * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE)))
@@ -482,6 +486,9 @@ function racialDeath(u, killer)
   local x, y, full = GetUnitX(u), GetUnitY(u), GetUnitState(u, UNIT_STATE_MAX_LIFE)
   if mine.avenge then
     for _, friend in ipairs(unitsNear(x, y, 500.0, id)) do avenging[friend] = { till = racialClock + AVENGE_TIME, value = mine.avenge } end
+  end
+  if mine.regrowth then
+    for _, friend in ipairs(unitsNear(x, y, 500.0, id)) do heal(friend, mine.regrowth * full) end
   end
   if mine.burst then
     flash("Objects\\Spawnmodels\\Undead\\UndeadLargeDeathExplode\\UndeadLargeDeathExplode.mdl", u)
