@@ -267,7 +267,7 @@ function ULTIMATE.devils(u, p, s, n)
     after(beat * RHYTHM_EVERY - 0.01, function()
       local took, all = group.took, 0.0
       group.took = {}
-      for _, amount in pairs(took) do all = all + amount end
+      for _, foe in ipairs(band) do all = all + (took[foe] or 0.0) end -- in band order: every computer must add up the same
       if all <= 0.0 then return end
       local bonus = rockerDamage(u) -- it comes on top of spell damage again
       group.echo = true -- what is shared is not shared again
@@ -294,7 +294,7 @@ function ULTIMATE.darkstar(u, p, s, n, x, y)
 end
 
 function ULTIMATE.flood(u, p, s, n, x, y)
-  local wet = {}
+  local wet, drenched = {}, {} -- drenched lists the wet ones in the same order on every computer
   local function dry(foe)
     wet[foe] = nil
     if isAlive(foe) then SetUnitMoveSpeed(foe, GetUnitDefaultMoveSpeed(foe)) end
@@ -310,13 +310,16 @@ function ULTIMATE.flood(u, p, s, n, x, y)
         now[foe] = true
         if not wet[foe] then
           wet[foe] = true
+          drenched[#drenched + 1] = foe
           SetUnitMoveSpeed(foe, GetUnitDefaultMoveSpeed(foe) * 0.5)
         end
         spellDamage(u, foe, GetUnitState(foe, UNIT_STATE_MAX_LIFE) * s.share[n] / 100.0 / (IsUnitType(foe, UNIT_TYPE_HERO) and 3.0 or 1.0))
       end
-      local out = {}
-      for foe in pairs(wet) do if not now[foe] or second == s.waves then out[#out + 1] = foe end end
-      for _, foe in ipairs(out) do dry(foe) end
+      local still = {}
+      for _, foe in ipairs(drenched) do
+        if now[foe] and second < s.waves then still[#still + 1] = foe else dry(foe) end
+      end
+      drenched = still
     end)
   end
 end

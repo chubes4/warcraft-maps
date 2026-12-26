@@ -32,8 +32,9 @@ function markSpawn(spot, text, owner)
 end
 
 function updateSpawnMarks()
-  for id, mark in pairs(spawnMarks) do
-    if out[id] or not isPlaying(id) then
+  for id = 0, SLOTS - 1 do
+    local mark = spawnMarks[id]
+    if mark and (out[id] or not isPlaying(id)) then
       DestroyEffect(mark.circle)
       DestroyTextTag(mark.name)
       spawnMarks[id] = nil

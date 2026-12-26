@@ -400,7 +400,7 @@ end
 -- Heroes sold in the middle of the map deal more damage with every level, attacks and spells (Matt).
 function rapidFire(u) -- Machine Gun Trey (Chubes): many weak shots
   local type = GetUnitTypeId(u)
-  for hero, part in pairs(RAPID_FIRE) do if type == FourCC(hero) then return part end end
+  for hero, part in pairs(RAPID_FIRE) do if type == FourCC(hero) then return part end end -- the order does not matter
   return 1.0
 end
 

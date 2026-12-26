@@ -53,7 +53,7 @@ end
 
 function startArmies()
   armyUnits, armyTurn = {}, {}
-  for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end
+  for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end -- the order does not matter
   for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
   for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end
   for _, titan in ipairs(TITANS) do

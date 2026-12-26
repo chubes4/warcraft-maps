@@ -1,5 +1,5 @@
 function startBuildings()
-  for type, twin in pairs(MENU_SWAPS) do menuSwap[FourCC(type)] = FourCC(twin) end
+  for type, twin in pairs(MENU_SWAPS) do menuSwap[FourCC(type)] = FourCC(twin) end -- the order does not matter
   for _, id in ipairs(WALL_IDS) do isWall[FourCC(id)] = true end
   for _, id in ipairs(GATE_IDS) do
     isWall[FourCC(id)] = true
@@ -29,7 +29,7 @@ function startBuildings()
     TriggerRegisterPlayerUnitEvent(armyCast, Player(FOE + 1 + id), EVENT_PLAYER_UNIT_SPELL_EFFECT, nil)
     TriggerAddAction(armyCast, safe(onRaceSpell))
   end
-  for type, price in pairs(FARM_GOLD) do farmGold[FourCC(type)] = price end
+  for type, price in pairs(FARM_GOLD) do farmGold[FourCC(type)] = price end -- the order does not matter
   testFarmPrice()
   for _, id in ipairs(playing()) do
     local begun, canceled = CreateTrigger(), CreateTrigger()

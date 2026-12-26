@@ -56,6 +56,10 @@ if (info.loadingScreen.path) {
 const script = file('war3map.lua').toString()
 const scriptParts = require('./map-script')(dir)
 assert(script.endsWith(scriptParts.map((part) => part.text).join('')))
+// pairs goes through units in another order on every computer. Anything in the game that depends on the order desyncs players.
+for (const part of scriptParts) part.text.split('\n').forEach((line, i) => {
+  assert(!/(^|[^i\w])pairs\(/.test(line) || line.includes('order does not matter'), `${part.name}:${i + 1} uses pairs, which can desync the game. Go through a list with ipairs, or say why the order does not matter`)
+})
 const objectsFile = path.join(dir, 'objects.js')
 if (fs.existsSync(objectsFile)) {
   const objects = require(objectsFile)

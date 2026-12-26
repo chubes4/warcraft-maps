@@ -118,7 +118,7 @@ function castSpells()
   castTurn = castTurn % CAST_TURNS + 1
   if castTurn == 1 then castClock = castClock + CAST_EVERY end
   if castTurn == 1 and castClock % 60.0 == 0 then -- forget units that are gone
-    for u in pairs(spelled) do if not isAlive(u) then spelled[u] = nil end end
+    for u in pairs(spelled) do if not isAlive(u) then spelled[u] = nil end end -- the order does not matter
   end
   for _, a in ipairs(attackers) do
     if a.spells and a.turn == castTurn and isAlive(a.unit) then
