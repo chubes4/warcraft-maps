@@ -93,13 +93,13 @@ const RACES = [
     },
     research: { barracks: ['Robf'], lodge: [], elite: [] },
     units: [
-      { at: 'barracks', base: 'ndrf', name: 'Draenei Guardian', key: 'G', gold: 165, lumber: 0, food: 2, time: 22, hp: 560, armor: 3, plus: 12, sides: 3, speed: 260, tip: 'Tough melee fighter.' },
+      { at: 'barracks', base: 'ndrf', name: 'Draenei Guardian', key: 'G', gold: 165, lumber: 0, food: 2, time: 22, hp: 500, armor: 3, plus: 12, sides: 3, speed: 260, tip: 'Tough melee fighter.' },
       { at: 'barracks', base: 'ndrh', name: 'Draenei Harbinger', key: 'H', gold: 185, lumber: 20, food: 2, time: 24, hp: 380, armor: 1, plus: 16, sides: 5, speed: 260, abilities: '', tip: 'Ranged. Hits ground and air.' },
       { at: 'barracks', base: 'ncat', name: 'Draenei Demolisher', key: 'D', gold: 220, lumber: 50, food: 4, time: 40, hp: 450, armor: 2, plus: 71, sides: 18, attack: 'siege', speed: 220, abilities: 'Abof', extraUpgrades: 'Robf', needs: 'FORGE,TWN2', tip: 'Long range siege weapon.' },
       { at: 'lodge', base: 'ndrm', name: 'Draenei Disciple', tint: [255, 235, 150], key: 'C', gold: 145, lumber: 20, food: 2, time: 26, hp: 340, armor: 0, plus: 9, sides: 3, attack: 'magic', speed: 260, abilities: 'Anh1', tip: 'Healer.' },
       { at: 'lodge', base: 'ndrs', name: 'Draenei Seer', tint: [130, 170, 255], key: 'S', gold: 190, lumber: 40, food: 3, time: 30, hp: 450, armor: 1, plus: 14, sides: 5, attack: 'magic', speed: 260, abilities: 'Aslo,ACba', tip: 'Caster. Slow and Brilliance Aura.' },
       { at: 'lodge', base: 'ndrt', name: 'Draenei Stalker', tint: [150, 200, 160], key: 'T', gold: 230, lumber: 40, food: 3, time: 28, hp: 520, armor: 1, plus: 23, sides: 6, speed: 300, abilities: 'ACev,Ashm', tip: 'Quick melee fighter. Dodges attacks and hides at night.' },
-      { at: 'elite', base: 'ndrn', name: 'Draenei Vindicator', model: UNITS + 'other\\Dranai\\Dranai', tint: [255, 215, 130], key: 'V', gold: 330, lumber: 90, food: 4, time: 42, hp: 1200, armor: 6, plus: 27, sides: 6, speed: 260, tip: 'Very heavily armored melee fighter.' },
+      { at: 'elite', base: 'ndrn', name: 'Draenei Vindicator', model: UNITS + 'other\\Dranai\\Dranai', tint: [255, 215, 130], key: 'V', gold: 330, lumber: 90, food: 4, time: 42, hp: 1080, armor: 6, plus: 27, sides: 6, speed: 260, tip: 'Very heavily armored melee fighter.' },
       { at: 'elite', base: 'ndrd', name: 'Draenei Darkslayer', model: UNITS + 'other\\Dranai\\Dranai', tint: [150, 110, 190], key: 'K', gold: 360, lumber: 100, food: 5, time: 42, hp: 950, armor: 3, plus: 36, sides: 6, speed: 300, abilities: 'ACim', tip: 'Elite melee fighter. Burns enemies around it.' },
     ],
     heroes: [
