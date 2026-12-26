@@ -17,27 +17,6 @@ function wallNear(x, y, range, u)
   return best
 end
 
--- Gives every worker the repair level its owner has researched. Runs on a timer, so it also
--- covers new workers and Peasants coming back from being Militia.
-function updateRepair()
-  for _, id in ipairs(playing()) do
-    local level = GetPlayerTechCount(Player(id), FourCC(REPAIR), true) + 1
-    local g = CreateGroup()
-    GroupEnumUnitsOfPlayer(g, Player(id), nil)
-    local u = FirstOfGroup(g)
-    while u do
-      for _, name in ipairs(REPAIRS) do
-        local ability = FourCC(name)
-        local now = GetUnitAbilityLevel(u, ability)
-        if now > 0 and now ~= level then SetUnitAbilityLevel(u, ability, level) end
-      end
-      GroupRemoveUnit(g, u)
-      u = FirstOfGroup(g)
-    end
-    DestroyGroup(g)
-  end
-end
-
 -- Range research lengthens a tower's attack. This makes it look for targets just as far.
 function updateTowerRange()
   for _, id in ipairs(playing()) do

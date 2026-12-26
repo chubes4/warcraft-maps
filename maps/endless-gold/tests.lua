@@ -770,16 +770,6 @@ local TESTS = {
     end
   end,
 
-  ["repair research reaches every worker, old and new"] = function()
-    start(2, "Co-op against waves", { "Human", "Blood Orc" })
-    advance(3); techCount["0R00R"] = 3
-    local late = train(0, "hpea")
-    advance(3)
-    assert(late.levels.Ahrp == 4, "new worker")
-    for _, u in ipairs(owned(0)) do assert(not u.levels or u.levels.Ahrp == 4, "all workers") end
-    for _, u in ipairs(owned(1)) do assert(not u.levels, "other player keeps level 1") end
-  end,
-
   ["trained units spawn outside the entrances and march on the enemy alone"] = function()
     start(2, "Free for all", { "Undead", "Night Elf" }, { 9, 2 })
     local price = UNIT_GOLD.uabo

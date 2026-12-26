@@ -45,7 +45,6 @@ function startBuildings()
     TriggerAddAction(stopped, safe(function() if trainingHero[id] then trainingHero[id][GetTriggerUnit()] = nil end end))
   end
   every(0.5, moveGates)
-  every(2.0, updateRepair)
   for _, id in ipairs(ATTACK_TOWERS) do isTower[FourCC(id)] = true end
   every(2.0, updateTowerRange)
   every(1.0, teachHeroes)
@@ -90,7 +89,6 @@ function swapMenu(id)
     SetUnitX(new, x)
     SetUnitY(new, y)
     SetUnitState(new, UNIT_STATE_LIFE, life)
-    updateRepair()
     if chosen and GetLocalPlayer() == p then SelectUnit(new, true) end
     if menuOpening[id] then return end -- several workers at once press the key once
     menuOpening[id] = true

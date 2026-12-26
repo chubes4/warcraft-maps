@@ -7,7 +7,7 @@ const BY_ID = {
   O0RH: 'BTNCrystalBall', // Random Hero
   R0US: 'BTNRiderlessHorse', // Unit Agility
   R0TA: 'BTNSupportBeam', R0TR: 'BTNTelescope', // Building Strength, Tower Range
-  R00G: 'BTNChestOfGold', R00R: 'BTNHammer', // Gold Gathering, Repair
+  R00G: 'BTNChestOfGold', // Gold Gathering
   // The upgrades only one race has.
   R1H1: 'BTNSpellBreakerMagicDefend', R1O2: 'BTNChemicalRage', R1N1: 'BTNSeaGiantWarStomp', R1M2: 'BTNNightElfFishingVillage', R1P2: 'BTNSnazzyPotion',
   // Pairs that the game itself gives one icon.

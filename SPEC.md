@@ -9,8 +9,8 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines, kept for now (Matt); Chubes raised an income-only model. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
-- Repair research: 8 levels (proposed), each +50% repair speed and +25% repair cost, both of the normal value. Same hall tiers.
-- Gold, lumber and repair research are all at every race's town hall, at any tier.
+- No repair research (Chubes). Workers repair at the game's normal speed and cost.
+- Gold and lumber research are both at every race's town hall, at any tier.
 - Every building, building upgrade and unit, heroes included, takes 2 seconds (Matt). So does every research, at every level (Chubes).
 - Prices (Matt): new buildings and units cost gold only, for every race. Upgrading a building and research still cost lumber. (proposed) Half of the old lumber price moved into the gold price.
 - Every race's workers have their own look (Chubes). The High Elf worker was only meant for the old Builder. Workers walk through other units (Chubes).

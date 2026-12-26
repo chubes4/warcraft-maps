@@ -10,7 +10,6 @@ const path = require('path')
 const LUMBER = 'Rhlh' // the Human lumber upgrade, opened to every race
 const GOLD = 'R00G'
 const ARMY_SPEED = 'R0US' // Unit Agility
-const REPAIR = 'R00R' // the script reads its level and sets workers' repair level
 
 // Same cost, build time, speed and health. Aeth lets workers walk through units. Ahar is the Peasant's harvest: 10 gold or 10 lumber a trip.
 const races = require('./races'), towers = require('./towers'), titans = require('./titans'), elites = require('./elites'), rockers = require('./legends'), racial = require('./racial'), unitResearch = require('./unit-research')
@@ -22,7 +21,7 @@ const worker = (abilities, upgrades) => [
 const hall = (abilities, researches, workers) => [
   str('utra', workers),
   ...(abilities ? [str('uabi', abilities)] : []),
-  str('ures', [...researches, GOLD, LUMBER, REPAIR, ...towers.RESEARCH].join(',')),
+  str('ures', [...researches, GOLD, LUMBER, ...towers.RESEARCH].join(',')),
 ]
 const same = (ids, mods) => Object.fromEntries(ids.map((id) => [id, mods]))
 
@@ -361,11 +360,6 @@ const upgrades = {
       ...gathering('Gold Gathering', 'G', 'BTNPillage', 1, 0, [150, 100], [100, 50]),
       str('gef1', 'rmin'), unreal('gba1', 5), unreal('gmo1', 5),
     ],
-    [`${REPAIR}:Rhlh`]: [ // no effect of its own
-      ...gathering('Repair', 'R', 'BTNRepairOn', 3, 0, [100, 75], [50, 50],
-        (n) => `Repairs are ${50 * n}% faster than normal and cost ${25 * n}% more.`),
-      unreal('gba1', 0), unreal('gmo1', 0),
-    ],
   },
 }
 
@@ -432,25 +426,8 @@ const chemicalRage = [
   ...levels(30, (n) => [unreal('acas', 0, n), unreal('adur', 15, n), unreal('ahdu', 15, n), unreal('acdn', 30, n), int('amcs', 25, n), unreal('aare', 0, n), unreal('aran', 0, n), str('abuf', 'Bbsk', n),
     data('unreal', 'bsk1', RAGE.move(n), n, 1), data('unreal', 'bsk2', RAGE.attack(n), n, 2), data('unreal', 'bsk3', 0, n, 3), str('atp1', `Chemical Rage [|cffffcc00R|r] - [|cffffcc00Level ${n}|r]`, n), str('aub1', rageTip(n), n)]).flat(),
 ]
-// Repair for each race. Ability level 1 is normal, and each research level adds one.
-// Speed is +50% and cost +25% of the normal value per level.
-const REPAIRS = {
-  Ahrp: [0.15, 0.6, 75, 'mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln'],
-  Arep: [0, 0, 75, 'mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln'],
-  Aren: [0, 0, 175, 'friend,ground,air,structure,bridge,alive,dead,invu,vuln'],
-  Arst: [0, 0, 175, 'mechanical,friend,nonancient,ground,air,structure,bridge,alive,dead,invu,vuln'],
-}
-const REPAIR_TEXT = 'Repairs buildings and mechanical units for gold and lumber. Right-click to repair automatically.'
-const repair = ([buildCost, buildRate, navalRange, targets]) => [
-  int('alev', 9),
-  ...levels(9, (n) => [
-    data('unreal', 'Rep1', 0.35 * (1 + 0.25 * (n - 1)), n, 1), data('unreal', 'Rep2', 1.5 / (1 + 0.5 * (n - 1)), n, 2),
-    data('unreal', 'Rep3', buildCost, n, 3), data('unreal', 'Rep4', buildRate, n, 4), data('unreal', 'Rep5', navalRange, n, 5),
-    unreal('aran', 50, n), str('atar', targets, n), str('atp1', n > 1 ? `Repair ${n - 1} [|cffffcc00R|r]` : 'Repair [|cffffcc00R|r]', n), str('aub1', REPAIR_TEXT, n),
-  ]).flat(),
-]
 const abilities = {
-  original: { ...spells, ...Object.fromEntries(Object.entries(REPAIRS).map(([id, r]) => [id, repair(r)])) },
+  original: { ...spells },
   custom: {
     ...defenses.abilities,
     'A0LK:ANcl': [
@@ -517,10 +494,8 @@ const RACE_HEROES = [...['halt', 'oalt', 'eate', 'uaod'].map((altar) => STOCK_AL
 const lua = [
   towers.lua,
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
-  `REPAIR = '${REPAIR}'`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
   `ATTACK_EXTRA = ${ATTACK_EXTRA}`,
-  `REPAIRS = ${names(Object.keys(REPAIRS))}`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
