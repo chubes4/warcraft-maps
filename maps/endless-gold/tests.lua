@@ -66,20 +66,25 @@ local function razeBase(id)
 end
 
 -- A whole match of 28 minutes for a computer player of one race.
-local function computerMatch(n, level)
+local function computerMatch(n, level, style)
   local order, dice = IssueImmediateOrderById, GetRandomInt
-  local roll, structures = 7, {}
+  local roll, structures = 7 * (style or 1), {}
   for _, plan in ipairs(COMPUTER_PLANS) do
     for _, a in ipairs(plan.army) do STRUCTURES[a.id] = true end
     STRUCTURES[plan.altar], STRUCTURES[plan.forge] = true, true
     for _, list in ipairs({ plan.halls, plan.farms, plan.towers, plan.shops }) do for i, type in ipairs(list) do structures[type], STRUCTURES[type] = i, true end end
   end
   restart(); techCount = {}
-  GetRandomInt = function(a, b) return b == #RACES and n or a end
+  local function rolled(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
+  local function first(a, b) return b == #RACES and n or a end
+  local draw = newComputer
+  newComputer = function(set) GetRandomInt = rolled; local b = draw(set, style or 1); GetRandomInt = first; return b end
+  GetRandomInt = first
   HUMANS = 1; SEATED = { [1] = level or true }; config(); main(); advance(1)
   click(0, "Free for all"); click(0, "Human")
-  assert(race[1] == n and bots[1].level == (level == AI_DIFFICULTY_INSANE and BOT_LEVELS.insane or level and BOT_LEVELS.easy or BOT_LEVELS.normal))
-  GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
+  newComputer = draw
+    assert(race[1] == n and bots[1].level == (level == AI_DIFFICULTY_INSANE and BOT_LEVELS.insane or level and BOT_LEVELS.easy or BOT_LEVELS.normal))
+  GetRandomInt = rolled
   local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
   techCount["1" .. plan.halls[1]] = 1
   for _, hero in ipairs(ALL_HEROES) do HEROES[hero] = true end
@@ -136,11 +141,13 @@ local function computerMatch(n, level)
   assert(count[plan.halls[3]] == 1 and count[plan.altar] == 1 and count[plan.forge] == 1, who .. " grows its base")
   for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
   assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
-  for _, id in ipairs({ "R0TD", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
-  assert(count[plan.shops[3]] == 1 and bought >= 9 and bots[1].gear >= 3000, who .. " buys items: " .. bought .. " for " .. bots[1].gear)
+  local better = 0 -- not all of them in every style
+  for _, id in ipairs({ "R0TD", "R0TA", "R0TR", plan.towers[2] }) do if made.types[id] then better = better + 1 end end
+  assert(better >= 2, who .. " upgrades its base: " .. better)
+  assert(count[plan.shops[3]] == 1 and bought >= 7 and bots[1].gear >= 0.05 * bots[1].earned, who .. " buys items: " .. bought .. " for " .. bots[1].gear)
   for _, n in pairs(bags) do assert(n <= 6, "six items at most") end
   local b = bots[1]
-  assert(b.gear > 0 and b.gear <= b.earned * BOT_GEAR, who .. " keeps to its share")
+  assert(b.gear > 0 and b.gear <= b.earned * b.share, who .. " keeps to its share")
   note(who .. " bought " .. bought .. " items for " .. b.gear .. " of " .. b.earned)
   impl.UnitAddItemById, impl.RemoveItem, impl.UnitInventorySize, impl.UnitInventoryCount = add, remove, size, count
   local single = 0
@@ -155,7 +162,7 @@ local function computerMatch(n, level)
   assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
   assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
   assert(lowest < (bots[1].double and 6000 or 4000), who .. " does not hoard, though it may save up for a moment: " .. lowest)
-  note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
+  note(who .. " as " .. b.style.name .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
   IssueImmediateOrderById, GetRandomInt = order, dice
   SEATED = {}
   return made, spent
@@ -1808,6 +1815,21 @@ local TESTS = {
     advance(2); assert(a.target == 1, "then on to the enemy base")
   end,
 
+  ["no two computers play alike, and none has more to spend for it"] = function()
+    local dice, roll = GetRandomInt, 7
+    GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
+    local styles, habits, found = {}, {}, 0
+    for _ = 1, 60 do
+      local b = newComputer(BOT_LEVELS.normal)
+      if not styles[b.style.name] then styles[b.style.name] = true; found = found + 1 end
+      local habit = b.upgrades .. " " .. b.owes .. " " .. b.share .. " " .. b.nerve
+      assert(not habits[habit], "its own habits"); habits[habit] = true
+      assert(b.nerve > 0.29 and b.nerve < 0.41 and b.share <= 0.19 and not b.double)
+    end
+    assert(found == #BOT_STYLES, "every style comes up")
+    GetRandomInt = dice
+  end,
+
   ["Insane computers mine double gold, as in the normal game, and only once"] = function()
     local spent = {}
     for i, level in ipairs({ AI_DIFFICULTY_NEWBIE, false, AI_DIFFICULTY_INSANE }) do local _, gold = computerMatch(1, level or nil); spent[i] = gold; note(({ "Easy", "Normal", "Insane" })[i] .. " spends " .. gold) end
@@ -2226,6 +2248,6 @@ local TESTS = {
 
 -- One test for each race, so they can run at the same time.
 for n, r in ipairs(RACES) do
-  TESTS["a computer player of the " .. r.name .. " builds, trains, researches and hires heroes"] = function() computerMatch(n) end
+  TESTS["a computer player of the " .. r.name .. " builds, trains, researches and hires heroes"] = function() computerMatch(n, nil, (n - 1) % #BOT_STYLES + 1) end
 end
 return TESTS

@@ -23,6 +23,20 @@ BOT_LEVELS = {
   normal = { name = "Normal", tier3 = 5, upgrades = 1.0 },
   insane = { name = "Insane", tier3 = 4, upgrades = 1.25, double = true },
 }
+-- Every computer draws one of these when the match starts, and its own habits on top (Chubes: not the same strategy every game).
+-- They cost nothing extra and give nothing extra, so a level stays as hard. debt: how far its base may go ahead of its army. upgrades: gold for
+-- them, against the usual. gear: share for items. towers: how many at each town hall tier. tech: the round from which it leaves tier 1.
+-- tier3: rounds later or sooner than usual. likes: the kind of upgrade it spends twice as much on. shop: whether the shop comes first at tier 2.
+BOT_STYLES = {
+  { name = "all-rounder", debt = 1.0, upgrades = 1.0, gear = 1.0, towers = { 1, 2, 4 }, tech = 1, tier3 = 0 },
+  { name = "raider", debt = 0.6, upgrades = 1.0, gear = 1.0, towers = { 0, 1, 2 }, tech = 2, tier3 = 1, likes = "army" },
+  { name = "climber", debt = 0.7, upgrades = 0.6, gear = 1.0, towers = { 1, 1, 3 }, tech = 0, tier3 = -1, likes = "gather" },
+  { name = "fortress", debt = 1.2, upgrades = 1.0, gear = 0.8, towers = { 2, 4, 4 }, tech = 1, tier3 = 0, likes = "towers" },
+  { name = "warlord", debt = 0.8, upgrades = 0.8, gear = 1.6, towers = { 1, 2, 3 }, tech = 1, tier3 = 0, shop = true },
+  { name = "smith", debt = 1.0, upgrades = 1.4, gear = 0.8, towers = { 1, 2, 3 }, tech = 1, tier3 = 0, likes = "units" },
+}
+BOT_MOOD = { 5, 9 } -- rounds until it changes its favorite units
+
 CARRY = 10 -- gold a worker brings, and CARRY_MORE for each level of Gold Gathering
 CARRY_MORE = 5
 
@@ -48,8 +62,13 @@ function lobbyLevel(id)
   return set == AI_DIFFICULTY_NEWBIE and BOT_LEVELS.easy or set == AI_DIFFICULTY_INSANE and BOT_LEVELS.insane or BOT_LEVELS.normal
 end
 
-function newComputer(level)
-  return { level = level, clock = 0.0, debt = 0, pot = 0, earned = 0, gear = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+-- A little more or less than usual, different for each computer.
+function about(x) return x * GetRandomInt(85, 115) / 100 end
+
+function newComputer(level, n)
+  local style = BOT_STYLES[n or GetRandomInt(1, #BOT_STYLES)]
+  return { level = level, style = style, upgrades = about(BOT_UPGRADES * level.upgrades * style.upgrades), owes = about(BOT_DEBT * style.debt),
+    share = about(BOT_GEAR * style.gear), nerve = about(0.35), taste = {}, mood = 0, clock = 0.0, debt = 0, pot = 0, earned = 0, gear = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -62,18 +81,18 @@ function pay(id, gold, lumber)
   SetPlayerState(Player(id), PLAYER_STATE_RESOURCE_LUMBER, math.max(0, l - lumber))
 end
 
--- Puts a building on the first free spot of a list and pays for it. False when all are taken.
+-- Puts a building on a free spot of a list, for towers the first one, and pays for it. False when all are taken.
 function placeBuilding(id, type, list, spots)
-  local b, cost = bots[id], COMPUTER_PRICES[type]
+  local b, cost, free = bots[id], COMPUTER_PRICES[type], {}
   for i, spot in ipairs(spots) do
     local place = list .. i
-    if not b.stands[place] or GetUnitTypeId(b.stands[place]) == 0 or not isAlive(b.stands[place]) then
-      pay(id, cost[1], cost[2])
-      b.stands[place] = CreateUnit(Player(id), FourCC(type), spot[1], spot[2], 270.0)
-      return true
-    end
+    if not b.stands[place] or GetUnitTypeId(b.stands[place]) == 0 or not isAlive(b.stands[place]) then free[#free + 1] = { place, spot } end
   end
-  return false
+  if #free == 0 then return false end
+  local pick = free[list == "yard" and GetRandomInt(1, math.min(6, #free)) or 1] -- so that no two bases look the same
+  pay(id, cost[1], cost[2])
+  b.stands[pick[1]] = CreateUnit(Player(id), FourCC(type), pick[2][1], pick[2][2], 270.0)
+  return true
 end
 
 -- What the altar asks of people: 40% of the hero's price, 10% more for each level, 700 at most. The script pays it for computers.
@@ -191,7 +210,7 @@ function shopForHeroes(id, own, gold)
   for n, type in ipairs(COMPUTER_PLANS[race[id]].shops) do if own.buildings[FourCC(type)] then shop = n end end
   local pick = shop > 0 and nextItem(id, shop)
   if not pick then return 0 end
-  local cost, share = COMPUTER_GEAR[pick.n].gold, b.earned * BOT_GEAR - b.gear
+  local cost, share = COMPUTER_GEAR[pick.n].gold, b.earned * b.share - b.gear
   if share >= cost and gold >= cost and buyGear(id, pick) then return cost end
   return math.max(0, math.min(cost, share)) // 1
 end
@@ -239,9 +258,10 @@ function nextGoal(id, own, tier)
       local u, next = has(plan.towers[n]), plan.towers[n + 1]
       if u then weigh("towers", next, COMPUTER_PRICES[next][1], COMPUTER_PRICES[next][2], u, next) end
     end
+    local function weight(k) return b.spent[k] * (k == b.style.likes and 1 or 2) end
     local kind
     for _, k in ipairs({ "army", "units", "towers", "base", "gather" }) do
-      if best[k] and (not kind or b.spent[k] < b.spent[kind]) then kind = k end
+      if best[k] and (not kind or weight(k) < weight(kind)) then kind = k end
     end
     if kind and not goal then
       local pick = best[kind]
@@ -260,9 +280,9 @@ function nextGoal(id, own, tier)
   end
   building(plan.altar)
   building(plan.army[1].id)
-  tower(1)
+  tower(b.style.towers[1])
   building(plan.forge)
-  if tier < 2 and wave < 1 then return goal end
+  if tier < 2 and wave < b.style.tech then return goal end
   hall(2)
   if tier >= 2 then
     local altar, heroes = has(plan.altar), ownedHeroes(id)
@@ -274,12 +294,17 @@ function nextGoal(id, own, tier)
         offer("hero", COMPUTER_PRICES[hero][1], COMPUTER_PRICES[hero][2], order(altar, hero))
       end
     end
+    if b.style.shop and tier < 3 then shops() end
     -- Some upgrades every round, before it saves for the expensive things.
-    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * b.level.upgrades * wave then upgrade() end
+    if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < b.upgrades * wave then upgrade() end
     if tier < 3 then shops() end
-    for i = 2, #plan.army - 1 do building(plan.army[i].id) end
-    tower(2)
-    if wave >= b.level.tier3 then hall(3) end
+    if not b.order then -- in which it builds what is between its first and its last army building
+      b.order = {}
+      for i = 2, #plan.army - 1 do table.insert(b.order, GetRandomInt(1, #b.order + 1), plan.army[i].id) end
+    end
+    for _, type in ipairs(b.order) do building(type) end
+    tower(b.style.towers[2])
+    if wave >= b.level.tier3 + b.style.tier3 then hall(3) end
     if tier >= 3 then
       building(plan.army[#plan.army].id)
       if altar and heroes == 2 then -- the third hero comes from the Kush Palace, for the same price as for people
@@ -292,7 +317,7 @@ function nextGoal(id, own, tier)
           return true
         end)
       end
-      tower(4)
+      tower(b.style.towers[3])
       if altar and titansOpen[id] then
         local sales = TITAN_SALES[TITANS[race[id]]]
         local sale = sales[math.min(titansBought[id] + 1, #sales)]
@@ -305,13 +330,18 @@ function nextGoal(id, own, tier)
   return goal
 end
 
--- A unit its buildings can train now, by chance, so that it uses everything its race has, elite units too.
+-- A unit its buildings can train now, by chance, so that it uses everything its race has, elite units too. It has favorites, up to four
+-- times as likely as others, and new ones every few rounds.
 function pickUnit(id, own, tier)
   local b, choices = bots[id], {}
+  if wave >= b.mood then b.taste, b.mood = {}, wave + GetRandomInt(BOT_MOOD[1], BOT_MOOD[2]) end
   for _, a in ipairs(COMPUTER_PLANS[race[id]].army) do
     local at = (own.buildings[FourCC(a.id)] or {})[1]
     for _, type in ipairs(at and a.units or {}) do
-      if (b.rest[type] or 0.0) <= b.clock and (COMPUTER_TIERS[type] or 1) <= tier then choices[#choices + 1] = { type = type, at = at } end
+      if (b.rest[type] or 0.0) <= b.clock and (COMPUTER_TIERS[type] or 1) <= tier then 
+        b.taste[type] = b.taste[type] or GetRandomInt(1, 4)
+        for _ = 1, b.taste[type] do choices[#choices + 1] = { type = type, at = at } end
+      end
     end
   end
   return #choices > 0 and choices[GetRandomInt(1, #choices)] or nil
@@ -376,7 +406,7 @@ function think(id)
   if #queued[id] >= 40 or room < 4 then b.debt = 0 end
   gold = gold - shopForHeroes(id, own, gold)
   local goal, keep = nextGoal(id, own, tier), 0
-  if goal and (goal.army or b.debt <= BOT_DEBT) then
+  if goal and (goal.army or b.debt <= b.owes) then
     if gold >= goal.gold and lumber >= goal.lumber then
       if goal.run() then
         b.debt = goal.army and math.max(0, b.debt - goal.gold) or b.debt + goal.gold
@@ -449,7 +479,7 @@ function leadHeroes(id)
         end
         h.busy = h.busy - 2.0
         local share = GetUnitState(u, UNIT_STATE_LIFE) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
-        h.hurt = share < 0.35 or (h.hurt and share < 0.9)
+        h.hurt = share < b.nerve or (h.hurt and share < 0.9)
         if h.hurt then
           IssuePointOrder(u, "move", x, y - 336.0)
         elseif h.busy <= 0.0 then
