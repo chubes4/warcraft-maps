@@ -165,6 +165,11 @@ if (fs.existsSync(objectsFile)) {
     const sizeOf = (key) => (objects.units.custom[key] || objects.units.original[key]).filter((m) => m.id === 'usca').map((m) => m.value)
     for (const [key, size] of [['hfoo', 0.9], ['Hpal', 0.9], ['nsgg', 1.35], ['nska', 0.9], ['U00K:Ubal', 1.44], ['O0TH:Otch', 1.62], ['oM00:opeo', 0.72], ['wM00:opeo', 0.72], ['n0LS:ngme', 1], ['tH11:hgtw', 1]]) assert.deepEqual(sizeOf(key), [size], key)
     assert(!objects.BUILDINGS.some((id) => require('../maps/endless-gold/stock-sizes.json')[id]), 'a building shrinks')
+    // Every hero takes the same time to train, because the game counts the time to revive from it (Chubes).
+    for (const [, id] of objects.lua.match(/^HERO_GOLD = .*/m)[0].matchAll(/(\w{4}) = \d/g)) {
+      const mods = objects.units.original[id] || Object.entries(objects.units.custom).find(([key]) => key.startsWith(id + ':'))[1]
+      assert.deepEqual(mods.filter((m) => m.id === 'ubld').map((m) => m.value), [2], `${id} revives at another speed`)
+    }
     // Workers build a tower that attacks (Chubes). It upgrades into its next tier and four other kinds, which all cost more.
     for (const { code, worker } of TOWERS) {
       const valueOf = (id, field) => Object.entries(objects.units.custom).find(([key]) => key.startsWith(id + ':'))[1].find((m) => m.id === field)?.value

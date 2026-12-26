@@ -75,6 +75,15 @@ function placeBuilding(id, type, list, spots)
   return false
 end
 
+-- What the altar asks of people: 40% of the hero's price, 10% more for each level, 700 at most. The script pays it for computers.
+function revivePrice(u)
+  local price = 550
+  for id, gold in pairs(HERO_GOLD) do -- finds one, so the order does not matter
+    if FourCC(id) == GetUnitTypeId(u) then price = gold end
+  end
+  return math.min(700, price * (3 + GetHeroLevel(u)) // 10)
+end
+
 -- Everything the player owns: its workers, and its buildings by type.
 function survey(id)
   local own, g = { workers = {}, buildings = {} }, CreateGroup()
@@ -356,7 +365,7 @@ function leadHeroes(id)
       if not isAlive(u) then
         h.dead = h.dead + 2.0
         local altar = b.altar
-        local cost = math.min(1000, 200 + 30 * GetHeroLevel(u))
+        local cost = revivePrice(u)
         if h.dead >= math.min(90.0, 1.5 * GetHeroLevel(u)) and altar and isAlive(altar)
           and purse(id) >= cost and ReviveHero(u, GetUnitX(altar), GetUnitY(altar) - 256.0, true) then
           pay(id, cost, 0)

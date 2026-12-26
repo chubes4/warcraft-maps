@@ -14,7 +14,8 @@ const KINDS = [
   { kind: 'Anti-air', key: 'F', icon: 'BTNFlakCannons', gold: 150, lumber: 60, attack: 'pierce', weapon: 'msplash', damage: 90, sides: 18, cooldown: 0.8, range: 1200, targets: 'air', splash: [100, 200, 300], hits: 'air,enemy,neutral', speed: 1500, tip: 'Splash damage against flyers. Cannot hit ground.' },
   { kind: 'Melee', key: 'S', icon: 'BTNSteelMelee', gold: 120, lumber: 50, attack: 'normal', weapon: 'instant', damage: 72, sides: 12, cooldown: 1, range: 200, targets: GROUND, speed: 0, health: 1.7, trait: true, tip: 'Very short range, high damage and a lot of health. Cannot hit air.' },
 ]
-const POWER = [1, 2.4, 5, 16], PRICE = [1, 3, 7, 20], HEALTH = [900, 1700, 3000, 6000], SIZE = [1, 1.1, 1.2, 1.4], NUMERAL = ['', ' II', ' III', '']
+const STRONGER = 1.1 // health and attack damage of every tower (Chubes). Walls, stubs and gates have the same 10% in objects.js
+const POWER = [1, 2.4, 5, 16].map((p) => p * STRONGER), PRICE = [1, 3, 7, 20], HEALTH = [900, 1700, 3000, 6000].map((h) => h * STRONGER), SIZE = [1, 1.1, 1.2, 1.4], NUMERAL = ['', ' II', ' III', '']
 const BASE = { gold: 80, lumber: 20 } // part of every tower's price
 const GUARD = { gold: 70, lumber: 30 } // the rest of the guard tower's, below every special kind, so an upgrade always costs something
 const KEPT = [0, 1, 2, 3, 4] // the kinds in play (Matt: fewer towers). The others stay defined below but are not built.

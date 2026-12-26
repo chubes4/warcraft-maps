@@ -62,8 +62,8 @@ const imports = Object.fromEntries(Object.entries(SHAPES).flatMap(([name, [w, h]
   [`${PATHS}solid${name}.tga`, footprint(w, h, true)], [`${PATHS}open${name}.tga`, footprint(w, h, false)],
 ]))
 
-const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
-const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
+const wall = { health: [880, 1980, 3850], gold: 10, lumber: 30, tip: 'Blocks ground units. Upgrades twice: at a tier 2 and a tier 3 town hall.' }
+const gate = { health: [1100, 2420, 4620], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
 Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./pink-pony').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, rockers.files)
@@ -82,7 +82,7 @@ const WALLS = skins.RACES.flatMap((r) => [
   ...wallKind({ ...wall, code: r + 'H', name: 'Horizontal Wall (4x1)', key: 'E', at: [1, 0], look: model(r, 'wall'), pathing: PATHS + 'solid4x1.tga' }),
   ...wallKind({ ...wall, code: r + 'V', name: 'Vertical Wall (1x4)', key: 'V', at: [2, 0], look: model(r, 'side'), pathing: PATHS + 'solid1x4.tga' }),
   ...wallKind({ ...wall, code: r + 'S', name: 'Wall Stub (1x1)', key: 'F', at: [3, 0], look: model(r, 'stub'), pathing: PATHS + 'solid1x1.tga',
-    health: [400, 900, 1750], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
+    health: [440, 990, 1925], gold: 5, lumber: 10, tip: 'Fills small gaps. Upgrades twice: at a tier 2 and a tier 3 town hall.' }),
 ])
 const GATES = skins.RACES.flatMap((r) => [
   ...wallKind({ ...gate, code: r + 'G', name: 'Horizontal Gate (4x1)', key: 'G', at: [0, 1], look: model(r, 'gatewide'), pathing: PATHS + 'open4x1.tga' }),
@@ -238,7 +238,7 @@ const misc = [
   // Heroes reach level 100. Level 2 takes 200 experience. Every level after it takes 300 more, plus 2 for each level reached (Matt: slower by the end).
   '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=2', 'NeedHeroXPFormulaC=300',
   // Reviving takes longer with every level (Chubes): 1.5 seconds a level, 90 at most. The game multiplies these factors
-  // with the time it takes to train the hero, which is 2 seconds for all of them.
+  // with the time it takes to train the hero, which is 2 seconds for all of them (HERO_TIME)
   'ReviveTimeFactor=0.75', 'ReviveMaxTimeFactor=45', 'HeroMaxReviveTime=90',
   // No food cap (the script raises it further) and no upkeep.
   'FoodCeiling=999', 'UpkeepUsage=100000', 'UpkeepGoldTax=0', 'UpkeepLumberTax=0',
@@ -1152,4 +1152,12 @@ for (const [key, mods] of [...Object.keys(spells).map((id) => [id, abilities.ori
 
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+// One rule for every hero, of a race, the taverns or the middle (Chubes). Time to revive grows out of the time to train, so that has to be the same.
+const HERO_TIME = 2, heroGold = {}
+for (const id of [...HEROES, ...CUSTOM_HEROES, ...ROCKERS]) {
+  const key = Object.keys(units.custom).find((k) => k.startsWith(id + ':')), mods = key ? units.custom[key] : units.original[id]
+  mods.splice(0, mods.length, ...mods.filter((m) => m.id !== 'ubld'), int('ubld', HERO_TIME))
+  heroGold[id] = mods.find((m) => m.id === 'ugol').value
+}
+
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
