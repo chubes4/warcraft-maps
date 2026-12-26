@@ -846,6 +846,19 @@ local TESTS = {
     razeBase(1); advance(2.1); assert(spawnMarks[0] and not spawnMarks[1], "yours stays")
   end,
 
+  ["a round tells each player how many units they send"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local plain, said = impl.DisplayTimedTextToPlayer, { [0] = {}, {} }
+    impl.DisplayTimedTextToPlayer = function(p, _, _, _, text) if text:find("You send") then table.insert(said[p.id], text) end end
+    train(0, "hfoo"); train(0, "hrif"); train(0, "hfoo")
+    advance(211)
+    assert(#said[0] == 1 and said[0][1]:find("You send 6 units:|r 4x hfoo, 2x hrif", 1, true), said[0][1])
+    assert(#said[1] == 0, "nothing without units, and nobody sees yours")
+    for _ = 1, 100 do train(0, "hfoo") end
+    advance(60); impl.DisplayTimedTextToPlayer = plain
+    assert(#said[0] == 2 and said[0][2]:find("You send 200 units", 1, true), "packed units all count")
+  end,
+
   ["armies have a limit and the rest wait"] = function()
     start(8, "Co-op against waves", { "Human" })
     for _ = 1, 40 do train(0, "hfoo") end

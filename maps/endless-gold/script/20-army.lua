@@ -88,7 +88,7 @@ function releaseArmy(id, newRound)
   local room = math.min(most - alive, math.max(ALWAYS_ROOM, math.floor(most * CROWDED) - alive))
   if enemy then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
   local groups, size = packArmy(id, room)
-  if size > 1 and newRound then tell(id, "Your army is large, so it marches as fewer, stronger units. Each one counts for up to " .. size .. ".") end
+  if newRound then tellArmy(id, groups, size) end
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(id)
   local placed = 0
@@ -116,6 +116,19 @@ function releaseArmy(id, newRound)
     end
   end
   if size > 1 then forgeArmies() end
+end
+
+-- What a player sends this round (Chubes), for their eyes only. It counts every unit, also when several march as one.
+function tellArmy(id, groups, size)
+  local all, kinds = 0, {}
+  for _, group in ipairs(groups) do
+    local n = group.titan and 1 or #group.meals
+    all = all + n
+    kinds[#kinds + 1] = n .. "x " .. GetObjectName(group.type)
+  end
+  if all == 0 then return end
+  tell(id, "|cffffcc00You send " .. all .. (all == 1 and " unit" or " units") .. ":|r " .. table.concat(kinds, ", "))
+  if size > 1 then tell(id, "Your army is large, so it marches as fewer, stronger units. Each one counts for up to " .. size .. ".") end
 end
 
 -- Takes waiting trainings and sorts them by type, in the order they were trained. Every unit comes twice, a titan once.
