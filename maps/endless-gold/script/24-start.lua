@@ -155,24 +155,14 @@ function chooseMode()
     say("For Free for all, add players or computers in the lobby.")
   end
   if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
-  -- The mode counts only once everything is chosen, so that the next player can choose when this one leaves in between.
-  local function go(chosen)
-    mode = chosen
+  ask(ids[1], "Choose a mode", modes, function(choice)
+    mode = modes[choice].mode
     if mode == "versus" then
       seatComputers()
     elseif #seatedComputers() > 0 then
       say("Computer players only join Free for all.")
     end
     chooseRaces()
-  end
-  ask(ids[1], "Choose a mode", modes, function(choice)
-    local chosen = modes[choice].mode
-    if chosen ~= "versus" or #seatedComputers() == 0 then return go(chosen) end
-    ask(ids[1], "How hard are the computers?", BOT_LEVELS, function(n)
-      botLevel = BOT_LEVELS[n]
-      say("The computers play on " .. botLevel.name .. ".")
-      go(chosen)
-    end)
   end)
 end
 
@@ -188,10 +178,10 @@ end
 -- The only computer players are those from the lobby (Chubes). A slot nobody took has no base.
 function seatComputers()
   for n, id in ipairs(seatedComputers()) do
-    bots[id] = newComputer()
+    bots[id] = newComputer(lobbyLevel(id))
     race[id] = GetRandomInt(1, #RACES)
     loadRace(race[id])
-    SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ")")
+    SetPlayerName(Player(id), "Computer " .. n .. " (" .. RACES[race[id]].name .. ", " .. bots[id].level.name .. ")")
   end
 end
 

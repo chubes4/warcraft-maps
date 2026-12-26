@@ -76,9 +76,9 @@ local function computerMatch(n, level)
   end
   restart(); techCount = {}
   GetRandomInt = function(a, b) return b == #RACES and n or a end
-  HUMANS = 1; SEATED = { [1] = true }; config(); main(); advance(1)
-  click(0, "Free for all"); click(0, level or "Hard"); click(0, "Human")
-  assert(race[1] == n and botLevel.name == (level or "Hard"))
+  HUMANS = 1; SEATED = { [1] = level or true }; config(); main(); advance(1)
+  click(0, "Free for all"); click(0, "Human")
+  assert(race[1] == n and bots[1].level == (level and BOT_LEVELS.easy or BOT_LEVELS.normal))
   GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
   local plan, spent, made = COMPUTER_PLANS[n], 0, { units = 0, workers = 0, heroes = 0, titans = 0, research = 0, types = {} }
   techCount["1" .. plan.halls[1]] = 1
@@ -138,7 +138,7 @@ local function computerMatch(n, level)
   end end
   assert(kinds >= 7 and elite, who .. " uses all kinds of units: " .. kinds)
   assert(made.workers == 10 and ownedHeroes(1) == 3, who .. ": " .. made.workers .. " workers, " .. ownedHeroes(1) .. " heroes")
-  assert(lowest < 4000 * (1 + botLevel.more), who .. " does not hoard, though it may save up for a moment: " .. lowest)
+  assert(lowest < 4000 * (1 + bots[1].level.more), who .. " does not hoard, though it may save up for a moment: " .. lowest)
   note(who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans, income " .. income[1] .. ", left " .. purse(1))
   IssueImmediateOrderById, GetRandomInt = order, dice
   SEATED = {}
@@ -303,9 +303,9 @@ local TESTS = {
   end,
 
   ["computer players come only from the lobby, and the game ends when no person is left"] = function()
-    HUMANS = 1; SEATED = { [2] = true, [4] = true }; config(); main(); advance(1)
-    click(0, "Free for all"); assert(not mode, "asks how hard first"); click(0, "Insane"); click(0, "Human")
-    assert(botLevel.name == "Insane")
+    HUMANS = 1; SEATED = { [2] = AI_DIFFICULTY_INSANE, [4] = AI_DIFFICULTY_NEWBIE }; config(); main(); advance(1)
+    click(0, "Free for all"); click(0, "Human")
+    assert(bots[2].level.name == "Insane" and bots[4].level.name == "Easy", "each as set in the lobby")
     assert(started and #playing() == 3 and #people() == 1 and mode == "versus" and bots[2] and bots[4] and not bots[1])
     assert(#mines == 3 and not site[1] and not site[3], "three bases")
     advance(30)
@@ -314,7 +314,7 @@ local TESTS = {
     razeBase(2); assert(out[2] and not next(results), "one computer left")
     razeBase(4); assert(results[0] == "win")
     restart(); results = {}; HUMANS = 1; config(); main(); advance(1)
-    click(0, "Free for all"); click(0, "Normal"); click(0, "Human")
+    click(0, "Free for all"); click(0, "Human")
     razeBase(0); assert(results[0] == "loss" and gameOver and not results[2], "computers do not play on alone")
     SEATED = {}
   end,
@@ -1563,9 +1563,9 @@ local TESTS = {
     advance(2); assert(a.target == 1, "then on to the enemy base")
   end,
 
-  ["computers on Hard get more than people do"] = function()
+  ["computers on Normal get more than people do"] = function()
     local spent = {}
-    for _, level in ipairs({ "Normal", "Hard" }) do local _, gold = computerMatch(1, level); spent[#spent + 1] = gold; note(level .. " spends " .. gold) end
+    for i, level in ipairs({ AI_DIFFICULTY_NEWBIE, false }) do local _, gold = computerMatch(1, level or nil); spent[i] = gold; note((level and "Easy" or "Normal") .. " spends " .. gold) end
     assert(spent[2] > 1.3 * spent[1], "harder is richer")
   end,
 

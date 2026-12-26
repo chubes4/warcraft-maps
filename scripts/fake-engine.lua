@@ -46,7 +46,8 @@ function impl.GetPlayerSlotState(p)
   if gone[p.id] then return PLAYER_SLOT_STATE_LEFT end
   return (p.id < HUMANS or SEATED[p.id] or p.id == (rawget(G, "FOE") or 2) and not rawget(G, "SLOTS")) and PLAYER_SLOT_STATE_PLAYING or PLAYER_SLOT_STATE_EMPTY
 end
-SEATED = {} -- computer players from the lobby
+SEATED = {} -- computer players from the lobby: true, or their difficulty there
+function impl.GetAIDifficulty(p) return SEATED[p.id] ~= true and SEATED[p.id] or AI_DIFFICULTY_NORMAL end
 function impl.GetPlayerController(p) return (SEATED[p.id] or p.id == (rawget(G, "FOE") or 2) and not rawget(G, "SLOTS")) and MAP_CONTROL_COMPUTER or MAP_CONTROL_USER end
 function impl.SetPlayerState(p, s, v) states[p.id .. s] = v end
 function impl.GetPlayerState(p, s) return states[p.id .. s] or 0 end
