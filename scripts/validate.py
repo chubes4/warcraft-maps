@@ -46,6 +46,6 @@ lua = ''.join(open(f).read() for f in sorted(glob.glob(f'maps/{name}/script/*.lu
 # The script also names the game's own abilities and upgrades.
 for file in ('ability', 'upgrade'): own = set(own) | set(re.findall(r'^\[(\w{4})\]', open(f'{sys.argv[2]}/w3x2lni/template/Custom/{file}.ini', encoding='utf8').read(), re.M))
 for i in set(re.findall(r'(?:FourCC\(|hall = |worker = |builder = |return )"(\w{4})"', lua)):
-    if i not in U and i not in own and i not in ('LTlt', 'SNls', 'HERO', 'BTLF'): bad.append(('lua', i))
+    if i not in U and i not in own and i not in ('LTlt', 'SNls', 'HERO', 'BTLF', 'king'): bad.append(('lua', i))
 print('bad:', sorted(set(map(str, bad))) or 'none')
 sys.exit(bool(bad))

@@ -9,7 +9,7 @@ const RACIAL = {
   H: [
     { power: 'wall', name: 'Shield Wall', icon: 'Defend', values: [0.03, 0.045, 0.055], tip: (v) => `Soldiers cover whoever stands beside them: your units take ${pct(v)} less damage for each friend close by, up to 5 friends.` },
     { power: 'plate', name: 'Forged Plate', icon: 'SteelArmor', values: [0.007, 0.011, 0.014], tip: (v) => `Dwarven steel for everyone who fights hand to hand: each blow on your melee units loses ${pct(v)} of their full health, but at most half of the blow.` },
-    { power: 'schooling', name: 'Arcane Schooling', icon: 'MasterPriest', values: [0.01, 0.02, 0.03], tip: (v) => `Dalaran sends its teachers: your casters recover ${pct(v)} more of their mana every second, so they cast more often. Casters come with a tier 2 town hall.` },
+    { power: 'schooling', name: 'Arcane Schooling', icon: 'PriestMaster', values: [0.01, 0.02, 0.03], tip: (v) => `Dalaran sends its teachers: your casters recover ${pct(v)} more of their mana every second, so they cast more often. Casters come with a tier 2 town hall.` },
     { power: 'enchanted', name: 'Enchanted Steel', icon: 'ManaFlare', values: [0.3, 0.5, 0.65], tip: (v) => `Your melee units deal ${pct(v / 2)} more damage, and ${pct(v)} more while a wizard stands behind them, within 900.` },
   ],
   // The clan does not break: tough, brutal, shamanistic, tribal (Chubes).
@@ -87,7 +87,7 @@ const RACIAL = {
     { power: 'distance', name: 'Clear Sightlines', icon: 'FarSight', values: [0.03, 0.055, 0.075], tip: (v) => `Attacks of your units deal ${pct(v)} more damage for every 100 of distance beyond the first 300, up to ${pct(v * 8)}.` },
     { power: 'repel', name: 'Force Bolts', icon: 'WandOfCyclone', values: [0.12, 0.3, 0.5], tip: (v) => `Nobody asked them to come closer: shots of your units at enemies within 650 deal ${pct(v)} more damage, and three in ten throw a melee attacker 200 back and slow it by half for 2 seconds. Heroes, titans and buildings stay where they are.` },
     { power: 'pierce', name: 'Threading Shots', icon: 'ImprovedBows', values: [0.18, 0.3, 0.42], tip: (v) => `Ranged attacks of your units fly on and hit the next enemy behind the target for ${pct(v)} of the damage.` },
-    { power: 'mark', name: 'Mark of the Sunwell', icon: 'Immolation', values: [0.15, 0.3, 0.45], tip: (v) => `The first arrow lights an enemy up for 5 seconds. Your ranged units nearby turn their bows on it, and your whole army deals ${pct(v)} more damage to it. One mark for every 8 units in your army.` },
+    { power: 'mark', name: 'Mark of the Sunwell', icon: 'ImmolationOn', values: [0.15, 0.3, 0.45], tip: (v) => `The first arrow lights an enemy up for 5 seconds. Your ranged units nearby turn their bows on it, and your whole army deals ${pct(v)} more damage to it. One mark for every 8 units in your army.` },
   ],
 }
 const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo', Y: 'oYfo' }
