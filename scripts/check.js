@@ -201,7 +201,6 @@ if (fs.existsSync(objectsFile)) {
       for (const id of (mods.filter((m) => m.id === 'utra').pop()?.value || '').split(',')) if (objects.armyTypes.includes(id))
         assert(objects.ARMY_RESEARCH[code].every((up) => listOf(id, 'upgr').includes(up)), `${id} from ${at} has another race's research`)
     }
-    for (const id of ['uske', 'uskm']) assert(only(listOf(id, 'upgr')) === 'R0US,Ruar,Rume', `${id} misses research`)
     // Four upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
     const upgradeOf = (id) => { const t = objects.upgrades, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return k ? t.custom[k] : t.original[id] }
@@ -261,11 +260,17 @@ if (fs.existsSync(objectsFile)) {
       assert.equal(mods.find((m) => m.id === 'udup').value, 1, id)
     }
     assert(['R0TD', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
-    for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0US']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
+    // Summons have one attack and one defense upgrade, so the game shows the right level on their icons.
+    const shared = [...objects.SUMMON_RESEARCH, 'R0US']
+    for (const id of [...objects.SUMMONS, 'uske', 'uskm']) {
+      const ups = listOf(id, 'upgr')
+      assert(shared.every((up) => ups.filter((x) => x === up).length === 1) && !ups.some((up) => army.includes(up)), `${id} has ${ups}`)
+    }
+    for (const id of objects.forges) assert(!listOf(id, 'ures').some((up) => objects.SUMMON_RESEARCH.includes(up)), `${id} sells the upgrades of summons`)
     // Whatever a hero's ultimate calls uses the owner's research. Titans always belong to their own race, so theirs may be trained units.
     const titans = require('../maps/endless-gold/titans')
     for (const [hero, kit] of Object.entries(KITS)) for (const spell of kit) if (spell.startsWith('army:') && !titans.TITANS.some((t) => titans.titanId(t) === hero))
-      for (const up of ['Rhme', 'Rhar', 'R0BW', 'R0NA', 'R0US']) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
+      for (const up of shared) assert.equal(listOf(spell.slice(5), 'upgr').filter((x) => x === up).length, 1, `${spell} of ${hero} and ${up}`)
     for (const t of titans.TITANS) for (const id of titans.sales(t)) assert.equal(objects.units.custom[`${id}:hfoo`].find((m) => m.id === 'ufoo').value, 0, `${id} uses food`)
     // Every farm step has the price of a new farm, and units say what income they add.
     const valueOf = (id, name) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return (k ? t.custom[k] : t.original[id]).filter((m) => m.id === name).pop().value }

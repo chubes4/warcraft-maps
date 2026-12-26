@@ -38,8 +38,8 @@ function forgeArmies()
           forged[u] = known[u]
           if IsUnitType(u, UNIT_TYPE_STRUCTURE) then
             if isTower[GetUnitTypeId(u)] then forgeUnit(u, towers, 0) end
-          -- Risen units already have half the damage of the fallen one.
-          elseif not IsUnitType(u, UNIT_TYPE_HERO) and not menuSwap[GetUnitTypeId(u)] and GetUnitTypeId(u) ~= FourCC(RISEN) then
+          -- The risen fallen already have half the damage they had alive. Other skeletons do not.
+          elseif not IsUnitType(u, UNIT_TYPE_HERO) and not menuSwap[GetUnitTypeId(u)] and not risenFallen[u] then
             forgeUnit(u, level, ATTACK_EXTRA)
             gallop(u, id)
             hasten(u, "quick", power(id, "quick"))
@@ -92,7 +92,7 @@ function tendArmies()
 end
 
 function startRacial()
-  powers, armySize, racialClock, forged = {}, {}, 0.0, {}
+  powers, armySize, racialClock, forged, risenFallen = {}, {}, 0.0, {}, {}
   soaked, numbed, barrier, strikes = {}, {}, {}, {}
   avenging, stored, staggered, staggering = {}, {}, {}, {}
   beside, glowing, wild, doomed, berserk, charmed, plagued, afraid, sunlit, sunMarks = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}

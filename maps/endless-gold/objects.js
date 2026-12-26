@@ -379,7 +379,11 @@ const DEFENSE_HEALTH = 0.08, ATTACK_SPEED = 0.05, MOVE_SPEED = 5
 const ATTACK_ICON = { H: 'ArcaniteMelee', E: 'AdvancedStrengthOfTheMoon', U: 'AdvancedUnholyStrength' }
 const DEFENSE_ICON = { H: 'HumanArmorUpThree', E: 'AdvancedMoonArmor', U: 'AdvancedUnholyArmor', O: 'ArcaniteArmor', B: 'LeatherUpgradeThree' }
 const priced = (gold, goldMore, lumber, lumberMore) => [int('gglb', gold), int('gglm', goldMore), int('glmb', lumber), int('glmm', lumberMore)]
-for (const [code, [attack, defense]] of Object.entries(ARMY_RESEARCH)) {
+// Everything heroes summon, and every raised skeleton, has this one pair, whatever race its owner plays. Nobody sells it: the
+// script keeps it at the level of the owner's own research (shareSummons). With the pairs of all 13 races on one unit, the
+// game has 13 levels for one attack icon and one armor icon, and 12 of them are 0.
+const SUMMON_RESEARCH = ['R0VW', 'R0VA']
+for (const [code, [attack, defense]] of [...Object.entries(ARMY_RESEARCH), ['V', SUMMON_RESEARCH]]) {
   const own = attack.startsWith('R0'), put = (id, base, mods) => { if (own) upgrades.custom[`${id}:${base}`] = mods; else upgrades.original[id] = mods }
   put(attack, 'Rome', [...repeated('Unit Attack', 'A', ATTACK_ICON[code] || 'OrcMeleeUpThree', 100, () => 'All your units, but not heroes, deal more damage. Every level adds as much as the first.'),
     unreal('gba1', 0), unreal('gmo1', 0), // no effect of its own: the script adds the damage (forgeArmies in script/)
@@ -499,6 +503,8 @@ const lua = [
   `WALL_IDS = ${names(WALLS.map(idOf))}`,
   `KING_SPELLS = ${names(KING_SPELLS)}`,
   `ATTACK_EXTRA = ${ATTACK_EXTRA}`,
+  `DEFENSE_HEALTH = ${DEFENSE_HEALTH}`,
+  `SUMMON_RESEARCH = ${names(SUMMON_RESEARCH)}`,
   `GATE_IDS = ${names(GATES.map(idOf))}`,
   `CUSTOM_HEROES = ${names([...CUSTOM_HEROES, ...ROCKERS])}`,
   `ROCKERS = ${names(ROCKERS)}`,
@@ -982,23 +988,21 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   table[key] = [...mods.filter((m) => m.id !== 'upgr'), str('upgr', [...others, ...ARMY_RESEARCH[code], ARMY_SPEED].join(','))]
   armyTypes.push(id)
 }
-// What heroes and their ultimates summon fights with its owner's race upgrades too (Chubes). Any hero can belong to any
-// player, so these know the weapon and armor research of every race; a player only ever has their own.
-const RACE_RESEARCH = Object.values(ARMY_RESEARCH).flat()
+// What heroes and their ultimates summon fights with its owner's upgrades too (Chubes), through SUMMON_RESEARCH.
 const SUMMONS = (
   'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns npn1 npn2 npn3 npn4 npn5 npn6 ' +
   'nba2 nbal nfel nqb1 nqb2 nqb3 nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ' +
   'n0DB n0DW n0SR n0SU'
 ).split(' ')
 // Raiders, Kodo Beasts and Riflemen are trained too and know only their own race's research. The called ones are copies,
-// so the trained ones do not count two kinds of weapon research.
+// so the trained ones do not count two kinds of research.
 for (const [id, base] of [['n0SR', 'orai'], ['n0SU', 'hrif']]) units.custom[`${id}:${base}`] = [int('ufoo', 0)]
 for (const id of SUMMONS) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
-  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? '' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED])
+  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? '' : 'Rguv', [...SUMMON_RESEARCH, ARMY_SPEED])
 }
-// Skeletons, raised by Necromancers and by Endless Legion, know the Undead attack and defense research but not agility.
-for (const id of ['uske', 'uskm']) addTo((units.original[id] ||= []), 'upgr', 'Ruar,Rume,Rusl,Rguv', [ARMY_SPEED])
+// Skeletons come from Necromancers and Endless Legion, but also from the Rod of Necromancy, which any race can hold.
+for (const id of ['uske', 'uskm']) addTo((units.original[id] ||= []), 'upgr', 'Rusl,Rguv', [...SUMMON_RESEARCH, ARMY_SPEED])
 for (const [up, r] of Object.entries(unitResearch.REWORKED)) for (const id of r.for) if (!units.original[id].find((m) => m.id === 'upgr').value.split(',').includes(up)) addTo(units.original[id], 'upgr', '', [up])
 // Building health and armor research works for everything a player can build (Chubes). Ancients would gain 5 armor a level.
 for (const table of [units.original, units.custom]) for (const key of Object.keys(table)) {
@@ -1203,4 +1207,4 @@ for (const id of [...HEROES, ...CUSTOM_HEROES, ...ROCKERS]) {
   heroGold[id] = mods.find((m) => m.id === 'ugol').value
 }
 
-module.exports = { armyIds, armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + gearLua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { SUMMONS, SUMMON_RESEARCH, armyIds, armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + gearLua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

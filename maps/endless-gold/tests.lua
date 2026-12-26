@@ -1089,6 +1089,21 @@ local TESTS = {
     local dead = summon(0, "osw1", hero); dead.life = 0; advance(0.1); assert(dead.owner == Player(0))
   end,
 
+  ["summons have the attack and defense research of their owner"] = function()
+    start(2, "Free for all", { "Pandaren", "Human" })
+    local own = SCORE_RESEARCH.Pandaren
+    SetPlayerTechResearched(Player(0), FourCC(own[1]), 7); SetPlayerTechResearched(Player(0), FourCC(own[2]), 4)
+    local wolf, skeleton, foe = summon(0, "osw3", train(0, "Ofar")), summon(0, "uske"), summon(1, "osw3")
+    local before, bones, theirs = wolf.damage[0], skeleton.damage[0], foe.damage[0]
+    advance(2)
+    for _, owner in ipairs({ 0, FOE + 1 }) do
+      assert(GetPlayerTechCount(Player(owner), FourCC(SUMMON_RESEARCH[1]), true) == 7 and GetPlayerTechCount(Player(owner), FourCC(SUMMON_RESEARCH[2]), true) == 4, "owner " .. owner)
+    end
+    assert(GetPlayerTechCount(Player(FOE + 2), FourCC(SUMMON_RESEARCH[1]), true) == 0 and foe.damage[0] == theirs, "not the enemy's")
+    assert(wolf.owner == Player(FOE + 1) and wolf.damage[0] >= before + 14, "the wolf hits harder: " .. before .. " " .. wolf.damage[0])
+    assert(skeleton.damage[0] >= bones + 14, "so does a raised skeleton")
+  end,
+
   ["summons march on the king in co-op"] = function()
     start(1, "Co-op against waves", { "Human" }); advance(1)
     local bear = summon(0, "n0DB", train(0, "Ofar")); advance(0.1)
@@ -1592,6 +1607,8 @@ local TESTS = {
     scene("O0BB"); local pack = #attackers; cast(me, S.direwolf.id)
     local wolf = attackers[#attackers].unit; assert(#attackers == pack + 1 and wolf.type == FourCC("n0DW") and wolf.owner == Player(FOE + 1), "the wolf came in")
     assert(wolf.maxLife == S.direwolf.health[1] and wolf.life == wolf.maxLife and wolf.damage[0] >= S.direwolf.bite[1], "six hundred pounds"); RemoveUnit(wolf)
+    SetPlayerTechResearched(Player(0), FourCC(SUMMON_RESEARCH[2]), 10); scene("O0BB"); cast(me, S.direwolf.id); wolf = attackers[#attackers].unit
+    assert(near(wolf.maxLife, S.direwolf.health[1] * (1 + 10 * DEFENSE_HEALTH)), "with Unit Defense: " .. wolf.maxLife); RemoveUnit(wolf)
     scene("O0BB"); cast(me, S.rain.id, spot); advance(5.5); assert(lost(foe) == 5 * S.rain.damage[1] and near(GetUnitMoveSpeed(foe), GetUnitDefaultMoveSpeed(foe) * 0.6) and (foe.paused or 0) == 0, "cold rain")
     advance(0.6); assert(foe.paused == 1 and hero.paused == 1, "frozen solid"); advance(4); assert(lost(hero) == 6 * S.rain.damage[1] and GetUnitMoveSpeed(foe) == GetUnitDefaultMoveSpeed(foe), "it thaws"); clean("rain")
     scene("O0BB"); cast(me, S.uncle.id); advance(2); assert(lost(foe) == 3 * S.uncle.damage[1] and lost(hero) == lost(foe), "six shots for two"); clean("uncle")

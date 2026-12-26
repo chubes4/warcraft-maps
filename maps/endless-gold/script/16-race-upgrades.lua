@@ -631,6 +631,8 @@ function raiseFallen(u, id, by)
   after(0.0, function()
     if gameOver then return end
     local risen = CreateUnit(owner, FourCC(RISEN), x, y, facing)
+    risenFallen[risen] = true
+    after(RISEN_TIME + 5.0, function() risenFallen[risen] = nil end)
     SetUnitColor(risen, GetPlayerColor(Player(id)))
     SetUnitUseFood(risen, false)
     BlzSetUnitMaxHP(risen, math.max(1, math.floor(life / 2)))

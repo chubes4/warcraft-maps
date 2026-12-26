@@ -43,6 +43,7 @@ end
 -- Research reaches the army when it finishes (shareResearch). This catches any the game did not report, every second.
 function checkResearch(id)
   grantResearch(id)
+  shareSummons(id)
   local pair, missed = SCORE_RESEARCH[RACES[race[id]].name], false
   local techs = { pair[1], pair[2], "R0US" }
   for _, u in ipairs(RACIAL) do techs[#techs + 1] = u.id end
@@ -58,10 +59,22 @@ function checkResearch(id)
   if missed then updatePowers(id); switchOn(id) end
 end
 
+-- Summons have an attack and a defense upgrade of their own, at the level of their owner's. Heroes summon for the player and
+-- the army summons for its slot, so both have it.
+function shareSummons(id)
+  for n, own in ipairs(SCORE_RESEARCH[RACES[race[id]].name]) do
+    local tech, level = FourCC(SUMMON_RESEARCH[n]), GetPlayerTechCount(Player(id), FourCC(own), true)
+    for _, owner in ipairs({ id, FOE + 1 + id }) do
+      if GetPlayerTechCount(Player(owner), tech, true) ~= level then SetPlayerTechResearched(Player(owner), tech, level) end
+    end
+  end
+end
+
 function shareResearch(id)
   local tech = GetResearched()
   after(0.1, function()
     SetPlayerTechResearched(Player(FOE + 1 + id), tech, GetPlayerTechCount(Player(id), tech, true))
+    shareSummons(id)
     updatePowers(id)
     switchOn(id)
   end)
