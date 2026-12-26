@@ -1709,7 +1709,7 @@ local TESTS = {
     end
   end,
 
-  ["heroes get 65% more experience for creeps and 120% more for summons"] = function()
+  ["heroes get 25% more experience for creeps and 65% more for summons"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     train(0, "hgry"); advance(211)
     for _ = 1, 3 do sendCreep(1, "ugho", {}, 1.0, 1.0) end
@@ -1717,9 +1717,9 @@ local TESTS = {
     for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
     creep.level, dragon.level = 1, 3
-    kill(creep, hero); assert(hero.xp == 8 and second.xp == 8, "65% of 25, split")
-    kill(dragon, hero); assert(hero.xp == 44, "120% of 60, split")
-    kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 44, "none for towers")
+    kill(creep, hero); assert(hero.xp == 3 and second.xp == 3, "25% of 25, split")
+    kill(dragon, hero); assert(hero.xp == 22, "65% of 60, split")
+    kill(owned(FOE)[2], CreateUnit(Player(1), "htow", 0, 0, 0)); assert(hero.xp == 22, "none for towers")
   end,
 
   ["a random hero is one of the race's, or one time in ten from the middle, with boots"] = function()
