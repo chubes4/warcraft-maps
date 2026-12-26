@@ -193,7 +193,7 @@ function loadingScreen() {
 
 // Start locations on the minimap picture.
 function minimapIcons() {
-  const colors = [[255, 3, 3], [0, 66, 255], [28, 230, 185], [84, 0, 129], [255, 252, 1], [254, 138, 14], [32, 192, 0], [229, 91, 176], [149, 150, 151]]
+  const colors = [[255, 3, 3], [0, 66, 255], [28, 230, 185], [84, 0, 129], [255, 252, 1], [254, 138, 14], [32, 192, 0], [229, 91, 176], [149, 150, 151], [126, 191, 241], [16, 98, 70]]
   const out = Buffer.alloc(8 + def.startLocations.length * 16)
   out.writeInt32LE(def.startLocations.length, 4)
   def.startLocations.forEach(([x, y], i) => {
@@ -227,7 +227,7 @@ function pathing() {
 }
 
 const lobbyStarts = (d) => (d.enemyInLobby === false ? d.startLocations.slice(0, -1) : d.startLocations)
-const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray']
+const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray', 'lightblue', 'darkgreen']
 function info() {
   const starts = lobbyStarts(def), hasEnemy = def.enemyInLobby !== false, people = starts.length - (hasEnemy ? 1 : 0)
   const half = SIZE * 64

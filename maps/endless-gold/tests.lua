@@ -10,7 +10,7 @@ end
 
 -- picks are numbers in the list of bases, one per player.
 local function start(humans, modeName, races, picks)
-  picks = picks or { 1, 5, 2, 10, 8, 6, 7, 9 }
+  picks = picks or { 1, 5, 2, 10, 8, 6, 7, 9, 3, 4 }
   HUMANS = humans
   local plain = randomBase
   randomBase = function(free, id)
@@ -168,7 +168,7 @@ local TESTS = {
     impl.GetUnitAbilityLevel = function(u, a) if u.caster and (a == "Aply" or a == "ACfn") then return 1 end return level(u, a) end
     for i = 1, 240 do
       local id = i % 4
-      local u = CreateUnit(Player(9 + id), "hfoo", CENTER[1] + i % 20 * 60, CENTER[2] + i // 20 * 60, 0.0)
+      local u = CreateUnit(Player(11 + id), "hfoo", CENTER[1] + i % 20 * 60, CENTER[2] + i // 20 * 60, 0.0)
       u.life, u.maxLife, u.caster = 100000, 100000, i // 4 % 3 == 0
       addAttacker(u, (id + 1) % 4, nil, id)
     end
@@ -396,10 +396,10 @@ local TESTS = {
     start(2, "Free for all", { "Human", "Satyr" }); advance(2)
     local said, plain = 0, impl.DisplayTimedTextToPlayer
     impl.DisplayTimedTextToPlayer = function(p, _, _, _, text) if p.id == 0 and text:find("Your new town hall") then said = said + 1 end end
-    assert(techCount["0Rhri"] == 1 and techCount["9Rhri"] == 1, "Long Rifles from the start, the army too")
+    assert(techCount["0Rhri"] == 1 and techCount["11Rhri"] == 1, "Long Rifles from the start, the army too")
     assert((techCount["0Rhan"] or 0) == 0 and techCount["1R2S1"] == 1 and (techCount["1Rhri"] or 0) == 0, "not yet, and only the own race's")
-    techCount["0hkee"] = 1; advance(1.1); assert(techCount["9Rhfl"] == 1 and (techCount["9Rhan"] or 0) == 0, "tier 2")
-    techCount["0hkee"], techCount["0hcas"] = 0, 1; advance(3); assert(techCount["0Rhan"] == 1 and techCount["9Rhan"] == 1, "tier 3")
+    techCount["0hkee"] = 1; advance(1.1); assert(techCount["11Rhfl"] == 1 and (techCount["11Rhan"] or 0) == 0, "tier 2")
+    techCount["0hkee"], techCount["0hcas"] = 0, 1; advance(3); assert(techCount["0Rhan"] == 1 and techCount["11Rhan"] == 1, "tier 3")
     assert(said == 2, "told once for each town hall: " .. said); impl.DisplayTimedTextToPlayer = plain
   end,
 
@@ -549,28 +549,28 @@ local TESTS = {
     advance(2 + LOOK_AROUND); assert(results[0] == "loss", "a wall is not a base")
   end,
 
-  ["eight players in co-op"] = function()
-    start(8, "Co-op against waves", { "Human", "Orc", "Naga" })
-    assert(#mines == 8 and king.maxLife == 48000, "a mine each and a tougher king, got " .. king.maxLife)
+  ["ten players in co-op"] = function()
+    start(10, "Co-op against waves", { "Human", "Orc", "Naga" })
+    assert(#mines == 10 and king.maxLife == 60000, "a mine each and a tougher king, got " .. king.maxLife)
     for i, a in ipairs(mines) do for j = 1, i - 1 do assert(a.x ~= mines[j].x or a.y ~= mines[j].y) end end
-    advance(211); assert(#attackers == 8 * waveSize(1), "creeps for everyone")
+    advance(211); assert(#attackers == 10 * waveSize(1), "creeps for everyone")
     advance(60 * 6); local per = {}
     for _, a in ipairs(attackers) do per[a.target] = (per[a.target] or 0) + 1 end
-    for id = 0, 7 do assert(per[id] == 25, "a fair share each") end
-    train(7, "hfoo"); advance(60); assert(#owned(16) == 2 and alliance["16-0"] == bj_ALLIANCE_ALLIED_VISION)
-    kill(king); advance(LOOK_AROUND); for id = 0, 7 do assert(results[id] == "win") end
+    for id = 0, 9 do assert(per[id] == 20, "a fair share each") end
+    train(9, "hfoo"); advance(60); assert(#owned(20) == 2 and alliance["20-0"] == bj_ALLIANCE_ALLIED_VISION)
+    kill(king); advance(LOOK_AROUND); for id = 0, 9 do assert(results[id] == "win") end
   end,
 
-  ["eight players in Free for all"] = function()
-    start(8, "Free for all", { "Human", "Orc" })
-    assert(alliance["0-7"] == bj_ALLIANCE_UNALLIED and alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION)
+  ["ten players in Free for all"] = function()
+    start(10, "Free for all", { "Human", "Orc" })
+    assert(alliance["0-9"] == bj_ALLIANCE_UNALLIED and alliance["11-1"] == bj_ALLIANCE_UNALLIED and alliance["11-0"] == bj_ALLIANCE_ALLIED_VISION)
     razeBase(1); assert(not next(results), "the others play on")
     assert(revealed[1] and not revealed[0], "only who is out sees the whole map")
     train(0, "hfoo"); train(7, "hfoo"); advance(211)
     local aims = {}
-    for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > 8 then aims[o] = a.target end end
-    assert(aims[9] == "center" and aims[16] == "center", "armies go to the middle first")
-    for id = 2, 7 do razeBase(id) end
+    for _, a in ipairs(attackers) do local o = a.unit.owner.id; if o > FOE then aims[o] = a.target end end
+    assert(aims[11] == "center" and aims[18] == "center", "armies go to the middle first")
+    for id = 2, 9 do razeBase(id) end
     advance(LOOK_AROUND); assert(results[0] == "win" and results[7] == "loss", "last one wins")
   end,
 
@@ -579,12 +579,12 @@ local TESTS = {
     local fine, problem = pcall(function()
       for _, modeName in ipairs({ "Co-op against waves", "Free for all" }) do
         for pick = 1, #BASES do
-          restart(); HUMANS = 8
+          restart(); HUMANS = 10
           GetRandomInt = function(a, b) return math.max(a, math.min(b, pick)) end
           config(); main(); advance(1); click(0, modeName)
-          for id = 0, 7 do assert(not started); click(id, "Random (+250 gold)") end
-          assert(started and site[0] == BASES[pick] and race[0] == math.min(pick, #RACES) and #mines == 8, "straight into the match")
-          for a = 0, 7 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
+          for id = 0, 9 do assert(not started); click(id, "Random (+250 gold)") end
+          assert(started and site[0] == BASES[pick] and race[0] == math.min(pick, #RACES) and #mines == 10, "straight into the match")
+          for a = 0, 9 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
         end
       end
     end)
@@ -669,11 +669,11 @@ local TESTS = {
     advance(60); assert(mode == "co-op")
   end,
 
-  ["eight idle players each get their own base"] = function()
-    HUMANS = 8
+  ["ten idle players each get their own base"] = function()
+    HUMANS = 10
     config(); main(); advance(160)
-    assert(started and #mines == 8)
-    for a = 0, 7 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
+    assert(started and #mines == 10)
+    for a = 0, 9 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
   end,
 
   ["every entrance gets an equal share of each round"] = function()
@@ -728,7 +728,7 @@ local TESTS = {
     for _, other in ipairs(attackers) do if other ~= a then other.unit.x, other.unit.y = 9000.0, 9000.0 end end
     a.unit.order = 0; pushAttackers(); assert(a.unit.sent[1] == "attack" and a.unit.sent[2] == far.x and a.unit.victim ~= far, "fights its way there")
     a.unit.order = 0; pushAttackers(); assert(a.unit.victim == far, "then goes straight for the last building")
-    local theirs = CreateUnit(Player(10), "hfoo", 0, 0, 0)
+    local theirs = CreateUnit(Player(12), "hfoo", 0, 0, 0)
     a.unit.sent = nil; kill(far); advance(2)
     assert(out[1] and worker.life == 0 and theirs.life == 0, "nothing of theirs stays")
     assert(a.target == "center" and a.road and a.unit.sent[1] == "attack", "back to the middle at once")
@@ -832,19 +832,19 @@ local TESTS = {
     local price = UNIT_GOLD.uabo
     train(0, "uabo"); train(0, "uaco"); train(0, "Udea")
     assert(income[0] == BASE_INCOME + math.ceil(price / 20) and income[1] == BASE_INCOME, "only the trainer earns, at once")
-    assert(#owned(9) == 0 and count(0, "uabo") == 0 and count(0, "Udea") == 1, "armies wait for round 1, heroes stay")
-    advance(211); assert(#owned(9) == 2, "alone, every unit comes twice")
-    train(0, "uabo"); advance(30); assert(#owned(9) == 2 and #queued[0] == 1, "waits for the next round")
-    advance(30); assert(wave == 2 and #owned(9) == 4 and #queued[0] == 0, "marches with round 2")
+    assert(#owned(11) == 0 and count(0, "uabo") == 0 and count(0, "Udea") == 1, "armies wait for round 1, heroes stay")
+    advance(211); assert(#owned(11) == 2, "alone, every unit comes twice")
+    train(0, "uabo"); advance(30); assert(#owned(11) == 2 and #queued[0] == 1, "waits for the next round")
+    advance(30); assert(wave == 2 and #owned(11) == 4 and #queued[0] == 0, "marches with round 2")
     for _, a in ipairs(attackers) do
       if a.from then
-        assert(a.from == 0 and a.target == "center" and a.unit.owner.id == 9 and a.unit.order == 1, "marches on its own")
+        assert(a.from == 0 and a.target == "center" and a.unit.owner.id == 11 and a.unit.order == 1, "marches on its own")
         local goal = a.road[#a.road]
         assert(goal[1] == CENTER[1] and goal[2] == CENTER[2], "ends in the middle")
       end
     end
-    assert(alliance["9-1"] == bj_ALLIANCE_UNALLIED and alliance["9-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["9-8"] == bj_ALLIANCE_UNALLIED)
-    research(0, "Rume", 3); advance(1); assert(techCount["9Rume"] == 3, "armies get their player's research")
+    assert(alliance["11-1"] == bj_ALLIANCE_UNALLIED and alliance["11-0"] == bj_ALLIANCE_ALLIED_VISION and alliance["11-10"] == bj_ALLIANCE_UNALLIED)
+    research(0, "Rume", 3); advance(1); assert(techCount["11Rume"] == 3, "armies get their player's research")
   end,
 
   ["weapon research of the new races reaches their units"] = function()
@@ -852,18 +852,18 @@ local TESTS = {
       restart(); techCount = {}
       start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
-      local army, own = CreateUnit(Player(9), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
-      local foe, hero = CreateUnit(Player(10), "hfoo", 0, 0, 0), CreateUnit(Player(0), "Hpal", 0, 0, 0)
+      local army, own = CreateUnit(Player(11), "nP01", 0, 0, 0), CreateUnit(Player(0), "nsgg", 0, 0, 0)
+      local foe, hero = CreateUnit(Player(12), "hfoo", 0, 0, 0), CreateUnit(Player(0), "Hpal", 0, 0, 0)
       HEROES.Hpal = true
       advance(2); assert(army.damage[0] == 10, "nothing without research")
       research(0, tech, 1); advance(2); assert(army.damage[0] == 13 and own.damage[0] == 13, name .. " level 1")
       research(0, tech, 3); advance(5); assert(army.damage[0] == 19 and army.damage[1] == 0, "every level counts once")
-      local late = CreateUnit(Player(9), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 19, "new units too")
+      local late = CreateUnit(Player(11), "nP01", 0, 0, 0); advance(1); assert(late.damage[0] == 19, "new units too")
       assert(foe.damage[0] == 10 and hero.damage[0] == 10, "nobody else")
     end
     restart(); techCount = {}
     start(2, "Free for all", { "Human", "Orc" }); advance(1)
-    local a = CreateUnit(Player(9), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 19, "the old races too")
+    local a = CreateUnit(Player(11), "hfoo", 0, 0, 0); research(0, "Rhme", 3); advance(2); assert(a.damage[0] == 19, "the old races too")
     a.damage[0] = 40; advance(2); assert(a.damage[0] == 49, "a new form starts over")
     advance(3); assert(a.damage[0] == 49, "and stays")
     local tower = CreateUnit(Player(0), ATTACK_TOWERS[1], 0, 0, 0); STRUCTURES[ATTACK_TOWERS[1]] = true
@@ -876,9 +876,9 @@ local TESTS = {
       start(2, "Free for all", { r.name, r.name == "Human" and "Orc" or "Human" }); advance(1)
       local techs = { SCORE_RESEARCH[r.name][1], SCORE_RESEARCH[r.name][2], "R0US" }
       for n, tech in ipairs(techs) do
-        research(0, tech, n + 1); advance(0.2); assert(techCount["9" .. tech] == n + 1, r.name .. " " .. tech)
-        techCount["0" .. tech] = n + 5; advance(1.1); assert(techCount["9" .. tech] == n + 5, r.name .. " missed " .. tech)
-        assert((techCount["10" .. tech] or 0) == 0, "not the other army")
+        research(0, tech, n + 1); advance(0.2); assert(techCount["11" .. tech] == n + 1, r.name .. " " .. tech)
+        techCount["0" .. tech] = n + 5; advance(1.1); assert(techCount["11" .. tech] == n + 5, r.name .. " missed " .. tech)
+        assert((techCount["12" .. tech] or 0) == 0, "not the other army")
       end
       local worker = CreateUnit(Player(0), r.worker, 0, 0, 0); advance(1.1)
       assert(worker.damage[0] == 10, "workers get none")
@@ -929,19 +929,19 @@ local TESTS = {
   end,
 
   ["armies have a limit and the rest wait"] = function()
-    start(8, "Co-op against waves", { "Human" })
+    start(10, "Co-op against waves", { "Human" })
     for _ = 1, 40 do train(0, "hfoo") end
     advance(211)
-    local function army() local n, stands = 0, 0; for _, u in ipairs(owned(9)) do if u.life > 0 then n = n + 1; stands = stands + (packed[u] or 1) end end; return n, stands end
+    local function army() local n, stands = 0, 0; for _, u in ipairs(owned(11)) do if u.life > 0 then n = n + 1; stands = stands + (packed[u] or 1) end end; return n, stands end
     local n, stands = army()
-    assert(n == 30 and stands == 30 and #queued[0] == 25, "30 march, each for itself, and the rest wait")
-    local big = owned(9)[1]
-    for _, u in ipairs(owned(9)) do assert(u.maxLife == 100 and u.damage[0] == 10 and not packed[u], "a unit of a large army is a normal unit") end
+    assert(n == 24 and stands == 24 and #queued[0] == 28, "24 march, each for itself, and the rest wait")
+    local big = owned(11)[1]
+    for _, u in ipairs(owned(11)) do assert(u.maxLife == 100 and u.damage[0] == 10 and not packed[u], "a unit of a large army is a normal unit") end
     local food = state(0, PLAYER_STATE_RESOURCE_FOOD_USED)
-    local second = owned(9)[2]; assert(second ~= big); kill(big); kill(second); advance(60)
-    n = army(); assert(n == 30 and #queued[0] == 24, "those who wait take the place of the fallen")
+    local second = owned(11)[2]; assert(second ~= big); kill(big); kill(second); advance(60)
+    n = army(); assert(n == 24 and #queued[0] == 27, "those who wait take the place of the fallen")
     for _ = 1, 4 do train(0, "hfoo"); advance(60) end
-    n = army(); assert(n <= 30, "never more than the limit, got " .. n)
+    n = army(); assert(n <= 24, "never more than the limit, got " .. n)
   end,
 
   ["rock legends cost gold and count as heroes"] = function()
@@ -983,26 +983,26 @@ local TESTS = {
     local road = armyRoad(0, 1)
     local wolf = summon(0, "osw1", hero); wolf.x, wolf.y = road[2][1], road[2][2]
     advance(0.1)
-    assert(wolf.owner == Player(9) and not followers[wolf], "the army's")
+    assert(wolf.owner == Player(11) and not followers[wolf], "the army's")
     local a = attackers[#attackers]
     assert(a.unit == wolf and a.target == "center" and a.from == 0 and a.risen, "marches, on top of the limit")
     assert(wolf.sent[1] == "attack" and wolf.sent[2] == road[3][1] and wolf.sent[3] == road[3][2], "onwards, not back")
     assert(not bounty[wolf], "pays no gold")
-    local own = summon(9, "uske", wolf); advance(0.1)
-    assert(own.owner == Player(9) and attackers[#attackers].unit == own, "so do summons of the army")
+    local own = summon(11, "uske", wolf); advance(0.1)
+    assert(own.owner == Player(11) and attackers[#attackers].unit == own, "so do summons of the army")
     local tower = summon(0, "htow", hero); advance(0.1); assert(tower.owner == Player(0), "buildings are left alone")
     local speed = impl.GetUnitDefaultMoveSpeed
     impl.GetUnitDefaultMoveSpeed = function() return 0.0 end
     local ward = summon(0, "osp1", hero); advance(0.1)
     impl.GetUnitDefaultMoveSpeed = speed
-    assert(ward.owner == Player(9) and attackers[#attackers].unit ~= ward, "wards stay put")
+    assert(ward.owner == Player(11) and attackers[#attackers].unit ~= ward, "wards stay put")
     local dead = summon(0, "osw1", hero); dead.life = 0; advance(0.1); assert(dead.owner == Player(0))
   end,
 
   ["summons march on the king in co-op"] = function()
     start(1, "Co-op against waves", { "Human" }); advance(1)
     local bear = summon(0, "n0DB", train(0, "Ofar")); advance(0.1)
-    assert(bear.owner == Player(9) and attackers[#attackers].target == "king" and bear.sent[1] == "attack")
+    assert(bear.owner == Player(11) and attackers[#attackers].target == "king" and bear.sent[1] == "attack")
   end,
 
   ["heroes fight on their own when the town hall says so"] = function()
@@ -1110,7 +1110,7 @@ local TESTS = {
     local dealt, plain = {}, impl.UnitDamageTarget
     impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
     local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
-    local hero, titan = unit(0, "O0QC", 0), unit(9, "O0TQ", 0)
+    local hero, titan = unit(0, "O0QC", 0), unit(11, "O0TQ", 0)
     local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
     local casts = 0
     local QUILBOAR_SPELLS = {}
@@ -1138,7 +1138,7 @@ local TESTS = {
     local dealt, plain = {}, impl.UnitDamageTarget
     impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
     local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
-    local hero, titan = unit(0, "O0SK", 0), unit(9, "O0TS", 0)
+    local hero, titan = unit(0, "O0SK", 0), unit(11, "O0TS", 0)
     local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
     local kits = { [hero] = { "flurry", "shadowstep", "hamstring", "thousandknives", "packfrenzy", "nightmare", "feast", "longnight", "hexbolt", "mirebog", "madden", "unravel" }, [titan] = { "thousandfold", "rakingclaws", "terror", "nevertowake" } }
     for _, caster in ipairs({ hero, titan }) do for _, key in ipairs(kits[caster]) do
@@ -1166,7 +1166,7 @@ local TESTS = {
     local dealt, plain, casts = {}, impl.UnitDamageTarget, 0
     impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
     local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
-    local hero, titan = unit(0, "O0ZP", 0), unit(9, "O0TZ", 0)
+    local hero, titan = unit(0, "O0ZP", 0), unit(11, "O0TZ", 0)
     local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
     local kits = { [hero] = { "ricochet", "robtherich", "ropeswing", "fairshares", "poisonedapple", "smokepowder", "blackcats", "witchinghour", "arrest", "dirtyfighting", "pardon", "laststand" }, [titan] = { "grandheist", "shortdrop", "cutandrun", "everythief" } }
     for _, caster in ipairs({ hero, titan }) do for _, key in ipairs(kits[caster]) do
@@ -1224,7 +1224,7 @@ local TESTS = {
     local dealt, plain, casts = {}, impl.UnitDamageTarget, 0
     impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
     local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
-    local hero, titan = unit(0, "O0YF", 0), unit(9, "O0TY", 0)
+    local hero, titan = unit(0, "O0YF", 0), unit(11, "O0TY", 0)
     local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
     local kits = { [hero] = { "farshot", "vault", "volleyline", "arrowsky", "sunlance", "repulse", "fallingstars", "secondsun", "dawnward", "galewall", "sunbreak", "untouchable" }, [titan] = { "solarflare", "burningtrail", "rekindle", "firstdawn" } }
     for _, caster in ipairs({ hero, titan }) do for _, key in ipairs(kits[caster]) do
@@ -1650,7 +1650,7 @@ local TESTS = {
     a.unit.x, a.unit.y = CENTER[1] + 200, CENTER[2]; a.step = #a.road; advance(1.1)
     assert(a.target == "center" and not a.road, "nobody controls it, so it stays")
     a.unit.order = 0; a.unit.victim = nil; pushAttackers(); assert(a.unit.victim == fountain, "takes the fountain")
-    local enemy = CreateUnit(Player(10), "hfoo", CENTER[1] + 300, CENTER[2], 0)
+    local enemy = CreateUnit(Player(12), "hfoo", CENTER[1] + 300, CENTER[2], 0)
     a.unit.order = 0; a.unit.victim = nil; pushAttackers(); assert(a.unit.victim ~= fountain and a.unit.sent[1] == "attack", "enemies first"); enemy.life = 0
     local gold, lumber = goldIncome(0), lumberIncome(0)
     kill(fountain, a.unit); advance(5)
@@ -1660,12 +1660,12 @@ local TESTS = {
     assert(goldIncome(0) == income[0] * 90 * 110 // 10000 and goldIncome(0) > gold and lumberIncome(0) > lumber, "and more income")
     assert(goldIncome(1) == income[1] * 90 // 100, "nobody else")
     assert(b.target == "center", "the one still on its way goes to the middle first")
-    kill(fountain, CreateUnit(Player(10), "hfoo", 0, 0, 0)); advance(1)
+    kill(fountain, CreateUnit(Player(12), "hfoo", 0, 0, 0)); advance(1)
     assert(holder == 1 and goldIncome(0) == income[0] * 90 // 100, "lost again")
     b.unit.x, b.unit.y = CENTER[1] + 200, CENTER[2]; b.step = #b.road; advance(2)
     assert(b.target == "center" and a.target == foe, "new ones stop there, and those past it go on")
     a.unit.x, a.unit.y = home(foe); a.road = nil
-    local risen = CreateUnit(Player(9), "hfoo", a.unit.x, a.unit.y, 0); enlist(risen); assert(attackers[#attackers].target == foe, "a summon fights where it appears")
+    local risen = CreateUnit(Player(11), "hfoo", a.unit.x, a.unit.y, 0); enlist(risen); assert(attackers[#attackers].target == foe, "a summon fights where it appears")
     knockOut(foe); advance(1.1)
     assert(a.target == "center" and a.road, "back to the middle")
   end,
@@ -1680,17 +1680,17 @@ local TESTS = {
     end
     local first = now()
     assert(first.owner.id == PLAYER_NEUTRAL_AGGRESSIVE, "nobody holds it at first")
-    local mine, foe = CreateUnit(Player(9), "hfoo", CENTER[1] + 300, CENTER[2], 0), CreateUnit(Player(10), "ogru", CENTER[1] - 300, CENTER[2], 0)
-    local hero, far = CreateUnit(Player(0), "Hpal", CENTER[1], CENTER[2] + 300, 0), CreateUnit(Player(9), "hfoo", CENTER[1] + 1500, CENTER[2], 0)
+    local mine, foe = CreateUnit(Player(11), "hfoo", CENTER[1] + 300, CENTER[2], 0), CreateUnit(Player(12), "ogru", CENTER[1] - 300, CENTER[2], 0)
+    local hero, far = CreateUnit(Player(0), "Hpal", CENTER[1], CENTER[2] + 300, 0), CreateUnit(Player(11), "hfoo", CENTER[1] + 1500, CENTER[2], 0)
     for _, u in ipairs({ mine, foe, hero, far }) do u.maxLife, u.life = 1000, 100 end
     advance(3)
     assert(mine.life == 100 and foe.life == 100, "it heals nobody yet")
     kill(first, mine); advance(3.2)
-    assert(now().owner.id == 9, "the army's slot, so it does not keep a player in the game")
+    assert(now().owner.id == 11, "the army's slot, so it does not keep a player in the game")
     assert(mine.life > 100 and hero.life > 100, "army and hero")
     assert(foe.life == 100 and far.life == 100, "not enemies, nor far away")
     kill(now(), CreateUnit(Player(1), "Obla", 0, 0, 0)); advance(0.5)
-    assert(now().owner.id == 10, "a hero takes it for its player")
+    assert(now().owner.id == 12, "a hero takes it for its player")
     knockOut(1); advance(0.5)
     assert(now().owner.id == PLAYER_NEUTRAL_AGGRESSIVE, "free again once its holder is out")
   end,
@@ -1700,8 +1700,8 @@ local TESTS = {
     local function now() for _, u in ipairs(units) do if u.type == "n0FR" then return u end end end
     kill(now(), CreateUnit(Player(FOE), "ugho", 0, 0, 0)); advance(0.5)
     assert(now().owner.id == FOE)
-    kill(now(), CreateUnit(Player(9), "hfoo", 0, 0, 0)); advance(0.5)
-    local friend = CreateUnit(Player(10), "ogru", CENTER[1], CENTER[2] - 300, 0)
+    kill(now(), CreateUnit(Player(11), "hfoo", 0, 0, 0)); advance(0.5)
+    local friend = CreateUnit(Player(12), "ogru", CENTER[1], CENTER[2] - 300, 0)
     friend.maxLife, friend.life = 1000, 100
     advance(2)
     assert(friend.life > 100)
@@ -1729,19 +1729,19 @@ local TESTS = {
     train(0, "hgry"); advance(211)
     for _ = 1, 3 do sendCreep(1, "ugho", {}, 1.0, 1.0) end
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
-    local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(9)[1]
+    local tower, creep, dragon = CreateUnit(Player(1), "tH11", 0, 0, 0), owned(FOE)[1], owned(11)[1]
     local before = gold(1)
     kill(creep, tower); assert(gold(1) == before + creepBounty(1), "creep")
     kill(dragon, tower); assert(gold(1) == before + 2 * creepBounty(1) + UNIT_GOLD.hgry // 10, "army unit")
     before = gold(0); kill(owned(FOE)[2]); assert(gold(0) == before, "no killer, no gold")
-    kill(owned(FOE)[3], CreateUnit(Player(9), "hfoo", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "paid for its army's kills")
+    kill(owned(FOE)[3], CreateUnit(Player(11), "hfoo", 0, 0, 0)); assert(gold(0) == before + creepBounty(1), "paid for its army's kills")
     local own = owned(1)[1]; before = gold(1); kill(own, tower); assert(gold(1) == before, "no gold for your own")
   end,
 
   ["buildings, workers and heroes pay their killer"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local function gold(id) return state(id, PLAYER_STATE_RESOURCE_GOLD) end
-    local soldier, x, y = CreateUnit(Player(9), "hfoo", 0, 0, 0), 5000, 5000
+    local soldier, x, y = CreateUnit(Player(11), "hfoo", 0, 0, 0), 5000, 5000
     local function paid(type, killer) local before = gold(0); kill(CreateUnit(Player(1), type, x, y, 0), killer); return gold(0) - before end
     for _, type in ipairs({ "opeo", "wO00", "ogre", "ofrt", "tO11" }) do
       local got = paid(type, soldier); assert(got == (BOUNTY_PRICES[type] or -5) // BASE_BOUNTY, type .. ' paid ' .. got .. ' of ' .. tostring(BOUNTY_PRICES[type]))
@@ -1751,7 +1751,7 @@ local TESTS = {
     assert(paid("ogre") == 0, "sold or replaced")
     assert(paid("uske", soldier) == 0, "summons")
     local image = CreateUnit(Player(1), "Obla", x, y, 0); image.illusion = true; local had = gold(0); kill(image, soldier); assert(gold(0) == had, "illusions")
-    local before = gold(1); kill(CreateUnit(Player(1), "ogre", x, y, 0), CreateUnit(Player(10), "ogru", x, y, 0)); assert(gold(1) == before, "not your own")
+    local before = gold(1); kill(CreateUnit(Player(1), "ogre", x, y, 0), CreateUnit(Player(12), "ogru", x, y, 0)); assert(gold(1) == before, "not your own")
     for _, r in ipairs(RACES) do assert(BOUNTY_PRICES[r.worker], "a price for the worker of " .. r.name) end
   end,
 
@@ -1760,7 +1760,7 @@ local TESTS = {
     train(0, "hfoo"); advance(211)
     local a; for _, other in ipairs(attackers) do if other.from == 0 then a = a or other end end
     holder, heldSince = 0, racialClock - HOLD_TIME; assert(controls(0))
-    local foe = CreateUnit(Player(10), "ogru", CENTER[1] + 1200, CENTER[2], 0)
+    local foe = CreateUnit(Player(12), "ogru", CENTER[1] + 1200, CENTER[2], 0)
     a.unit.x, a.unit.y = CENTER[1] - 200, CENTER[2]; a.step = #a.road; a.unit.order = 0; advance(2)
     assert(a.target == "center", "stays while enemies are there")
     a.road = nil; a.unit.sent = nil; a.unit.order = 0; pushAttackers(); assert(a.unit.sent and a.unit.sent[1] == "attack" and a.unit.sent[2] == foe.x, "and goes for them")
@@ -1795,7 +1795,7 @@ local TESTS = {
     start(2, "Free for all", { "Human", "Orc" })
     train(0, "hgry"); advance(211)
     for _ = 1, 3 do sendCreep(1, "ugho", {}, 1.0, 1.0) end
-    local creep, dragon, x, y = owned(FOE)[1], owned(9)[1], 0.0, 0.0
+    local creep, dragon, x, y = owned(FOE)[1], owned(11)[1], 0.0, 0.0
     for _, u in ipairs({ creep, dragon }) do u.x, u.y = x, y end
     local hero, second = CreateUnit(Player(1), "Obla", x, y, 0), CreateUnit(Player(1), "Ofar", x, y, 0)
     creep.level, dragon.level = 1, 3
@@ -1855,7 +1855,7 @@ local TESTS = {
     assert(techMax["0" .. sales[1]] == 0 and techMax["0" .. sales[2]] == 0 and techMax["1" .. TITAN_SALES.O0TH[1]] == 1, "no second one while the first waits, for this player")
     assert(income[0] == before + 125, "income like any unit")
     releaseArmies(true)
-    assert(count(9, "O0TN") == 1 and count(0, "O0TN") == 0, "one titan, in the army")
+    assert(count(11, "O0TN") == 1 and count(0, "O0TN") == 0, "one titan, in the army")
     local a = attackers[#attackers]
     assert(a.titan == "O0TN" and a.from == 0 and bounty[a.unit] >= 250, "an attacker with a bounty")
     assert(a.unit.level == nil or a.unit.level == math.max(1, wave), "level of the round")
@@ -1869,7 +1869,7 @@ local TESTS = {
     a.unit.level = 99; advance(2); assert(techMax["0" .. sales[2]] == 0, "not at level 99")
     a.unit.level = 100; advance(2); assert(techMax["0" .. sales[2]] == 1, "a second one beside level 100")
     train(0, sales[2]); advance(2); assert(techMax["0" .. sales[3]] == 0, "no third"); releaseArmies(true)
-    assert(count(9, "O0TN") == 2, "two titans")
+    assert(count(11, "O0TN") == 2, "two titans")
     local second = attackers[#attackers].unit
     second.level = 100; advance(2); assert(techMax["0" .. sales[3]] == 0, "no third beside two of level 100")
     titansBought[0] = 1; kill(second); a.unit.level = 5
@@ -1926,18 +1926,18 @@ local TESTS = {
     local hall = owned(0)[1]
     local creep = CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0)
     train(0, "hfoo")
-    local fresh = owned(9)
+    local fresh = owned(11)
     assert(#fresh == 2, "still two")
     for _, u in ipairs(fresh) do assert(u.x == hall.x and u.y == hall.y - 336, "at the hall") end
     assert(attackers[#attackers].road[1][1] == creep.x, "fights the invader first")
     creep.life = 0; train(0, "hfoo"); advance(3)
-    assert(#owned(9) == 2 and #queued[0] == 1, "waits again once it is clear")
+    assert(#owned(11) == 2 and #queued[0] == 1, "waits again once it is clear")
     local second = CreateUnit(Player(FOE), "ugar", hall.x + 600, hall.y, 0); advance(1.1)
-    assert(#owned(9) == 4 and #queued[0] == 0, "those who wait come out when an enemy gets in")
+    assert(#owned(11) == 4 and #queued[0] == 0, "those who wait come out when an enemy gets in")
     second.life = 0; train(0, "hfoo"); releaseArmies(true)
-    assert(owned(9)[5].y ~= hall.y - 336, "outside again with the round")
+    assert(owned(11)[5].y ~= hall.y - 336, "outside again with the round")
     for _ = 1, 60 do train(0, "hfoo") end
-    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] > 0 and #owned(9) <= 80, "a large army stops at the limit")
+    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] > 0 and #owned(11) <= 80, "a large army stops at the limit")
   end,
 
   ["units and heroes recover near a town hall"] = function()
@@ -1945,7 +1945,7 @@ local TESTS = {
     local hall = owned(0)[1]
     local near, far = CreateUnit(Player(0), "Obla", hall.x + 500, hall.y, 0), CreateUnit(Player(0), "Obla", hall.x + 3000, hall.y, 0)
     local foe = CreateUnit(Player(1), "Obla", hall.x + 500, hall.y, 0)
-    local footman, soldier = CreateUnit(Player(0), "hfoo", hall.x, hall.y - 400, 0), CreateUnit(Player(9), "hfoo", hall.x, hall.y - 400, 0)
+    local footman, soldier = CreateUnit(Player(0), "hfoo", hall.x, hall.y - 400, 0), CreateUnit(Player(11), "hfoo", hall.x, hall.y - 400, 0)
     near.life, far.life, foe.life, footman.life, soldier.life = 50, 50, 50, 50, 50
     advance(5.5); assert(near.life > 60 and near.mana > 20, "health and mana"); assert(footman.life > 60 and soldier.life > 60, "units and armies too")
     assert(far.life == 50 and foe.life == 50, "not far away, and not for enemies")
@@ -1994,16 +1994,16 @@ local TESTS = {
     local function food() return state(0, PLAYER_STATE_RESOURCE_FOOD_USED) or 0 end
     local before = food()
     train(0, "hfoo"); assert(food() == before + 2, "while it waits")
-    advance(211); assert(#owned(9) == 2 and food() == before + 2, "a pair counts once")
-    kill(owned(9)[1]); assert(food() == before + 2, "one left")
-    for _, u in ipairs(owned(9)) do if u.life > 0 then kill(u) end end
+    advance(211); assert(#owned(11) == 2 and food() == before + 2, "a pair counts once")
+    kill(owned(11)[1]); assert(food() == before + 2, "one left")
+    for _, u in ipairs(owned(11)) do if u.life > 0 then kill(u) end end
     assert(food() == before, "back when both are dead")
   end,
 
   ["armies and creeps cast their spells"] = function()
     start(1, "Co-op against waves", { "Human" })
     train(0, "hsor"); advance(211)
-    local caster = owned(9)[1]
+    local caster = owned(11)[1]
     for _, a in ipairs(attackers) do if a.unit == caster then a.spells = { SPELLS[1] } end end
     local foe = CreateUnit(Player(FOE), "ugho", caster.x + 200, caster.y, 0)
     foe.x, foe.y = caster.x + 200, caster.y
@@ -2033,18 +2033,18 @@ local TESTS = {
   ["co-op armies march on the king"] = function()
     start(2, "Co-op against waves", { "Human", "Undead" })
     train(1, "uabo"); advance(211)
-    local u, mine = owned(10)[1], nil
+    local u, mine = owned(12)[1], nil
     for _, a in ipairs(attackers) do if a.unit == u then mine = a end end
     assert(u.order == 1 and mine.target == "king", "attacks the king")
     for _, spot in ipairs(mine.road) do u.x, u.y = spot[1], spot[2]; advance(2.2) end
     assert(not mine.road, "at the king's gate"); u.order = 0; advance(5); assert(u.order == 1, "keeps going when idle")
-    assert(alliance["10-8"] == bj_ALLIANCE_UNALLIED and alliance["10-0"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
+    assert(alliance["12-10"] == bj_ALLIANCE_UNALLIED and alliance["12-0"] == bj_ALLIANCE_ALLIED_VISION, "both players see them")
   end,
 
   ["race upgrades change damage"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     advance(1)
-    local a, b = CreateUnit(Player(9), "hfoo", 0, 0, 0), CreateUnit(Player(1), "ogru", 0, 0, 0)
+    local a, b = CreateUnit(Player(11), "hfoo", 0, 0, 0), CreateUnit(Player(1), "ogru", 0, 0, 0)
     a.maxLife, a.life, b.maxLife, b.life = 1000, 1000, 1000, 1000
     local random = 1.0
     impl.GetRandomReal = function() return random end
@@ -2084,15 +2084,15 @@ local TESTS = {
     local function set(id, name, level)
       for _, u in ipairs({ a, b, c }) do u.life = 0 end
       techCount = {}; updatePowers(0); updatePowers(1); random = 1.0
-      a, b, c = unit(9, 90000), unit(10, 90050), unit(10, 90100)
+      a, b, c = unit(11, 90000), unit(12, 90050), unit(12, 90100)
       for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end
       assert(power(id, name) > 0, name)
     end
     local function reads(amount, want, name) assert(math.abs(amount - want) < 0.01, name .. ": " .. amount) end
-    a, b, c = unit(9, 90000), unit(10, 90050), unit(10, 90100)
+    a, b, c = unit(11, 90000), unit(12, 90050), unit(12, 90100)
     set(1, "avenge", 2); kill(c, a); reads(hit(b, a, 100), 130, "avenge"); advance(7); reads(hit(b, a, 100), 100, "forgotten")
     set(0, "ambush", 1); reads(hit(a, b, 400), 520, "ambush"); reads(hit(a, b, 100), 100, "hurt")
-    set(0, "regrowth", 2); local d = unit(9, 90020); a.life = 500; d.life = 0; kill(d, b); reads(a.life, 610, "regrowth"); reads(b.life, 1000, "not enemies")
+    set(0, "regrowth", 2); local d = unit(11, 90020); a.life = 500; d.life = 0; kill(d, b); reads(a.life, 610, "regrowth"); reads(b.life, 1000, "not enemies")
     set(1, "burst", 3); a.maxLife = 200; a.life = 200; kill(b, a); advance(0.1); reads(a.life, 150, "burst, a quarter at most"); reads(c.life, 1000, "not friends")
     set(1, "boil", 2); random = 0.0; hit(a, b, 100); advance(0.1); reads(a.life, 840, "boil"); a.ranged = true; hit(a, b, 100); advance(0.1); reads(a.life, 840, "not ranged")
     set(0, "tide", 1); racialClock = 59.0; reads(hit(a, b, 100), 100, "low"); racialClock = 61.0; reads(hit(a, b, 100), 125, "high"); racialClock = 81.0; reads(hit(a, b, 100), 100, "out")
@@ -2119,7 +2119,7 @@ local TESTS = {
     set(0, "enchanted", 3); reads(hit(a, b, 100), 132.5, "good steel"); glowing[a] = racialClock + 1; reads(hit(a, b, 100), 165, "it glows"); a.ranged = true; reads(hit(a, b, 100), 100, "only swords")
     set(0, "spirits", 3); random = 0.0; hit(a, b, 100); advance(0.1); reads(c.life, 945, "the lightning jumps"); reads(b.life, 900, "not back")
     set(1, "wild", 1); hit(a, b, 750); advance(0.1); reads(b.life, 400, "wild shape"); reads(hit(b, a, 100), 125, "claws"); hit(a, b, 300); advance(0.1); reads(b.life, 100, "once in its life")
-    set(0, "plague", 1); random = 0.0; hit(a, b, 100); kill(b, a); advance(0.1); assert(count(9, "uske") == 1 and count(10, "uske") == 0, "rises for the Scourge")
+    set(0, "plague", 1); random = 0.0; hit(a, b, 100); kill(b, a); advance(0.1); assert(count(11, "uske") == 1 and count(12, "uske") == 0, "rises for the Scourge")
     set(1, "due", 1); hit(a, b, 600); assert(doomed[b] and b.cooldown < 1.35, "berserk"); heal(b, 100); reads(b.life, 400, "nothing heals him"); kill(a, b); assert(not doomed[b], "the due is paid"); heal(b, 100); reads(b.life, 500, "healed")
     set(0, "siren", 1); random = 0.0; hit(a, b, 100); random = 1.0; reads(hit(b, a, 100), 0, "charmed"); advance(0.1); reads(c.life, 900, "hits its friend"); advance(4.5); reads(hit(b, a, 100), 100, "the song is over")
     set(1, "burden", 2); reads(hit(a, b, 100), 75, "a friend carries some"); reads(c.life, 987.5, "half of it")
@@ -2145,15 +2145,15 @@ local TESTS = {
       for _, u in ipairs(RACIAL) do if u.power == name then research(id, u.id, level); advance(0.2) end end
     end
     train(0, "hfoo"); advance(211)
-    local u, friend = owned(9)[1], owned(9)[2]
+    local u, friend = owned(11)[1], owned(11)[2]
     friend.x, friend.y = u.x, u.y
     techCount = {}; has(0, "legion", 1); friend.maxLife = 600
     local entry; for _, e in ipairs(attackers) do if e.unit == friend then entry = e end end
     kill(friend); advance(0.1)
-    local risen; for _, s in ipairs(owned(9)) do if s.type == "uske" then risen = s end end
+    local risen; for _, s in ipairs(owned(11)) do if s.type == "uske" then risen = s end end
     assert(risen and risen.life == 300 and risen.damage[0] == 5, "half as strong")
     assert(attackers[#attackers].unit == risen and attackers[#attackers].target == entry.target, "marches on")
-    kill(risen); advance(0.1); assert(count(9, "uske") == 0, "only once")
+    kill(risen); advance(0.1); assert(count(11, "uske") == 0, "only once")
   end,
 
   ["Overflowing Eggs hatches a free unit"] = function()

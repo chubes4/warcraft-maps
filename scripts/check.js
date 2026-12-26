@@ -11,7 +11,7 @@ const MpqArchive = require('mdx-m3-viewer-th/dist/cjs/parsers/mpq/archive').defa
 const root = path.join(__dirname, '..')
 const dir = path.join(root, 'maps', process.argv[2] || 'first-wave')
 const def = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
-const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray']
+const PLAYER_COLORS = ['red', 'blue', 'teal', 'purple', 'yellow', 'orange', 'green', 'pink', 'gray', 'lightblue', 'darkgreen']
 const mpq = new MpqArchive()
 mpq.load(new Uint8Array(fs.readFileSync(path.join(root, 'dist', def.file))), true)
 const file = (name) => {

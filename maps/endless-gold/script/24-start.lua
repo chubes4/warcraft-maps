@@ -237,7 +237,7 @@ function main()
   every(1.0, watchStart, 1.5)
 end
 
-START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, [7] = 9 }
+START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, [7] = 9, [8] = 3, [9] = 5 }
 
 function config()
   SetMapName("Endless Gold")

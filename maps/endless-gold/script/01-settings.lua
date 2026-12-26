@@ -1,9 +1,9 @@
--- Endless Gold. Players 0 to 7 are people, or computer players in Free for all. Player 8 owns the creeps and the enemy king.
--- Players 9 to 16 are empty slots that own the armies of players 0 to 7.
+-- Endless Gold. Players 0 to 9 are people, or computer players in Free for all. Player 10 owns the creeps and the enemy king.
+-- Players 11 to 20 are empty slots that own the armies of players 0 to 9.
 -- UNIT_GOLD and the unit lists come from objects.js. BASES, TREES, CENTER and KING_SPOT come from layout.js.
 
-SLOTS = 8 -- slots for people
-FOE = 8 -- owns the creeps and the enemy king
+SLOTS = 10 -- slots for people, one for every base (Matt)
+FOE = 10 -- owns the creeps and the enemy king
 FIRST_WAVE = 210.0
 WAVE_EVERY = 60.0
 START_GOLD = 2500

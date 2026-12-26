@@ -11,7 +11,7 @@
 - Modern editor-saved maps start with `MPQ`, with no `HM3W` header. Real ones to compare with are in War3Net's test data (Drake53/War3Net), cloned in `/srv/peon/home/real`.
 - Farm upgrades looked double priced to Matt in v0.45, which fits the game charging the full price instead of the difference. Farms now have one flat price, and `testFarmPrice` in the script finds out which it is. If it is the full price, towers, walls, shops and War Camps are too expensive as well.
 - Building upgrades charge the difference between the two buildings' prices (in doubt, see above), so objects.js lists totals for towers and War Camps.
-- Players 0-7 are people, 8 owns creeps and king, 9-16 are empty slots that own the armies of players 0-7.
+- Players 0-9 are people, one for each base, 10 owns creeps and king, 11-20 are empty slots that own the armies of players 0-9 (`SLOTS` and `FOE` in the script, `startLocations` in `map.json`).
 - Ramps: one high row of points and two low rows all carry the ramp flag, at least four points wide. Copied from real maps and HiveWE's rules, never seen in game yet.
 - `objects.lua` in objects.js generates the SENDS table, so prices and income live in one place.
 - The spec, planned work and open questions are in `SPEC.md`. Update it whenever a feature is requested or built.

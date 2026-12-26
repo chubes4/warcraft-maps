@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
-- 1 to 8 players (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei, Pandaren, Quilboar, Satyr, High Elf or Bandit.
+- 1 to 10 players, one for every base (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei, Pandaren, Quilboar, Satyr, High Elf or Bandit.
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines, kept for now (Matt); Chubes raised an income-only model. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
