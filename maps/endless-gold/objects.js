@@ -235,8 +235,8 @@ const TAVERN_GOLD = 550 // like a hero from an altar
 const TIER_HALLS = [1, 2].map((n) => [['hkee', 'hcas'], ['ostr', 'ofrt'], ['etoa', 'etoe'], ['unp1', 'unp2'], ...OTHER_HALLS.map((h) => h.slice(1))]
   .flatMap((halls) => halls.slice(n - 1)))
 const misc = [
-  // Heroes reach level 100. Level 2 takes 200 experience. Every level after it takes 300 more, plus 15 for each level reached (Matt: 50 and more should be hard).
-  '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=15', 'NeedHeroXPFormulaC=300',
+  // Heroes reach level 100. Level 2 takes 200 experience. Every level after it takes 290 more, plus 12 for each level reached (Matt: 1.5 times the kills of v0.133 for level 10, 3 times for level 100).
+  '[Misc]', 'MaxHeroLevel=100', 'NeedHeroXP=200', 'NeedHeroXPFormulaA=1', 'NeedHeroXPFormulaB=12', 'NeedHeroXPFormulaC=290',
   // Reviving takes longer with every level (Chubes): 1.5 seconds a level, 90 at most. The game multiplies these factors
   // with the time it takes to train the hero, which is 2 seconds for all of them (HERO_TIME)
   'ReviveTimeFactor=0.75', 'ReviveMaxTimeFactor=45', 'HeroMaxReviveTime=90',
