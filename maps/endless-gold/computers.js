@@ -29,7 +29,7 @@ const CASTS = {
   ...TITANS.CASTS,
 }
 
-module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}) => {
+module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}, shops = []) => {
   const byId = (table) => Object.assign({ ...table.original }, Object.fromEntries(Object.entries(table.custom).map(([k, v]) => [k.split(':')[0], v])))
   const unit = byId(units), upgrade = byId(upgrades), base = Object.fromEntries(Object.keys(abilities.custom).map((k) => k.split(':')))
   const field = (mods, id) => (mods || []).filter((m) => m.id === id).pop()?.value
@@ -40,7 +40,7 @@ module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}) => {
   const price = (id) => { prices[id] = [need(field(unit[id], 'ugol'), 'the price of ' + id), field(unit[id], 'ulum') || 0]; return id }
   const chain = (id) => { const next = parts(id, 'uupt')[0]; return [price(id), ...(next ? chain(next) : [])] } // the first way to upgrade
   const techs = {}, techTiers = {}, tiers = {}
-  const plans = RACES.map((r) => {
+  const plans = RACES.map((r, i) => {
     const heroIds = parts(r.altar, 'utra').filter((id) => heroes.includes(id))
     const research = [...parts(r.forge, 'ures').map((id) => [r.forge, id, 'army']), ...Object.entries(HALL_RESEARCH).map(([id, kind]) => [need(parts(r.halls[0], 'ures').includes(id) ? r.halls[0] : undefined, id), id, kind]),
       ...r.army.flatMap((b) => (field(unit[b], 'ures') === undefined ? (STOCK_TRAINERS[b]?.researches || '').split(',').filter(Boolean) : parts(b, 'ures')).map((id) => [b, id, 'units']))]
@@ -57,7 +57,7 @@ module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}) => {
     const tower = need(parts(other, 'ubui').find((id) => id.startsWith('t')), 'a tower for ' + r.worker)
     const army = r.army.map((b) => { const trains = parts(b, 'utra'); need(trains[0], 'units of ' + b); trains.forEach((id) => { const req = parts(id, 'ureq'); if (req.includes('TWN3')) tiers[id] = 3; else if (req.includes('TWN2')) tiers[id] = 2 }); return `{ id = "${price(b)}", units = ${q(trains.map(price))} }` })
     ;[r.worker, r.altar, r.forge, ...r.halls, ...heroIds].forEach(price)
-    return `  { halls = ${q(r.halls)}, altar = "${r.altar}", forge = "${r.forge}", farms = ${q(chain(r.farm))}, towers = ${q(chain(tower))}, heroes = ${q(heroIds)},\n    army = { ${army.join(', ')} },\n    research = { ${research.map(([at, id, kind]) => `{ at = "${at}", id = "${id}", kind = "${kind}" }`).join(', ')} } },`
+    return `  { halls = ${q(r.halls)}, altar = "${r.altar}", forge = "${r.forge}", farms = ${q(chain(r.farm))}, towers = ${q(chain(tower))}, shops = ${q(chain(need(shops[i], 'a shop for ' + r.worker)))}, heroes = ${q(heroIds)},\n    army = { ${army.join(', ')} },\n    research = { ${research.map(([at, id, kind]) => `{ at = "${at}", id = "${id}", kind = "${kind}" }`).join(', ')} } },`
   })
   const casts = {}, kits = []
   for (const id of heroes) {

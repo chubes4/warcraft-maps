@@ -13,6 +13,7 @@ BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
 BOT_MINERS = 6 -- of those, on gold
 BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
 BOT_UPGRADES = 175 -- gold a round for upgrades, before new buildings, the third hero and titans
+BOT_GEAR = 0.1 -- the share of all its gold that it spends on items for its heroes
 -- How hard each one is comes from its slot in the lobby (Chubes), and works as in the normal game: Easy and Normal play by the same
 -- income as people, and the workers of an Insane one bring in double gold. Income of the rounds is never doubled, or it snowballs.
 -- slow: it thinks only every so many turns, so it is slower to spend, like Easy in the normal game.
@@ -48,7 +49,7 @@ function lobbyLevel(id)
 end
 
 function newComputer(level)
-  return { level = level, clock = 0.0, debt = 0, pot = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+  return { level = level, clock = 0.0, debt = 0, pot = 0, earned = 0, gear = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -142,6 +143,59 @@ function employ(id, workers)
   b.jobs = jobs
 end
 
+-- The next item for one of its heroes (Chubes), the cheapest first: { hero, n, item }. It buys only what its shop or the Legendary
+-- Shop sells, for the same price as people, but the hero does not have to walk there, as with its buildings.
+function nextItem(id, shop)
+  local b, best = bots[id], nil
+  for _, u in ipairs(watched) do
+    if GetUnitTypeId(u) ~= 0 and GetPlayerId(GetOwningPlayer(u)) == id and isAlive(u) then
+      local h = b.heroes[u] or { busy = 0.0, dead = 0.0 }
+      b.heroes[u] = h
+      h.gear = h.gear or {}
+      local latest = {} -- the best its own shop has for each place, so that it skips what it would replace at once
+      for n, g in ipairs(COMPUTER_GEAR) do if g.shop > 0 and g.shop <= shop then latest[g.place] = n end end
+      local found = false
+      for n, g in ipairs(COMPUTER_GEAR) do
+        local has = h.gear[g.place]
+        if not found and g.shop <= shop and n >= (latest[g.place] or 1) and (not has or n > has.n) then
+          found = true
+          if (has or UnitInventoryCount(u) < UnitInventorySize(u)) and (not best or g.gold < COMPUTER_GEAR[best.n].gold) then
+            best = { hero = u, n = n, item = g.item or g.races and g.races[race[id]] or g.mains[mainAttribute(u)] }
+          end
+        end
+      end
+    end
+  end
+  return best
+end
+
+function mainAttribute(u)
+  local str, agi, int = GetHeroStr(u, false), GetHeroAgi(u, false), GetHeroInt(u, false)
+  return str >= agi and str >= int and "STR" or agi >= int and "AGI" or "INT"
+end
+
+function buyGear(id, pick)
+  local b, g = bots[id], COMPUTER_GEAR[pick.n]
+  if not isAlive(pick.hero) then return false end
+  local gear = b.heroes[pick.hero].gear
+  if gear[g.place] then RemoveItem(gear[g.place].item) end
+  gear[g.place] = { n = pick.n, item = UnitAddItemById(pick.hero, FourCC(pick.item)) }
+  pay(id, g.gold, 0)
+  b.gear = b.gear + g.gold
+  return true
+end
+
+-- Items have a share of its gold for themselves, so they never stop its base or its army. Returns the gold that is spent or put aside.
+function shopForHeroes(id, own, gold)
+  local b, shop = bots[id], 0
+  for n, type in ipairs(COMPUTER_PLANS[race[id]].shops) do if own.buildings[FourCC(type)] then shop = n end end
+  local pick = shop > 0 and nextItem(id, shop)
+  if not pick then return 0 end
+  local cost, share = COMPUTER_GEAR[pick.n].gold, b.earned * BOT_GEAR - b.gear
+  if share >= cost and gold >= cost and buyGear(id, pick) then return cost end
+  return math.max(0, math.min(cost, share)) // 1
+end
+
 -- The next thing its base needs, with the price: { name, gold, lumber, run }. What failed is left alone for a while.
 function nextGoal(id, own, tier)
   local b, plan, p = bots[id], COMPUTER_PLANS[race[id]], Player(id)
@@ -195,6 +249,15 @@ function nextGoal(id, own, tier)
       if goal then goal.kind = kind end
     end
   end
+  local function shops()
+    local shop = 0
+    for n, type in ipairs(plan.shops) do if has(type) then shop = n end end
+    if shop == 0 then building(plan.shops[1]) end
+    if shop > 0 and shop < tier then
+      local better = plan.shops[shop + 1]
+      offer(better, COMPUTER_PRICES[better][1], COMPUTER_PRICES[better][2], order(has(plan.shops[shop]), better))
+    end
+  end
   building(plan.altar)
   building(plan.army[1].id)
   tower(1)
@@ -213,6 +276,7 @@ function nextGoal(id, own, tier)
     end
     -- Some upgrades every round, before it saves for the expensive things.
     if b.spent.army + b.spent.units + b.spent.towers + b.spent.base + b.spent.gather < BOT_UPGRADES * b.level.upgrades * wave then upgrade() end
+    if tier < 3 then shops() end
     for i = 2, #plan.army - 1 do building(plan.army[i].id) end
     tower(2)
     if wave >= b.level.tier3 then hall(3) end
@@ -236,6 +300,7 @@ function nextGoal(id, own, tier)
       end
     end
   end
+  if tier >= 3 then shops() end -- a titan comes first
   upgrade()
   return goal
 end
@@ -273,6 +338,7 @@ function think(id)
     b.mined = all
     SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold)
   end
+  b.earned = b.earned + math.max(0, gold - b.had)
   b.pot = b.pot + math.max(0, gold - b.had) // 2
   b.had = gold
   if not hall then
@@ -308,6 +374,7 @@ function think(id)
   end
   -- Its base and its army take turns. An army that has no room for more owes nothing.
   if #queued[id] >= 40 or room < 4 then b.debt = 0 end
+  gold = gold - shopForHeroes(id, own, gold)
   local goal, keep = nextGoal(id, own, tier), 0
   if goal and (goal.army or b.debt <= BOT_DEBT) then
     if gold >= goal.gold and lumber >= goal.lumber then
@@ -315,7 +382,7 @@ function think(id)
         b.debt = goal.army and math.max(0, b.debt - goal.gold) or b.debt + goal.gold
         b.pot = math.max(0, b.pot - goal.gold)
         if goal.kind then b.spent[goal.kind] = b.spent[goal.kind] + goal.gold end
-        gold, lumber = purse(id)
+        gold, lumber = gold - goal.gold, lumber - goal.lumber
       else
         leave(goal.name, 9.0)
       end

@@ -72,7 +72,7 @@ local function computerMatch(n, level)
   for _, plan in ipairs(COMPUTER_PLANS) do
     for _, a in ipairs(plan.army) do STRUCTURES[a.id] = true end
     STRUCTURES[plan.altar], STRUCTURES[plan.forge] = true, true
-    for _, list in ipairs({ plan.halls, plan.farms, plan.towers }) do for i, type in ipairs(list) do structures[type], STRUCTURES[type] = i, true end end
+    for _, list in ipairs({ plan.halls, plan.farms, plan.towers, plan.shops }) do for i, type in ipairs(list) do structures[type], STRUCTURES[type] = i, true end end
   end
   restart(); techCount = {}
   GetRandomInt = function(a, b) return b == #RACES and n or a end
@@ -107,6 +107,12 @@ local function computerMatch(n, level)
     return true
   end
   SetPlayerState(Player(1), PLAYER_STATE_GOLD_GATHERED, 10); SetPlayerState(Player(1), PLAYER_STATE_RESOURCE_GOLD, purse(1) + 10); advance(0.2) -- the first load
+  local bags, worn, bought = {}, {}, 0
+  local add, remove, size, count = impl.UnitAddItemById, impl.RemoveItem, impl.UnitInventorySize, impl.UnitInventoryCount
+  impl.UnitAddItemById = function(u, item) bags[u] = (bags[u] or 0) + 1; bought = bought + 1; local i = { item = item, of = u }; worn[i] = true; return i end
+  impl.RemoveItem = function(i) if worn[i] then worn[i] = nil; bags[i.of] = bags[i.of] - 1 end end
+  impl.UnitInventorySize = function() return 6 end
+  impl.UnitInventoryCount = function(u) return bags[u] or 0 end
   local lowest = math.huge -- gold in the last five minutes
   for minute = 1, 28 do
     for _ = 1, 6 do
@@ -131,6 +137,12 @@ local function computerMatch(n, level)
   for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
   assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
   for _, id in ipairs({ "R0TD", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
+  assert(count[plan.shops[3]] == 1 and bought >= 9 and bots[1].gear >= 3000, who .. " buys items: " .. bought .. " for " .. bots[1].gear)
+  for _, n in pairs(bags) do assert(n <= 6, "six items at most") end
+  local b = bots[1]
+  assert(b.gear > 0 and b.gear <= b.earned * BOT_GEAR, who .. " keeps to its share")
+  note(who .. " bought " .. bought .. " items for " .. b.gear .. " of " .. b.earned)
+  impl.UnitAddItemById, impl.RemoveItem, impl.UnitInventorySize, impl.UnitInventoryCount = add, remove, size, count
   local single = 0
   for _, r in ipairs(plan.research) do if r.kind == "units" and made.types[r.id] then single = single + 1 end end
   local sold = 0

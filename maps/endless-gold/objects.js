@@ -1166,7 +1166,24 @@ for (const [key, mods] of [...Object.keys(spells).map((id) => [id, abilities.ori
   }
 }
 
-const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
+const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts, SHOPS.map(([id]) => id))
+
+// What computer players buy for each hero (Chubes), in this order. A better thing for the same place takes the place of the old one.
+// Each: place, shop level (0: the Legendary Shop), and one item for everyone, one per race, or one for each main attribute.
+const goldOf = (id) => itemMods(id).find((m) => m.id === 'igol').value
+const byRace = (level) => SHOPS.map(([, code]) => orbId(code, level))
+const byMain = (list, first) => ({ STR: list[first], AGI: list[first + 1], INT: list[first + 2] })
+const GEAR = [
+  ['attribute', 1, byMain(COMMON, 0)], ['weapon', 1, WEAPONS[0]], ['armor', 1, ARMORS[0]], ['orb', 2, byRace(2)], ['weapon', 2, WEAPONS[1]], ['armor', 2, ARMORS[1]],
+  ['weapon', 3, WEAPONS[2]], ['armor', 3, ARMORS[2]], ['attribute', 3, byMain(FINEST, 1)], ['orb', 3, byRace(3)], ['crown', 3, FINEST[0]],
+  ['legend', 0, 'I0L2'], ['weapon', 0, 'I0L1'], ['armor', 0, 'I0L6'], ['crown', 0, 'I0L3'], ['attribute', 0, 'I0L5'], ['legend', 0, 'I0L4'],
+]
+const gearLua = `COMPUTER_GEAR = {\n${GEAR.map(([place, shop, item]) => {
+  const all = typeof item === 'string' ? [item] : Object.values(item), gold = new Set(all.map(goldOf))
+  if (gold.size !== 1) throw new Error('computers need one price for ' + all)
+  const list = typeof item === 'string' ? `item = "${item}"` : Array.isArray(item) ? `races = { ${item.map((id) => `"${id}"`).join(', ')} }` : `mains = { ${Object.entries(item).map(([k, id]) => `${k} = "${id}"`).join(', ')} }`
+  return `  { place = "${place}", shop = ${shop}, gold = ${[...gold][0]}, ${list} },`
+}).join('\n')}\n}\n`
 
 // One rule for every hero, of a race, the taverns or the middle (Chubes). Time to revive grows out of the time to train, so that has to be the same.
 const HERO_TIME = 2, heroGold = {}
@@ -1176,4 +1193,4 @@ for (const id of [...HEROES, ...CUSTOM_HEROES, ...ROCKERS]) {
   heroGold[id] = mods.find((m) => m.id === 'ugol').value
 }
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + gearLua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
