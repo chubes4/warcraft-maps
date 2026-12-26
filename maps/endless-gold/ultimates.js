@@ -46,6 +46,15 @@ const SPELLS = {
     text: (n) => `Feels no pain. Regains ${5 * n} health a second, always.` }),
   burger: ult('O0JB', 'Cheeseburger in Paradise', 'BTNEgBurger', 3, { range: 800, area: () => 400, damage: (n) => 200 + 120 * n, share: (n) => 3 + 0.4 * n, waves: 8, stun: 1.5, heroStun: 0.75,
     text: (n) => `Drops a giant cheeseburger from the sky: ${200 + 120 * n} damage to every enemy within 400, who cannot do anything for 1.5 seconds, heroes for 0.75. Then it is lunch for 8 seconds: friends within 400 eat back ${tenth(3 + 0.4 * n)}% of their health a second.` }),
+  // Salem & Rosie (Chubes): two kittens who commit domestic terrorism.
+  shelf: own('Off the Shelf', 'BTNEgVase', 3, 'flamestrike', { hero: 'O0SR', cool: () => 9, cost: 85, range: 700, area: () => 250, damage: (n) => 70 + 45 * n, stun: 1, heroStun: 0.5, cast: ['flamestrike', 'spot', 0],
+    text: (n) => `Looks you in the eye and pushes a vase off the shelf. It breaks on a spot: ${70 + 45 * n} damage to enemies within 250, who cannot do anything for 1 second, heroes for 0.5.` }),
+  fouram: own('Four in the Morning', 'BTNEgFourAm', 0, 'stomp', { hero: 'O0SR', cool: () => 18, cost: 80, area: () => 300, damage: (n) => 14 + 9 * n, speed: 1.5, seconds: 6, cast: ['stomp', 'self', 0, 400],
+    text: (n) => `Both kittens tear through the house for 6 seconds: they run 50% faster, and every second enemies within 300 are scratched for ${14 + 9 * n} damage.` }),
+  partners: own('Partners in Crime', 'BTNEgPaws', 0, '', { hero: 'O0SR', passive: true, cool: () => 0, cost: 0, every: 3, damage: (n) => 15 + 12 * n,
+    text: (n) => `There are two of them. On every third attack the other kitten jumps in too, for ${15 + 12 * n} more damage.` }),
+  terrorism: ult('O0SR', 'Domestic Terrorism', 'BTNEgCouch', 0, { area: () => 600, damage: (n) => 45 + 30 * n, waves: 8, buildings: 3, stun: 0.75, heroStun: 0.4, slow: 0.4, slowFor: 2, less: 0.3, lessFor: 2,
+    text: (n) => `No house is safe. For 8 seconds, wherever they go, they commit one crime a second against enemies within 600, buildings too: ${45 + 30 * n} damage each. Knocking over the plant stuns, shredding the couch deals three times the damage to buildings, the litter box slows by 40%, and yowling makes enemies deal 30% less damage.` }),
   // Neil Peart (Matt): like Death and Decay, with his drums, and very powerful. Takes a part of all health, so nothing is too big for it.
   solo: ult('O0NP', 'O Baterista', 'BTNEgSolo', 3, { range: 900, area: () => 500, share: (n) => 4 + 0.6 * n, damage: (n) => 40 + 30 * n, waves: 20, king: 10, buildings: 4,
     text: (n) => `The drum solo. For 10 seconds the ground within 500 of a spot shakes with his drums, while he fights on. Every second enemies there lose ${tenth(4 + 0.6 * n)}% of their full health and ${40 + 30 * n} more. Heroes lose a third of the percentage, buildings a quarter, the enemy king a tenth. Ends if he dies.` }),

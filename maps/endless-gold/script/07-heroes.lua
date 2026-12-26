@@ -245,6 +245,7 @@ function teachHeroes()
     growLate(u)
     spreadHealth(u)
     keepBuzz(u)
+    keepPartners(u)
   end
 end
 

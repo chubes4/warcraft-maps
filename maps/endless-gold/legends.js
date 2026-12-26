@@ -82,6 +82,9 @@ const LEGENDS = [
   { id: 'O0JB', base: 'Ofar', name: 'Jimmy', proper: 'Jimmy Buffett', key: 'M', x: 0, y: 2, cantina: true, file: 'jimmy', scale: 1.15, sound: 'HeroArchMage', speed: 310, range: 500, armor: 0, primary: 'AGI',
     weapon: { ua1c: 2.2 },
     stats: { ustr: 23, uagi: 30, uint: 17, ustp: 2.09, uagp: 2.65, uinp: 1.71, uhpm: 200 }, tip: 'Easygoing sailor with an acoustic guitar. Heals by himself, slips away and feeds his friends.' },
+  { id: 'O0SR', base: 'Obla', name: 'Salem & Rosie', proper: 'Salem & Rosie', key: 'S', x: 1, y: 2, cantina: true, file: 'kittens', scale: 1.15, sound: 'QuillBeast', speed: 330, range: 100, armor: 0, primary: 'AGI',
+    weapon: { ua1c: 1.45 },
+    stats: { ustr: 11, uagi: 26, uint: 13, ustp: 1.23, uagp: 2.8, uinp: 1.29, uhpm: 235 }, tip: 'Two kittens who fight as one, like a Mortar Team. Fast, adorable, and wanted for domestic terrorism.' },
   { id: 'O0KK', base: 'Otch', name: 'Kesey', proper: 'Ken Kesey', key: 'N', x: 1, y: 2, bus: true, file: 'kesey', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 3, primary: 'STR',
     weapon: { ua1c: 2.35 },
     stats: { ustr: 31, uagi: 11, uint: 21, ustp: 3.37, uagp: 1.81, uinp: 2.4, uhpm: 205 }, tip: 'Wrestler and writer with a bucket of paint, who wears down whole crowds.' },
@@ -483,6 +486,48 @@ person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { bee
   files[`${FOLDER}eg-jose.mdx`] = m.save({ click: [[-82, -67, 0], [82, 67, 140]] })
 }
 
+// Salem and Rosie (Chubes): two kittens, one black, one white with grey patches. One hero with two bodies, like the Mortar Team.
+{
+  const m = start('EgKittens', { black: plain([14, 14, 18], [34, 33, 40], 0.5, 801), white: plain([232, 230, 226], [255, 254, 250], 0.4, 802), grey: plain([112, 116, 126], [148, 152, 162], 0.5, 803),
+    gold: plain([226, 172, 40], [252, 214, 96], 0.3, 804), green: plain([110, 190, 120], [170, 232, 160], 0.3, 805), dark: plain([4, 4, 6], [10, 10, 12], 0.3, 806), pink: plain([226, 140, 154], [246, 176, 186], 0.3, 807),
+    shine: plain([250, 250, 250], [255, 255, 255], 0.2, 808), whisker: plain([170, 170, 178], [200, 200, 206], 0.3, 809) })
+  // A kitten at x, y: big head, big ears, short legs, tail straight up. first: who pounces first when they attack.
+  const kitten = (x, y, fur, eye, first, patches) => {
+    const leap = (from, to) => { const t = (k) => Math.round(from + (to - from) * k); return first ? [[from, 0, 0], [t(0.22), 26, 24], [t(0.45), 0, 0], [to, 0, 0]] : [[from, 0, 0], [t(0.5), 0, 0], [t(0.75), 26, 24], [to, 0, 0]] }
+    const bounce = [[0, 0, 0], [first ? 1100 : 1900, 0, 2], [3000, 0, 0], [7000, 0, 0], [7250, 0, 7], [7500, 0, 0], [7750, 0, 7], [8000, 0, 0]]
+    const moves = [...bounce, ...leap(...CLIPS.attack), ...leap(...CLIPS.spell)].map(([t, dx, dz]) => [t, [dx, 0, dz]])
+    m.place(([a, b, c]) => [a + x, b + y, c], () => m.joint([0, 0, 0], { moves }, () => {
+      m.ball(fur, [-10, 0, 27], [27, 17, 16], 16, 10).ball(fur, [10, 0, 29], [15, 15, 15], 14, 9)
+      for (const k of [-1, 1]) for (const [lx, front] of [[13, true], [-24, false]]) m.joint([lx, k * 9, 20], { turns: beat(Y, -30, 30, { stand: 0, flip: (k > 0) === front, big: front ? 1.5 : 0.3 }).filter(([t]) => t >= 7000) }, () =>
+        m.tube(fur, [[[lx, k * 9, 24], 7], [[lx + 1, k * 9, 10], 5], [[lx + 1, k * 9, 4], 5]], 9).ball(fur, [lx + 4, k * 9, 4], [7.5, 5.6, 4], 9, 6))
+      m.joint([-34, 0, 32], { turns: beat(X, first ? -14 : -20, first ? 14 : 20, { stand: 2, walk: 2, big: 1.3, flip: !first }) }, () => m.tube(fur, [[[-32, 0, 30], 5], [[-42, 0, 38], 4.8], [[-45, 0, 54], 4.6], [[-43, 0, 68], 4.2], [[-38, 0, 76], 2]], 9))
+      m.joint([18, 0, 40], { turns: beat(X, first ? -9 : -13, first ? 9 : 13, { stand: 1, walk: 1, flip: !first }) }, () => {
+        m.ball(fur, [24, 0, 54], [19, 23, 19.5], 18, 12)
+        for (const k of [-1, 1]) {
+          m.ball(eye, [38, k * 9.6, 56], [4.4, 7, 7.6], 12, 8).ball('dark', [41, k * 9.2, 56], [2.2, 4.4, 5.8], 10, 7).ball('shine', [43, k * 9.2 + 1.8, 58.8], [0.9, 1.7, 1.8], 6, 4)
+          m.ball(fur, [38, k * 4, 47], [6, 5.6, 4.4], 10, 6)
+          m.tube(fur, [[[22, k * 13, 65], 9.5], [[21, k * 18, 86], 1.2]], 8).tube('pink', [[[27.6, k * 13.4, 67], 5.6], [[23.5, k * 17.6, 81], 0.6]], 6)
+          for (const c of [-1, 0, 1]) m.tube('whisker', [[[41, k * 7, 47 + c * 1.2], 0.5], [[37, k * 29, 47 + c * 5], 0.2]], 4)
+        }
+        m.ball('pink', [43.6, 0, 50], [1.8, 2.6, 1.8], 8, 5)
+        if (patches) m.ball('grey', [20, 10, 62], [17, 13.6, 13], 14, 9) // over one ear and the forehead
+      })
+      if (patches) m.ball('grey', [-15, 8, 33], [14, 11.5, 11.5], 12, 8).ball('grey', [2, -9, 33], [9.5, 8.6, 9], 12, 8).ball('grey', [-30, -5, 30], [8, 9, 9], 10, 7)
+    }))
+  }
+  kitten(6, 31, 'black', 'gold', true, false)
+  kitten(-6, -31, 'white', 'green', false, true)
+  files[`${FOLDER}eg-kittens.mdx`] = m.save({ click: [[-52, -62, 0], [54, 62, 92]] })
+}
+// The vase that they push off the shelf.
+{
+  const m = new Model('EgVase'), looks = { china: texture(64, (x, y) => (Math.abs((y % 32) - 16 - Math.sin(x / 64 * 8 * Math.PI) * 6) < 2.4 || Math.hypot((x % 32) - 16, (y % 32) - 3) < 3 ? [40, 76, 170] : shade([240, 242, 248], 0.95 + rough(x, y, 64, 811) * 0.1))), leaf: plain([60, 140, 60], [110, 190, 90], 0.5, 812), bloom: plain([220, 60, 80], [250, 120, 130], 0.4, 813) }
+  for (const [part, t] of Object.entries(looks)) m.material(part, { texture: add(`vase-${part}`, t) })
+  m.tube('china', [[[0, 0, 0], 16], [[0, 0, 4], 17], [[0, 0, 26], 30], [[0, 0, 44], 27], [[0, 0, 60], 13], [[0, 0, 70], 13], [[0, 0, 76], 19]], 20)
+  for (let i = 0; i < 5; i++) { const a = i * 1.257, top = [Math.cos(a) * 22, Math.sin(a) * 22, 108 + (i % 2) * 12]; m.tube('leaf', [[[0, 0, 72], 2], [top, 1.4]], 5).ball('bloom', top, [9, 9, 7], 9, 6) }
+  files[`${FOLDER}eg-vase.mdx`] = m.save({ click: [[-30, -30, 0], [30, 30, 125]] })
+}
+
 // Their faces for the buttons, and a grey copy for when the button is off.
 const oval = (x, y, a, b, c, d) => Math.hypot((x - a) / c, (y - b) / d) < 1
 const portrait = (name, back, paint) => {
@@ -599,6 +644,21 @@ portrait('Burger', [60, 150, 210], (x, y) => oval(x, y, 32, 27, 23, 16) && y < 2
 portrait('Kesey', [240, 130, 40], (x, y) => eyes(x, y) ? [40, 70, 110] : pair(x, y, 6, 27, 4, 1.2) ? [170, 134, 84] : nose(x, y) ? NOSE : oval(x, y, 32, 43, 6.5, 2.6) && y > 42 ? [250, 250, 246] : oval(x, y, 32, 32, 14, 19) ? TAN
   : pair(x, y, 15, 32, 6.5, 11) ? strands([186, 148, 92], x, y, 25) : y > 50 && oval(x, y, 32, 66, 30, 16) ? STRIPES[(y >> 2) % 4] : null)
 simple('Cassady', [60, 130, 200], [66, 46, 36], [238, 238, 234], {})
+// Salem in front on the left, Rosie on the right, then their crimes: the vase, four in the morning, two paws, and the couch.
+const kittenFace = (x, y, a, b, fur, eye, patch) => pair(x - a + 32, y, 5, b, 1.2, 1.5) && y < b ? [255, 255, 255] : pair(x - a + 32, y, 5, b + 0.5, 1.9, 3.4) ? [4, 4, 6] : pair(x - a + 32, y, 5.2, b + 0.5, 4, 4.4) ? eye : oval(x, y, a, b + 6.5, 1.8, 1.3) ? [240, 150, 165]
+  : [-1, 1].some((k) => y > b - 17 && y < b - 6 && Math.abs(x - a - k * 9) < (y - b + 17) * 0.24) ? [226, 140, 154] : oval(x, y, a, b + 1, 14, 12) || [-1, 1].some((k) => y > b - 20 && y < b - 4 && Math.abs(x - a - k * 9) < (y - b + 20) * 0.42) || oval(x, y, a, b + 25, 12, 16) ? (patch && oval(x, y, a + 9, b - 9, 9, 10) ? [130, 134, 146] : fur) : null
+portrait('Kittens', [190, 70, 60], (x, y) => kittenFace(x, y, 20, 36, [26, 25, 31], [246, 200, 70], false) || kittenFace(x, y, 44, 31, [246, 244, 240], [140, 214, 140], true))
+portrait('Vase', [120, 90, 60], (x, y) => { // tipped over the edge
+  const u = (x - 34) * 0.86 + (y - 32) * 0.5, v = (y - 32) * 0.86 - (x - 34) * 0.5, w = v < -12 ? 6 + Math.max(0, -14 - v) * 0.8 : 13 - Math.abs(v - 1) * 0.35
+  return x < 20 && y > 46 ? [92, 56, 32] : v > -19 && v < 17 && Math.abs(u) < w ? (Math.abs(v - 1 - Math.sin(u / 2) * 2.5) < 1.6 ? [40, 76, 170] : [240, 242, 248]) : null
+})
+portrait('FourAm', [20, 24, 60], (x, y) => { // a clock at four, and the moon
+  const r = Math.hypot(x - 28, y - 36), hand = (deg, long) => { const a = deg * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), t = (x - 28) * dx + (y - 36) * dy; return t > -1 && t < long && Math.abs((x - 28) * dy - (y - 36) * dx) < 1.4 }
+  return r < 17 ? (hand(0, 14) || hand(120, 9) ? [200, 40, 40] : r > 14 && Math.abs(Math.sin(Math.atan2(y - 36, x - 28) * 6)) < 0.25 ? [40, 40, 50] : [246, 244, 230]) : r < 20 ? [200, 160, 70] : oval(x, y, 50, 14, 8, 8) && !oval(x, y, 46, 12, 7, 7) ? [250, 240, 180] : null
+})
+const paw = (x, y, a, b, fur) => [[-6, -8], [0, -10.5], [6, -8]].some(([dx, dy]) => oval(x, y, a + dx, b + dy, 2.2, 2.8)) || oval(x, y, a, b, 5, 4) ? [240, 150, 165] : oval(x, y, a, b - 3, 12, 13) ? fur : null
+portrait('Paws', [200, 140, 50], (x, y) => paw(x, y, 21, 30, [26, 25, 31]) || paw(x, y, 43, 42, [246, 244, 240]))
+portrait('Couch', [70, 60, 80], (x, y) => [0, 1, 2, 3].some((i) => y > 18 && y < 50 && Math.abs(x - 22 - i * 7 - (y - 34) * -0.25) < 1.5 - Math.abs(y - 34) * 0.05) ? [250, 236, 200] : y > 14 && y < 40 && Math.abs(x - 32) < 21 || y >= 30 && y < 50 && Math.abs(x - 32) < 27 ? shade([176, 40, 48], y > 36 && y < 38 ? 0.6 : 1) : y >= 50 && y < 55 && Math.abs(Math.abs(x - 32) - 21) < 3 ? [90, 56, 32] : null)
 // Neil's drum solo: a red drum from above, two sticks and the shock around it.
 portrait('Solo', [70, 10, 16], (x, y) => {
   for (const k of [-1, 1]) { const along = (x - 32) * k * 0.6 + (32 - y) * 0.8, off = (x - 32) * k * 0.8 - (32 - y) * 0.6; if (Math.hypot(along - 3, off) < 3 || (along > 3 && along < 33 && Math.abs(off) < 1.7)) return [240, 204, 140] }

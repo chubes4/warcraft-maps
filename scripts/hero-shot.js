@@ -10,7 +10,7 @@ const legends = require(dir + '/legends'), { RACES } = require(dir + '/races')
 const { WIDTH, HEIGHT, TOP, COLORS } = require('./loading-layout').HEROES
 const SX = 2048 / 1728, SY = 1024 / 1080
 const DEAD = [['keith', 'brent', 'vince', 'tc', 'donna'], ['billy', 'phil', 'jerry', 'bobby', 'pigpen', 'mickey']]
-const FRONT = ['abe', 'jose', 'geddy', 'neil', 'alex', 'fella', 'trey', 'bond', 'jimmy', 'kesey', 'cassady']
+const FRONT = ['abe', 'jose', 'geddy', 'neil', 'alex', 'fella', 'trey', 'bond', 'jimmy', 'kesey', 'cassady', 'kittens']
 const canvas = new Float32Array(WIDTH * HEIGHT * 3)
 
 // Light behind a group, and the step it stands on.
@@ -79,7 +79,7 @@ async function main() {
   if (missing.length) throw new Error('not in the picture: ' + missing)
   const legend = (file, place) => hero(legends.files[`${legends.FOLDER}eg-${file}.mdx`] || legends.files[Object.keys(legends.files).find((f) => f.endsWith(`${file}.mdx`))], { textures: legends.TEXTURES, ...place })
   light(864, 660, 330, 260, [70, 30, 95]); light(300, 860, 330, 150, [20, 60, 75]); light(1428, 860, 330, 150, [80, 50, 20])
-  const SIZES = { fella: 1.08, jose: 0.8 } // the rest are all as tall
+  const SIZES = { fella: 1.08, jose: 0.8, kittens: 0.6 } // the rest are all as tall
   const row = async (files, x0, x1, y, high) => { const w = (x1 - x0) / files.length; for (const [i, f] of [...files.entries()].sort((a, b) => (a[1] === 'jose') - (b[1] === 'jose'))) await legend(f, { // José last, or a guitar hides his face
     x: x0 + w * (i + 0.5), y, high: high * (SIZES[f] || 1), wide: w * 2.1, yaw: 270 + (i - (files.length - 1) / 2) * -5 }) }
   step(615, 1113, 648, 150, [58, 40, 30]); await row(DEAD[0], 640, 1088, 655, 145)

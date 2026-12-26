@@ -32,6 +32,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 | 007 (James Bond) | AGI ranged | 12 (+0.85) | 35 (+3.05) | 14 (+1.5) | 120 | 320 | Licence to Kill, Shaken, Not Stirred, Goldeneye, Skyfall | For Your Eyes Only (half an Endurance Aura's attack speed, and longer range) |
 | The Big Fella | STR melee | 28 (+3.1) | 12 (+1.7) | 8 (+0.8) | 255 | 340 | Body Slam, Cold One, Drunken Brawler, Last Call | Endurance |
 | Jimmy (Jimmy Buffett) | AGI ranged | 23 (+1.99) | 30 (+2.52) | 17 (+1.62) | 200 | 310 | Tin Cup Chalice, Changes in Latitudes, Constant Buzz, Cheeseburger in Paradise | Endurance |
+| Salem & Rosie | AGI melee | 11 (+1.17) | 26 (+2.66) | 13 (+1.23) | 235 | 330 | Off the Shelf, Four in the Morning, Partners in Crime, Domestic Terrorism | Endurance |
 
 ## Spring Lounge
 

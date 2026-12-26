@@ -527,6 +527,80 @@ function ULTIMATE.burger(u, p, s, n, x, y)
   end
 end
 
+-- Salem & Rosie (Chubes): two kittens, one hero.
+VASE, VASE_FALL = "war3mapImported\\eg-vase.mdx", 0.4 -- seconds in the air
+function ULTIMATE.shelf(u, p, s, n, x, y)
+  local vase = AddSpecialEffect(VASE, x, y)
+  for step = 0, 8 do
+    after(step / 8 * VASE_FALL, function() BlzSetSpecialEffectHeight(vase, 500.0 * (1.0 - (step / 8) ^ 2)) end)
+  end
+  after(VASE_FALL + 0.02, function()
+    DestroyEffect(vase)
+    boom("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", x, y, 2.5)
+    for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+      spellDamage(u, foe, s.damage[n])
+      hold(foe, s.stun, s.heroStun)
+    end
+  end)
+end
+
+function ULTIMATE.fouram(u, p, s, n)
+  floatText(p, GetUnitX(u), GetUnitY(u), "It's 4 a.m.!")
+  bend(u, s.speed, s.seconds)
+  for second = 1, s.seconds do
+    after(second - 0.5, function()
+      if not isAlive(u) then return end
+      for _, foe in ipairs(foesAround(p, GetUnitX(u), GetUnitY(u), s.area[n])) do
+        flash("Objects\\Spawnmodels\\Human\\HumanBlood\\HumanBloodFootman.mdl", foe)
+        spellDamage(u, foe, s.damage[n])
+      end
+    end)
+  end
+end
+
+partners = {} -- unit: { level, attacks }
+function keepPartners(u)
+  local n = GetUnitAbilityLevel(u, FourCC(HERO_SPELLS.partners.id))
+  if n < 1 then return end
+  partners[u] = partners[u] or { attacks = 0 }
+  partners[u].level = n
+end
+
+function pounce(u, target)
+  local s, pair = HERO_SPELLS.partners, partners[u]
+  pair.attacks = pair.attacks + 1
+  if pair.attacks < s.every then return end
+  pair.attacks = 0
+  after(0.0, function() -- not inside the damage event
+    if not isAlive(target) then return end
+    flash("Objects\\Spawnmodels\\Human\\HumanBlood\\HumanBloodFootman.mdl", target)
+    spellDamage(u, target, s.damage[pair.level])
+  end)
+end
+
+CRIMES = { "Knocked over the plant!", "Shredded the couch!", "Missed the litter box!", "MROWWWWW!" }
+function ULTIMATE.terrorism(u, p, s, n)
+  for second = 1, s.waves do
+    after(second * 1.0, function()
+      if not isAlive(u) then return end
+      local x, y, crime = GetUnitX(u), GetUnitY(u), (second - 1) % #CRIMES + 1
+      floatText(p, x, y, CRIMES[crime])
+      boom(crime == 4 and "Abilities\\Spells\\Other\\HowlOfTerror\\HowlCaster.mdl" or "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x, y, 1.6)
+      local living = {}
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n], true)) do
+        local building = IsUnitType(foe, UNIT_TYPE_STRUCTURE)
+        spellDamage(u, foe, s.damage[n] * (building and crime == 2 and s.buildings or 1))
+        if not building and isAlive(foe) then
+          living[#living + 1] = foe
+          if crime == 1 then hold(foe, s.stun, s.heroStun) end
+          if crime == 3 then bend(foe, 1.0 - s.slow, s.slowFor) end
+        end
+      end
+      if crime == 4 then give(lit, living, { more = -s.less, heal = 0.0 }, s.lessFor, "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl", "overhead") end
+    end)
+  end
+end
+
 function onUltimate()
   local id = GetSpellAbilityId()
   for name, spell in pairs(HERO_SPELLS) do -- finds one, so the order does not matter
@@ -543,6 +617,7 @@ function onLastDamage()
   local source, target, amount = GetEventDamageSource(), BlzGetEventDamageTarget(), GetEventDamage()
   if source and sailing[source] and BlzGetEventIsAttack() and IsUnitEnemy(target, GetOwningPlayer(source)) then waveBreaks(source, target) end
   if amount <= 0 then return end
+  if source and partners[source] and BlzGetEventIsAttack() and IsUnitEnemy(target, GetOwningPlayer(source)) then pounce(source, target) end
   local old, light = amount, source and lit[source]
   if light and IsUnitEnemy(target, GetOwningPlayer(source)) then
     amount = amount * (1.0 + light.more)

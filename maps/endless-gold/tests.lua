@@ -1140,6 +1140,32 @@ local TESTS = {
     impl.UnitDamageTarget = plain
   end,
 
+  ["salem and rosie's four spells"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local S, dealt, plain = HERO_SPELLS, {}, impl.UnitDamageTarget
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    STRUCTURES.couch = true
+    local cats, foe, hero, couch, own, far = unit(0, "O0SR", 0), unit(1, "hfoo", 200), unit(1, "Obla", 250), unit(1, "couch", 280), unit(0, "hfoo", 100), unit(1, "hfoo", 5000)
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function clean(what) assert(not dealt[own] and not dealt[far] and (foe.paused or 0) == 0 and (hero.paused or 0) == 0, what); dealt = {} end
+    local speed, mine = GetUnitMoveSpeed(foe), GetUnitMoveSpeed(cats)
+    cast(cats, S.shelf.id, { x = 220, y = 0 }); assert(not dealt[foe], "still falling"); advance(0.6)
+    assert(dealt[foe] == S.shelf.damage[1] and dealt[hero] == dealt[foe] and foe.paused == 1, "the vase"); advance(2); clean("vase")
+    cast(cats, S.fouram.id); assert(GetUnitMoveSpeed(cats) > mine, "zoom"); advance(8)
+    assert(dealt[foe] == 6 * S.fouram.damage[1] and GetUnitMoveSpeed(cats) == mine, "four in the morning"); clean("fouram")
+    hit(cats, foe, 10, true); hit(cats, foe, 10, true); hit(cats, foe, 10, true); advance(0.1); assert(not dealt[foe], "not learned")
+    cats.skills = { [S.partners.id] = 2 }; watchHero(cats); advance(1.1)
+    hit(cats, foe, 10, true); hit(cats, foe, 10, true); advance(0.1); assert(not dealt[foe], "two attacks")
+    hit(cats, foe, 10, false); advance(0.1); assert(not dealt[foe], "spells do not count")
+    hit(cats, foe, 10, true); advance(0.1); assert(dealt[foe] == S.partners.damage[2], "the other one jumps in"); cats.skills = nil; clean("partners")
+    local before = hit(foe, own, 100, true)
+    cast(cats, S.terrorism.id); advance(1.1); assert(foe.paused == 1, "the plant"); advance(2); assert(GetUnitMoveSpeed(foe) < speed, "the litter box")
+    advance(1); assert(math.abs(hit(foe, own, 100, true) - before * 0.7) < 0.01, "yowling"); advance(8)
+    assert(dealt[foe] == 8 * S.terrorism.damage[1] and dealt[couch] == 12 * S.terrorism.damage[1], "eight crimes, and the couch had it worst")
+    assert(GetUnitMoveSpeed(foe) == speed and math.abs(hit(foe, own, 100, true) - before) < 0.01, "it passes"); clean("terrorism")
+    impl.UnitDamageTarget, STRUCTURES.couch = plain, nil
+  end,
+
   ["the ultimates that are no summons"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local S = HERO_SPELLS
