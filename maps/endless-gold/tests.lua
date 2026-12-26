@@ -1398,7 +1398,7 @@ local TESTS = {
       end
     end
     assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1 and count.n0SD == 1, "twelve shops")
-    assert(#ROCKERS == 22, "the Grateful Dead, seven guests, a cat and two Pranksters")
+    assert(#ROCKERS == 23, "the Grateful Dead, seven guests, a cat, two kittens as one and two Pranksters")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()
