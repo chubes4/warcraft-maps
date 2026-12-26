@@ -147,7 +147,7 @@ const DRAENEI = {
   // Elder Sage
   ancestorstep: ability({ name: 'Step of the Ancestors', icon: 'BTNSpiritLink', aim: 1, order: 'thunderbolt', cool: () => 9, cost: 75, range: 800, damage: (n) => 90 + 55 * n, does: ['step'], stun: 1, heroStun: 0.5, fx: 'spirit', cast: ['thunderbolt', 'foe', 0],
     text: (n) => `The ancestors carry him behind an enemy up to 800 away: ${90 + 55 * n} damage, and the enemy cannot do anything for 1 second, heroes for half a second.` }),
-  spiritwave: ability({ name: 'March of the Ancestors', icon: 'BTNFeralSpirit', aim: 3, order: 'shockwave', cool: () => 10, cost: 90, range: 900, area: () => 200, damage: (n) => 75 + 45 * n, does: ['herd'], slow: 0.4, seconds: 3, fx: 'spirit', cast: ['shockwave', 'spot', 0],
+  spiritwave: ability({ name: 'March of the Ancestors', icon: 'BTNSpiritWolf', aim: 3, order: 'shockwave', cool: () => 10, cost: 90, range: 900, area: () => 200, damage: (n) => 75 + 45 * n, does: ['herd'], slow: 0.4, seconds: 3, fx: 'spirit', cast: ['shockwave', 'spot', 0],
     text: (n) => `Ancestors march 900 far: ${75 + 45 * n} damage to every enemy in the way and 40% slower for 3 seconds.` }),
   vengeance: ability({ name: 'Vengeance of Karabor', icon: 'BTNStatUp', aim: 0, order: 'roar', cool: () => 18, cost: 80, does: ['quicken', 'mend'], quick: (n) => 55 + 4 * n, heal: (n) => 100 + 60 * n, seconds: 8, fx: 'light', cast: ['roar', 'self', 0, 400],
     text: (n) => `Attacks ${55 + 4 * n}% faster for 8 seconds and heals ${100 + 60 * n} health in that time.` }),
