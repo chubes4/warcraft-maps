@@ -37,6 +37,11 @@ function addAttacker(u, target, road, from)
   march(a)
 end
 
+-- Another enemy who still stands in the base of a player who is out.
+function housemate(id, from)
+  for _, other in ipairs(standing()) do if site[other] == site[id] and not sameSide(other, from) then return other end end
+end
+
 -- Free for all is a battle for the middle (Chubes). Every army marches there and fights for the fountain. Only while its
 -- player controls it, whoever stands there goes on to the next base. Those already past the middle do not turn back.
 function toMiddle(a)
@@ -74,7 +79,8 @@ function battleForMiddle(a)
     if foe then fromMiddle(a, foe) end
     return foe
   elseif a.from and a.target ~= "king" and out[a.target] then
-    toMiddle(a)
+    local mate = housemate(a.target, a.from)
+    if mate then a.target = mate else toMiddle(a) end
     return true
   end
 end

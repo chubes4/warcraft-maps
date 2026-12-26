@@ -117,15 +117,16 @@ function releaseArmy(id, newRound)
   if not target then return end
   local most, alive = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing())), 0
   for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then alive = alive + 1 end end
-  local room = most - alive
+  local room = math.min(most - alive, math.max(ALWAYS_ROOM, math.floor(most * CROWDED) - alive))
   if enemy then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
-  local groups = nextArmy(id, room)
+  local groups, size = mergeArmy(id, room)
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(id)
-  if newRound then tellArmy(id, groups, muster or armyRoad(id, target)[1]) end
+  if newRound then tellArmy(id, groups, size, muster or armyRoad(id, target)[1]) end
   local placed = 0
   for _, group in ipairs(groups) do
-    for _, meal in ipairs(group.meals) do
+    for first = 1, #group.meals, group.titan and 1 or size do
+      local stands = group.titan and 1 or math.min(size, #group.meals - first + 1)
       local road = armyRoad(id, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
@@ -138,17 +139,19 @@ function releaseArmy(id, newRound)
       local u = CreateUnit(Player(FOE + 1 + id), group.type, x, y, 270.0)
       SetUnitColor(u, GetPlayerColor(Player(id)))
       SetUnitUseFood(u, false) -- not from the army's own slot
-      meals[u] = { meal }
-      bounty[u] = armyBounty(wave, group.price)
+      meals[u] = table.move(group.meals, first, first + stands - 1, 1, {})
+      bounty[u] = armyBounty(wave, group.price) * stands
+      if stands > 1 then mergeUnit(u, stands) end
       if group.titan then raiseTitan(u, group.titan, math.max(1, wave)) end
       addAttacker(u, target, road, id)
       attackers[#attackers].titan = group.titan
     end
   end
+  if size > 1 then forgeArmies() end
 end
 
--- What a player sends this round, and a signal on the minimap where it appears (Chubes), for their eyes only.
-function tellArmy(id, groups, spot)
+-- What a player sends this round, and a signal on the minimap where it appears (Chubes), for their eyes only. It counts every unit, also merged ones.
+function tellArmy(id, groups, size, spot)
   local all, kinds = 0, {}
   for _, group in ipairs(groups) do
     local n = group.titan and 1 or #group.meals
@@ -158,22 +161,23 @@ function tellArmy(id, groups, spot)
   if all == 0 then return end
   PingMinimapForPlayer(Player(id), spot[1], spot[2], 5.0)
   tell(id, "|cffffcc00You send " .. all .. (all == 1 and " unit" or " units") .. ":|r " .. table.concat(kinds, ", "))
+  if size > 1 then tell(id, "Your army is large, so up to " .. size .. " units march as one. It fights as well as they would.") end
 end
 
--- Takes waiting trainings in the order they were trained, as many as fit, and sorts them by type. Every unit comes twice, a
--- titan once. The rest wait for a later round. Units never join into stronger ones, so everyone's units are equal (Matt).
-function nextArmy(id, room)
+-- Takes waiting trainings and sorts them by type, in the order they were trained. Every unit comes twice, a titan once.
+-- When they do not all fit, units of a type merge, so nobody waits and the roads stay clear (Chubes). Returns the groups and
+-- how many units one stands for. Trainings stay in the queue only when there is no room for their type.
+function mergeArmy(id, room)
   local groups, byType, waiting = {}, {}, {}
   for _, order in ipairs(queued[id]) do
-    local copies = order.titan and 1 or 2
-    if copies <= room then
-      room = room - copies
-      local group = not order.titan and byType[order.type]
-      if not group then
-        group = { type = order.type, titan = order.titan, price = order.price, meals = {} }
-        groups[#groups + 1] = group
-        if not order.titan then byType[order.type] = group end
-      end
+    local group = not order.titan and byType[order.type]
+    if not group and #groups < room then
+      group = { type = order.type, titan = order.titan, price = order.price, meals = {} }
+      groups[#groups + 1] = group
+      if not order.titan then byType[order.type] = group end
+    end
+    if group then
+      local copies = order.titan and 1 or 2
       local meal = { id = id, food = order.food, left = copies, worth = (order.free or order.titan) and 0 or order.price / copies }
       for _ = 1, copies do group.meals[#group.meals + 1] = meal end
     else
@@ -181,7 +185,27 @@ function nextArmy(id, room)
     end
   end
   queued[id] = waiting
-  return groups
+  local size, units = 0, nil
+  repeat
+    size, units = size + 1, 0
+    for _, group in ipairs(groups) do units = units + (group.titan and 1 or math.ceil(#group.meals / size)) end
+  until units <= room or #groups == 0
+  return groups, size
+end
+
+-- How much more health and damage one unit needs to win half of its fights against n of the same type (Matt). Not n times:
+-- the n lose damage with each one that dies. They last 1 + 2 + ... + n times as long as one, so health times damage must be that.
+-- In simulated fights it takes about 0.6% more for each unit after the first, because hits that kill waste damage
+-- (`node scripts/balance.js merge`).
+function mergeWorth(n) return math.sqrt(n * (n + 1) / 2) * (1 + 0.006 * (n - 1)) end
+
+-- One unit for several. forgeUnit gives it the damage. It is larger and its name says how many it stands for.
+function mergeUnit(u, stands)
+  packed[u], merged[u] = stands, stands
+  strengthen(u, mergeWorth(stands), 1.0)
+  local size = BlzGetUnitRealField(u, UNIT_RF_SCALING_VALUE) * math.min(1.5, 1.0 + 0.1 * (stands - 1))
+  SetUnitScale(u, size, size, size)
+  BlzSetUnitName(u, GetUnitName(u) .. " x" .. stands)
 end
 
 function releaseArmies(newRound)

@@ -48,7 +48,7 @@ function onKill()
   racialDeath(u, killer)
   freeFood(u)
   local gold, stands = bounty[u], packed[u] or 1
-  bounty[u], packed[u] = nil, nil
+  bounty[u], packed[u], merged[u] = nil, nil, nil
   local own = not gold and killer and ownBounty(u)
   gold = gold or own
   if not gold or not killer or gameOver then return end

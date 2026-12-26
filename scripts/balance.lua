@@ -127,3 +127,29 @@ function worth(list, ups, n, more)
   end
   return math.sqrt(low * high) - 1
 end
+
+-- One unit for every n of the same type, with health and damage times `by`, against all of them. Returns how many of the fights
+-- the merged ones win, and how much of its health the winner has left, counted for the merged ones.
+function merging(t, n, merged, by, first, fights)
+  local few, many, wins, all = {}, {}, 0, 0.0
+  local strong = setmetatable({ hp = t.hp * by, dmg = t.dmg * by }, { __index = t })
+  for k = 1, merged do few[k] = strong end
+  for k = 1, merged * n do many[k] = t end
+  for seed = first, first + fights - 1 do
+    local left -- they take turns at being player 1
+    if seed % 2 == 0 then left = fight(few, {}, 1.0, many, {}, 1.0, seed) else left = -fight(many, {}, 1.0, few, {}, 1.0, seed) end
+    if left > 0 then wins = wins + 1 end
+    all = all + left
+  end
+  return wins, all / fights
+end
+
+-- The `by` with which both sides win half.
+function fairMerge(t, n, merged, fights)
+  local low, high = 1.0, n * 1.3
+  for step = 1, 9 do
+    local mid = (low + high) / 2
+    if merging(t, n, merged, mid, step * 100, fights) * 2 > fights then high = mid else low = mid end
+  end
+  return (low + high) / 2
+end

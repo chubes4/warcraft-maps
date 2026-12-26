@@ -77,6 +77,9 @@ blocked = false -- tests set it to a function(x, y, kind)
 function impl.IsTerrainPathable(x, y, kind) return blocked and blocked(x, y, kind) or false end
 function impl.BlzGetUnitAttackCooldown(u, i) return u.cooldown or 1.5 end
 function impl.BlzSetUnitAttackCooldown(u, v, i) assert(v > 0, "cooldown"); u.cooldown = v end
+function impl.BlzGetUnitDiceNumber() return 1 end
+function impl.GetUnitName(u) return u.name or u.type end
+function impl.BlzSetUnitName(u, name) u.name = name end
 function impl.BlzGetUnitDiceSides(u, i) return i == 0 and 3 or 0 end
 function impl.GetUnitTypeId(u) return u.type end
 function impl.SetUnitOwner(u, p) u.owner = p end

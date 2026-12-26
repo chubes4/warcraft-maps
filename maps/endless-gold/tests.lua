@@ -339,10 +339,16 @@ local TESTS = {
   ["players vs computers has two sides that march, win and lose together"] = function()
     local function begin()
       HUMANS = 2; SEATED = { [2] = AI_DIFFICULTY_NEWBIE, [4] = AI_DIFFICULTY_NEWBIE }; config(); main(); advance(1)
-      click(0, "Players vs computers"); click(0, "Human"); click(1, "Orc"); advance(1)
+      click(0, "Players vs computers"); click(0, "Human"); click(1, "Orc")
+      for _, what in ipairs({ PLAYER_STATE_RESOURCE_GOLD, PLAYER_STATE_RESOURCE_LUMBER }) do assert(state(0, what) == state(2, what), "computers start with the same") end
+      advance(1)
       assert(started and #playing() == 4)
     end
     begin()
+    assert(site[0] == site[1] and site[0].big and site[2] ~= site[0] and site[4] ~= site[0] and site[2] ~= site[4], "people share a base, computers do not")
+    local ax, ay = home(0); local bx, by = home(1)
+    assert((ax - bx) ^ 2 + (ay - by) ^ 2 > 1500 ^ 2 and #mines == 4, "each with a town hall and a mine")
+    assert(goldIncome(0) == goldIncome(2) and lumberIncome(0) == lumberIncome(2), "and earn the same")
     local function foes(a, b) return alliance[a .. "-" .. b] == bj_ALLIANCE_UNALLIED and alliance[b .. "-" .. a] == bj_ALLIANCE_UNALLIED end
     for _, first in ipairs({ 0, FOE + 1 }) do for _, second in ipairs({ 0, FOE + 1 }) do
       assert(not foes(first, second + 1) and not foes(first + 2, second + 4), "allies, their armies too")
@@ -354,6 +360,9 @@ local TESTS = {
     assert(controls(0) and controls(1) and not controls(2) and middleShare(1) > 100, "the side controls the middle")
     placeFountain(nil); assert(not controls(0) and not controls(nil))
     razeBase(2); assert(out[2] and not gameOver and nextFoe(0) == 4 and targetFor(2, 1) == 4, "on to the other one")
+    local raider = CreateUnit(Player(FOE + 1 + 4), "hfoo", ax, ay, 0); addAttacker(raider, 0, nil, 4)
+    local mate = attackers[#attackers]; knockOut(0); followRoads(); assert(mate.target == 1 and not mate.road, "goes for the other one in the base")
+    out[0] = nil; raider.life = 0; CreateUnit(Player(0), "htow", ax, ay, 0)
     razeBase(1); assert(out[1] and not gameOver)
     razeBase(4); advance(LOOK_AROUND); assert(results[0] == "win" and results[1] == "win", "also who fell before")
     restart(); results = {}; begin()
@@ -925,21 +934,26 @@ local TESTS = {
     assert(#said[1] == 0, "nothing without units, and nobody sees yours")
     for _ = 1, 100 do train(0, "hfoo") end
     advance(60); impl.DisplayTimedTextToPlayer = plain
-    assert(#said[0] == 2 and said[0][2]:find("You send 74 units", 1, true), "as many as fit: " .. tostring(said[0][2]))
+    assert(#said[0] == 2 and said[0][2]:find("You send 200 units", 1, true), "merged units all count: " .. tostring(said[0][2]))
   end,
 
-  ["armies have a limit and the rest wait"] = function()
+  ["large armies merge into units that fight as well as those they stand for"] = function()
     start(10, "Co-op against waves", { "Human" })
     for _ = 1, 40 do train(0, "hfoo") end
     advance(211)
     local function army() local n, stands = 0, 0; for _, u in ipairs(owned(11)) do if u.life > 0 then n = n + 1; stands = stands + (packed[u] or 1) end end; return n, stands end
     local n, stands = army()
-    assert(n == 24 and stands == 24 and #queued[0] == 28, "24 march, each for itself, and the rest wait")
+    assert(n <= 12 and stands == 80 and #queued[0] == 0, "80 units march as 12 at most, and nobody waits")
     local big = owned(11)[1]
-    for _, u in ipairs(owned(11)) do assert(u.maxLife == 100 and u.damage[0] == 10 and not packed[u], "a unit of a large army is a normal unit") end
+    local size = packed[big]; local worth = mergeWorth(size)
+    assert(size == 7 and math.abs(worth - math.sqrt(28) * 1.036) < 0.001 and math.abs(mergeWorth(2) - 1.75) < 0.01 and mergeWorth(1) == 1)
+    assert(math.abs(big.maxLife - 100 * worth) <= 1 and math.abs(big.damage[0] + 2 - 12 * worth) <= 1, "health and damage, the roll of the die included")
+    assert(big.name:find(" x7", 1, true), "its name tells")
+    advance(3); assert(math.abs(big.damage[0] + 2 - 12 * worth) <= 1, "and it stays that way")
     local food = state(0, PLAYER_STATE_RESOURCE_FOOD_USED)
-    local second = owned(11)[2]; assert(second ~= big); kill(big); kill(second); advance(60)
-    n = army(); assert(n == 24 and #queued[0] == 27, "those who wait take the place of the fallen")
+    kill(big); assert(state(0, PLAYER_STATE_RESOURCE_FOOD_USED) < food and not merged[big], "gives back the food of all of them")
+    for _ = 1, 40 do train(0, "hfoo") end
+    advance(60); assert(#queued[0] == 0, "still nobody waits")
     for _ = 1, 4 do train(0, "hfoo"); advance(60) end
     n = army(); assert(n <= 24, "never more than the limit, got " .. n)
   end,
@@ -1807,8 +1821,8 @@ local TESTS = {
   ["a random hero is one of the race's, or one time in ten from the middle, with boots"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     assert(#RACE_HEROES == #RACES and #ROCKERS > 11, "every race has a pool")
-    local random, add, items = impl.GetRandomInt, impl.UnitAddItemById, {}
-    impl.UnitAddItemById = function(u, item) items[u] = item end
+    local random, add, items, portals = impl.GetRandomInt, impl.UnitAddItemById, {}, 0
+    impl.UnitAddItemById = function(u, item) if item == "stwp" then portals = portals + 1 else items[u] = item end end
     local roll, picks
     impl.GetRandomInt = function(a, b)
       if b == 100 then return roll end
@@ -1836,6 +1850,7 @@ local TESTS = {
     assert(draw(0, 100, 1) == own[2], "not one the player has")
     assert(RANDOM_LEGEND == 10 and draw(0, 10, 1) == ROCKERS[1] and draw(0, 1, "last") == ROCKERS[#ROCKERS], "10% for the middle")
     impl.GetRandomInt, impl.UnitAddItemById = random, add
+    assert(portals > 0, "new heroes carry a town portal")
   end,
 
   ["titans march on their own and each costs more"] = function()
@@ -1937,7 +1952,7 @@ local TESTS = {
     second.life = 0; train(0, "hfoo"); releaseArmies(true)
     assert(owned(11)[5].y ~= hall.y - 336, "outside again with the round")
     for _ = 1, 60 do train(0, "hfoo") end
-    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] > 0 and #owned(11) <= 80, "a large army stops at the limit")
+    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] == 0 and #owned(11) <= 46, "a large army merges")
   end,
 
   ["units and heroes recover near a town hall"] = function()

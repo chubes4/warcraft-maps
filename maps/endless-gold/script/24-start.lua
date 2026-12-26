@@ -132,13 +132,24 @@ end
 -- The game gives every computer the same random numbers, so all of them deal the same bases.
 function randomBase(free) return GetRandomInt(1, #free) end
 
--- Everyone starts in a random base of their own (Chubes). Only allies hear who is where.
+-- Everyone starts in a random base of their own (Chubes). Only allies hear who is where. In Players vs computers, people start
+-- together (Chubes): two in a base, which has two places for a town hall and a mine for each, and the next two in the base beside it.
 function dealBases()
-  local free = {}
-  for i, base in ipairs(BASES) do free[i] = base end
+  local free, shared = {}, {}
+  plot = {}
+  if teams then
+    local big = {}
+    for i, base in ipairs(BASES) do if base.big then big[#big + 1] = i end end
+    local first = big[randomBase(big)]
+    for n, id in ipairs(people()) do
+      local i = (first - 1 + (n - 1) // 2) % #BASES + 1
+      site[id], plot[id], shared[i] = BASES[i], (n - 1) % 2 + 1, true
+    end
+  end
+  for i, base in ipairs(BASES) do if not shared[i] then free[#free + 1] = base end end
   for _, id in ipairs(playing()) do
-    local base = table.remove(free, randomBase(free, id))
-    site[id] = base
+    if not plot[id] then site[id], plot[id] = table.remove(free, randomBase(free, id)), 1 end
+    local base = site[id]
     for _, other in ipairs(playing()) do
       if other == id then
         tell(id, "You start at |cffffcc00" .. base.name .. "|r.")

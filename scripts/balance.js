@@ -4,6 +4,7 @@
 // Simple battles: armor, range, speed, crowding and one plain spell for casters are in, the units' own spells, armor types, heroes and roads are not.
 //   node scripts/balance.js            every upgrade alone and all four together, at every level
 //   node scripts/balance.js H,O 3 all  these races, this level, only all four together ("each" for only single ones)
+//   node scripts/balance.js merge      how much health and damage one unit needs to be worth several
 //   node scripts/balance.js tune       finds the STRENGTH of race-balance.js with which every race wins as often as it loses
 //   node scripts/balance.js races      every race against every other with all upgrades, army for army
 const fs = require('fs'), os = require('os'), path = require('path')
@@ -63,6 +64,19 @@ async function runJobs(jobs) {
 async function main() {
   const [what = '', levels = '1,2,3', which = ''] = process.argv.slice(2)
   const all = Object.keys(NAMES), ids = (c) => [0, 1, 2, 3].map((n) => racialId(c, n))
+  if (what === 'merge') {
+    const kinds = ['hfoo', 'hrif', 'ogru', 'ugho', 'otau'].map((id) => Object.values(ROSTER).flat().find((x) => x.id === id)), jobs = []
+    for (const x of kinds) for (const n of [2, 3, 4, 6]) for (const merged of [1, 5, 15]) if (n * merged <= 60) jobs.push({ x, n, merged, lua: `return tostring(fairMerge(${luaArmy([x]).slice(2, -2)}, ${n}, ${merged}, ${merged === 1 ? 20 : 6}))` })
+    const done = await runJobs(jobs)
+    for (const n of [2, 3, 4, 6]) for (const merged of [1, 5, 15]) if (n * merged <= 60)
+      console.log(`${merged} for ${n * merged}: ` + kinds.map((x) => `${x.id} ${done.find((d) => d.x === x && d.n === n && d.merged === merged).value.toFixed(2)}`).join('  ') + `   root(N(N+1)/2) ${Math.sqrt(n * (n + 1) / 2).toFixed(2)}  with the army ${Math.sqrt(n * (merged * n + 1) / (merged + 1)).toFixed(2)}`)
+    // The rule itself: 1000 fights of one merged unit against those it stands for.
+    const proof = []
+    for (const x of kinds) for (const n of [2, 3, 4]) for (let part = 0; part < 4; part++) proof.push({ x, n, lua: `return tostring((merging(${luaArmy([x]).slice(2, -2)}, ${n}, 1, mergeWorth(${n}), ${part * 250 + 1}, 250)))` })
+    const wins = await runJobs(proof)
+    for (const n of [2, 3, 4]) console.log(`1000 fights of 1 for ${n}, won: ` + kinds.map((x) => `${x.id} ${wins.filter((d) => d.x === x && d.n === n).reduce((sum, d) => sum + d.value, 0)}`).join('  '))
+    return
+  }
   if (what === 'tune') {
     const more = Object.fromEntries(all.map((c) => [c, 1])) // on top of what the map has now
     for (let round = 1; round <= 5; round++) {

@@ -44,7 +44,7 @@ function updateSpawnMarks()
     if not spawnMarks[id] then
       local lane = lanesOf(site[id])[1]
       local spot = lane[#lane - 1]
-      spawnMarks[id] = markSpawn(spot, GetPlayerName(Player(id)) .. "'s army", id)
+      spawnMarks[id] = markSpawn({ spot[1], spot[2] - 220.0 * (plot[id] - 1) }, GetPlayerName(Player(id)) .. "'s army", id)
       PingMinimapForPlayer(Player(id), spot[1], spot[2], 6.0)
     end
   end

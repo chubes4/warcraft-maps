@@ -240,8 +240,11 @@ function leadFollowers()
   following = living
 end
 
+-- Every new hero of a person carries a Scroll of Town Portal (Chubes). Computers would not use it, and need the room for items.
 function watchHero(u)
-  if IsUnitType(u, UNIT_TYPE_HERO) then watched[#watched + 1] = u end
+  if not IsUnitType(u, UNIT_TYPE_HERO) then return end
+  watched[#watched + 1] = u
+  if not bots[GetPlayerId(GetOwningPlayer(u))] then UnitAddItemById(u, FourCC("stwp")) end
 end
 
 function teachHeroes()

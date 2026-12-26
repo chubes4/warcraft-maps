@@ -463,7 +463,7 @@ function strike(source, target, amount, mine, id)
   end
   if mine.fingers then amount = amount * (1 + marked(loot, source)) end
   if mine.tide and highTide() then amount = amount * (1 + mine.tide) end
-  if mine.bigfish and full > GetUnitState(source, UNIT_STATE_MAX_LIFE) then amount = amount * (1 + mine.bigfish) end
+  if mine.bigfish and full / mergeWorth(merged[target] or 1) > GetUnitState(source, UNIT_STATE_MAX_LIFE) / mergeWorth(merged[source] or 1) then amount = amount * (1 + mine.bigfish) end
   if mine.stored and stored[source] then
     amount = amount + stored[source]
     stored[source] = nil

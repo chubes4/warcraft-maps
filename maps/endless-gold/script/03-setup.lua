@@ -42,7 +42,7 @@ function createBase(id)
   local p, r = Player(id), RACES[race[id]]
   local hx, hy = home(id)
   if r.blight then SetBlight(p, hx, hy, 1536.0, true) end
-  local spot = site[id].mines[1][1]
+  local spot = site[id].mines[plot[id] or 1][1]
   mines[#mines + 1] = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("ngol"), spot[1], spot[2], 270.0)
   if bots[id] then bots[id].mine = mines[#mines] end
   CreateUnit(p, FourCC(r.hall), hx, hy, 270.0)

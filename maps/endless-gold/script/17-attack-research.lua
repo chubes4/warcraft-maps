@@ -2,8 +2,9 @@
 -- die can always roll a 1: the most a unit can deal climbs and the least hardly moves (Chubes). So the research has no
 -- effect of its own, and the script adds solid damage every second: an average roll of the die for each level, which moves
 -- both numbers by the same amount, and ATTACK_EXTRA on top for units. Summoned units count too. Heroes do not.
+-- A merged unit deals mergeWorth times the damage of one, dice included. Its own dice stay, so the rest is solid damage.
 function forgeUnit(u, level, extra)
-  local state = forged[u] or {}
+  local state, worth = forged[u] or {}, mergeWorth(merged[u] or 1)
   forged[u] = state
   for weapon = 0, 1 do
     local sides, now = BlzGetUnitDiceSides(u, weapon), BlzGetUnitBaseDamage(u, weapon)
@@ -11,7 +12,12 @@ function forgeUnit(u, level, extra)
       -- A different number than the one set here means a new form or a tower's next tier. That number is the new start.
       local w = state[weapon]
       if not w or w.set ~= now then w = { own = now }; state[weapon] = w end
-      w.set = math.min(1000000000, w.own + level * (sides + 1) // 2 + level * extra)
+      local damage = w.own + level * (sides + 1) // 2 + level * extra
+      if worth > 1 then
+        local dice = BlzGetUnitDiceNumber(u, weapon) * (sides + 1) / 2
+        damage = math.floor((damage + dice) * worth - dice + 0.5)
+      end
+      w.set = math.min(1000000000, damage)
       if w.set ~= now then BlzSetUnitBaseDamage(u, w.set, weapon) end
     end
   end
@@ -65,7 +71,7 @@ function tendArmies()
   for _, id in ipairs(standing()) do checkResearch(id) end
   forgeArmies()
   armySize = {}
-  for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + 1 end end
+  for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + (merged[a.unit] or 1) end end
   for _, id in ipairs(standing()) do
     local mine = powers[id]
     if mine and (mine.medics or mine.kegs or mine.stances or mine.schooling or mine.enchanted) then

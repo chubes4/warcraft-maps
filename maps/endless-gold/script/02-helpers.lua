@@ -25,7 +25,7 @@ function after(delay, fn)
 end
 
 function home(id)
-  local spot = site[id].halls[1]
+  local spot = site[id].halls[plot[id] or 1]
   return spot[1], spot[2]
 end
 
