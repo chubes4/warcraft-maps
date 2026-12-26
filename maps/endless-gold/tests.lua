@@ -128,7 +128,7 @@ local function computerMatch(n, level)
   assert(count[plan.halls[3]] == 1 and count[plan.altar] == 1 and count[plan.forge] == 1, who .. " grows its base")
   for _, a in ipairs(plan.army) do assert(count[a.id] == 1, who .. " has " .. a.id) end
   assert(made.units > 40 and made.research > 5 and made.titans > 0, who .. ": " .. made.units .. " units, " .. made.research .. " research, " .. made.titans .. " titans")
-  for _, id in ipairs({ "R0TD", "R0TH", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
+  for _, id in ipairs({ "R0TD", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
   local single = 0
   for _, r in ipairs(plan.research) do if r.kind == "units" and made.types[r.id] then single = single + 1 end end
   assert(single >= 4, who .. " researches for single units: " .. single)
@@ -850,8 +850,13 @@ local TESTS = {
     start(2, "Free for all", { "Human", "Orc" })
     local plain, said = impl.DisplayTimedTextToPlayer, { [0] = {}, {} }
     impl.DisplayTimedTextToPlayer = function(p, _, _, _, text) if text:find("You send") then table.insert(said[p.id], text) end end
+    local quiet, pings = impl.PingMinimapForPlayer, {}
+    impl.PingMinimapForPlayer = function(p, x, y, time) if time == 5.0 then pings[#pings + 1] = { p.id, x, y } end end -- not the marks at the start
     train(0, "hfoo"); train(0, "hrif"); train(0, "hfoo")
-    advance(211)
+    advance(211); impl.PingMinimapForPlayer = quiet
+    local spot, seen = armyRoad(0, "center")[1], 0
+    for _, ping in ipairs(pings) do if ping[1] == 0 and ping[2] == spot[1] and ping[3] == spot[2] then seen = seen + 1 end end
+    assert(seen == 1, "one signal, where the army appears")
     assert(#said[0] == 1 and said[0][1]:find("You send 6 units:|r 4x hfoo, 2x hrif", 1, true), said[0][1])
     assert(#said[1] == 0, "nothing without units, and nobody sees yours")
     for _ = 1, 100 do train(0, "hfoo") end

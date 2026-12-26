@@ -139,7 +139,6 @@ const RESEARCH = {
 // themselves, so it did nothing for its price. Each now does something for the same unit, for the same price and on the same button.
 const REWORKED = {
   Rhde: { name: 'Shield Drill', icon: 'HumanArmorUpOne', for: ['hfoo'], stats: [HP(100)], tip: 'Footmen have 100 more health.' },
-  Rhse: { name: 'Runed Blades', for: ['hspt'], stats: [HASTE(0.2)], tip: 'Spell Breakers attack 20% faster.' },
   Rhss: { name: 'Runed Shields', icon: 'RunedBracers', for: ['hspt'], stats: [HP(125)], tip: 'Spell Breakers have 125 more health.' },
   Rhfl: { name: 'Powder Drill', icon: 'ClusterRockets', for: ['hmtm'], stats: [HASTE(0.2)], tip: 'Mortar Teams fire 20% faster.' },
   Rhcd: { name: 'Storm Riding', icon: 'WindWalkOn', for: ['hdhw'], stats: [HP(100), MOVE(40)], tip: 'Dragonhawk Riders have 100 more health and fly 40 faster.' },

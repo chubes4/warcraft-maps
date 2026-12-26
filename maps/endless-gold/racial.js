@@ -91,7 +91,8 @@ const RACIAL = {
   ],
 }
 const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo', Y: 'oYfo' }
-const SPOTS = [['Q', 2, 1], ['X', 3, 0], ['W', 1, 1], ['E', 0, 2]] // free in every forge
+const SPOTS = [['Q', 0, 0], ['W', 1, 0], ['E', 2, 0], ['R', 3, 0]] // the top row of the forge, for these alone (Chubes)
+const NAMES = { H: 'Human', O: 'Orc', E: 'Night Elf', U: 'Undead', B: 'Blood Orc', N: 'Naga', M: 'Murloc', D: 'Draenei', P: 'Pandaren', Q: 'Quilboar', S: 'Satyr', Y: 'High Elf' }
 const racialId = (code, n) => `R1${code}${n + 1}`
 
 function build({ str, int, unreal, art }) {
@@ -103,7 +104,7 @@ function build({ str, int, unreal, art }) {
       int('gglb', PRICE.gold[0]), int('gglm', PRICE.gold[1]), int('glmb', PRICE.lumber[0]), int('glmm', PRICE.lumber[1]),
       ...u.values.flatMap((v, i) => [
         str('gnam', `${u.name} ${i + 1}`, i + 1), str('gtp1', `Research ${u.name} ${i + 1} [|cffffcc00${key}|r]`, i + 1), str('ghk1', key, i + 1),
-        str('gub1', u.tip(v), i + 1), str('greq', ['', 'TWN2', 'TWN3'][i], i + 1), str('gar1', art(u.icon), i + 1),
+        str('gub1', `|cffffcc00${NAMES[code]} upgrade.|r ${u.tip(v)}`, i + 1), str('greq', ['', 'TWN2', 'TWN3'][i], i + 1), str('gar1', art(u.icon), i + 1),
       ]),
     ]
   })

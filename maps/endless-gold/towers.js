@@ -95,7 +95,7 @@ const NONE = [255, 255, 255], RED = [255, 120, 120], BLUE = [140, 180, 255], GRE
 // Special attack and support tower. `more` changes the kind's numbers.
 const special = (key, art, more) => ({ key, icon: art, gold: 280, lumber: 160, attack: 'magic', weapon: 'missile', damage: 34, sides: 8, cooldown: 1, range: 850, targets: ALL, speed: 1200, ...more })
 const GOLD_BONUS = [25, 50, 100], GOLD_RANGE = [800, 900, 1000]
-const RESEARCH = ['R0TD', 'R0TH', 'R0TA', 'R0TR'] // at every town hall
+const RESEARCH = ['R0TD', 'R0TA', 'R0TR'] // at every town hall
 // The same for every race, apart from looks and multipliers.
 const SHARED = [
   { kind: 'Multishot', key: 'Z', icon: 'BTNImprovedBows', gold: 240, lumber: 120, attack: 'pierce', weapon: 'missile', damage: 18, sides: 4, cooldown: 1, range: 750, targets: ALL, speed: 1500, multishot: [2, 4, 6],
@@ -257,7 +257,7 @@ function build({ str, int, real, unreal, label, button }) {
         units[`${towerId(r, line, n)}:hgtw`] = [
           ...label(guard ? 'Build' : 'Upgrade to', n === 3 ? r.final : name + NUMERAL[n], n ? 'U' : guard ? 'W' : k.key, `|cffffcc00${n === 3 ? 'Final tower' : k.kind}.|r ${tip}${guard ? ' Upgrades into siege, splash, slowing and anti-air towers, or a stronger one of its own.' : ''}|n${dps} damage per second${k.splash || k.bounces ? ' to each target' : ''}, ${range} range.`),
           ...(guard ? button(0, 0) : n ? button(0, 1) : button(line % 4, line > 7 ? 0 : 1 + Math.floor(line / 4))), str('uico', icon(skins.KIND_NAMES[line] ? `BTNEg${r.code}${skins.KIND_NAMES[line]}${n + 1}` : k.icon)), ...(skins.KIND_NAMES[line] ? own(r, skins.KIND_NAMES[line] + (n + 1)) : skin(model, tint, n)),
-          str('ureq', ['', 'TWN2', 'TWN3', 'TWN3'][n]), str('upgr', [...RESEARCH, 'Rhac', 'Rgfo'].join(',')), str('uupt', [...(n < top ? [towerId(r, line, n + 1)] : []), ...(guard ? KEPT.slice(1).map((i) => towerId(r, i, 0)) : [])].join(',')),
+          str('ureq', ['', 'TWN2', 'TWN3', 'TWN3'][n]), str('upgr', [...RESEARCH, 'Rgfo'].join(',')), str('uupt', [...(n < top ? [towerId(r, line, n + 1)] : []), ...(guard ? KEPT.slice(1).map((i) => towerId(r, i, 0)) : [])].join(',')),
           int('ugol', BASE.gold + price(cost.gold)), int('ulum', BASE.lumber + price(cost.lumber)), int('uhpm', Math.round(HEALTH[n] * r.health * (k.health || 1) / 10) * 10),
           str('uabi', ['Abds', ...learned].join(',')), unreal('udup', 1), int('uaen', 1), unreal('uacq', range), int('uamn', k.minRange || 0),
           str('ua1t', r.chaos && [0, 5].includes(line) ? 'chaos' : k.attack), str('ua1w', k.weapon), str('ua1g', k.targets),
@@ -270,19 +270,20 @@ function build({ str, int, real, unreal, label, button }) {
     })
   }
   // A damage level adds one damage die, which is about a tenth of any tower's damage at any tier.
-  const research = (name, key, art, x, levels, about, effect, step, y = 0) => [
-    int('glvl', levels), int('gglb', 200), int('gglm', 100), int('glmb', 100), int('glmm', 50), int('gbpx', x), int('gbpy', y),
+  const research = (name, key, art, x, levels, about, effect, step, price = [200, 100, 100, 50]) => [ // on the second row of the town hall
+    int('glvl', levels), ...['gglb', 'gglm', 'glmb', 'glmm'].map((field, i) => int(field, price[i])), int('gbpx', x), int('gbpy', 1),
     str('gef1', effect), ...(step ? [unreal('gba1', step), unreal('gmo1', step)] : []),
     ...Array.from({ length: levels }, (_, i) => i + 1).flatMap((n) => [
       str('gnam', `${name} ${n}`, n), str('gtp1', `Research ${name} ${n} [|cffffcc00${key}|r]`, n), str('ghk1', key, n), str('gub1', about, n),
       str('greq', ['', 'TWN2', 'TWN3'][n - 1] || '', n), str('gar1', icon(art), n),
     ]),
   ]
-  upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 1, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 0) // the script adds the damage (forgeArmies in war3map.lua)
-  upgrades['R0TH:Rhlh'] = research('Building Health', 'H', 'BTNStoneArchitecture', 2, 100, 'All your buildings, towers, walls and gates have 10% more health per level.', 'rhpo', 0.1) // every building (Chubes), see objects.js
+  upgrades['R0TD:Rhme'] = research('Tower Damage', 'D', 'BTNHumanMissileUpThree', 0, 100, 'Your towers hit about 10% harder per level. Does not raise the damage of their abilities.', 'ratd', 0) // the script adds the damage (forgeArmies in war3map.lua)
   // Copied from an armor upgrade, so the game shows its level on the building's armor icon. The step is the unit's own `udup`.
-  upgrades['R0TA:Rhar'] = research('Building Armor', 'A', 'BTNHumanArmorUpThree', 1, 100, 'All your buildings, towers, walls and gates have 1 more armor per level.', 'rarm', 0, 2) // Chubes
-  upgrades['R0TR:Rhlh'] = research('Tower Range', 'N', 'BTNDwarvenLongRifle', 3, 10, 'Your towers reach 50 further per level.', 'ratr', 50) // Chubes
+  // Health and armor in one (Chubes), for the price of one and a half (proposed).
+  upgrades['R0TA:Rhar'] = [...research('Building Strength', 'B', 'BTNHumanArmorUpThree', 2, 100, 'All your buildings, towers, walls and gates have 10% more health and 1 more armor per level.', 'rarm', 0, [300, 150, 150, 75]),
+    str('gef2', 'rhpo'), unreal('gba2', 0.1), unreal('gmo2', 0.1)]
+  upgrades['R0TR:Rhlh'] = research('Tower Range', 'N', 'BTNDwarvenLongRifle', 1, 10, 'Your towers reach 50 further per level.', 'ratr', 50) // Chubes
   return { units, abilities, upgrades }
 }
 

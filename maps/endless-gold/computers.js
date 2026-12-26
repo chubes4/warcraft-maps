@@ -14,7 +14,7 @@ const RACES = [
   { worker: 'uaco', halls: ['unpl', 'unp1', 'unp2'], altar: 'uaod', farm: 'uzig', forge: 'ugrv', army: ['usep', 'utod', 'uslh', 'ubon'] },
   ...['B', 'N', 'M', 'D', 'P', 'Q', 'S', 'Y'].map((c) => ({ worker: `o${c}00`, halls: [1, 2, 3].map((n) => `o${c}h${n}`), altar: `o${c}al`, farm: `o${c}tb`, forge: `o${c}fo`, army: [`o${c}ba`, ...(c === 'B' ? ['oBbe'] : []), `o${c}sl`, `o${c}to`] })),
 ]
-const HALL_RESEARCH = { R00G: 'gather', Rhlh: 'gather', R0TD: 'base', R0TR: 'base', R0TH: 'base', R0TA: 'base' } // repair is left out: workers of computers do not repair
+const HALL_RESEARCH = { R00G: 'gather', Rhlh: 'gather', R0TD: 'base', R0TR: 'base', R0TA: 'base' } // repair is left out: workers of computers do not repair
 
 // How the script casts the spells of the normal heroes: order, target and seconds before the same one again.
 const CASTS = {

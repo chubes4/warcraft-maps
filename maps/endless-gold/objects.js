@@ -164,9 +164,9 @@ const bloodDamage = (u) => {
   return Math.round((u.plus + roll) * 0.85 - roll)
 }
 // Their own weapon and armor research, plus what unlocks each unit's own abilities.
-const BLOOD_UNLOCKS = { ocat: 'Robf', orai: 'Roen', okod: 'Rwdm', owyv: 'Rovs', oshm: 'Rost', odoc: 'Rowd', ospw: 'Rowt', otau: 'Rows', ogru: 'Ropg' }
+const BLOOD_UNLOCKS = { ocat: 'Robf', orai: 'Roen', okod: 'Rwdm', owyv: 'Rovs', oshm: 'Rost', odoc: 'Rowd', ospw: 'Rowt', otau: 'Rows' }
 const bloodOrc = (u) => [
-  str('upgr', ['R0BW', 'R0BA', BLOOD_UNLOCKS[u.base], u.base === 'orai' ? 'Ropg' : ''].filter(Boolean).join(',')),
+  str('upgr', ['R0BW', 'R0BA', BLOOD_UNLOCKS[u.base]].filter(Boolean).join(',')),
   ...label('Train', u.name, u.key, `${u.tip} Chaos damage.`), str('ureq', u.needs), ...(u.model ? look(u.model) : RED),
   int('umvs', Math.round(u.speed * 0.9)), str('ua1t', 'chaos'), int('ua1b', bloodDamage(u)),
   ...(u.second ? [str('ua2t', 'chaos'), int('ua2b', bloodDamage(u))] : []), ...(u.extra || []),
@@ -192,11 +192,11 @@ const bloodHero = (h) => [
 const BLOOD_HALLS = ['oBh1', 'oBh2', 'oBh3']
 const bloodLook = (model, art, scale, tint = [255, 150, 150]) => [
   str('umdl', 'buildings\\' + model), str('uico', `ReplaceableTextures\\CommandButtons\\BTN${art}.blp`), real('usca', scale), str('uani', ''), str('ushb', ''),
-  int('uclr', tint[0]), int('uclg', tint[1]), int('uclb', tint[2]), str('upgr', 'Rosp'), // spikes
+  int('uclr', tint[0]), int('uclg', tint[1]), int('uclb', tint[2]), str('upgr', ''),
 ]
 BLOOD_FARM.look = bloodLook('other\\PigFarm\\PigFarm', 'PigFarm', 0.85)
 const bloodHall = (n, name, tip) => [
-  ...hall(null, ['Ropg'], BLOOD_PEON), ...label(n ? 'Upgrade to' : 'Build', name, n ? 'U' : 'G', tip), ...bloodLook('demon\\DemonGate\\DemonGate', 'DemonGate', 0.8 + n * 0.06, [255, 255, 255]),
+  ...hall(null, [], BLOOD_PEON), ...label(n ? 'Upgrade to' : 'Build', name, n ? 'U' : 'G', tip), ...bloodLook('demon\\DemonGate\\DemonGate', 'DemonGate', 0.8 + n * 0.06, [255, 255, 255]),
   str('uupt', BLOOD_HALLS[n + 1] || ''), str('udep', BLOOD_HALLS.slice(n + 1).join(',')),
   str('ureq', n === 2 ? 'oBal' : ''),
 ]
@@ -209,7 +209,7 @@ const bloodBase = () => ({
   'oBh2:ostr': bloodHall(1, 'Blood Stronghold', 'Unlocks tier 2.'),
   'oBh3:ofrt': bloodHall(2, 'Blood Fortress', 'Unlocks tier 3.'),
   'oBba:obar': bloodBuilding('War Pit', 'B', 'Trains Fel Grunts, Headhunters and Demolishers.', bloodUnits('ogru', 'ohun', 'ocat'), 'Robf', '', ['undead\\SacrificialPit\\SacrificialPit', 'SacrificialPit', 1]),
-  'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'R0BW,R0BA,Rosp', '', ['other\\AmmoDump\\AmmoDump', 'AmmoDump', 0.75]),
+  'oBfo:ofor': bloodBuilding('Fel Forge', 'F', 'Upgrades weapons and armor.', '', 'R0BW,R0BA', '', ['other\\AmmoDump\\AmmoDump', 'AmmoDump', 0.75]),
   'oBal:oalt': bloodBuilding('Blood Altar', 'A', 'Summons and revives heroes.', BLOOD_HEROES.map((h) => h.id).join(','), '', '', ['other\\SacrificialAltar\\SacrificialAltar', 'Sacrifice', 1.1]),
   'oBbe:obea': bloodBuilding('Fel Kennel', 'E', 'Trains riders, kodos and flyers.', bloodUnits('orai', 'okod', 'owyv', 'otbr'), 'Roen,Rovs,Rwdm,Rolf', 'TWN2', ['other\\DragonBuildingBlack\\DragonBuildingBlack', 'BlackDragonRoost', 0.9]),
   'oBsl:osld': bloodBuilding('Ritual Lodge', 'S', 'Trains casters.', bloodUnits('oshm', 'odoc', 'ospw'), 'Rowd,Rost,Rowt', 'TWN2', ['other\\CentaurTent1\\CentaurTent1', 'SacrificialSkull', 1.1]),
@@ -257,27 +257,28 @@ const KING_SPELLS = ['AUcs', KING_AURA, 'AHbh', 'AUin'] // Carrion Swarm, Vampir
 const units = {
   original: {
     hpea: [...worker('Ahar,Amil,Ahrp', []), str('ubui', 'htow,hhou,hbar,hbla,halt,harm,hars,hlum,hgra,hvlt')],
-    opeo: [...worker('Ahar,Arep,Asal', ['Ropg']), str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto,ovln')],
+    opeo: [...worker('Ahar,Arep', []), str('ubui', 'ogre,otrb,obar,ofor,oalt,obea,osld,otto,ovln')],
     uaco: [...worker('Ahar,Arst,Alam,Auns', []), str('ubui', 'unpl,uzig,usep,ugrv,uaod,utod,uslh,ubon,usap,utom')],
-    ewsp: [...worker('Ahar,Adtn,Aren,Ault', ['Reuv']), str('ubui', 'etol,emow,edos,eaom,eate,eaow,eaoe,edob,eden')],
+    ewsp: [...worker('Ahar,Adtn,Aren,Ault', []), str('ubui', 'etol,emow,edos,eaom,eate,eaow,eaoe,edob,eden')],
     ugho: [str('uabi', 'Acan')], // only workers gather
     ...same(['htow', 'hkee', 'hcas'], hall(null, [], 'hpea')),
-    ...Object.fromEntries(Object.entries(ORC_HALLS).map(([id, udep]) => [id, [...hall(null, ['Ropg'], 'opeo'), str('udep', udep)]])),
+    ...Object.fromEntries(Object.entries(ORC_HALLS).map(([id, udep]) => [id, [...hall(null, [], 'opeo'), str('udep', udep)]])),
     // Argl accepts carried gold and lumber. These halls normally take lumber only.
     ...same(['unpl', 'unp1', 'unp2'], hall('Abgl,Argl', [], 'uaco')),
-    ...same(['etol', 'etoa', 'etoe'], hall('Aeat,Aro1,Abdl,Atol,Argl', ['Renb'], 'ewsp')),
-    ofor: [str('ures', 'Rome,Roar,Rosp')],
+    ...same(['etol', 'etoa', 'etoe'], hall('Aeat,Aro1,Abdl,Atol,Argl', [], 'ewsp')),
+    ofor: [str('ures', 'Rome,Roar')],
     ...Object.fromEntries(FARMS.map((f) => [f.base, farm(f, 1)])),
     ugrv: [str('ures', 'Rume,Ruar')],
-    hlum: [str('ures', 'Rhac')], // gathering is researched at the town hall
-    edob: [str('ures', 'Resm,Rema,Reuv'), str('uabi', 'Abds,Arlm')],
+    hlum: [str('ures', '')], // gathering is researched at the town hall. The mill takes lumber and unlocks the Gryphon Aviary
+    hars: [str('ures', 'Rhpt,Rhst,Rhss')],
+    edob: [str('ures', 'Resm,Rema'), str('uabi', 'Abds,Arlm')],
   },
   custom: {
     ...defenses.units,
     ...Object.fromEntries([...WALLS, ...GATES]),
     ...Object.fromEntries([...FARMS, BLOOD_FARM, ...more.farms].flatMap((f) => [2, 3, 4, 5].map((n) => [`${farmId(f, n)}:${f.from || f.base}`, farm(f, n)]))),
     [`${BLOOD_PEON}:opeo`]: [
-      ...worker('Ahar,Arep,Asal', ['Ropg']), ...workerLook('B'),
+      ...worker('Ahar,Arep', []), ...workerLook('B'),
       str('ubui', 'oBh1,oBtb,oBba,oBfo,oBal,oBbe,oBsl,oBto,oBsh'),
     ],
     ...bloodBase(),
@@ -329,7 +330,6 @@ const TIERS = {
   Robs: ['TWN2'],
   Rotr: ['TWN2'],
   Robf: ['TWN3'],
-  Rosp: ['', 'TWN2', 'TWN3'],
   Rovs: ['TWN3'],
   Rwdm: ['TWN3'],
   Rolf: ['TWN3'],
@@ -352,17 +352,17 @@ const repeated = (name, key, icon, count, about) => [
 ]
 
 const upgrades = {
-  original: { [LUMBER]: gathering('Lumber Gathering', 'L', 'BTNHumanLumberUpgrade1', 1, 1, [100, 75], [50, 50]),
+  original: { [LUMBER]: gathering('Lumber Gathering', 'L', 'BTNHumanLumberUpgrade1', 2, 0, [100, 75], [50, 50]),
     ...Object.fromEntries(Object.entries(TIERS).map(([id, needs]) => [id, needs.map((need, i) => str('greq', need, i + 1))])) },
   custom: {
     ...defenses.upgrades,
     ...racial.build({ str, int, unreal, art }),
     [`${GOLD}:Rhlh`]: [
-      ...gathering('Gold Gathering', 'G', 'BTNPillage', 0, 1, [150, 100], [100, 50]),
+      ...gathering('Gold Gathering', 'G', 'BTNPillage', 1, 0, [150, 100], [100, 50]),
       str('gef1', 'rmin'), unreal('gba1', 5), unreal('gmo1', 5),
     ],
     [`${REPAIR}:Rhlh`]: [ // no effect of its own
-      ...gathering('Repair', 'R', 'BTNRepairOn', 2, 1, [100, 75], [50, 50],
+      ...gathering('Repair', 'R', 'BTNRepairOn', 3, 0, [100, 75], [50, 50],
         (n) => `Repairs are ${50 * n}% faster than normal and cost ${25 * n}% more.`),
       unreal('gba1', 0), unreal('gmo1', 0),
     ],
@@ -376,7 +376,10 @@ const ARMY_RESEARCH = {
   H: ['Rhme', 'Rhar'], O: ['Rome', 'Roar'], E: ['Resm', 'Rema'], U: ['Rume', 'Ruar'],
   ...Object.fromEntries(['B', ...races.RACES.map((r) => r.code)].map((code) => [code, [`R0${code}W`, `R0${code}A`]])),
 }
-const RETIRED = ['Rhra', 'Rhla', 'Rora', 'Resw', 'Rerh', 'Rura', 'Rucr']
+const RETIRED = ['Rhra', 'Rhla', 'Rora', 'Resw', 'Rerh', 'Rura', 'Rucr',
+  // Of no use in this map (Chubes): Masonry (Building Strength does it), Magic Sentry, Ultravision, Nature's Blessing (trees that never
+  // walk), Pillage (the gold went to the army's own slot) and Spiked Barricades (a few points of damage).
+  'Rhac', 'Rhse', 'Reuv', 'Renb', 'Ropg', 'Rosp']
 const ATTACK_EXTRA = 1 // damage per level on top of the game's own step, for a faster late game (Chubes)
 const DEFENSE_HEALTH = 0.08, ATTACK_SPEED = 0.05, MOVE_SPEED = 5
 const ATTACK_ICON = { H: 'ArcaniteMelee', E: 'AdvancedStrengthOfTheMoon', U: 'AdvancedUnholyStrength' }
@@ -386,13 +389,13 @@ for (const [code, [attack, defense]] of Object.entries(ARMY_RESEARCH)) {
   const own = attack.startsWith('R0'), put = (id, base, mods) => { if (own) upgrades.custom[`${id}:${base}`] = mods; else upgrades.original[id] = mods }
   put(attack, 'Rome', [...repeated('Unit Attack', 'A', ATTACK_ICON[code] || 'OrcMeleeUpThree', 100, () => 'All your units, but not heroes, deal more damage. Every level adds as much as the first.'),
     unreal('gba1', 0), unreal('gmo1', 0), // no effect of its own: the script adds the damage (forgeArmies in script/)
-    ...priced(150, 75, 100, 125), int('gbpx', 0), int('gbpy', 0)])
+    ...priced(150, 75, 100, 125), int('gbpx', 0), int('gbpy', 1)])
   put(defense, 'Roar', [...repeated('Unit Defense', 'D', DEFENSE_ICON[code] || 'HumanArmorUpThree', 100, () => `All your units, but not heroes, have more armor and ${DEFENSE_HEALTH * 100}% more health per level.`),
-    ...priced(200, 100, 100, 100), int('gbpx', 1), int('gbpy', 0), str('gef2', 'rhpo'), unreal('gba2', DEFENSE_HEALTH), unreal('gmo2', DEFENSE_HEALTH)])
+    ...priced(200, 100, 100, 100), int('gbpx', 1), int('gbpy', 1), str('gef2', 'rhpo'), unreal('gba2', DEFENSE_HEALTH), unreal('gmo2', DEFENSE_HEALTH)])
 }
 upgrades.custom[`${ARMY_SPEED}:Rhlh`] = [
   ...repeated('Unit Agility', 'G', 'BootsOfSpeed', 20, () => `All your units, but not heroes, attack ${ATTACK_SPEED * 100}% faster and move ${MOVE_SPEED} faster per level.`),
-  ...priced(150, 75, 100, 75), int('gbpx', 0), int('gbpy', 1), str('gef1', 'rats'), unreal('gba1', ATTACK_SPEED), unreal('gmo1', ATTACK_SPEED), str('gef2', 'rmvx'), unreal('gba2', MOVE_SPEED), unreal('gmo2', MOVE_SPEED),
+  ...priced(150, 75, 100, 75), int('gbpx', 2), int('gbpy', 1), str('gef1', 'rats'), unreal('gba1', ATTACK_SPEED), unreal('gmo1', ATTACK_SPEED), str('gef2', 'rmvx'), unreal('gba2', MOVE_SPEED), unreal('gmo2', MOVE_SPEED),
 ]
 
 // Ability data. The last number is the data column, which the file format wants for ability-specific fields.
@@ -877,8 +880,6 @@ const RESEARCHES = (
   'Robs Roen Rolf Rome Ropg Ropm Rora Rorb Rosp Rost Rotr Rovs Rowd Rows Rowt Ruac Ruar Ruba ' +
   'Rubu Rucr Ruex Rufb Rugf Rume Rune Rupc Rupm Rura Rusf Rusl Rusm Rusp Ruwb Rwdm '
 ).trim().split(' ')
-// Pillage and Nature's Blessing had the same button spot as Building Health at the town hall.
-for (const id of ['Ropg', 'Renb']) (upgrades.original[id] ||= []).push(int('gbpx', 2), int('gbpy', 2))
 const fast = (mods) => [...mods.filter((m) => !['gtib', 'gtim'].includes(m.id)), int('gtib', 2), int('gtim', 0)]
 for (const id of new Set([...RESEARCHES, ...Object.keys(upgrades.original)])) upgrades.original[id] = fast(upgrades.original[id] || [])
 for (const key of Object.keys(upgrades.custom)) upgrades.custom[key] = fast(upgrades.custom[key])
@@ -1000,7 +1001,7 @@ const SUMMONS = (
 for (const [id, base] of [['n0SR', 'orai'], ['n0SU', 'hrif']]) units.custom[`${id}:${base}`] = [int('ufoo', 0)]
 for (const id of SUMMONS) {
   const own = Object.keys(units.custom).find((key) => key.startsWith(id + ':'))
-  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? 'Reuv,Renb' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED])
+  addTo(own ? units.custom[own] : (units.original[id] ||= []), 'upgr', id === 'efon' ? '' : 'Rguv', [...RACE_RESEARCH, ARMY_SPEED])
 }
 // Skeletons, raised by Necromancers and by Endless Legion, know the Undead attack and defense research but not agility.
 for (const id of ['uske', 'uskm']) addTo((units.original[id] ||= []), 'upgr', 'Ruar,Rume,Rusl,Rguv', [ARMY_SPEED])
@@ -1010,10 +1011,27 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   const [id, base = id] = key.split(':'), mods = table[key]
   if (!isBuilding(base)) continue
   const has = mods.find((m) => m.id === 'upgr')?.value.split(',') || []
-  addTo(mods, 'upgr', STOCK_UPGRADES[base].upgrades, ['R0TH', 'R0TA'].filter((up) => !has.includes(up)))
+  addTo(mods, 'upgr', STOCK_UPGRADES[base].upgrades, ['R0TA'].filter((up) => !has.includes(up)))
   if (!mods.some((m) => m.id === 'udup')) mods.push(unreal('udup', 1))
 }
-;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms makes room for Building Armor
+;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms out of the corner of the town hall's upgrades
+// Every unit's upgrades go under its button (Chubes), see button-layout.js.
+{
+  const tables = [units.custom, units.original], entry = (t, id) => { for (const key of Object.keys(t)) if (key.split(':')[0] === id) return [key.split(':')[1] || id, t[key]] }
+  const find = (id) => tables.map((t) => entry(t, id)).find(Boolean) || [id, []], get = (mods, f) => mods.filter((m) => m.id === f).pop()?.value
+  const buildings = elites.ELITES.map((e) => {
+    const at = e.at, mods = find(at)[1], elite = elites.eliteId(e), place = find(elite)[1]
+    return { at, sold: (get(mods, 'ures') ?? STOCK_UPGRADES[at].researches).split(',').filter(Boolean),
+      units: get(mods, 'utra').split(',').filter((id) => id !== elite).map((id) => { const [base, own] = find(id); return { id, base, x: get(own, 'ubpx'), upgrades: get(own, 'upgr').split(',') } }),
+      elite: { id: elite, x: get(place, 'ubpx'), y: get(place, 'ubpy') } }
+  })
+  const put = (mods, x, y, [fx, fy]) => { for (const f of [fx, fy]) for (let i; (i = mods.findIndex((m) => m.id === f)) >= 0;) mods.splice(i, 1); mods.push(int(fx, x), int(fy, y)) }
+  for (const [id, [x, y]] of Object.entries(require('./button-layout').solve(buildings))) {
+    const key = Object.keys(upgrades.custom).find((k) => k.startsWith(id + ':')), elite = Object.keys(units.custom).find((k) => k.startsWith(id + ':'))
+    if (elite) put(units.custom[elite], x, y, ['ubpx', 'ubpy'])
+    else put(key ? upgrades.custom[key] : (upgrades.original[id] ||= []), x, y, ['gbpx', 'gbpy'])
+  }
+}
 const attackTowers = Object.keys(units.custom).filter((key) => units.custom[key].some((m) => m.id === 'upgr' && m.value.includes('R0TR'))).map((key) => key.split(':')[0])
 
 // Everyone who shoots learns the longer range of James Bond's aura. stock-ranged.json has the game's units that do.

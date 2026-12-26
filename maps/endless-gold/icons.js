@@ -6,7 +6,7 @@ const BY_ID = {
   A0DW: 'BTNHumanBuild', // the menu of defenses
   O0RH: 'BTNCrystalBall', // Random Hero
   R0US: 'BTNRiderlessHorse', // Unit Agility
-  R0TH: 'BTNTinyCastle', R0TA: 'BTNSupportBeam', R0TR: 'BTNTelescope', // Building Health and Armor, Tower Range
+  R0TA: 'BTNSupportBeam', R0TR: 'BTNTelescope', // Building Strength, Tower Range
   R00G: 'BTNChestOfGold', R00R: 'BTNHammer', // Gold Gathering, Repair
   // The upgrades only one race has.
   R1H1: 'BTNSpellBreakerMagicDefend', R1O2: 'BTNChemicalRage', R1N1: 'BTNSeaGiantWarStomp', R1M2: 'BTNNightElfFishingVillage', R1P2: 'BTNSnazzyPotion',

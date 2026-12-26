@@ -199,16 +199,20 @@ if (fs.existsSync(objectsFile)) {
     for (const id of ['uske', 'uskm']) assert(only(listOf(id, 'upgr')) === 'R0US,Ruar,Rume', `${id} misses research`)
     // Four upgrades of its own per race, sold only in its forge, each on a button nothing else there uses.
     const racial = require('../maps/endless-gold/racial')
-    const stockSpots = { Rosp: '2,0', Reuv: '2,0' }
     const upgradeOf = (id) => { const t = objects.upgrades, k = Object.keys(t.custom).find((x) => x.startsWith(id + ':')); return k ? t.custom[k] : t.original[id] }
     assert.equal(Object.values(racial.RACIAL).flat().length, 48)
     assert.equal(new Set(Object.values(racial.RACIAL).flat().map((u) => u.power)).size, 48)
     for (const [code, forge] of Object.entries(racial.FORGE_OF)) {
       const sold = listOf(forge, 'ures')
       assert.deepEqual(sold.filter((id) => id.startsWith('R1')), [0, 1, 2, 3].map((n) => racial.racialId(code, n)), forge)
-      const spots = sold.map((id) => { const at = (f) => upgradeOf(id)?.find((m) => m.id === f)?.value; return at('gbpx') === undefined ? stockSpots[id] || id : `${at('gbpx')},${at('gbpy')}` })
-      assert.equal(new Set(spots).size, sold.length, `${forge} has two upgrades on one button: ${spots}`)
+      assert.equal(sold.length, 7, `${forge} sells ${sold}`) // the same everywhere: four of the race and three for all
+      const at = (id, f) => upgradeOf(id).find((m) => m.id === f).value
+      assert.deepEqual(sold.map((id) => [id.startsWith('R1'), at(id, 'gbpy')]).filter(([own, y]) => y !== (own ? 0 : 1)), [], `${forge} mixes its rows`)
     }
+    // No two buttons on one spot (Chubes: organized). Forms of one unit share theirs, as in the normal game.
+    for (const at of ['htow', 'ogre', 'etol', 'unpl', 'oBh1', 'oNh1', ...objects.forges, ...require('../maps/endless-gold/elites').ELITES.map((e) => e.at)])
+      assert.deepEqual(require('./show-buttons').card(at).clashes.filter((c) => !['Siege Engine / Siege Engine', 'Troll Berserker / Troll Headhunter'].includes(c)), [], at)
+    for (const [id, mods] of Object.entries(allUnits)) for (const up of (mods.filter((m) => m.id === 'ures').pop()?.value || '').split(',')) assert(!objects.RETIRED.includes(up), `${id} still sells ${up}`)
     for (const u of Object.values(racial.RACIAL).flat()) assert.equal(u.values.length, 3, `${u.name} has three levels`)
     for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
     // Every race has as much research for single units as the races of the normal game (Chubes), all of it on its own button and
@@ -239,7 +243,7 @@ if (fs.existsSync(objectsFile)) {
     // The nets of Huntsmen and the disease of Plaguebearers worked without their research.
     for (const [id, spell] of [['nM03', 'Aens'], ['nM06', 'Aap1']]) assert(listOf(id, 'uabi').includes(spell), id)
     // Towers use every tower research, and summoned units the weapon and armor research of every race.
-    for (const up of ['R0TD', 'R0TH', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
+    for (const up of ['R0TD', 'R0TA', 'R0TR']) for (const id of ['htow', 'oNh3']) assert(listOf(id, 'ures').includes(up), `${id} does not sell ${up}`)
     // A copy keeps the class of its original, and the game shows an upgrade of class melee or ranged in a unit's attack box
     // and one of class armor in its armor box. So only real weapon and armor research may be a copy of one (Chubes saw health there).
     const CLASSED = ['Rhme', 'Rome', 'Rume', 'Resm', 'Rhra', 'Rora', 'Rura', 'Resw', 'Rhar', 'Rhac', 'Rhla', 'Roar', 'Ruar', 'Rucr', 'Rema', 'Rerh']
@@ -248,10 +252,10 @@ if (fs.existsSync(objectsFile)) {
     for (const [key, mods] of [...Object.entries(objects.units.original), ...Object.entries(objects.units.custom)]) {
       const [id, base = id] = key.split(':')
       if (!objects.BUILDINGS.includes(base)) continue
-      for (const up of ['R0TH', 'R0TA']) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
+      for (const up of ['R0TA']) assert.equal(listOf(id, 'upgr').filter((x) => x === up).length, 1, `${id} and ${up}`)
       assert.equal(mods.find((m) => m.id === 'udup').value, 1, id)
     }
-    assert(['R0TD', 'R0TH', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
+    assert(['R0TD', 'R0TA', 'R0TR'].every((up) => listOf('tH11', 'upgr').includes(up)))
     for (const id of ['hwat', 'osw3', 'nqb1', 'ninf', 'n0DB']) for (const up of ['Rhme', 'Roar', 'R0NW', 'R0PA', 'R0US']) assert(listOf(id, 'upgr').includes(up), `${id} and ${up}`)
     // Whatever a hero's ultimate calls uses the owner's research. Titans always belong to their own race, so theirs may be trained units.
     const titans = require('../maps/endless-gold/titans')
