@@ -29,6 +29,8 @@ const SPELLS = {
   sound: ult('O0PL', 'Wall of Sound', 'BTNShockWave', 3, { range: 900, area: () => 250, damage: (n) => 300 + 150 * n,
     text: (n) => `Sends a wall of sound 1200 ahead. It deals ${300 + 150 * n} damage to every enemy it meets and pushes units back all the way, but not heroes.` }),
   // Bobby's cowboy songs (Matt: he should feel better than a race hero). They deal damage, where he had a small chill and Spell Steal.
+  direwolf: own('Dire Wolf', 'BTNDireWolf', 0, 'spiritwolf', { hero: 'O0BB', cool: () => 45, cost: 110, health: (n) => 900 + 200 * n, bite: (n) => 40 + 12 * n, seconds: 45, cast: ['spiritwolf', 'self', 0, 900],
+    text: (n) => `Six hundred pounds of sin come to his window: a huge Dire Wolf with ${900 + 200 * n} health and ${40 + 12 * n} attack damage, whose bites are sometimes critical. It fights for 45 seconds.` }), // Chubes
   rain: own('Cold Rain and Snow', 'BTNFrost', 3, 'flamestrike', { hero: 'O0BB', cool: () => 12, cost: 95, range: 800, area: () => 325, damage: (n) => 20 + 16 * n, slow: 0.4, waves: 6, stun: 1.5, heroStun: 0.75, cast: ['flamestrike', 'spot', 0],
     text: (n) => `A storm over a spot for 6 seconds: ${20 + 16 * n} damage a second to enemies within 325, who move 40% slower. Whoever is still in it at the end freezes solid for 1.5 seconds, heroes for 0.75.` }),
   uncle: own('Me and My Uncle', 'BTNEgSixShooter', 0, 'stomp', { hero: 'O0BB', cool: () => 9, cost: 85, area: () => 750, damage: (n) => 35 + 22 * n, gold: 25, waves: 6, cast: ['stomp', 'self', 0, 700],

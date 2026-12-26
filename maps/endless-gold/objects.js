@@ -447,6 +447,9 @@ Object.assign(units.custom, rockers.build({ str, int, real, unreal, label, butto
 units.custom['n0DB:ngz1'] = [ // Jerry's bears
   str('unam', 'Dancing Bear'), str('umdl', 'war3mapImported\\eg-bear.mdx'), real('usca', 0.95), int('uhpm', 900), int('ua1b', 34), unreal('udef', 3), int('umvs', 320),
 ]
+units.custom['n0DW:nwld'] = [ // Bobby's Dire Wolf. The script sets its health and damage by the level of the spell.
+  str('unam', 'Dire Wolf'), real('usca', 1.8), int('uhpm', 1100), int('ua1b', 52), unreal('ua1c', 1.1), unreal('udef', 4), int('umvs', 350), str('uabi', 'ACct'),
+]
 Object.assign(abilities.custom, heroKits.abilities)
 abilities.custom[`${KING_AURA}:AUav`] = spells.AUav.map((m) => {
   if (m.id === 'Uav1') return { ...m, value: Math.round((m.value - 0.1) * 10000) / 10000 }
@@ -969,7 +972,7 @@ const RACE_RESEARCH = Object.values(ARMY_RESEARCH).flat()
 const SUMMONS = (
   'hwat hwt2 hwt3 hphx osw1 osw2 osw3 osp1 osp2 osp3 efon espv ucs1 ucs2 ucs3 uloc ninf nahy ncfs ntws nsns npn1 npn2 npn3 npn4 npn5 npn6 ' +
   'nba2 nbal nfel nqb1 nqb2 nqb3 nwe1 nwe2 nwe3 ndr1 ndr2 ndr3 nlv1 nlv2 nlv3 nvdg ntrd ncgb ncg1 ncg2 nsgg ngz1 ngz2 ngz3 nmdr ' +
-  'n0DB n0SR n0SU'
+  'n0DB n0DW n0SR n0SU'
 ).split(' ')
 // Raiders, Kodo Beasts and Riflemen are trained too and know only their own race's research. The called ones are copies,
 // so the trained ones do not count two kinds of weapon research.

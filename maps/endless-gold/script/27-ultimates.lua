@@ -158,6 +158,19 @@ function ULTIMATE.sound(u, p, s, n, x, y)
 end
 
 -- Bobby's cowboy songs.
+-- The Dire Wolf (Chubes): one big wolf that joins the army, like everything heroes summon.
+function ULTIMATE.direwolf(u, p, s, n)
+  local x, y = GetUnitX(u), GetUnitY(u)
+  floatText(p, x, y, "Don't murder me!")
+  local wolf = CreateUnit(p, FourCC("n0DW"), x, y, GetUnitFacing(u))
+  BlzSetUnitMaxHP(wolf, math.floor(s.health[n]))
+  SetUnitState(wolf, UNIT_STATE_LIFE, GetUnitState(wolf, UNIT_STATE_MAX_LIFE))
+  BlzSetUnitBaseDamage(wolf, math.floor(s.bite[n]), 0)
+  UnitApplyTimedLife(wolf, FourCC("BTLF"), s.seconds)
+  flash("Abilities\\Spells\\Orc\\FeralSpirit\\feralspirittarget.mdl", wolf)
+  enlist(wolf, u)
+end
+
 function ULTIMATE.rain(u, p, s, n, x, y)
   for second = 1, s.waves do
     after(second * 1.0, function()
