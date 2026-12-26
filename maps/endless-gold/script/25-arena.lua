@@ -73,9 +73,7 @@ function healArena()
   local u = FirstOfGroup(g)
   while u do
     if isAlive(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitEnemy(u, p) then
-      local life, mana = GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_MAX_MANA)
-      SetUnitState(u, UNIT_STATE_LIFE, math.min(life, GetUnitState(u, UNIT_STATE_LIFE) + life * ARENA_RATE))
-      SetUnitState(u, UNIT_STATE_MANA, math.min(mana, GetUnitState(u, UNIT_STATE_MANA) + mana * ARENA_RATE))
+      recover(u, ARENA_RATE)
     end
     GroupRemoveUnit(g, u)
     u = FirstOfGroup(g)

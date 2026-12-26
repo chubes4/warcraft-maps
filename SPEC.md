@@ -29,7 +29,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Every unit looks 10% smaller (Chubes): heroes, workers, armies, creeps, summons, titans and the kings. Buildings do not. The space a unit takes up, its speed and its range stay the same.
 - Every hero, titan and rock legend gains 5% less of each attribute per level than that (Chubes).
 - Heroes get 65% more experience for creeps and 120% more for enemy army units (Matt: 50% and 100%, then 10% more), split between heroes within 1200. As in the normal game, tower kills give none.
-- Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed).
+- Units and heroes near a town hall of their side get health and mana back (Chubes): 3% a second within 1000 (numbers proposed). While they recover, there and at the fountain in the middle, a green healing glow shows on them (Chubes; look proposed).
 - Every town hall, of every race, has a Devotion Aura that gives units and heroes within 1000 extra armor: 3 at tier 1, 5 at tier 2, 7 at tier 3 (Matt). Adds up with hero auras (proposed).
 - Every hero and every worker can Blink (Chubes), from the start and without learning it: up to 1000 away, every 10 seconds, no mana, key K (numbers and key proposed). It also crosses walls. The Warden has it as one of her own four spells instead, and titans do not have it because nobody controls them.
 - Every hero has an aura (Matt). Heroes that had none get one on top of their own four spells. Nobody learns it: it gains a rank at hero levels 10, 20, 30, 40 and 50 (Matt). Its last rank is as strong as level 11 of the learned aura (proposed). Auras among a hero's own spells are learned and level as normal.

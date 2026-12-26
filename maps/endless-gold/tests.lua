@@ -1248,6 +1248,26 @@ local TESTS = {
     impl.AddSpecialEffectTarget, impl.UnitRemoveAbility = nil, nil
   end,
 
+  ["units glow while they recover"] = function()
+    restart(); start(2, "Free for all", { "Human", "Orc" })
+    local hall
+    for u in pairs(isHall) do hall = hall or u end
+    local home = CreateUnit(Player(0), hall, 9000, 9000, 0)
+    local function unit(x) local u = CreateUnit(Player(0), "Hpal", x, 9000, 0); u.life, u.maxLife = 1000, 2000; return u end
+    local near, far = unit(9200), unit(11500)
+    local full = unit(9300); full.life, full.mana = 2000, 200
+    local lit, gone = {}, 0
+    impl.AddSpecialEffectTarget = function(model, u) if model == MEND_GLOW then lit[u] = (lit[u] or 0) + 1; return { mend = u } end return {} end
+    impl.DestroyEffect = function(e) if type(e) == "table" and e.mend == near then gone = gone + 1 end end
+    for _ = 1, 3 do restUnits() end
+    assert(near.life > 1000 and lit[near] == 1 and gone == 0, "one glow that stays")
+    assert(not lit[far] and not lit[full], "only who recovers")
+    near.x = 11500; restUnits(); restUnits(); assert(gone == 1 and not mendingOf[near], "gone when it leaves")
+    recover(near, ARENA_RATE); assert(lit[near] == 2, "the fountain too")
+    near.life = 0; fadeMending(); assert(gone == 2, "gone when it dies")
+    impl.AddSpecialEffectTarget, impl.DestroyEffect = nil, nil
+  end,
+
   ["machine gun trey fires many weak shots"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local trey, foe = CreateUnit(Player(0), "O0TR", 0, 0, 0), CreateUnit(Player(1), "hfoo", 200, 0, 0)

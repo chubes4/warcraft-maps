@@ -1,5 +1,39 @@
+-- Units that recover near a town hall or the fountain glow, so it can be seen (Chubes). A list, so
+-- every computer ends the glows in the same order.
+MEND_GLOW = "Abilities\\Spells\\NightElf\\Rejuvenation\\RejuvenationTarget.mdl"
+mending, mendingOf = {}, {}
+
+-- Gives back a part of a unit's health and mana, and lets it glow if it lacked any.
+function recover(u, rate)
+  local life, mana = GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_MAX_MANA)
+  local hasLife, hasMana = GetUnitState(u, UNIT_STATE_LIFE), GetUnitState(u, UNIT_STATE_MANA)
+  if hasLife >= life - 1.0 and hasMana >= mana - 1.0 then return end
+  SetUnitState(u, UNIT_STATE_LIFE, math.min(life, hasLife + life * rate))
+  SetUnitState(u, UNIT_STATE_MANA, math.min(mana, hasMana + mana * rate))
+  local m = mendingOf[u]
+  if not m then
+    m = { unit = u, glow = AddSpecialEffectTarget(MEND_GLOW, u, "origin") }
+    mending[#mending + 1], mendingOf[u] = m, m
+  end
+  m.left = 2
+end
+
+-- Every second. The glow ends within two seconds of the last recovery.
+function fadeMending()
+  local still = {}
+  for _, m in ipairs(mending) do
+    m.left = m.left - 1
+    if m.left > 0 and isAlive(m.unit) then still[#still + 1] = m else
+      DestroyEffect(m.glow)
+      mendingOf[m.unit] = nil
+    end
+  end
+  mending = still
+end
+
 -- Every second. Units and heroes near a town hall of their side, at any tier, get health and mana back.
 function restUnits()
+  fadeMending()
   if gameOver then return end
   local halls, resting = {}, {}
   for _, id in ipairs(standing()) do
@@ -23,9 +57,7 @@ function restUnits()
     for _, hall in ipairs(halls) do
       local dx, dy = x - hall.x, y - hall.y
       if dx * dx + dy * dy <= REST_RANGE * REST_RANGE and not IsUnitEnemy(hall.unit, owner) then
-        local life, mana = GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_MAX_MANA)
-        SetUnitState(u, UNIT_STATE_LIFE, math.min(life, GetUnitState(u, UNIT_STATE_LIFE) + life * REST_RATE))
-        SetUnitState(u, UNIT_STATE_MANA, math.min(mana, GetUnitState(u, UNIT_STATE_MANA) + mana * REST_RATE))
+        recover(u, REST_RATE)
         break
       end
     end
