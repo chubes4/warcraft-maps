@@ -66,7 +66,7 @@ const wall = { health: [880, 1980, 3850], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1100, 2420, 4620], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./pink-pony').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./pink-pony').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, require('./freight-train').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)

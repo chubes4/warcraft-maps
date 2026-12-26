@@ -215,58 +215,55 @@ function ULTIMATE.uncle(u, p, s, n)
   end
 end
 
--- The Terrapin Station Suite (Chubes). It stays where he began it.
-function ULTIMATE.terrapin(u, p, s, n)
-  local x, y, over, turtle = GetUnitX(u), GetUnitY(u), false, nil
-  local function part(second, act)
-    after(second, function()
-      if over then return end
-      if not isAlive(u) then
-        over = true
-        if turtle then DestroyEffect(turtle) end
-        return
-      end
-      act()
-    end)
+-- The Terrapin Station Suite (Chubes): a freight train from freight-train.js. The rails appear first, then the locomotive
+-- comes out behind him, and each boxcar TRAIN_GAP steps after the one before. A step is 0.04 seconds.
+TRAIN_STEPS, TRAIN_STEP, TRAIN_GAP, TRAIN_BEHIND, TRAIN_SCALE = 60, 46.0, 7, 700.0, 1.3
+function ULTIMATE.terrapin(u, p, s, n, x, y)
+  local angle = Atan2(y - GetUnitY(u), x - GetUnitX(u))
+  local ax, ay = Cos(angle), Sin(angle)
+  local fromX, fromY = GetUnitX(u) - ax * TRAIN_BEHIND, GetUnitY(u) - ay * TRAIN_BEHIND
+  local long, rails = TRAIN_STEPS * TRAIN_STEP, {}
+  local function put(model, atX, atY)
+    local e = AddSpecialEffect(model, atX, atY)
+    BlzSetSpecialEffectScale(e, TRAIN_SCALE)
+    BlzSetSpecialEffectYaw(e, angle)
+    return e
   end
-  local function ring(model, count, reach, turn, scale)
-    for i = 1, count do
-      local angle = i * 2.0 * math.pi / count + turn
-      boom(model, x + Cos(angle) * reach, y + Sin(angle) * reach, scale)
+  for far = 0, math.floor(long / (256.0 * TRAIN_SCALE)) do
+    rails[#rails + 1] = put("war3mapImported\\eg-track.mdx", fromX + ax * far * 256.0 * TRAIN_SCALE, fromY + ay * far * 256.0 * TRAIN_SCALE)
+  end
+  floatText(p, GetUnitX(u), GetUnitY(u), "Terrapin Station!")
+  local function run(car, foe, atX, atY)
+    spellDamage(u, foe, (car == 0 and s.damage[n] or s.car[n]) / (foe == king and s.king or 1))
+    if car > 0 or not isAlive(foe) or foe == king or IsUnitType(foe, UNIT_TYPE_STRUCTURE) then return end
+    hold(foe, s.stun, s.heroStun)
+    -- Off the track, to the side the foe stands on, and a little forward.
+    local side = ax * (GetUnitY(foe) - atY) - ay * (GetUnitX(foe) - atX) < 0 and -1.0 or 1.0
+    shove(foe, GetUnitX(foe) - (ax * 0.4 - ay * side) * 100.0, GetUnitY(foe) - (ay * 0.4 + ax * side) * 100.0, s.push)
+  end
+  for car = 0, s.cars do
+    local model, met = nil, {}
+    for step = 0, TRAIN_STEPS do
+      after(0.5 + (car * TRAIN_GAP + step) * 0.04, function()
+        local atX, atY = fromX + ax * TRAIN_STEP * step, fromY + ay * TRAIN_STEP * step
+        if step == 0 then model = put(car == 0 and "war3mapImported\\eg-locomotive.mdx" or "war3mapImported\\eg-boxcar.mdx", atX, atY) end
+        BlzSetSpecialEffectX(model, atX)
+        BlzSetSpecialEffectY(model, atY)
+        if car == 0 and step % 5 == 0 then boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", atX, atY, 1.2) end
+        if step % 2 == 0 then
+          for _, foe in ipairs(foesAround(p, atX, atY, s.area[n], true)) do
+            if not met[foe] then
+              met[foe] = true
+              run(car, foe, atX, atY)
+            end
+          end
+        end
+        if step < TRAIN_STEPS then return end
+        DestroyEffect(model)
+        if car == s.cars then for _, rail in ipairs(rails) do DestroyEffect(rail) end end
+      end)
     end
   end
-  local function strike(damage, stun, heroStun)
-    for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
-      spellDamage(u, foe, damage)
-      if stun and isAlive(foe) then hold(foe, stun, heroStun) end
-    end
-  end
-  floatText(p, x, y, "Lady with a Fan")
-  ring("Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl", 8, s.area[n] * 0.5, 0.0, 1.2)
-  strike(s.fan[n], s.stun, s.heroStun)
-  part(2.0, function()
-    floatText(p, x, y, "Terrapin Station")
-    turtle = AddSpecialEffect("Units\\Creeps\\GiantSeaTurtle\\GiantSeaTurtle.mdl", x, y)
-    BlzSetSpecialEffectScale(turtle, 2.5)
-    give(soaking, friendsAround(p, x, y, s.area[n]), s.shell, s.seconds - 2.0, "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl", "overhead")
-  end)
-  for second = 3, s.seconds do
-    part(second * 1.0, function()
-      for _, friend in ipairs(friendsAround(p, x, y, s.area[n])) do heal(friend, GetUnitState(friend, UNIT_STATE_MAX_LIFE) * s.share[n] / 100.0) end
-      if second < 5 or second == s.seconds then return end
-      if second == 5 then floatText(p, x, y, "Terrapin Flyer") end
-      ring("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", 5, s.area[n] * 0.6, second * 0.5, 1.0)
-      strike(s.damage[n])
-    end)
-  end
-  part(s.seconds + 0.1, function()
-    over = true
-    floatText(p, x, y, "Terrapin!")
-    boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, 3.0)
-    ring("Abilities\\Spells\\Human\\Resurrect\\ResurrectTarget.mdl", 6, s.area[n] * 0.6, 0.0, 1.2)
-    strike(s.refrain[n], s.lastStun, s.lastHeroStun)
-    DestroyEffect(turtle)
-  end)
 end
 
 function ULTIMATE.lovelight(u, p, s, n)
