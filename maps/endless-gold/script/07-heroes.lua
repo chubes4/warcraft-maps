@@ -128,6 +128,7 @@ function startSummons()
   end
   TriggerAddAction(ordered, safe(function()
     local u = GetTriggerUnit()
+    keepMarching(u)
     local f = followers[u]
     if commanding or not f or f.correcting then return end
     f.correcting = true
@@ -152,12 +153,16 @@ function enlist(u, summoner)
     SetUnitOwner(u, Player(FOE + 1 + id), false)
     SetUnitColor(u, GetPlayerColor(Player(id)))
   end
-  local target = mode == "co-op" and "king" or nextFoe(id) and "center"
+  local target, road = goalFrom(u, id)
   if not target or GetUnitDefaultMoveSpeed(u) <= 0 then return end -- wards stand where they are
-  local road
-  if target == "center" then target, road = closestGoal(u, id) else road = roadFrom(u, armyRoad(id, target)) end
   addAttacker(u, target, road, id)
   attackers[#attackers].risen = true
+end
+
+-- Where a unit that joins the army out there goes, and its road. Nothing when nobody is left to fight.
+function goalFrom(u, id)
+  if mode == "co-op" then return "king", roadFrom(u, armyRoad(id, "king")) end
+  if nextFoe(id) then return closestGoal(u, id) end
 end
 
 -- The rest of a road for a unit that joins it halfway: from the closest spot, or the one after it when that is not a way back.

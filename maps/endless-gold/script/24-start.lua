@@ -77,9 +77,9 @@ function beginMatch()
   startScores()
   startComputers()
   every(INCOME_EVERY, payIncome)
-  every(5.0, pushAttackers)
-  every(1.0, followRoads)
-  every(CAST_EVERY / CAST_TURNS, castSpells)
+  every(5.0, function() command(pushAttackers) end) -- command, because heroes in the army are still the player's
+  every(1.0, function() command(followRoads) end)
+  every(CAST_EVERY / CAST_TURNS, function() command(castSpells) end)
   every(1.0, checkBases)
   isHall = {}
   for _, r in ipairs(RACES) do isHall[FourCC(r.hall)] = true end

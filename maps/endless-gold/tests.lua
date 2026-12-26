@@ -994,6 +994,31 @@ local TESTS = {
     assert(bear.owner == Player(9) and attackers[#attackers].target == "king" and bear.sent[1] == "attack")
   end,
 
+  ["heroes fight on their own when the town hall says so"] = function()
+    start(2, "Free for all", { "Human", "Orc" }); advance(1)
+    local hero, hall = train(0, "Ofar"), nil
+    for _, u in ipairs(owned(0)) do if isHall[u.type] then hall = u end end
+    hero.x, hero.y = home(0)
+    IssuePointOrder(hero, "move", 5.0, 5.0); advance(1.1); assert(hero.sent[2] == 5.0 and not drafted[hero], "obeys at first")
+    cast(hall, "A0HO"); advance(1.1); assert(handsOff[0] and not drafted[hero], "waits in the base")
+    IssuePointOrder(hero, "move", 6.0, 6.0); advance(0.1); assert(hero.sent[2] == 6.0, "and obeys there")
+    releaseArmies(true)
+    local a, road = drafted[hero], armyRoad(0, "center")
+    assert(a and a.target == "center" and a.from == 0 and hero.owner == Player(0), "marches, still the player's")
+    assert(hero.x == road[1][1] and hero.y == road[1][2] and hero.sent[1] == "attack", "starts outside")
+    IssuePointOrder(hero, "move", 9.0, 9.0); advance(0.1); assert(hero.sent[1] == "attack" and hero.sent[2] ~= 9.0, "no longer obeys")
+    hero.points = 3; advance(1.1); assert(hero.points == 0 and #a.spells > 0, "learns by himself")
+    local n = #attackers
+    hero.life = 0; advance(1.1); assert(not drafted[hero] and #attackers == n - 1, "falls")
+    hero.life, hero.x, hero.y = 100, home(0); advance(1.1); assert(not drafted[hero], "revived, waits for the next round")
+    local foe = CreateUnit(Player(1), "hfoo", hero.x + 300.0, hero.y, 0.0); advance(1.1)
+    assert(drafted[hero] and drafted[hero].road[1][1] == foe.x, "defends the base"); foe.life = 0
+    cast(hall, "A0HC"); advance(0.1); assert(not drafted[hero] and not handsOff[0], "taken back")
+    IssuePointOrder(hero, "move", 7.0, 7.0); advance(1.1); assert(hero.sent[2] == 7.0, "obeys again")
+    hero.x, hero.y = road[2][1], road[2][2]
+    cast(hall, "A0HO"); advance(0.1); assert(drafted[hero] and hero.sent[2] == road[3][1], "one who is out joins where he is")
+  end,
+
   ["nobody controls the spirits of storm, earth, and fire"] = function()
     start(2, "Free for all", { "Human", "Orc" }); advance(1)
     local hero = train(0, "Ofar")

@@ -203,6 +203,7 @@ function releaseArmies(newRound)
   if newRound then raiseTitans() end
   for _, id in ipairs(standing()) do
     releaseArmy(id, newRound)
+    if newRound then sendHeroes(id) end
     if newRound and #queued[id] > 0 then tell(id, "Your army is at its limit. " .. #queued[id] .. " trainings wait for a later round.") end
   end
 end

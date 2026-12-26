@@ -101,6 +101,7 @@ function startArmies()
   startArena()
   startPalace()
   startSummons()
+  startFreeHeroes()
   SetPlayerTechResearched(Player(FOE), FourCC("Ruwb"), 1) -- his Crypt Fiends throw webs (Chubes)
 end
 

@@ -372,16 +372,13 @@ function leadHeroes(id)
           h.dead, h.hurt = 0.0, false
         end
       else
-        for type, kit in pairs(HERO_KITS) do -- finds one, so the order does not matter
-          if not h.kit and FourCC(type) == GetUnitTypeId(u) then h.kit = kit end
-        end
+        h.kit = h.kit or kitOf(u)
         if h.kit and GetHeroSkillPoints(u) > 0 then
           learnSpells(u, h.kit)
           h.casts = nil
         end
         if not h.casts then
-          h.casts = {}
-          for _, spell in ipairs(HERO_CASTS) do if GetUnitAbilityLevel(u, FourCC(spell.id)) > 0 then h.casts[#h.casts + 1] = spell end end
+          h.casts = castsOf(u)
         end
         h.busy = h.busy - 2.0
         local share = GetUnitState(u, UNIT_STATE_LIFE) / GetUnitState(u, UNIT_STATE_MAX_LIFE)

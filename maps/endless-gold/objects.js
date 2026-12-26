@@ -803,6 +803,17 @@ const hidden = [int('abpx', 0), int('abpy', -11)]
 HALL_ARMOR.forEach((armor, n) => {
   abilities.custom[`A0H${n + 1}:ACav`] = [...hidden, str('anam', `Town Hall Devotion Aura ${n + 1}`), unreal('aare', HALL_AURA_RANGE, 1), str('abuf', 'B0HD', 1), data('unreal', 'Had1', armor, 1, 1)]
 })
+// The switch at every town hall that hands a player's heroes to the army or takes them back (Chubes). Two spells on one
+// button: the script shows each player the one that changes something, see 29-free-heroes.lua.
+for (const [id, name, icon, order, tip] of [
+  ['A0HO', 'Let Heroes Fight on Their Own', 'BTNGnollCommandAura', 'channel', 'Your heroes march and die with your army. They cast and learn spells by themselves and ignore your orders. Those in your base leave with the next round, or fight whoever attacks it.'],
+  ['A0HC', 'Take Control of Heroes', 'BTNScepterOfMastery', 'charm', 'Your heroes fight on their own now. This makes them obey you again at once.'],
+]) abilities.custom[`${id}:ANcl`] = [
+  str('anam', name), str('ahky', 'H'), int('aher', 0), int('alev', 1), int('arlv', 0), int('abpx', 1), int('abpy', 2),
+  str('aart', `ReplaceableTextures\\CommandButtons\\${icon}.blp`), str('atp1', `${name} [|cffffcc00H|r]`, 1), str('aub1', tip, 1),
+  data('unreal', 'Ncl1', 0, 1, 1), data('int', 'Ncl2', 0, 1, 2), data('int', 'Ncl3', 1, 1, 3),
+  data('unreal', 'Ncl4', 0, 1, 4), data('int', 'Ncl5', 0, 1, 5), data('string', 'Ncl6', order, 1, 6),
+]
 for (const [ids, normal] of HALLS) {
   ids.forEach((id, n) => {
     const own = Object.keys(units.custom).find((k) => k.startsWith(id + ':'))
@@ -810,7 +821,7 @@ for (const [ids, normal] of HALLS) {
     const has = mods.find((m) => m.id === 'uabi')
     if (!has && !normal) throw new Error(id + ' has no list of abilities')
     // A new list for each hall, because the tiers share their fields.
-    const list = [...mods.filter((m) => m !== has), str('uabi', `${has ? has.value : normal[n]},A0H${n + 1}`)]
+    const list = [...mods.filter((m) => m !== has), str('uabi', `${has ? has.value : normal[n]},A0H${n + 1},A0HO,A0HC`)]
     if (own) units.custom[own] = list
     else units.original[id] = list
   })

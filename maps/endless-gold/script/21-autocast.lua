@@ -125,9 +125,13 @@ function castSpells()
       if a.casting and GetUnitCurrentOrder(a.unit) == 0 then march(a) end
       a.casting = nil
       local foes, friends = around(a.unit, 700.0)
-      if #foes > 0 then
+      if #foes > 0 and castClock >= (a.rest or 0.0) then
         for _, spell in ipairs(a.spells) do
-          if tryCast(a.unit, spell, foes, friends) then a.casting = true break end
+          if tryCast(a.unit, spell, foes, friends) then
+            a.casting = true
+            if a.hero then a.rest = castClock + 4.0 end -- time to finish a longer spell, as heroes of computers get
+            break
+          end
         end
       end
     end
