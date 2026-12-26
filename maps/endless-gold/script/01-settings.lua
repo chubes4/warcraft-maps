@@ -7,6 +7,7 @@ FOE = 8 -- owns the creeps and the enemy king
 FIRST_WAVE = 210.0
 WAVE_EVERY = 60.0
 START_GOLD = 2500
+RANDOM_GOLD = 250 -- extra for who picks a random race (Matt)
 START_LUMBER = 500
 PICK_TIME = 60.0
 LOAD_AHEAD = false -- loadHeroes. Off since loading took 10 minutes and a player was dropped (Chubes, v0.120)

@@ -570,7 +570,7 @@ local TESTS = {
           restart(); HUMANS = 8
           GetRandomInt = function(a, b) return math.max(a, math.min(b, pick)) end
           config(); main(); advance(1); click(0, modeName)
-          for id = 0, 7 do assert(not started); click(id, "Random") end
+          for id = 0, 7 do assert(not started); click(id, "Random (+250 gold)") end
           assert(started and site[0] == BASES[pick] and race[0] == math.min(pick, #RACES) and #mines == 8, "straight into the match")
           for a = 0, 7 do for b = 0, a - 1 do assert(site[a] ~= site[b], "a base each") end end
         end
@@ -586,7 +586,7 @@ local TESTS = {
     config(); impl.SetPlayers = plain
     assert(slots == SLOTS, "only people in the lobby: " .. tostring(slots))
     assert(GetPlayerSlotState(Player(FOE)) == PLAYER_SLOT_STATE_EMPTY)
-    start(1, "Co-op against waves", { "Random" })
+    start(1, "Co-op against waves", { "Random (+250 gold)" })
     advance(212); assert(king.owner == Player(FOE) and #attackers > 0, "king and waves")
   end,
 
@@ -595,9 +595,9 @@ local TESTS = {
     click(0, "Co-op against waves")
     local plain, said = impl.DisplayTimedTextToPlayer, {}
     impl.DisplayTimedTextToPlayer = function(p, _, _, _, text) if p.id == 0 then said[#said + 1] = text end end
-    click(0, "Random"); impl.DisplayTimedTextToPlayer = plain
+    click(0, "Random (+250 gold)"); impl.DisplayTimedTextToPlayer = plain
     assert(race[0] and not started and said[#said]:find("Waiting for Player 2", 1, true), "feedback")
-    click(1, "Random"); assert(started)
+    click(1, "Random (+250 gold)"); assert(started)
   end,
 
   ["the race menu fits on the screen, with Random on top, and one clock for both pages"] = function()
@@ -608,7 +608,7 @@ local TESTS = {
       for _, d in ipairs(dialogs) do if d.shownTo == 0 then assert(not open, "one menu at a time"); open = d end end
       return open
     end
-    assert(shown().buttons[1].text == "Random")
+    assert(shown().buttons[1].text == "Random (+250 gold)")
     local seen = {}
     for _ = 1, 2 do
       assert(#shown().buttons <= 8, "the menu fits")
@@ -618,6 +618,12 @@ local TESTS = {
     for _, r in ipairs(RACES) do assert(seen[r.name], r.name .. " can be picked") end
     advance(40); click(0, "More races"); assert(not started)
     advance(21); assert(started and race[0] == 1 and not shown(), "time runs out on any page")
+  end,
+
+  ["a random race brings 250 extra gold"] = function()
+    start(2, "Free for all", { "Random (+250 gold)", "Orc" })
+    local function gold(id) return GetPlayerState(Player(id), PLAYER_STATE_RESOURCE_GOLD) end
+    assert(gold(0) - gold(1) == 250 and gold(1) == START_GOLD, "only who picked Random, got " .. gold(0) .. " and " .. gold(1))
   end,
 
   ["a player who leaves while others pick a race holds nobody up"] = function()

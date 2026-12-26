@@ -90,15 +90,18 @@ end
 -- Two pages, because Random was button 13 and did nothing (Chubes). A menu is said to handle 12.
 RACES_A_PAGE = 6
 
+tookRandom = {} -- players who picked Random
+
 function chooseRaces()
+  tookRandom = {}
   for _, id in ipairs(people()) do
     local close
     local function pick(choice, idle)
       if race[id] then return end
       if idle then say(GetPlayerName(Player(id)) .. " did not pick a race in time and plays |cffffcc00" .. RACES[choice].name .. "|r.") end
       if choice == 0 then
-        choice = GetRandomInt(1, #RACES)
-        tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r.")
+        choice, tookRandom[id] = GetRandomInt(1, #RACES), true
+        tell(id, "Your random race: |cffffcc00" .. RACES[choice].name .. "|r. You start with " .. RANDOM_GOLD .. " extra gold.")
       end
       race[id] = choice
       loadRace(choice)
@@ -110,7 +113,7 @@ function chooseRaces()
     end
     local function page(first)
       local options, last = {}, math.min(first + RACES_A_PAGE - 1, #RACES)
-      if first == 1 then options[1] = { name = "Random", key = "R", race = 0 } end
+      if first == 1 then options[1] = { name = "Random (+" .. RANDOM_GOLD .. " gold)", key = "R", race = 0 } end
       for i = first, last do options[#options + 1] = { name = RACES[i].name, key = RACES[i].key, race = i } end
       options[#options + 1] = last < #RACES and { name = "More races", page = last + 1 } or { name = "Back", page = 1 }
       close = ask(id, "Choose your race", options, function(n)

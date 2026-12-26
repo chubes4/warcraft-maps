@@ -49,7 +49,7 @@ function createBase(id)
   for i = 1, 6 do
     CreateUnit(p, FourCC(r.worker), hx + (i - 3.5) * 72.0, hy - 336.0, 270.0)
   end
-  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD)
+  SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, START_GOLD + (tookRandom[id] and RANDOM_GOLD or 0))
   SetPlayerState(p, PLAYER_STATE_RESOURCE_LUMBER, START_LUMBER)
   SetPlayerState(p, PLAYER_STATE_RESOURCE_HERO_TOKENS, 1) -- first hero is free
   ResetToGameCameraForPlayer(p, 0.0)
