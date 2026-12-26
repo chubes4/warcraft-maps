@@ -1488,6 +1488,12 @@ local TESTS = {
     scene("O0DE"); impl.UnitDamageTarget = plain; cast(me, S.naaru.id); own.life = 50; hit(foe, own, 500, false); assert(own.life == 1, "cannot die"); hit(foe, own, 500, false); assert(own.life == 1, "still not")
     advance(5); hit(foe, own, 500, false); assert(own.life <= 0, "over")
     scene("O0PM"); own.life = 1000; cast(me, S.serpent.id); advance(9); assert(lost(foe) == 8 * S.serpent.damage[1] and own.life >= 1000 + 8 * S.serpent.heal[1], "serpent"); clean("serpent")
+    scene("O0PL"); cast(me, S.chain.id); assert(chained[me] and chained[own] == chained[me] and not chained[foe] and not chained[far], "two links"); local held = chained[own]; chained[own] = nil; local alone1 = hit(own, foe, 100, false); chained[own] = held
+    assert(near(hit(own, foe, 100, false), alone1 * (1 + S.chain.more[1] / 100)), "stronger together")
+    me.life, own.life = 1000, 400; local full = own.maxLife; own.maxLife = 1000; assert(near(hit(foe, own, 200, false), 100), "half is shared"); advance(0.6)
+    local each = 100 * (1 - S.chain.swallow[1] / 100) / 2; assert(near(own.life, 300 - each) and near(me.life, 1000 - each), "over the chain")
+    local friend = unit(0, "hfoo", 150); own.life = 0; advance(0.6); assert(chained[friend] == chained[me] and not chained[own], "others join"); own.life, own.maxLife = 400, full
+    hit(foe, friend, 10, false); advance(10); assert(near(lost(foe), 105 * S.chain.swallow[1] / 100) and lost(hero) == lost(foe) and not chained[me] and not chained[friend], "the bass note"); RemoveUnit(friend); clean("chain")
     local luck, rolls = GetRandomInt, 0
     GetRandomInt = function(a, b) if b ~= 100 then return luck(a, b) end rolls = rolls + 1; return rolls % 2 == 0 and 100 or 20 end
     scene("O0PL"); local hall = unit(1, "htow", 250); cast(me, S.rainbox.id, spot); advance(0.6); assert(lost(foe) + lost(hero) + lost(hall) > 0 and lost(foe) ~= lost(hero), "it melts roughly")

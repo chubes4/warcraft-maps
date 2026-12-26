@@ -722,6 +722,13 @@ portrait('Spaghetti', [50, 90, 60], (x, y) => [[32, 21], [23, 27], [41, 27]].som
 // Bobby's six-shooter: a revolver seen from the side, at sunset.
 portrait('SixShooter', [214, 110, 50], (x, y) => y > 19 && y < 26 && x > 5 && x < 40 || x > 5 && x < 9 && y > 15 && y < 20 ? shade([150, 158, 172], 1.3 - (y - 19) * 0.06) : x >= 26 && x < 42 && y > 17 && y < 34 ? shade([176, 184, 198], (y - 18) % 5 < 1 ? 0.55 : 1.15 - (y - 18) * 0.02)
   : x >= 40 && x < 50 && y > 17 && y < 33 || Math.abs(x - 49 - (18 - y) * 0.5) < 2 && y > 9 && y < 19 ? [120, 128, 142] : y >= 30 && y < 56 && Math.abs(x - 45 - (y - 30) * 0.4) < 6 ? shade([128, 70, 36], y % 5 === 0 ? 0.8 : 1.15) : oval(x, y, 35, 37, 7, 6) && !oval(x, y, 35, 37, 5, 4) ? [110, 116, 130] : null)
+// Phil's Unbroken Chain: three golden links in a row, and the waves of a bass note.
+portrait('UnbrokenChain', [58, 26, 92], (x, y) => {
+  const along = ((x - 32) + (y - 32)) * 0.7071, off = ((x - 32) - (y - 32)) * 0.7071
+  for (const [at, wide] of [[0, 5], [-19, 7.5], [19, 7.5]]) if (oval(along, off, at, 0, 13, wide) && !oval(along, off, at, 0, 8.5, wide - 3.5)) return shade([240, 192, 72], 1.2 - (y - 10) * 0.009)
+  const r = Math.hypot(x - 32, y - 32)
+  return r < 31 && r > 12 && Math.abs((r % 6) - 3) < 0.9 ? [150, 90, 220] : null
+})
 // Phil's box of rain: an open box with a cloud above it and drops below.
 portrait('BoxOfRain', [34, 58, 120], (x, y) => {
   if ([[22, 17, 9, 7], [33, 13, 11, 9], [44, 18, 8, 6]].some(([a, b, c, d]) => oval(x, y, a, b, c, d))) return shade([224, 232, 248], 1.15 - y * 0.012)

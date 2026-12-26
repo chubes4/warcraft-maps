@@ -26,6 +26,9 @@ const SPELLS = {
     text: (n) => `For ${tenth(4 + 0.4 * n)} seconds, no friend who was within 700 can die, heroes too. Their health stops at 1.` }),
   serpent: ult('O0PM', 'Dance of the Jade Serpent', 'BTNWindSerpent', 0, { area: () => 600, damage: (n) => 40 + 25 * n, heal: (n) => 40 + 20 * n, waves: 8,
     text: (n) => `A jade serpent circles the hero for 8 seconds. Every second it heals friends within 600 for ${40 + 20 * n} and burns enemies for ${40 + 25 * n}.` }),
+  // Like a Spirit Walker's link, but Phil's own, and it strengthens the whole army (Chubes).
+  chain: own('Unbroken Chain', 'BTNEgUnbrokenChain', 0, 'spiritlink', { hero: 'O0PL', cool: () => 20, cost: 100, area: () => 1200, more: (n) => 10 + n, half: 0.5, swallow: (n) => 20 + 2 * n, note: (n) => 100 + 60 * n, around: 400, bolts: 12, seconds: 10, cast: ['spiritlink', 'self', 0, 700],
+    text: (n) => `Chains the whole army within 1200 together for 10 seconds, heroes too. Every link deals ${10 + n}% more damage. Half of the damage to one link is spread over the whole chain, which swallows ${20 + 2 * n}% of it. Friends who come close join in. At the end it all comes back as one deep bass note: the swallowed damage, up to ${100 + 60 * n}, to every enemy within 400 of the chain.` }),
   // Phil's ultimate (Chubes): "a gentle missile that melts everything poorly and roughly". So every drop rolls its own damage.
   rainbox: ult('O0PL', 'Box of Rain', 'BTNEgBoxOfRain', 3, { range: 900, area: () => 350, damage: (n) => 120 + 60 * n, seconds: 12, speed: 130, slow: 0.3, king: 4,
     text: (n) => `Lets go of a box of rain, which drifts gently ahead for 12 seconds, over walls and all. Its rain melts everything within 350, buildings too, but does it poorly and roughly: every half second, each enemy takes anything from 0 to ${120 + 60 * n} damage. Enemies in the rain move 30% slower.` }),

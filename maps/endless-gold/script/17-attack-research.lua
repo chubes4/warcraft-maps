@@ -103,7 +103,7 @@ function startRacial()
   local damaged = CreateTrigger()
   for id = 0, FOE + SLOTS do TriggerRegisterPlayerUnitEvent(damaged, Player(id), EVENT_PLAYER_UNIT_DAMAGED, nil) end
   TriggerAddAction(damaged, safe(function() onDamage() onLastDamage() end))
-  soaking, undying, lit, rhythm = {}, {}, {}, {}
+  soaking, undying, lit, rhythm, chained = {}, {}, {}, {}, {}
   every(0.5, function()
     racialClock = racialClock + 0.5
     if racialClock % TIDE_EVERY == 0 then tideComesIn() end

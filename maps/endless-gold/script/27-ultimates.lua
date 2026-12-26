@@ -1,6 +1,6 @@
 -- Alex Lifeson's spells and the ultimates that are more than a summon (Matt), and Jerry's guitar solo (Chubes).
 -- The numbers come from ultimates.js, as HERO_SPELLS.
-soaking, undying, lit, rhythm = {}, {}, {}, {} -- unit: the effect it has now
+soaking, undying, lit, rhythm, chained = {}, {}, {}, {}, {} -- unit: the effect it has now
 RHYTHM_EVERY = 0.5 -- the shared damage is dealt this often, all at once
 
 -- Living friends of a player around a spot, their army and allies too. Buildings are not counted.
@@ -134,6 +134,93 @@ function ULTIMATE.serpent(u, p, s, n)
       for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.damage[n]) end
     end)
   end
+end
+
+-- Phil's Unbroken Chain (Chubes). onLastDamage takes the shared half off a hit and adds it to the chain, and twice a second the
+-- chain spreads that over its links. Shared damage never kills.
+function chainHit(chain, amount)
+  local shared = amount * chain.half
+  local swallowed = shared * chain.swallow
+  chain.stored, chain.took = chain.stored + swallowed, chain.took + shared - swallowed
+  return amount - shared
+end
+
+function ULTIMATE.chain(u, p, s, n)
+  local chain, band, bolts = { more = s.more[n] / 100.0, half = s.half, swallow = s.swallow[n] / 100.0, stored = 0.0, took = 0.0 }, { u }, {}
+  chained[u] = chain
+  local function close() -- the dead and those who are gone leave, friends who came close join
+    local x, y, still, others, far = GetUnitX(u), GetUnitY(u), {}, {}, {}
+    local function distance(friend) local dx, dy = GetUnitX(friend) - x, GetUnitY(friend) - y; return dx * dx + dy * dy end
+    for _, friend in ipairs(band) do
+      if chained[friend] == chain then
+        if isAlive(friend) and distance(friend) <= 4.0 * s.area[n] * s.area[n] then still[#still + 1] = friend else chained[friend] = nil end
+      end
+    end
+    band = still
+    for i, friend in ipairs(friendsAround(p, x, y, s.area[n])) do
+      if not chained[friend] then
+        others[#others + 1] = friend
+        far[friend] = { IsUnitType(friend, UNIT_TYPE_HERO) and 0 or 1, distance(friend), i }
+      end
+    end
+    table.sort(others, function(a, b)
+      for i = 1, 3 do if far[a][i] ~= far[b][i] then return far[a][i] < far[b][i] end end
+      return false
+    end)
+    for _, friend in ipairs(others) do
+      band[#band + 1] = friend
+      chained[friend] = chain
+      flash("Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkTarget.mdl", friend)
+    end
+  end
+  local function draw()
+    for i = 1, math.max(#bolts, math.min(s.bolts, #band - 1)) do
+      local a, b = band[i], band[i + 1]
+      if not b then
+        DestroyLightning(bolts[i])
+        bolts[i] = nil
+      elseif bolts[i] then
+        MoveLightning(bolts[i], true, GetUnitX(a), GetUnitY(a), GetUnitX(b), GetUnitY(b))
+      else
+        bolts[i] = AddLightning("SPLK", true, GetUnitX(a), GetUnitY(a), GetUnitX(b), GetUnitY(b))
+      end
+    end
+  end
+  local function spread()
+    local each = chain.took / #band
+    chain.took = 0.0
+    if each <= 0.0 then return end
+    for _, friend in ipairs(band) do
+      local life = GetWidgetLife(friend)
+      if isAlive(friend) and life > 1.0 then SetUnitState(friend, UNIT_STATE_LIFE, math.max(1.0, life - each)) end
+    end
+  end
+  local function finish(note)
+    for _, friend in ipairs(band) do if chained[friend] == chain then chained[friend] = nil end end
+    for _, bolt in ipairs(bolts) do DestroyLightning(bolt) end
+    if not note or chain.stored <= 0.0 then return end
+    local met, damage = {}, math.min(chain.stored, s.note[n])
+    for i, friend in ipairs(band) do
+      local x, y = GetUnitX(friend), GetUnitY(friend)
+      if i <= s.bolts then boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", x, y, 1.4) end
+      for _, foe in ipairs(foesAround(p, x, y, s.around)) do
+        if not met[foe] then
+          met[foe] = true
+          spellDamage(u, foe, damage)
+        end
+      end
+    end
+  end
+  local function play(tick)
+    if gameOver or not isAlive(u) then return finish(false) end
+    if tick % 5 == 0 then spread(); close() end
+    if tick == s.seconds * 10 then return finish(true) end
+    draw()
+    after(0.1, function() play(tick + 1) end)
+  end
+  close()
+  floatText(p, GetUnitX(u), GetUnitY(u), "Unbroken Chain")
+  play(1)
 end
 
 -- Phil's Box of Rain (Chubes): a gentle missile. The model floats by itself, so only its place changes here.
@@ -806,7 +893,9 @@ function onLastDamage()
     amount = amount * (1.0 + light.more)
     heal(source, amount * light.heal)
   end
+  if source and chained[source] and IsUnitEnemy(target, GetOwningPlayer(source)) then amount = amount * (1.0 + chained[source].more) end
   if soaking[target] then amount = amount * (1.0 - soaking[target]) end
+  if chained[target] then amount = chainHit(chained[target], amount) end
   local group = rhythm[target]
   if group and not group.echo then group.took[target] = (group.took[target] or 0.0) + amount end
   if undying[target] then amount = math.min(amount, math.max(0.0, GetWidgetLife(target) - 1.0)) end
