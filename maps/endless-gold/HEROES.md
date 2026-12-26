@@ -157,7 +157,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 - INT hero, ranged, speed 288. STR 19 (+2.09), AGI 14 (+0.94), INT 25 (+3.24).
 
 **Wolf Rider (Ruk Redfang)**: Fast hunter.
-- Spells: Net, Envenomed Blade, Pillage. Ultimate: Warband. Self-growing aura: Endurance Aura.
+- Spells: Net, Envenomed Blade, Ride Them Down. Ultimate: Warband. Self-growing aura: Endurance Aura.
 - AGI hero, melee, speed 288. STR 22 (+2.3), AGI 25 (+2.3), INT 11 (+1.67).
 
 ## Naga

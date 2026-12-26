@@ -174,7 +174,12 @@ const KITS = { O0DE: ['ancestorstep', 'spiritwave', 'vengeance', 'naaru'], O0DX:
   O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'],
   O0SK: ['flurry', 'shadowstep', 'hamstring', 'thousandknives'], O0SH: ['packfrenzy', 'nightmare', 'feast', 'longnight'], O0SW: ['hexbolt', 'mirebog', 'madden', 'unravel'], O0TS: ['thousandfold', 'rakingclaws', 'terror', 'nevertowake'],
   O0YF: ['farshot', 'vault', 'volleyline', 'arrowsky'], O0YM: ['sunlance', 'repulse', 'fallingstars', 'secondsun'], O0YW: ['dawnward', 'galewall', 'sunbreak', 'untouchable'], O0TY: ['solarflare', 'burningtrail', 'rekindle', 'firstdawn'] }
-const SPELLS = { ...QUILBOAR, ...SATYR, ...HIGHELF, ...DRAENEI }
+// The Blood Orc Wolf Rider had Pillage, which only paid gold (Chubes: useless).
+const WOLFRIDER = {
+  ridedown: ability({ name: 'Ride Them Down', icon: 'BTNDireWolf', aim: 3, order: 'flamestrike', cool: () => 9, cost: 80, range: 800, area: () => 200, damage: (n) => 70 + 45 * n, does: ['dash'], bleed: 0.5, slow: 0.4, seconds: 4, fx: 'blood', cast: ['flamestrike', 'spot', 0],
+    text: (n) => `Charges up to 800 far on his wolf: ${70 + 45 * n} damage to every enemy on the way, and half as much again as they bleed. They move 40% slower for 4 seconds.` }),
+}
+const SPELLS = { ...WOLFRIDER, ...QUILBOAR, ...SATYR, ...HIGHELF, ...DRAENEI }
 
 // The same numbers for the script. idOf gives the id that a spell got in kits.js.
 const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally', 'quicken', 'step', 'snipe', 'away']

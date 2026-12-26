@@ -7,7 +7,7 @@ const NORMAL = 30, ULTIMATE = 10
 
 const KITS = { // the ultimate comes last. Summoning is written as 'army:' and the unit, a spell the script does as 'script:'.
   // Blood Orc
-  O0FW: ['ANca', 'ANht', 'Absk', 'ANdo'], O0BW: ['ANdr', 'ANso', 'ANrf', 'ANrc'], O0WR: ['Aens', 'Aven', 'Asal', 'army:n0SR'],
+  O0FW: ['ANca', 'ANht', 'Absk', 'ANdo'], O0BW: ['ANdr', 'ANso', 'ANrf', 'ANrc'], O0WR: ['Aens', 'Aven', 'script:ridedown', 'army:n0SR'],
   // Naga
   O0NS: ['ANfl', 'ANfa', 'ANms', 'ANto'], O0NC: ['Assk', 'Atau', 'Adef', 'army:nahy'], O0NO: ['ANhs', 'Acyc', 'ANwm', 'ANmo'],
   // Murloc
@@ -178,7 +178,6 @@ const UNITS = {
   Aabr: { name: 'Gettysburg Address', icon: 'BTNSpellBookBLS', A: even(0.004, 0.02), area: 900, targets: 'ground,air,organic,vuln,invu,friend,self', text: (n) => `Friends nearby regain ${(even(0.4, 2)(n)).toFixed(2)}% of their health a second.` },
   Aens: { name: 'Net', icon: 'BTNEnsnare', cool: (n) => Math.max(7, 14 - 0.25 * Math.max(0, n - 3)), cost: 75, dur: (n) => 3 + 3 * hold(n), hero: (n) => 1 + hold(n), text: (n) => `Pins a unit for ${3 + 3 * hold(n)} seconds, or a hero for ${1 + hold(n)}. Works on flyers.` },
   Aven: { name: 'Envenomed Blade', icon: 'PASBTNEnvenomedSpear', dur: 10, hero: 10, A: (n) => 5 * n, text: (n) => `Attacks poison the target for ${5 * n} damage a second, for 10 seconds.` },
-  Asal: { name: 'Pillage', icon: 'PASBTNPillage', A: (n) => 0.4 + 0.1 * n, text: () => 'Attacks on enemy buildings earn gold. Every level earns more.' },
   Absk: { name: 'Berserk', icon: 'BTNBerserkForTrolls', cool: down(30, 18), A: (n) => upTo(0.4, 0.19 + 0.01 * n), B: (n) => upTo(1.5, 0.45 + 0.05 * n), C: 0.25, text: (n) => `Moves ${pct(upTo(0.4, 0.19 + 0.01 * n))} and attacks ${pct(upTo(1.5, 0.45 + 0.05 * n))} faster for 12 seconds, but takes 25% more damage.` },
   Assk: { name: 'Hardened Scales', icon: 'PASBTNHardenedSkin', B: even(5, 60), C: 3, text: (n) => `Every attack against this hero deals ${tenth(even(5, 60)(n))} less damage.` },
   Atau: { name: 'Taunt', icon: 'BTNTaunt', cool: down(15, 8), area: (n) => upTo(900, 435 + 15 * n), text: (n) => `Enemies within ${upTo(900, 435 + 15 * n)} attack this hero.` },

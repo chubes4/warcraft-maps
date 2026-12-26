@@ -513,7 +513,7 @@ const lua = [
   `CHEESE_STICK = "${kits.O0JC.ids.split(',')[3]}"`, require('./kits').cheeseLua(), require('./kits').geddyLua(kits.O0GL.ids.split(',')),
   require('./kits').spellsLua('BOND', 'O007', kits.O007.ids.split(',')), require('./kits').spellsLua('FELLA', 'O0BF', kits.O0BF.ids.split(',')),
   require('./ultimates').lua(kits, require('./kits').KITS),
-  require('./race-spells').lua((key) => { const [hero, list] = Object.entries(require('./race-spells').KITS).find(([, l]) => l.includes(key)); return kits[hero].ids.split(',')[list.indexOf(key)] }),
+  require('./race-spells').lua((key) => { const [hero, list] = Object.entries(require('./kits').KITS).find(([, l]) => l.includes('script:' + key)); return kits[hero].ids.split(',')[list.indexOf('script:' + key)] }),
   `HOLY_LIGHT = { range = ${HOLY_LIGHT.range}.0, damage = ${HOLY_LIGHT.heal(1) / 2}.0 } -- damage for each level`,
   `LEGEND_LATE = { after = ${rockers.LEGEND_LATE.after}, STR = ${rockers.LEGEND_LATE.STR}, AGI = ${rockers.LEGEND_LATE.AGI}, INT = ${rockers.LEGEND_LATE.INT} }`,
   `RAPID_FIRE = { ${rockers.LEGENDS.filter((h) => h.shot).map((h) => `${h.id} = ${h.shot}`).join(', ')} } -- the part of its damage that each attack keeps`,

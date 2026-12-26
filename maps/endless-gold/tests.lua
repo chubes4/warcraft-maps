@@ -1059,7 +1059,7 @@ local TESTS = {
     local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
     local casts = 0
     local QUILBOAR_SPELLS = {}
-    for _, key in ipairs({ "gore", "warsqueal", "wallow", "kraulcharge", "quillburst", "hitandrun", "pincushion", "needles", "bramblepatch", "boarspirits", "mudbath", "thornheart", "trample", "bonequake", "spinestorm", "lastboar" }) do QUILBOAR_SPELLS[key] = true end
+    for _, key in ipairs({ "ridedown", "gore", "warsqueal", "wallow", "kraulcharge", "quillburst", "hitandrun", "pincushion", "needles", "bramblepatch", "boarspirits", "mudbath", "thornheart", "trample", "bonequake", "spinestorm", "lastboar" }) do QUILBOAR_SPELLS[key] = true end
     for key, spell in pairs(by) do if QUILBOAR_SPELLS[key] then
       local caster = (key == "trample" or key == "bonequake" or key == "spinestorm" or key == "lastboar") and titan or hero
       for _, u in ipairs({ hero, titan, own }) do u.x, u.y, u.life = 0, 0, 50000 end
@@ -1072,7 +1072,7 @@ local TESTS = {
       assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0, key .. " lets everyone go")
       assert(not bent[foe] and not bent[caster] and not coldOne[caster], key .. " wears off")
     end end
-    assert(casts == 16, "all sixteen")
+    assert(casts == 17, "all seventeen")
     impl.UnitDamageTarget = plain
   end,
 
