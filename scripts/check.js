@@ -76,7 +76,7 @@ if (fs.existsSync(objectsFile)) {
         owner[effect] = hero
       }
     }
-    assert.equal(Object.keys(owner).length, 298)
+    assert.equal(Object.keys(owner).length, 302)
     // Custom heroes differ, but nobody gets more attributes than another.
     const sum = (list) => Math.round(list.reduce((a, b) => a + b, 0) * 100) / 100
     for (const [hero, s] of Object.entries(STATS)) assert.deepEqual([sum(s.slice(0, 3)), sum(s.slice(3))], [53, 6], hero)
@@ -100,7 +100,7 @@ if (fs.existsSync(objectsFile)) {
       }
     }
     // Rosa's Cantina sells everyone who was not in the Grateful Dead (Chubes).
-    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JB', 'O0JC', 'O0LX', 'O0NP', 'O0SR', 'O0TR'])
+    assert.deepEqual(objects.units.custom['n0RC:ngme'].find((m) => m.id === 'useu').value.split(',').sort(), ['O007', 'O0AL', 'O0BF', 'O0GL', 'O0JB', 'O0JC', 'O0LX', 'O0NP', 'O0SR', 'O0SS', 'O0TR'])
     assert.equal(objects.units.custom['n0LI:ngme'].find((m) => m.id === 'useu').value, '', 'the Legendary Shop sells only items (Chubes)')
     assert.equal(objects.units.custom['n0FB:ngme'].find((m) => m.id === 'useu').value, 'O0KK,O0CY', 'the Pranksters are at the bus (Chubes)')
     // Geddy Lee's aura has half the regeneration of the two it comes from (Matt), and no speed.

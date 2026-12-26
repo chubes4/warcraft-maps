@@ -601,6 +601,84 @@ function ULTIMATE.terrorism(u, p, s, n)
   end
 end
 
+-- Slim Shady (Chubes).
+SLIM, SPAGHETTI = "war3mapImported\\eg-slim.mdx", "war3mapImported\\eg-spaghetti.mdx"
+function ULTIMATE.oneshot(u, p, s, n, _, _, foe)
+  local weak = GetWidgetLife(foe) < GetUnitState(foe, UNIT_STATE_MAX_LIFE) * s.weak
+  flash("Abilities\\Weapons\\Rifle\\RifleImpact.mdl", foe)
+  if weak then floatText(p, GetUnitX(foe), GetUnitY(foe), "One shot!") end
+  spellDamage(u, foe, s.damage[n] * (weak and s.more or 1))
+end
+
+function ULTIMATE.standup(u, p, s, n, x, y)
+  floatText(p, x, y, "Please stand up!")
+  local slims = {}
+  for i = 1, 6 do
+    local angle = i * math.pi / 3
+    slims[i] = AddSpecialEffect(SLIM, x + 200.0 * math.cos(angle), y + 200.0 * math.sin(angle))
+    BlzSetSpecialEffectYaw(slims[i], angle + math.pi)
+  end
+  for second = 1, s.seconds do
+    after(second - 0.5, function()
+      local living = {}
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+        spellDamage(u, foe, s.damage[n])
+        if isAlive(foe) then living[#living + 1] = foe end
+      end
+      give(lit, living, { more = -s.less, heal = 0.0 }, 1.1, "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl", "overhead")
+    end)
+  end
+  after(s.seconds, function() for _, slim in ipairs(slims) do DestroyEffect(slim) end end)
+end
+
+punchlines = {} -- unit: { level, attacks }
+function keepPunchline(u)
+  local n = GetUnitAbilityLevel(u, FourCC(HERO_SPELLS.punchline.id))
+  if n < 1 then return end
+  punchlines[u] = punchlines[u] or { attacks = 0 }
+  punchlines[u].level = n
+end
+
+function punchline(u, target)
+  local s, rap = HERO_SPELLS.punchline, punchlines[u]
+  rap.attacks = rap.attacks + 1
+  if rap.attacks < s.every then return end
+  rap.attacks = 0
+  local x, y = GetUnitX(target), GetUnitY(target)
+  after(0.0, function() -- not inside the damage event
+    boom("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", x, y, 0.6)
+    for _, foe in ipairs(foesAround(GetOwningPlayer(u), x, y, s.area[rap.level])) do spellDamage(u, foe, s.damage[rap.level]) end
+  end)
+end
+
+-- Sweaty palms, weak knees, heavy arms, and then it comes up.
+function ULTIMATE.spaghetti(u, p, s, n)
+  give(soaking, { u }, s.calm, s.seconds, "Abilities\\Spells\\Human\\InnerFire\\InnerFireTarget.mdl", "overhead")
+  local function beat(second, text, act)
+    after(second, function()
+      if not isAlive(u) then return end
+      local x, y = GetUnitX(u), GetUnitY(u)
+      floatText(p, x, y, text)
+      act(foesAround(p, x, y, s.area[n]), x, y)
+    end)
+  end
+  beat(0.0, "Palms sweaty", function(foes) give(lit, foes, { more = -s.less, heal = 0.0 }, s.seconds, "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl", "overhead") end)
+  beat(1.0, "Knees weak", function(foes) for _, foe in ipairs(foes) do bend(foe, 1.0 - s.slow, s.seconds - 1.0) end end)
+  beat(2.0, "Arms heavy", function(foes) for _, foe in ipairs(foes) do hold(foe, s.stun, s.heroStun) end end)
+  beat(3.0, "Mom's spaghetti!", function(foes, x, y)
+    local heap = AddSpecialEffect(SPAGHETTI, x, y)
+    BlzSetSpecialEffectScale(heap, 5.0)
+    boom("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", x, y, 4.0)
+    for _, foe in ipairs(foes) do spellDamage(u, foe, s.damage[n]) end
+    for second = 1, s.waves do
+      after(second * 1.0, function()
+        for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do spellDamage(u, foe, s.burn[n]) end
+        if second == s.waves then DestroyEffect(heap) end
+      end)
+    end
+  end)
+end
+
 function onUltimate()
   local id = GetSpellAbilityId()
   for name, spell in pairs(HERO_SPELLS) do -- finds one, so the order does not matter
@@ -618,6 +696,7 @@ function onLastDamage()
   if source and sailing[source] and BlzGetEventIsAttack() and IsUnitEnemy(target, GetOwningPlayer(source)) then waveBreaks(source, target) end
   if amount <= 0 then return end
   if source and partners[source] and BlzGetEventIsAttack() and IsUnitEnemy(target, GetOwningPlayer(source)) then pounce(source, target) end
+  if source and punchlines[source] and BlzGetEventIsAttack() and IsUnitEnemy(target, GetOwningPlayer(source)) then punchline(source, target) end
   local old, light = amount, source and lit[source]
   if light and IsUnitEnemy(target, GetOwningPlayer(source)) then
     amount = amount * (1.0 + light.more)

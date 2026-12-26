@@ -85,6 +85,9 @@ const LEGENDS = [
   { id: 'O0SR', base: 'Obla', name: 'Salem & Rosie', proper: 'Salem & Rosie', key: 'S', x: 1, y: 2, cantina: true, file: 'kittens', scale: 1.15, sound: 'QuillBeast', speed: 330, range: 100, armor: 0, primary: 'AGI',
     weapon: { ua1c: 1.45 },
     stats: { ustr: 11, uagi: 26, uint: 13, ustp: 1.23, uagp: 2.8, uinp: 1.29, uhpm: 235 }, tip: 'Two kittens who fight as one, like a Mortar Team. Fast, adorable, and wanted for domestic terrorism.' },
+  { id: 'O0SS', base: 'Ofar', name: 'Slim Shady', proper: 'Slim Shady', key: 'E', x: 2, y: 2, cantina: true, file: 'slim', scale: 1.15, sound: 'Rifleman', speed: 320, range: 550, armor: 0, primary: 'INT',
+    weapon: { ua1c: 1.75 },
+    stats: { ustr: 12, uagi: 16, uint: 30, ustp: 1.65, uagp: 1.38, uinp: 3.41, uhpm: 150 }, tip: 'The real one. A quick caster with a microphone who finishes off the weak and makes everyone else nervous.' },
   { id: 'O0KK', base: 'Otch', name: 'Kesey', proper: 'Ken Kesey', key: 'N', x: 1, y: 2, bus: true, file: 'kesey', scale: 1.25, sound: 'HeroTaurenChieftain', speed: 300, range: 100, armor: 3, primary: 'STR',
     weapon: { ua1c: 2.35 },
     stats: { ustr: 31, uagi: 11, uint: 21, ustp: 3.37, uagp: 1.81, uinp: 2.4, uhpm: 205 }, tip: 'Wrestler and writer with a bucket of paint, who wears down whole crowds.' },
@@ -486,6 +489,20 @@ person('EgFella', player(301, [150, 70, 34], [206, 58, 44], [62, 74, 104], { bee
   files[`${FOLDER}eg-jose.mdx`] = m.save({ click: [[-82, -67, 0], [82, 67, 140]] })
 }
 
+// Mom's spaghetti: a heap with sauce and meatballs.
+{
+  const m = new Model('EgSpaghetti'), looks = { noodle: plain([232, 196, 104], [252, 228, 150], 0.4, 381), sauce: plain([176, 32, 20], [220, 66, 36], 0.6, 382), meat: plain([92, 48, 30], [134, 76, 48], 0.7, 383) }
+  for (const [part, t] of Object.entries(looks)) m.material(part, { texture: add(`spaghetti-${part}`, t) })
+  m.ball('noodle', [0, 0, 2], [50, 50, 22], 18, 8)
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.4, far = 14 + (i * 17) % 44, turn = i * 1.3
+    m.tube('noodle', Array.from({ length: 9 }, (_, k) => { const b = turn + k * 0.7, x = Math.cos(a) * far + Math.cos(b) * 17, y = Math.sin(a) * far + Math.sin(b) * 17; return [[x, y, 3 + 24 * Math.max(0, 1 - Math.hypot(x, y) / 58) + (k % 2) * 3], 2.6] }), 5)
+  }
+  m.ball('sauce', [0, 0, 20], [27, 25, 10], 14, 7)
+  for (const [x, y, z] of [[0, 0, 33], [17, 9, 27], [-14, 13, 27], [3, -19, 26]]) m.ball('meat', [x, y, z], [9, 9, 8.5], 10, 7)
+  files[`${FOLDER}eg-spaghetti.mdx`] = m.save({ click: [[-50, -50, 0], [50, 50, 45]] })
+}
+
 // Salem and Rosie (Chubes): two kittens, one black, one white with grey patches. One hero with two bodies, like the Mortar Team.
 {
   const m = start('EgKittens', { black: plain([14, 14, 18], [34, 33, 40], 0.5, 801), white: plain([232, 230, 226], [255, 254, 250], 0.4, 802), grey: plain([112, 116, 126], [148, 152, 162], 0.5, 803),
@@ -586,6 +603,25 @@ person('EgCassady', player(341, [60, 42, 32], [236, 236, 232], [52, 76, 122], { 
   },
 })
 
+// Slim Shady (Chubes) as on MTV around 2000: bleached buzz cut, big white tee, baggy jeans, a chain and a microphone at his mouth.
+person('EgSlim', player(361, [226, 202, 132], [240, 240, 240], [96, 124, 168], { steel: plain([176, 180, 190], [236, 238, 246], 0.4, 370), lips: plain([190, 110, 104], [208, 130, 122], 0.3, 371), blue: plain([70, 120, 180], [110, 160, 220], 0.3, 372) }), {
+  wide: 0.95,
+  head: (m) => {
+    m.ball('hair', [0.8, 0, 114], [14.4, 13.8, 13], 18, 12) // a cap as short as a buzz cut
+    for (const k of [-1, 1]) m.ball('skin', [2, k * 13.6, 106], [3, 2, 4.6], 8, 5).ball('hair', [16.8, k * 5.4, 114.8], [1.4, 3.4, 0.8], 7, 4).ball('blue', [17.8, k * 5.4, 111], [1, 1.2, 1.3], 6, 4).ball('steel', [3.5, k * 15, 102.6], [1.2, 1.2, 1.2], 6, 4)
+    m.ball('lips', [16.6, 0, 98.4], [2, 4, 1.3], 8, 4)
+  },
+  play: (m) => {
+    m.tube('shirt', [[[0, 0, 38], 19.5], [[0, 0, 60], 19.2], [[0, 0, 78], 18.8], [[0, 0, 86], 14]], 14) // three sizes too big
+    m.tube('steel', Array.from({ length: 13 }, (_, i) => { const a = (i / 12 - 0.5) * Math.PI; return [[9 + Math.cos(a) * 9, Math.sin(a) * 11, 91 - Math.cos(a) * 14], 0.9] }), 5)
+    arm(m, 1, () => {}, 4)
+    m.joint([0, -27, 86], { turns: beat(Y, -7, 5, { stand: 2, walk: 2, big: 2 }) }, () => {
+      sleeve(m, [0, -27, 87], 10, [7, -36, 72], 10).tube('skin', [[[7, -36, 72], 6], [[26, -14, 93], 5]], 8).ball('skin', [27, -12, 94], [5.2, 5.2, 5.2], 8, 5)
+      m.tube('dark', [[[31, -19, 87], 2], [[24.5, -5, 97], 2.6]], 8).ball('steel', [23.5, -3, 98.5], [4.2, 4.2, 4.2], 10, 7)
+    })
+  },
+})
+
 const face = (x, y) => oval(x, y, 32, 34, 13, 16), rims = (x, y) => pair(x, y, 6.5, 31, 5.8, 5) && !pair(x, y, 6.5, 31, 4.6, 3.8), eyes = (x, y) => pair(x, y, 6, 31, 2.2, 1.9), nose = (x, y) => oval(x, y, 32, 37, 2.8, 3.6)
 const TAN = [224, 178, 148], NOSE = [206, 154, 126], INK = [22, 20, 24]
 const strands = (c, x, y, seed) => shade(c, 0.7 + hash(x >> 1, y >> 1, seed) * 0.5)
@@ -659,6 +695,19 @@ portrait('FourAm', [20, 24, 60], (x, y) => { // a clock at four, and the moon
 const paw = (x, y, a, b, fur) => [[-6, -8], [0, -10.5], [6, -8]].some(([dx, dy]) => oval(x, y, a + dx, b + dy, 2.2, 2.8)) || oval(x, y, a, b, 5, 4) ? [240, 150, 165] : oval(x, y, a, b - 3, 12, 13) ? fur : null
 portrait('Paws', [200, 140, 50], (x, y) => paw(x, y, 21, 30, [26, 25, 31]) || paw(x, y, 43, 42, [246, 244, 240]))
 portrait('Couch', [70, 60, 80], (x, y) => [0, 1, 2, 3].some((i) => y > 18 && y < 50 && Math.abs(x - 22 - i * 7 - (y - 34) * -0.25) < 1.5 - Math.abs(y - 34) * 0.05) ? [250, 236, 200] : y > 14 && y < 40 && Math.abs(x - 32) < 21 || y >= 30 && y < 50 && Math.abs(x - 32) < 27 ? shade([176, 40, 48], y > 36 && y < 38 ? 0.6 : 1) : y >= 50 && y < 55 && Math.abs(Math.abs(x - 32) - 21) < 3 ? [90, 56, 32] : null)
+// Slim Shady, then his spells: one shot, everyone who stands up, the punchline, and mom's spaghetti.
+const BLOND = [232, 210, 146]
+portrait('Slim', [60, 110, 170], (x, y) => pair(x, y, 6, 31.5, 2.4, 1.9) ? [60, 110, 170] : pair(x, y, 6, 27.5, 4, 1) ? [176, 146, 90] : nose(x, y) ? NOSE : oval(x, y, 32, 44, 4.8, 1.4) ? [186, 104, 98] : oval(x, y, 32, 35, 12.5, 16) && y > 20.5 + Math.abs(x - 32) * 0.05 ? TAN : pair(x, y, 13.5, 35, 2.4, 4) ? NOSE
+  : oval(x, y, 32, 30, 13.6, 15) ? strands(BLOND, x, y, 24) : y > 52 && Math.abs(Math.hypot(x - 32, y - 48) - 10) < 1.1 ? [170, 176, 190] : Math.abs(x - 32) < 6.5 && y > 46 && y < 55 ? NOSE : y > 50 && oval(x, y, 32, 68, 29, 18) ? [244, 244, 244] : null)
+portrait('OneShot', [120, 30, 30], (x, y) => { const r = Math.hypot(x - 32, y - 32); return r < 3 ? [250, 60, 40] : Math.abs(r - 18) < 1.8 || Math.abs(r - 9) < 1.2 || r > 6 && r < 25 && (Math.abs(x - 32) < 1.3 || Math.abs(y - 32) < 1.3) ? [244, 244, 244] : null })
+const slimHead = (x, y, a, b) => pair(x - a + 32, y, 3, b, 1.1, 1.2) ? INK : oval(x, y, a, b + 1.5, 6.5, 8.5) && y > b - 4 ? TAN : oval(x, y, a, b - 1, 7.2, 8) ? BLOND : y > b + 9 && oval(x, y, a, b + 21, 11, 13) ? [240 - b, 240 - b, 240 - b] : null
+portrait('StandUp', [40, 60, 110], (x, y) => slimHead(x, y, 32, 32) || slimHead(x, y, 17, 23) || slimHead(x, y, 47, 23) || slimHead(x, y, 32, 14))
+portrait('Punchline', [90, 40, 130], (x, y) => { // a microphone, and what comes out of it
+  const u = (x - 38) * 0.707 - (y - 26) * 0.707, v = (x - 38) * 0.707 + (y - 26) * 0.707, across = (x - 24) * 0.707 + (y - 40) * 0.707, along = (y - 40) * 0.707 - (x - 24) * 0.707
+  return Math.hypot(u, v) < 10 ? ((x + y) % 4 < 1 || (x - y + 64) % 4 < 1 ? [110, 114, 126] : [206, 210, 220]) : along > -13 && along < 20 && Math.abs(across) < 4.6 - along * 0.07 ? [40, 40, 48] : u > 12 && [15, 20].some((r) => Math.abs(Math.hypot(u, v) - r) < 1.2) && Math.abs(v) < u * 0.7 ? [250, 220, 90] : null
+})
+portrait('Spaghetti', [50, 90, 60], (x, y) => [[32, 21], [23, 27], [41, 27]].some(([a, b]) => oval(x, y, a, b, 5.5, 5.2)) ? [110, 60, 36] : oval(x, y, 32, 29, 15, 7) ? [204, 48, 28]
+  : oval(x, y, 32, 39, 23, 13) && y < 47 ? (Math.sin(x * 0.9 + Math.sin(y * 0.7) * 3) > 0.55 ? [196, 150, 70] : [248, 220, 136]) : oval(x, y, 32, 46, 28, 8) ? [238, 238, 244] : null)
 // Neil's drum solo: a red drum from above, two sticks and the shock around it.
 portrait('Solo', [70, 10, 16], (x, y) => {
   for (const k of [-1, 1]) { const along = (x - 32) * k * 0.6 + (32 - y) * 0.8, off = (x - 32) * k * 0.8 - (32 - y) * 0.6; if (Math.hypot(along - 3, off) < 3 || (along > 3 && along < 33 && Math.abs(off) < 1.7)) return [240, 204, 140] }

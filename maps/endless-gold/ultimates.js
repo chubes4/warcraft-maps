@@ -46,6 +46,15 @@ const SPELLS = {
     text: (n) => `Feels no pain. Regains ${5 * n} health a second, always.` }),
   burger: ult('O0JB', 'Cheeseburger in Paradise', 'BTNEgBurger', 3, { range: 800, area: () => 400, damage: (n) => 200 + 120 * n, share: (n) => 3 + 0.4 * n, waves: 8, stun: 1.5, heroStun: 0.75,
     text: (n) => `Drops a giant cheeseburger from the sky: ${200 + 120 * n} damage to every enemy within 400, who cannot do anything for 1.5 seconds, heroes for 0.75. Then it is lunch for 8 seconds: friends within 400 eat back ${tenth(3 + 0.4 * n)}% of their health a second.` }),
+  // Slim Shady (Chubes): the ultimate is his idea, the other three are proposed.
+  oneshot: own('One Shot', 'BTNEgOneShot', 1, 'thunderbolt', { hero: 'O0SS', cool: () => 9, cost: 90, range: 700, damage: (n) => 90 + 60 * n, weak: 0.35, more: 2, cast: ['thunderbolt', 'foe', 0],
+    text: (n) => `One opportunity: ${90 + 60 * n} damage to one enemy. Twice as much if it has less than 35% of its health left.` }),
+  standup: own('Please Stand Up', 'BTNEgStandUp', 3, 'flamestrike', { hero: 'O0SS', cool: () => 15, cost: 100, range: 700, area: () => 300, damage: (n) => 16 + 10 * n, less: 0.25, seconds: 5, cast: ['flamestrike', 'spot', 0],
+    text: (n) => `Six Slim Shadys stand up around a spot for 5 seconds, and nobody knows who is real. Every second enemies within 300 take ${16 + 10 * n} damage, and they deal 25% less damage while they stay.` }),
+  punchline: own('Punchline', 'BTNEgPunchline', 0, '', { hero: 'O0SS', passive: true, cool: () => 0, cost: 0, every: 4, area: () => 225, damage: (n) => 14 + 11 * n,
+    text: (n) => `Every fourth attack ends in a punchline: ${14 + 11 * n} more damage to the target and all enemies within 225 of it.` }),
+  spaghetti: ult('O0SS', "Mom's Spaghetti", 'BTNEgSpaghetti', 0, { area: () => 600, damage: (n) => 200 + 120 * n, burn: (n) => 25 + 15 * n, waves: 5, less: 0.4, slow: 0.5, stun: 1, heroStun: 0.5, calm: 0.5, seconds: 8,
+    text: (n) => `He is nervous, but looks calm and ready: he takes 50% less damage for 8 seconds. Enemies within 600 get sweaty palms and deal 40% less damage, a second later weak knees slow them by 50%, then heavy arms stop them for 1 second, heroes for 0.5. Then it all comes up: ${200 + 120 * n} damage, and ${25 + 15 * n} a second for 5 seconds to everyone in the spaghetti.` }),
   // Salem & Rosie (Chubes): two kittens who commit domestic terrorism.
   shelf: own('Off the Shelf', 'BTNEgVase', 3, 'flamestrike', { hero: 'O0SR', cool: () => 9, cost: 85, range: 700, area: () => 250, damage: (n) => 70 + 45 * n, stun: 1, heroStun: 0.5, cast: ['flamestrike', 'spot', 0],
     text: (n) => `Looks you in the eye and pushes a vase off the shelf. It breaks on a spot: ${70 + 45 * n} damage to enemies within 250, who cannot do anything for 1 second, heroes for 0.5.` }),

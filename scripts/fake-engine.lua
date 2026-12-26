@@ -130,7 +130,7 @@ function impl.IssuePointOrder(u, order, x, y) assert(u.life > 0, "ordered a dead
 function impl.GetUnitLevel(u) return u.level or 1 end
 function impl.GetHeroXP(u) return u.xp or 0 end
 function impl.AddHeroXP(u, xp) u.xp = (u.xp or 0) + xp end
-HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true, O007 = true, O0BF = true, O0LX = true, O0JB = true, O0KK = true, O0CY = true, O0SR = true, Ntin = true, Nfir = true }
+HEROES = { Obla = true, Ofar = true, U00K = true, O0TN = true, O0NS = true, O0JG = true, O0NP = true, O0PL = true, O0BB = true, O0PP = true, O0TR = true, O0BK = true, O0MH = true, O0TC = true, O0KG = true, O0DJ = true, O0BM = true, O0VW = true, O0AL = true, O0JC = true, O0GL = true, O007 = true, O0BF = true, O0LX = true, O0JB = true, O0KK = true, O0CY = true, O0SR = true, O0SS = true, Ntin = true, Nfir = true }
 function impl.GetHeroAgi(u, bonus) return u.agility or 0 end
 function impl.SetHeroAgi(u, v, permanent) assert(math.type(v) == "integer", "agility must be an integer"); u.agility = v end
 function impl.GetHeroLevel(u) return u.level or 1 end

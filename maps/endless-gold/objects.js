@@ -735,7 +735,7 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0KK,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin,O0YW'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir,O0QS,O0SW,O0YM'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0KK,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin,O0YW'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir,O0QS,O0SS,O0SW,O0YM'],
   AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0JB,O0CY,O0SR,O0WR,O0DE,O0MC,O0TO,O0TM,Nbst,O0QC,O0SK'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU,Nbrn,O0TQ'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN,Nplh,O0SH,O0TS'],
   AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE,Nngs,O0YF,O0TY'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF,Nalc,O0QB'],
 }

@@ -1166,6 +1166,29 @@ local TESTS = {
     impl.UnitDamageTarget, STRUCTURES.couch = plain, nil
   end,
 
+  ["slim shady's four spells"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local S, dealt, plain = HERO_SPELLS, {}, impl.UnitDamageTarget
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 100000, 100000; return u end
+    local slim, foe, hero, own, far = unit(0, "O0SS", 0), unit(1, "hfoo", 300), unit(1, "Obla", 350), unit(0, "hfoo", 100), unit(1, "hfoo", 5000)
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function clean(what) assert(not dealt[own] and not dealt[far] and not dealt[slim] and (foe.paused or 0) == 0 and (hero.paused or 0) == 0, what); dealt = {} end
+    local speed, before, taken = GetUnitMoveSpeed(foe), hit(foe, own, 100, true), hit(foe, slim, 100, true)
+    cast(slim, S.oneshot.id, foe); assert(dealt[foe] == S.oneshot.damage[1] and not dealt[hero], "one enemy"); clean("one shot")
+    foe.life = 30000; cast(slim, S.oneshot.id, foe); assert(dealt[foe] == 2 * S.oneshot.damage[1], "one opportunity"); foe.life = 100000; clean("one shot")
+    cast(slim, S.standup.id, { x = 320, y = 0 }); advance(1); assert(math.abs(hit(foe, own, 100, true) - before * 0.75) < 0.01, "who is real?"); advance(7)
+    assert(dealt[foe] == 5 * S.standup.damage[1] and dealt[hero] == dealt[foe] and math.abs(hit(foe, own, 100, true) - before) < 0.01, "they sit down again"); clean("stand up")
+    slim.skills = { [S.punchline.id] = 2 }; watchHero(slim); advance(1.1)
+    for _ = 1, 3 do hit(slim, foe, 10, true) end; advance(0.1); assert(not dealt[foe], "three lines")
+    hit(slim, foe, 10, true); advance(0.1); assert(dealt[foe] == S.punchline.damage[2] and dealt[hero] == dealt[foe], "the punchline"); slim.skills = nil; clean("punchline")
+    cast(slim, S.spaghetti.id); advance(0.5); assert(math.abs(hit(foe, own, 100, true) - before * 0.6) < 0.01, "palms")
+    assert(math.abs(hit(far, slim, 100, true) - taken * 0.5) < 0.01, "calm and ready"); advance(0.7); assert(GetUnitMoveSpeed(foe) < speed, "knees")
+    advance(1); assert(foe.paused == 1 and not dealt[foe], "arms"); advance(1); assert(dealt[foe] == S.spaghetti.damage[1], "spaghetti"); advance(8)
+    assert(dealt[foe] == S.spaghetti.damage[1] + 5 * S.spaghetti.burn[1] and dealt[hero] == dealt[foe], "all of it")
+    assert(GetUnitMoveSpeed(foe) == speed and math.abs(hit(foe, own, 100, true) - before) < 0.01, "it passes"); clean("spaghetti")
+    impl.UnitDamageTarget = plain
+  end,
+
   ["the ultimates that are no summons"] = function()
     start(2, "Free for all", { "Human", "Orc" })
     local S = HERO_SPELLS
@@ -1398,7 +1421,7 @@ local TESTS = {
       end
     end
     assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1 and count.n0SD == 1, "twelve shops")
-    assert(#ROCKERS == 23, "the Grateful Dead, seven guests, a cat, two kittens as one and two Pranksters")
+    assert(#ROCKERS == 24, "the Grateful Dead, eight guests, a cat, two kittens as one and two Pranksters")
   end,
 
   ["kills pay gold, with a bonus for summoned units"] = function()
