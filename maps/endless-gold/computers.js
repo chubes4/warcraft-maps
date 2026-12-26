@@ -74,3 +74,4 @@ module.exports = ({ units, abilities, upgrades }, heroes, scripted = {}, shops =
     `HERO_KITS = { ${kits.join(', ')} }`,
     `HERO_CASTS = { ${Object.entries(casts).map(([id, [order, at, wait, near]]) => `{ id = "${id}", order = "${order}", at = "${at}", wait = ${wait}${near ? ', near = ' + near + '.0' : ''} }`).join(', ')} }`, ''].join('\n')
 }
+module.exports.ARMIES = RACES.map((r) => r.army)

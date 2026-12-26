@@ -1169,6 +1169,13 @@ for (const [key, mods] of [...Object.keys(spells).map((id) => [id, abilities.ori
   }
 }
 
+// What each race's buildings train, in the order of RACES in the script.
+const armyIds = require('./computers').ARMIES.map((buildings) => buildings.flatMap((b) => {
+  const key = Object.keys(units.custom).find((k) => k.startsWith(b + ':'))
+  return (key ? units.custom[key] : units.original[b]).filter((m) => m.id === 'utra').pop().value.split(',').filter(Boolean)
+}))
+require('./race-balance').apply(units, armyIds, { int })
+
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts, SHOPS.map(([id]) => id))
 
 // What computer players buy for each hero (Chubes), in this order. A better thing for the same place takes the place of the old one.
@@ -1196,4 +1203,4 @@ for (const id of [...HEROES, ...CUSTOM_HEROES, ...ROCKERS]) {
   heroGold[id] = mods.find((m) => m.id === 'ugol').value
 }
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + gearLua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { armyIds, armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + gearLua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nHERO_GOLD = { ${Object.entries(heroGold).map(([id, gold]) => `${id} = ${gold}`).join(', ')} }\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

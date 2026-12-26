@@ -10,6 +10,11 @@ impl.BlzGetUnitMaxMana = function(u) return u.fullMana or 0 end
 local plainState = impl.GetUnitState
 impl.GetUnitState = function(u, s) if s == UNIT_STATE_MAX_MANA then return u.fullMana or 0 end return plainState(u, s) end
 
+-- What each kind of attack does to each kind of armor in the game.
+local TYPES = {
+  normal = { medium = 1.5, fort = 0.7 }, pierce = { small = 2.0, medium = 0.75, none = 1.5, fort = 0.35 },
+  siege = { medium = 0.5, none = 1.5, fort = 1.5 }, magic = { small = 1.25, medium = 0.75, large = 2.0, fort = 0.35 },
+}
 local ready = false
 local function open(phase)
   if not ready then
@@ -39,6 +44,7 @@ local function deploy(side, list, more)
     u.maxLife = math.floor(t.hp * more); u.life = u.maxLife
     u.damage[0] = math.floor(t.dmg * more)
     u.armored, u.hurts, u.cooldown, u.range, u.pace, u.speed = t.armor, t.dmg * more, t.cd, t.range, t.speed, t.speed
+    u.atk, u.def = t.atk, t.def
     u.ranged, u.fullMana, u.mana, u.next = far, t.mana, t.mana / 2, roll() * t.cd
   end
 end
@@ -92,7 +98,7 @@ local function fight(a, upsA, moreA, b, upsB, moreB, n)
             u.x, u.y = u.x + dx / away * go, u.y + dy / away * go
           elseif clock >= u.next then
             u.next = clock + u.cooldown
-            local function after(t, amount) return amount / (1 + 0.06 * t.armored) end
+            local function after(t, amount) return amount * ((TYPES[u.atk] or {})[t.def] or 1.0) / (1 + 0.06 * t.armored) end
             hit(u, target, after(target, u.hurts * (0.9 + 0.2 * roll())), true)
           end
           if (u.fullMana or 0) > 0 and u.life > 0.405 then
