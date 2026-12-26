@@ -4,16 +4,11 @@
 NUMB_TIME = 4.0
 STRIKES = 4
 HERO_DAMAGE = 1.1 -- attacks of players' heroes (Chubes)
-SWARM_MOST = 0.4
+SWARM_MOST = 0.3
 RISEN = "uske"
 RISEN_TIME = 40.0
 AVENGE_TIME = 6.0
-COMBINED_TIME = 3.0
-ECHO_FAR = 200.0
-QUAKE_CHANCE = 0.1
 BOIL_CHANCE = 0.25
-RAMPAGE_MOST = 10 -- kills
-FOCUS_MOST = 5 -- attacks in a row
 TIDE_EVERY, TIDE_TIME = 60.0, 20.0
 DROWN = 0.25 -- of the full health
 STORED_MOST = 0.25 -- of the full health
@@ -21,19 +16,31 @@ BURST_MOST = 0.25 -- of the target's full health
 SPLASH_MOST = 12 -- enemies that one blast hits, so that big fights stay smooth
 CHARGE_REST = 4.0 -- seconds without an attack
 BLEED_TURNS = 8 -- half seconds
-HASTE_REASONS = { "quick", "rush", "spell", "drums", "fastest", "talk", "nitrous", "boots" }
+HASTE_REASONS = { "quick", "rush", "spell", "drums", "fastest", "talk", "nitrous", "boots", "due", "storm" }
 RUSH_TIME = 5.0
 CUTS_MOST, CUTS_TIME = 15, 4.0
 hasty, cuts = {}, {} -- by unit
 SHOVE_STEPS = 6 -- of 0.04 seconds
 SIGHT_FROM, SIGHT_MOST = 300.0, 8 -- hundreds of distance that count
-REPEL_FAR, REPEL_REST = 150.0, 2.0
+REPEL_FAR, REPEL_REST, REPEL_NEAR, REPEL_CHANCE = 200.0, 2.0, 650.0, 0.3
 PIERCE_FAR = 350.0
 PIERCE_MOST = 15 -- for each player in half a second, so that big fights stay smooth
 pierced = {} -- by player: when, and how many since
-FADE_FAR, FADE_REST = 300.0, 6.0
-repelled, faded = {}, {} -- by unit, until when
 titanTypes = {}
+WALL_MOST, BESIDE = 5, 250.0 -- friends that count for Shield Wall and Shared Burden, and how close they must be
+BURDEN_MOST, BURDEN_FELT = 4, 0.5
+WIZARD_FAR = 900.0
+SPIRIT_CHANCE, SPIRIT_JUMPS, SPIRIT_FAR = 0.2, 3, 400.0
+WILD_BELOW, WILD_DAMAGE = 0.3, 0.25
+WILD_GROUND, WILD_AIR = "edcm", "ehip" -- it looks like a bear, or a hippogryph if it flies
+PLAGUE_TIME, PLAGUE_MOST = 6.0, 25 -- skeletons at once for each player
+DUE_BELOW = 0.5
+CHARM_TIME = 4.0
+STANCE_TIME = 6.0
+KEG_REST = 4.0
+THORN_TURNS, THORN_FAR, THORN_MOST, THORN_SHARE = 4, 225.0, 8, 0.2 -- seconds, and patches at once for each player
+FEAR_HITS, FEAR_TIME = 5, 4.0
+MARK_TIME, MARK_ARMY, MARK_BOWS = 5.0, 8, 6
 
 function chance(share) return share > 0 and GetRandomReal(0.0, 1.0) < share end
 
@@ -59,6 +66,7 @@ function powersOf(u)
 end
 
 function heal(u, amount)
+  if doomed[u] then return end -- Mannoroth's Due
   SetUnitState(u, UNIT_STATE_LIFE, math.min(GetUnitState(u, UNIT_STATE_MAX_LIFE), GetUnitState(u, UNIT_STATE_LIFE) + amount))
 end
 
@@ -81,6 +89,147 @@ function unitsNear(x, y, range, id)
   end
   DestroyGroup(g)
   return found
+end
+
+-- The friends beside a unit, looked up once a second at most, so that big fights stay smooth.
+function company(u, id)
+  local c = beside[u]
+  if not c or c.till <= racialClock then
+    c = { till = racialClock + 1.0 }
+    for _, friend in ipairs(unitsNear(GetUnitX(u), GetUnitY(u), BESIDE, id)) do if friend ~= u then c[#c + 1] = friend end end
+    beside[u] = c
+  end
+  return c
+end
+
+-- A unit and up to 5 friends beside it.
+function pack(u)
+  local _, id = powersOf(u)
+  local found = { u }
+  for _, friend in ipairs(company(u, id)) do if #found < 6 and isAlive(friend) then found[#found + 1] = friend end end
+  return found
+end
+
+function closeBy(a, b) return distanceTo(a, { GetUnitX(b), GetUnitY(b) }) <= REPEL_NEAR end
+
+function isCaster(u) return BlzGetUnitMaxMana(u) > 0 end
+
+-- Wrath of the Spirits: lightning from enemy to enemy.
+function chainSpirits(source, target, amount)
+  after(0.0, function() -- not inside this damage event
+    if gameOver then return end
+    local x, y, left = GetUnitX(target), GetUnitY(target), SPIRIT_JUMPS
+    for _, foe in ipairs(foesAround(GetOwningPlayer(source), x, y, SPIRIT_FAR)) do
+      if left > 0 and foe ~= target then
+        local toX, toY = GetUnitX(foe), GetUnitY(foe)
+        local bolt = AddLightning("CLPB", true, x, y, toX, toY)
+        after(0.4, function() DestroyLightning(bolt) end)
+        burn(source, foe, amount)
+        x, y, left = toX, toY, left - 1
+      end
+    end
+  end)
+end
+
+-- Wild Shape, once in a unit's life. Only its looks change, so that orders, research and the scoreboard keep working.
+function turnWild(u, share)
+  wild[u] = true
+  after(0.0, function()
+    if gameOver or not isAlive(u) then return end
+    BlzSetUnitSkin(u, FourCC(IsUnitType(u, UNIT_TYPE_FLYING) and WILD_AIR or WILD_GROUND))
+    heal(u, share * GetUnitState(u, UNIT_STATE_MAX_LIFE))
+    flash("Abilities\\Spells\\NightElf\\BattleRoar\\RoarCaster.mdl", u)
+  end)
+end
+
+-- Mannoroth's Due. A list, because the order of a table with units as keys can differ between computers.
+function goBerserk(u, share)
+  doomed[u] = GetUnitState(u, UNIT_STATE_LIFE)
+  berserk[#berserk + 1] = u
+  hasten(u, "due", share)
+  flash("Objects\\Spawnmodels\\Orc\\OrcSmallDeathExplode\\OrcSmallDeathExplode.mdl", u)
+end
+
+function payDue(u)
+  if not doomed[u] then return end
+  doomed[u] = nil
+  if isAlive(u) then hasten(u, "due", 0) end
+end
+
+function holdWounds() -- what the game itself heals is taken back
+  local still = {}
+  for _, u in ipairs(berserk) do
+    if doomed[u] and isAlive(u) then
+      local life = GetUnitState(u, UNIT_STATE_LIFE)
+      if life > doomed[u] then SetUnitState(u, UNIT_STATE_LIFE, doomed[u]) else doomed[u] = life end
+      still[#still + 1] = u
+    else
+      doomed[u] = nil
+    end
+  end
+  berserk = still
+end
+
+-- Siren's Song: the blow of a charmed unit lands on the nearest friend beside it instead.
+function strikeFriend(u, amount)
+  local song, owner = charmed[u], GetPlayerId(GetOwningPlayer(u))
+  if owner > FOE and owner <= FOE + SLOTS then owner = owner - FOE - 1 end
+  after(0.0, function() -- not inside this damage event
+    if gameOver then return end
+    local x, y, best, far = GetUnitX(u), GetUnitY(u), nil, nil
+    for _, friend in ipairs(unitsNear(x, y, 600.0, owner)) do
+      local dx, dy = GetUnitX(friend) - x, GetUnitY(friend) - y
+      local away = dx * dx + dy * dy
+      if friend ~= u and (not far or away < far) then best, far = friend, away end
+    end
+    if best then burn(isAlive(song.by) and song.by or u, best, amount) end
+  end)
+end
+
+function stanceNow() return math.floor(racialClock / STANCE_TIME) % 3 end -- 0 storm, 1 earth, 2 fire
+
+-- Blood of Agamaggan
+function growThorns(u, x, y, id, amount)
+  local mine = 0
+  for _, t in ipairs(thorns) do if t.id == id then mine = mine + 1 end end
+  if mine < THORN_MOST then thorns[#thorns + 1] = { unit = u, x = x, y = y, id = id, amount = amount / THORN_TURNS, turns = THORN_TURNS } end
+end
+
+function pricks()
+  local still, now = {}, thorns
+  thorns = still
+  for _, t in ipairs(now) do
+    t.turns = t.turns - 1
+    if t.turns > 0 then still[#still + 1] = t end
+    DestroyEffect(AddSpecialEffect("Abilities\\Spells\\NightElf\\EntanglingRoots\\EntanglingRootsTarget.mdl", t.x, t.y))
+    for n, foe in ipairs(foesAround(Player(t.id), t.x, t.y, THORN_FAR)) do
+      if n > SPLASH_MOST then break end
+      if common(foe) then bend(foe, 0.5, 1.2) end
+      burn(t.unit, foe, math.min(t.amount, THORN_SHARE / THORN_TURNS * GetUnitState(foe, UNIT_STATE_MAX_LIFE)))
+    end
+  end
+end
+
+-- Mark of the Sunwell
+function markFoe(source, target, share, id)
+  local live = {}
+  for _, m in ipairs(sunMarks[id] or {}) do if m.till > racialClock and isAlive(m.unit) then live[#live + 1] = m end end
+  sunMarks[id] = live
+  if #live >= 1 + (armySize[id] or 0) // MARK_ARMY then return end
+  local m = { unit = target, till = racialClock + MARK_TIME, value = share, id = id }
+  live[#live + 1], sunlit[target] = m, m
+  flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", target)
+  after(0.0, function() -- not inside this damage event
+    if gameOver or not isAlive(target) then return end
+    local bows = 0
+    for _, u in ipairs(unitsNear(GetUnitX(source), GetUnitY(source), 400.0, id)) do
+      -- Casters stay out of it, or they would break off their spells.
+      if bows < MARK_BOWS and IsUnitType(u, UNIT_TYPE_RANGED_ATTACKER) and not isCaster(u) and not followers[u] then
+        bows = bows + 1
+        IssueTargetOrder(u, "attack", target)
+      end
+    end
+  end)
 end
 
 -- Damages enemies around a spot, after the event it comes from. The share is how much of its own full health each can lose at most.
@@ -257,17 +406,16 @@ function marked(marks, u)
   return mark and mark.till > racialClock and mark.value or 0
 end
 
-function isNight()
-  local hour = GetFloatGameState(GAME_STATE_TIME_OF_DAY)
-  return hour < 6.0 or hour >= 18.0
-end
-
 -- What the attacker's upgrades make of an attack.
 function strike(source, target, amount, mine, id)
   local life, full = GetUnitState(target, UNIT_STATE_LIFE), GetUnitState(target, UNIT_STATE_MAX_LIFE)
   if mine.brutal and chance(mine.brutal) then amount = amount * 2 end
-  if mine.rage and GetUnitState(source, UNIT_STATE_LIFE) < GetUnitState(source, UNIT_STATE_MAX_LIFE) / 2 then amount = amount * (1 + mine.rage) end
-  if mine.elune then amount = amount * (1 + mine.elune * (isNight() and 2 or 1)) end
+  if mine.enchanted and not IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then amount = amount * (1 + mine.enchanted * ((glowing[source] or 0) > racialClock and 1 or 0.5)) end
+  if wild[source] then amount = amount * (1 + WILD_DAMAGE) end
+  if mine.stances and stanceNow() == 2 then amount = amount * (1 + mine.stances) end
+  local lit = mine.mark and sunlit[target]
+  if lit and lit.till > racialClock and lit.id == id then amount = amount * (1 + lit.value) end
+  if mine.repel and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and closeBy(source, target) then amount = amount * (1 + mine.repel) end
   if mine.frenzy then amount = amount * (1 + mine.frenzy) end
   if mine.swarm then amount = amount * (1 + math.min(SWARM_MOST, mine.swarm * (armySize[id] or 0))) end
   if mine.flow then
@@ -278,22 +426,15 @@ function strike(source, target, amount, mine, id)
     end
   end
   if mine.avenge then amount = amount * (1 + marked(avenging, source)) end
-  if mine.ambush and life >= 0.9 * full and not IsUnitType(target, UNIT_TYPE_STRUCTURE) then amount = amount * (1 + mine.ambush) end
-  if mine.combined then
-    local ranged, last = IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER), struck[target]
-    if last and last.till > racialClock and last.ranged ~= ranged then amount = amount * (1 + mine.combined) end
-    struck[target] = { till = racialClock + COMBINED_TIME, ranged = ranged }
-  end
+  if mine.ambush and life > full * 2 / 3 and not IsUnitType(target, UNIT_TYPE_STRUCTURE) then amount = amount * (1 + mine.ambush) end
   if mine.distance then
     local dx, dy = GetUnitX(source) - GetUnitX(target), GetUnitY(source) - GetUnitY(target)
     amount = amount * (1 + mine.distance * math.max(0, math.min(SIGHT_MOST, (math.sqrt(dx * dx + dy * dy) - SIGHT_FROM) / 100.0)))
   end
-  if mine.rampage then amount = amount * (1 + mine.rampage * (rampage[source] or 0)) end
   if mine.charge then
     if racialClock - (lastAttack[source] or -CHARGE_REST) >= CHARGE_REST then amount = amount * (1 + mine.charge) end
     lastAttack[source] = racialClock
   end
-  if mine.rundown and not IsUnitType(target, UNIT_TYPE_STRUCTURE) and GetUnitMoveSpeed(target) < GetUnitMoveSpeed(source) then amount = amount * (1 + mine.rundown) end
   if mine.cuts then
     local cut = cuts[target]
     if not cut or cut.till <= racialClock then cut = { deep = 0 }; cuts[target] = cut end
@@ -302,12 +443,6 @@ function strike(source, target, amount, mine, id)
   end
   if mine.tide and highTide() then amount = amount * (1 + mine.tide) end
   if mine.bigfish and full > GetUnitState(source, UNIT_STATE_MAX_LIFE) then amount = amount * (1 + mine.bigfish) end
-  if mine.tiger then
-    local f = focus[source]
-    if not f or f.target ~= target then f = { target = target, hits = 0 }; focus[source] = f end
-    amount = amount * (1 + mine.tiger * f.hits)
-    f.hits = math.min(FOCUS_MOST - 1, f.hits + 1)
-  end
   if mine.stored and stored[source] then
     amount = amount + stored[source]
     stored[source] = nil
@@ -316,36 +451,38 @@ function strike(source, target, amount, mine, id)
     amount = amount + DROWN * full
     flash("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", target)
   end
-  if mine.reap and life < mine.reap * full and common(target) then
-    amount = math.max(amount, life + 1)
-    flash("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", target)
-  end
   return amount
 end
 
 -- What the target's upgrades make of damage.
-function defend(target, source, amount, theirs, attack)
-  if attack and theirs.dodge and chance(theirs.dodge) then return 0 end
+function defend(target, source, amount, theirs, attack, id)
   if attack and theirs.barrier and (barrier[target] or 0) <= racialClock then
     barrier[target] = racialClock + theirs.barrier
     return 0
   end
-  if attack and theirs.shield and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then amount = amount * (1 - theirs.shield) end
   local life = GetUnitState(target, UNIT_STATE_LIFE)
-  if theirs.brew and life > GetUnitState(target, UNIT_STATE_MAX_LIFE) / 2 then amount = amount * (1 - theirs.brew) end
+  if attack and theirs.gallop and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then amount = amount * (1 - theirs.gallop) end
+  if theirs.wall then amount = amount * (1 - theirs.wall * math.min(WALL_MOST, #company(target, id))) end
+  if theirs.stances and stanceNow() == 1 then amount = amount * (1 - theirs.stances / 1.5) end
   if theirs.frenzy then amount = amount * (1 + theirs.frenzy / 3) end
   local full = GetUnitState(target, UNIT_STATE_MAX_LIFE)
-  if theirs.resonance then amount = math.min(amount, theirs.resonance * full) end
+  if attack and theirs.plate and not IsUnitType(target, UNIT_TYPE_RANGED_ATTACKER) then amount = math.max(amount / 2, amount - theirs.plate * full) end
+  if theirs.stubborn then amount = amount * (1 - theirs.stubborn * (1 - life / full)) end
+  if theirs.burden then
+    local carriers = {}
+    for _, friend in ipairs(company(target, id)) do if #carriers < BURDEN_MOST and isAlive(friend) and GetUnitState(friend, UNIT_STATE_LIFE) > 1.0 then carriers[#carriers + 1] = friend end end
+    if #carriers > 0 then
+      local part = theirs.burden * amount / #carriers
+      amount = amount * (1 - theirs.burden)
+      part = part * BURDEN_FELT
+      for _, friend in ipairs(carriers) do SetUnitState(friend, UNIT_STATE_LIFE, math.max(1.0, GetUnitState(friend, UNIT_STATE_LIFE) - part)) end
+    end
+  end
   if theirs.stored then stored[target] = math.min(STORED_MOST * full, (stored[target] or 0) + theirs.stored * amount) end
   if attack and theirs.boil and not IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and chance(BOIL_CHANCE) then
     local back = theirs.boil * amount
     flash("Objects\\Spawnmodels\\Orc\\OrcSmallDeathExplode\\OrcSmallDeathExplode.mdl", target)
     after(0.0, function() if not gameOver then burn(target, source, back) end end) -- not inside this damage event
-  end
-  if attack and theirs.fade and (faded[target] or 0) <= racialClock and not IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and chance(theirs.fade) then
-    faded[target] = racialClock + FADE_REST
-    flash("Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl", target)
-    shove(target, GetUnitX(source), GetUnitY(source), FADE_FAR)
   end
   local deadly = life - amount <= 0.405
   if deadly and theirs.playdead and chance(theirs.playdead) then
@@ -359,41 +496,42 @@ function defend(target, source, amount, theirs, attack)
     staggered[target] = (staggered[target] or 0) + later
     amount = amount - later
   end
+  local rest = life - amount
+  if rest > 0.405 then
+    if theirs.wild and not wild[target] and rest < WILD_BELOW * full and not IsUnitType(target, UNIT_TYPE_MECHANICAL) then turnWild(target, theirs.wild) end
+    if theirs.due and not doomed[target] and rest < DUE_BELOW * full then goBerserk(target, theirs.due) end
+  end
   return amount
 end
 
 -- What an attack sets off once its damage is known.
 function afterStrike(source, target, amount, mine, id)
   local building = IsUnitType(target, UNIT_TYPE_STRUCTURE)
-  if mine.crush then soaked[target] = { till = racialClock + NUMB_TIME, value = mine.crush } end
-  if mine.numb then numbed[target] = { till = racialClock + NUMB_TIME, value = mine.numb } end
+  if mine.crush then
+    soaked[target] = { till = racialClock + NUMB_TIME, value = mine.crush }
+    numbed[target] = soaked[target]
+  end
+  if mine.siren and common(target) and marked(charmed, target) == 0 and chance(mine.siren) then
+    charmed[target] = { till = racialClock + CHARM_TIME, value = 1, by = source }
+    flash("Abilities\\Spells\\Other\\Charm\\CharmTarget.mdl", target)
+  end
+  if mine.plague and common(target) then plagued[target] = { till = racialClock + PLAGUE_TIME, value = mine.plague, id = id, by = source } end
+  if mine.nightmare and not building then
+    local f = afraid[target]
+    if not f or f.till <= racialClock then f = { hits = 0 }; afraid[target] = f end
+    f.hits, f.till, f.value = f.hits + 1, racialClock + FEAR_TIME, mine.nightmare
+  end
+  if mine.spirits and chance(SPIRIT_CHANCE) then chainSpirits(source, target, mine.spirits * amount) end
+  if mine.mark and not building and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and not (sunlit[target] and sunlit[target].till > racialClock) then markFoe(source, target, mine.mark, id) end
   if mine.bleed and not building then wound(source, target, mine.bleed * amount) end
-  if mine.repel and common(target) and (repelled[target] or 0) <= racialClock and chance(mine.repel) then
+  if mine.repel and not IsUnitType(target, UNIT_TYPE_RANGED_ATTACKER) and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and common(target) and closeBy(source, target) and (repelled[target] or 0) <= racialClock and chance(REPEL_CHANCE) then
     repelled[target] = racialClock + REPEL_REST
+    bend(target, 0.5, 2.0)
     shove(target, GetUnitX(source), GetUnitY(source), REPEL_FAR)
   end
   if mine.pierce and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) then pierce(source, target, mine.pierce * amount) end
-  if mine.echo and chance(mine.echo) then
-    local x, y = GetUnitX(target), GetUnitY(target)
-    after(0.1, function() -- not inside this damage event
-      if gameOver or not isAlive(source) then return end
-      local other = target
-      for _, foe in ipairs(foesAround(GetOwningPlayer(source), x, y, ECHO_FAR)) do
-        if foe ~= target then other = foe break end
-      end
-      burn(source, other, amount)
-    end)
-  end
   if mine.leech and not building and isAlive(source) then
     heal(source, mine.leech * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE)))
-  end
-  if mine.quake and chance(QUAKE_CHANCE) then
-    flash("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", target)
-    blast(source, GetUnitX(target), GetUnitY(target), 250.0, mine.quake * amount, target)
-  end
-  if mine.overkill and not building then
-    local left = amount - GetUnitState(target, UNIT_STATE_LIFE)
-    if left > 1 then blast(source, GetUnitX(target), GetUnitY(target), 250.0, mine.overkill * left, target, nil, 1) end
   end
   if mine.light and chance(mine.light) then
     flash("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", source)
@@ -430,11 +568,19 @@ function onDamage()
     return
   end
   local mine, id = powersOf(source)
-  local theirs = powersOf(target)
+  local theirs, whose = powersOf(target)
+  if attack and marked(charmed, source) > 0 then
+    BlzSetEventDamage(0.0)
+    return strikeFriend(source, amount)
+  end
+  local fear = attack and afraid[source]
+  if fear and fear.hits >= FEAR_HITS and chance(marked(afraid, source)) then return BlzSetEventDamage(0.0) end
+  if mine and mine.kegs then lastFight[source] = racialClock end
+  if theirs and theirs.kegs then lastFight[target] = racialClock end
   if mine and attack then amount = strike(source, target, amount, mine, id) end
   amount = amount * (1 + marked(soaked, target)) * (1 - marked(numbed, source))
   if theirs then
-    amount = defend(target, source, amount, theirs, attack)
+    amount = defend(target, source, amount, theirs, attack, whose)
   end
   if amount ~= old then BlzSetEventDamage(amount) end
   if amount <= 0 or not attack then return end
@@ -442,10 +588,11 @@ function onDamage()
 end
 
 -- A skeleton takes the place of a fallen unit and goes on along its road.
-function raiseFallen(u, id)
+-- by: the unit whose plague did it. Then the skeleton follows that one's road, for its owner.
+function raiseFallen(u, id, by)
   local entry
-  for _, a in ipairs(attackers) do if a.unit == u then entry = a end end
-  local owner, x, y, facing = GetOwningPlayer(u), GetUnitX(u), GetUnitY(u), GetUnitFacing(u)
+  for _, a in ipairs(attackers) do if a.unit == (by or u) then entry = a end end
+  local owner, x, y, facing = GetOwningPlayer(by or u), GetUnitX(u), GetUnitY(u), GetUnitFacing(u)
   local life, damage = GetUnitState(u, UNIT_STATE_MAX_LIFE), BlzGetUnitBaseDamage(u, 0)
   after(0.0, function()
     if gameOver then return end
@@ -455,6 +602,7 @@ function raiseFallen(u, id)
     BlzSetUnitMaxHP(risen, math.max(1, math.floor(life / 2)))
     SetUnitState(risen, UNIT_STATE_LIFE, GetUnitState(risen, UNIT_STATE_MAX_LIFE))
     BlzSetUnitBaseDamage(risen, math.max(1, math.floor(damage / 2)), 0)
+    if by then plagueRisen[risen], plagueCount[id] = id, (plagueCount[id] or 0) + 1 end
     UnitApplyTimedLife(risen, FourCC("BTLF"), RISEN_TIME)
     flash("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", risen)
     if not entry then return enlist(risen) end
@@ -472,15 +620,21 @@ end
 function racialDeath(u, killer)
   soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
   lastAttack[u], galloping[u], wounds[u] = nil, nil, nil
-  hasty[u], cuts[u], repelled[u], faded[u] = nil, nil, nil, nil
-  avenging[u], struck[u], rampage[u], focus[u], stored[u] = nil, nil, nil, nil, nil
+  hasty[u], cuts[u], repelled[u], avenging[u], stored[u] = nil, nil, nil, nil, nil
+  local plague = marked(plagued, u) > 0 and plagued[u]
+  beside[u], glowing[u], wild[u], doomed[u], charmed[u], plagued[u], afraid[u], sunlit[u], lastFight[u] = nil, nil, nil, nil, nil, nil, nil, nil, nil
+  if plagueRisen[u] then plagueCount[plagueRisen[u]] = plagueCount[plagueRisen[u]] - 1; plagueRisen[u] = nil end
   if gameOver then return end
+  if plague and common(u) and GetUnitTypeId(u) ~= FourCC(RISEN) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_MECHANICAL)
+    and (plagueCount[plague.id] or 0) < PLAGUE_MOST and chance(plague.value) then raiseFallen(u, plague.id, plague.by) end
   local slayer = killer and IsUnitEnemy(u, GetOwningPlayer(killer)) and powersOf(killer)
-  if slayer and slayer.rush and isAlive(killer) then hasten(killer, "rush", slayer.rush, RUSH_TIME) end
-  if slayer and slayer.bloodbath and isAlive(killer) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
-    heal(killer, slayer.bloodbath * GetUnitState(killer, UNIT_STATE_MAX_LIFE))
+  if slayer and slayer.rush and isAlive(killer) then 
+    for _, u in ipairs(pack(killer)) do hasten(u, "rush", slayer.rush, RUSH_TIME) end
   end
-  if slayer and slayer.rampage and isAlive(killer) then rampage[killer] = math.min(RAMPAGE_MOST, (rampage[killer] or 0) + 1) end
+  if killer then payDue(killer) end -- before Bloodbath, which heals
+  if slayer and slayer.bloodbath and isAlive(killer) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+    for _, u in ipairs(pack(killer)) do heal(u, slayer.bloodbath * GetUnitState(u, UNIT_STATE_MAX_LIFE)) end
+  end
   local mine, id = powersOf(u)
   if not mine then return end
   local x, y, full = GetUnitX(u), GetUnitY(u), GetUnitState(u, UNIT_STATE_MAX_LIFE)
@@ -490,6 +644,7 @@ function racialDeath(u, killer)
   if mine.regrowth then
     for _, friend in ipairs(unitsNear(x, y, 500.0, id)) do heal(friend, mine.regrowth * full) end
   end
+  if mine.thorns then growThorns(u, x, y, id, mine.thorns * full) end
   if mine.burst then
     flash("Objects\\Spawnmodels\\Undead\\UndeadLargeDeathExplode\\UndeadLargeDeathExplode.mdl", u)
     blast(u, x, y, 250.0, mine.burst * full, nil, BURST_MOST)

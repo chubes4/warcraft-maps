@@ -131,6 +131,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Gates stay open until a ground enemy is within 700, open again when none is within 900, and can be locked. A closing gate waits up to 2 seconds for friends in the doorway. Attackers stuck at a wall break it. Gates have doors that swing open.
 ### No caps
 - Every race's forge sells the same three upgrades for units (Matt): Unit Attack (100 levels, each adding an average roll of the unit's damage die plus 1, to the lowest and the highest damage alike: Chubes; number proposed), Unit Defense (100 levels, each a normal armor level and 8% health) and Unit Agility (20 levels, each 5% attack speed and 5 move speed). (numbers and prices proposed) One of each covers every unit a race trains, melee, ranged and casters, and the units heroes summon (Chubes); not heroes or workers. They replace the separate melee, ranged, armor, leather, health and attack speed research. Upgrades that unlock a unit's ability stay where they were.
+- Every race has a story, strengths and fears in `RACES.md`, and its upgrades come out of that (Chubes). They must be balanced between the races (Chubes, Matt); `scripts/balance.js` measures it.
 - Four upgrades that only one race has (Chubes; two more than before), in its forge. Each must fit its race and make it more unique and fun to play (Chubes). No two races share one, though related races such as Orc and Blood Orc may be alike where it makes sense (Chubes). Three levels each (Chubes), for a tier 1, 2 and 3 town hall. They work for trained units and for units heroes summon, not for heroes, workers or towers. (upgrades, values and prices proposed) 500 gold and 200 lumber, then 1250 and 400, then 2000 and 600. All values are in `maps/endless-gold/racial.js`.
   - Human: Shield Wall (less damage from ranged attackers), Field Medics (healing everywhere), Avenge the Fallen (a death makes the units around it hit harder), Combined Arms (melee and ranged attacks on the same enemy help each other).
   - Orc: Brutal Strikes (double damage hits), Berserker Rage (more damage when hurt), Earthshaker Blows (some attacks also hit everyone around), Overkill (damage left over from a kill hits the next enemy).
@@ -171,20 +172,20 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 ### Quilboar
 - A full race of its own (Matt), in `quilboar.js`: eight units, three elites, three heroes, a titan, and its own buildings, walls, gates, towers and upgrades. (units, names, looks and numbers proposed)
 - The fastest race (Matt), paid for with low armor. Thornrunner, Quill Thrower, Spinebeast, Thornweaver, Ancestor Boar, Raging Quilbeast, Tuskbreaker and Kraul Warlord. Elites: Dire Boar, Elder Spinehide, Avatar of Thorns.
-- Race upgrades: Stampede (faster), Headlong Charge (a strong first attack), Run Them Down (more damage to anyone slower), Barbed Quills (wounds bleed).
+- Race upgrades: Stampede (faster, and hard to shoot), Headlong Charge (a strong first attack), Barbed Quills (wounds bleed), Blood of Agamaggan (thorns where one falls).
 - Towers gain Splinters from tier 2 and end in Mother Bramble.
 - Our own models for the custom races' buildings, walls, gates and towers use the game's painted textures, so they look like the normal game (Matt).
 
 ### Satyr
 - A full race of its own (Matt), in `satyr.js`: eight units, three elites, three heroes, a titan, and its own buildings, walls, gates, towers and upgrades. (units, names, looks and numbers proposed)
 - The race of attack speed (Matt), paid for with small hits and little health: fighters strike every 0.7 to 0.95 seconds. Knifehoof, Hexdart, Rotwood Batterer, Shadowmender, Nightstalker, Soulthief, Hellcaller and Nightmare Treant. Elites: Blade of the Nightmare, Dream Eater, Father of Rot.
-- Race upgrades: Restless Claws (attack faster), Thousand Cuts (every hit makes the next ones hurt more), Both Hands (a chance to strike a second enemy too), Killing Spree (faster after a kill).
+- Race upgrades: Restless Claws (attack faster), Thousand Cuts (every hit makes the next ones hurt more), Waking Nightmare (enemies hit often miss), Killing Spree (faster after a kill).
 - Towers slow and gain critical hits from tier 2, and end in the Eye of the Nightmare.
 
 ### High Elf
 - A full race of its own (Matt), in `highelf.js`: eight units, three elites, three heroes, a titan, and its own buildings, walls, gates, towers and upgrades. (units, names, looks and numbers proposed)
 - The race of range (Matt): everyone shoots or throws, from 350 to 1400 away, and is frail up close. Farstrider, Glaive Guard, Sunpiercer, Sunpriest, Windcaller, Stargazer, Dragonhawk Lancer and Royal Sunguard. Elites: Dawnstring, High Astromancer, Long Arm of the Sun.
-- Race upgrades: Clear Sightlines (more damage from further away), Force Bolts (a chance to throw the enemy back), Threading Shots (hits the next one behind too), Never There (slips away from melee attackers).
+- Race upgrades: Clear Sightlines (more damage from further away), Force Bolts (stronger up close, and throws melee attackers back), Threading Shots (hits the next one behind too), Mark of the Sunwell (the army shoots at one lit enemy and hurts it more).
 - Towers reach 150 further than others, burn from tier 2, and end in the Eye of the Sun.
 
 ## Planned

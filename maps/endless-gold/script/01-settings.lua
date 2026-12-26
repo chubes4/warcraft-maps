@@ -102,5 +102,7 @@ powers = {} -- what each player's race upgrades do now, by name
 racialClock = 0.0
 armySize = {} -- living army units of each player
 soaked, numbed, barrier, strikes = {}, {}, {}, {} -- what race upgrades did to a unit
-avenging, struck, rampage, focus, stored, staggered, staggering = {}, {}, {}, {}, {}, {}, {}
+avenging, stored, staggered, staggering = {}, {}, {}, {}
+beside, glowing, wild, doomed, berserk, charmed, plagued, afraid, sunlit, sunMarks = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+lastFight, thorns, plagueRisen, plagueCount, repelled = {}, {}, {}, {}, {}
 

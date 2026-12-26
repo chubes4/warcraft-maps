@@ -49,7 +49,19 @@ function forgeArmies()
   end
 end
 
--- Every second: how large each army is, and the healing of Field Medics.
+-- What a race's upgrades do for one of its units every second.
+function tend(u, id, mine)
+  local full = GetUnitState(u, UNIT_STATE_MAX_LIFE)
+  if mine.medics and not IsUnitType(u, UNIT_TYPE_MECHANICAL) then heal(u, mine.medics * full) end
+  if mine.kegs then heal(u, mine.kegs * full * (racialClock - (lastFight[u] or -KEG_REST) >= KEG_REST and 1 or 0.25)) end
+  if mine.stances then hasten(u, "storm", stanceNow() == 0 and mine.stances or 0) end
+  if (mine.schooling or mine.enchanted) and isCaster(u) then
+    if mine.schooling then SetUnitState(u, UNIT_STATE_MANA, math.min(GetUnitState(u, UNIT_STATE_MAX_MANA), GetUnitState(u, UNIT_STATE_MANA) + mine.schooling * GetUnitState(u, UNIT_STATE_MAX_MANA))) end
+    if mine.enchanted then for _, friend in ipairs(unitsNear(GetUnitX(u), GetUnitY(u), WIZARD_FAR, id)) do glowing[friend] = racialClock + 1.5 end end
+  end
+end
+
+-- Every second: how large each army is, and what upgrades do all the time.
 function tendArmies()
   if gameOver then return end
   for _, id in ipairs(standing()) do checkResearch(id) end
@@ -57,14 +69,14 @@ function tendArmies()
   armySize = {}
   for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + (packed[a.unit] or 1) end end
   for _, id in ipairs(standing()) do
-    local share = power(id, "medics")
-    if share > 0 then
+    local mine = powers[id]
+    if mine and (mine.medics or mine.kegs or mine.stances or mine.schooling or mine.enchanted) then
       for _, owner in ipairs({ id, FOE + 1 + id }) do
         local g = CreateGroup()
         GroupEnumUnitsOfPlayer(g, Player(owner), nil)
         local u = FirstOfGroup(g)
         while u do
-          if isAlive(u) and powersOf(u) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) then heal(u, share * GetUnitState(u, UNIT_STATE_MAX_LIFE)) end
+          if isAlive(u) and powersOf(u) then tend(u, id, mine) end
           GroupRemoveUnit(g, u)
           u = FirstOfGroup(g)
         end
@@ -72,14 +84,17 @@ function tendArmies()
       end
     end
   end
+  pricks()
 end
 
 function startRacial()
   powers, armySize, racialClock, forged = {}, {}, 0.0, {}
   soaked, numbed, barrier, strikes = {}, {}, {}, {}
-  avenging, struck, rampage, focus, stored, staggered, staggering = {}, {}, {}, {}, {}, {}, {}
+  avenging, stored, staggered, staggering = {}, {}, {}, {}
+  beside, glowing, wild, doomed, berserk, charmed, plagued, afraid, sunlit, sunMarks = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+  lastFight, thorns, plagueRisen, plagueCount = {}, {}, {}, {}
   lastAttack, galloping, wounds, bleeding = {}, {}, {}, {}
-  hasty, cuts, repelled, faded, pierced = {}, {}, {}, {}, {}
+  hasty, cuts, repelled, pierced = {}, {}, {}, {}
   titanTypes = {}
   for _, titan in ipairs(TITANS) do titanTypes[FourCC(titan)] = true end
   -- Looked up on every hit, so the ids are worked out once.
@@ -95,6 +110,7 @@ function startRacial()
     if racialClock % TIDE_EVERY == 0 then tideComesIn() end
     feelBlows()
     bleedWounds()
+    holdWounds()
   end)
   every(1.0, tendArmies, 0.55)
 end
