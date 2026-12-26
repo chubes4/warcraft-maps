@@ -72,21 +72,51 @@ function inBase(base, x, y)
   return false
 end
 
--- An enemy inside the player's base, buildings not counted.
+-- An enemy inside the player's base, buildings not counted, and how many there are. A merged unit counts as all it stands for.
 function invader(id)
-  local base, found = site[id], nil
+  local base, found, n = site[id], nil, 0
   local x, y, w, h = base.middle[1], base.middle[2], base.half[1], base.half[2]
   local g = CreateGroup()
   GroupEnumUnitsInRange(g, x, y, math.sqrt(w * w + h * h), nil)
   local u = FirstOfGroup(g)
   while u do
-    if not found and isAlive(u) and IsUnitEnemy(u, Player(id)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
-      and inBase(base, GetUnitX(u), GetUnitY(u)) then found = u end
+    if isAlive(u) and IsUnitEnemy(u, Player(id)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE)
+      and inBase(base, GetUnitX(u), GetUnitY(u)) then found, n = found or u, n + (packed[u] or 1) end
     GroupRemoveUnit(g, u)
     u = FirstOfGroup(g)
   end
   DestroyGroup(g)
-  return found
+  return found, n
+end
+
+-- Allies help each other defend (Chubes): the one of the same side with the most enemies in their base, and one of those enemies.
+-- A few enemies are left to the owner, so that one scout does not call everybody. Each base is looked at once every half second.
+HELP_FROM = 5
+invasions = {}
+function allyInNeed(id)
+  local ally, enemy, most = nil, nil, HELP_FROM - 1
+  for _, other in ipairs(standing()) do
+    if other ~= id and sameSide(other, id) and site[other] ~= site[id] then
+      local known = invasions[other]
+      if not known or known.at ~= racialClock then
+        known = { at = racialClock }
+        known.enemy, known.n = invader(other)
+        invasions[other] = known
+      end
+      if known.n > most and isAlive(known.enemy) then ally, enemy, most = other, known.enemy, known.n end
+    end
+  end
+  return ally, enemy
+end
+
+-- An enemy in the base of an ally next door, for heroes, who have to walk there through the passage.
+function neighborsFoe(id)
+  local ally, enemy = allyInNeed(id)
+  if not ally then return end
+  for _, p in ipairs(PASSAGES) do
+    local a, b = BASES[p.a], BASES[p.b]
+    if a == site[id] and b == site[ally] or b == site[id] and a == site[ally] then return enemy end
+  end
 end
 
 -- In front of the player's town hall, or of another building once that has fallen.
@@ -108,26 +138,32 @@ function musterSpot(id)
   return { x, y - 336.0 }
 end
 
--- Trained units wait and march together with the next round, unless an enemy is inside the base (Chubes).
+-- Trained units wait and march together with the next round, unless an enemy is inside the base (Chubes), or inside that
+-- of an ally: then they come out there (Chubes).
 function releaseArmy(id, newRound)
   if gameOver or #queued[id] == 0 then return end
-  local enemy = invader(id)
+  local enemy, host = invader(id), id
+  local own = enemy
+  if not enemy then
+    local ally, foe = allyInNeed(id)
+    if ally then host, enemy = ally, foe end
+  end
   if not newRound and not enemy then return end
   local target = mode == "co-op" and "king" or nextFoe(id) and "center"
   if not target then return end
   local most, alive = math.min(80, MAX_ARMY_UNITS // math.max(1, #standing())), 0
   for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then alive = alive + 1 end end
   local room = math.min(most - alive, math.max(ALWAYS_ROOM, math.floor(most * CROWDED) - alive))
-  if enemy then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
+  if own then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
   local groups, size = mergeArmy(id, room)
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
-  local muster = enemy and musterSpot(id)
+  local muster = enemy and musterSpot(host)
   if newRound then tellArmy(id, groups, size, muster or armyRoad(id, target)[1]) end
   local placed = 0
   for _, group in ipairs(groups) do
     for first = 1, #group.meals, group.titan and 1 or size do
       local stands = group.titan and 1 or math.min(size, #group.meals - first + 1)
-      local road = armyRoad(id, target)
+      local road = armyRoad(host, target)
       local from = muster or road[1]
       if enemy then table.insert(road, 1, { GetUnitX(enemy), GetUnitY(enemy) }) end
       -- Outside they line up in rows.

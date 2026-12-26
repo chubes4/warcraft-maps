@@ -68,7 +68,7 @@ function shareResearch(id)
 end
 
 function startArmies()
-  armyUnits, armyTurn, freeTier = {}, {}, {}
+  armyUnits, armyTurn, freeTier, invasions = {}, {}, {}, {}
   for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end -- the order does not matter
   for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
   for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end

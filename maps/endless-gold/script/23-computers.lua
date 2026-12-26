@@ -13,6 +13,8 @@ BOT_WORKERS = { 10, 14, 16 } -- by town hall tier
 BOT_MINERS = 6 -- of those, on gold
 BOT_DEBT = 700 -- what it spends on its base it then owes its army, and with more debt than this the army goes first
 BOT_UPGRADES = 175 -- gold a round for upgrades, before new buildings, the third hero and titans
+BOT_REVIVE = 0.1 -- the most of all its gold that it spends on dead heroes. Without a limit that was half of it once its attacks failed, and it stopped growing (Chubes)
+BOT_LATE = 0.3 -- the share of its gold that it saves for its base from tier 3 on. Half before, and while it can buy a titan. The rest trains units, which raise its income as titans do
 BOT_GEAR = 0.1 -- the share of all its gold that it spends on items for its heroes
 -- How hard each one is comes from its slot in the lobby (Chubes), and works as in the normal game: Easy and Normal play by the same
 -- income as people, and the workers of an Insane one bring in double gold. Income of the rounds is never doubled, or it snowballs.
@@ -68,7 +70,7 @@ function about(x) return x * GetRandomInt(85, 115) / 100 end
 function newComputer(level, n)
   local style = BOT_STYLES[n or GetRandomInt(1, #BOT_STYLES)]
   return { level = level, style = style, upgrades = about(BOT_UPGRADES * level.upgrades * style.upgrades), owes = about(BOT_DEBT * style.debt),
-    share = about(BOT_GEAR * style.gear), nerve = about(0.35), taste = {}, mood = 0, clock = 0.0, debt = 0, pot = 0, earned = 0, gear = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
+    share = about(BOT_GEAR * style.gear), nerve = about(0.35), taste = {}, mood = 0, clock = 0.0, debt = 0, pot = 0, earned = 0, gear = 0, revived = 0, had = 0, mined = 0, spent = { army = 0, units = 0, towers = 0, base = 0, gather = 0 }, rest = {}, stands = {}, jobs = {}, heroes = {}, trees = {} }
 end
 
 function purse(id)
@@ -369,7 +371,7 @@ function think(id)
     SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, gold)
   end
   b.earned = b.earned + math.max(0, gold - b.had)
-  b.pot = b.pot + math.max(0, gold - b.had) // 2
+  b.pot = b.pot + math.floor(math.max(0, gold - b.had) * (tier >= 3 and not titansOpen[id] and BOT_LATE or 0.5))
   b.had = gold
   if not hall then
     if gold >= COMPUTER_PRICES[plan.halls[1]][1] then placeBuilding(id, plan.halls[1], "hall", { site[id].halls[1] }) end
@@ -439,11 +441,11 @@ function think(id)
   b.pot = math.min(b.pot, b.had)
 end
 
--- Its heroes defend the base, go home when they are hurt, and otherwise walk with the army. Dead ones come back at the altar
+-- Its heroes defend the base and those next door, go home when they are hurt, and otherwise walk with the army. Dead ones come back at the altar
 -- after the usual wait, for a part of their price.
 function leadHeroes(id)
   local b, x, y = bots[id], home(id)
-  local threat = invader(id)
+  local threat = invader(id) or neighborsFoe(id)
   -- The army unit closest to a hero, so that he does not run after the one that is furthest ahead.
   local function company(u)
     local front, away
@@ -464,8 +466,9 @@ function leadHeroes(id)
         local altar = b.altar
         local cost = revivePrice(u)
         if h.dead >= math.min(90.0, 1.5 * GetHeroLevel(u)) and altar and isAlive(altar)
-          and purse(id) >= cost and ReviveHero(u, GetUnitX(altar), GetUnitY(altar) - 256.0, true) then
+          and b.revived + cost <= b.earned * BOT_REVIVE and purse(id) >= cost and ReviveHero(u, GetUnitX(altar), GetUnitY(altar) - 256.0, true) then
           pay(id, cost, 0)
+          b.revived = b.revived + cost
           h.dead, h.hurt = 0.0, false
         end
       else

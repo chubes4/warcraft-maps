@@ -65,7 +65,8 @@ local function razeBase(id)
   advance(1)
 end
 
--- A whole match of 28 minutes for a computer player of one race.
+-- A whole match of 28 minutes for a computer player of one race. LOSING: from minute 12 its army and heroes die every minute.
+LOSING = false
 local function computerMatch(n, level, style)
   local order, dice = IssueImmediateOrderById, GetRandomInt
   local roll, structures = 7 * (style or 1), {}
@@ -130,7 +131,8 @@ local function computerMatch(n, level, style)
     end
     local marching = {}
     for _, a in ipairs(attackers) do marching[#marching + 1] = a.unit end
-    for i, u in ipairs(marching) do if i % 9 == 0 and isAlive(u) then kill(u) end end -- the war goes on
+    for i, u in ipairs(marching) do if (i % 9 == 0 or LOSING and minute >= 12) and isAlive(u) then kill(u) end end -- the war goes on
+    if LOSING and minute >= 12 then for _, u in ipairs(watched) do u.level = minute // 2; if isAlive(u) then kill(u) end end end
     if DEBUG then local g = nextGoal(1, survey(1), heroLimit(1)); note(minute .. ' gold ' .. purse(1) .. ' wood ' .. select(2, purse(1)) .. ' debt ' .. bots[1].debt .. ' units ' .. made.units .. ' res ' .. made.research .. ' food ' .. state(1, PLAYER_STATE_RESOURCE_FOOD_USED) .. '/' .. state(1, PLAYER_STATE_RESOURCE_FOOD_CAP) .. ' queued ' .. #queued[1] .. ' marching ' .. #attackers .. ' goal ' .. (g and g.name .. ' ' .. g.gold .. '/' .. g.lumber or '-')) end
     if minute > 23 then lowest = math.min(lowest, purse(1)) end
     if minute == 4 then assert(made.units >= 2 and wave > 0, "an army for the first rounds: " .. made.units) end
@@ -389,6 +391,21 @@ local TESTS = {
     end end
     for _, id in ipairs({ 0, 1 }) do assert(bots[nextFoe(id)]) end
     for _, id in ipairs({ 2, 4 }) do assert(not bots[nextFoe(id)]) end
+    -- Allies help each other defend (Chubes).
+    local hx, hy = home(4)
+    local function train2() queued[2] = { { type = "hfoo", food = 2, price = 135 } }; releaseArmy(2) end
+    local raiders = {}
+    local function raid(n) for _ = 1, n do raiders[#raiders + 1] = CreateUnit(Player(FOE + 1), "hfoo", hx, hy - 500.0, 0) end; racialClock = racialClock + 0.5 end
+    raid(HELP_FROM - 1); train2(); assert(#queued[2] == 1, "a few enemies are left to the owner")
+    raid(1); local before = #attackers; train2()
+    assert(#queued[2] == 0 and #attackers == before + 2, "help comes out at once")
+    local helper = attackers[#attackers]; local spot = musterSpot(4)
+    assert(helper.from == 2 and helper.unit.owner == Player(FOE + 1 + 2) and helper.unit.x == spot[1] and helper.unit.y == spot[2], "at the ally's town hall")
+    assert(helper.road[1][1] == hx and helper.road[2][1] == armyRoad(4, "center")[1][1] and helper.target == "center", "fights, then marches from there")
+    assert(not allyInNeed(0) and not allyInNeed(4), "enemies do not help")
+    for _, u in ipairs(raiders) do u.life = 0 end
+    racialClock = racialClock + 0.5; train2(); assert(#queued[2] == 1, "and waits again afterwards"); queued[2] = {}
+    for n = before + 1, #attackers do attackers[n].unit.life = 0 end
     placeFountain(0); racialClock = racialClock + HOLD_TIME
     assert(controls(0) and controls(1) and not controls(2) and middleShare(1) > 100, "the side controls the middle")
     placeFountain(nil); assert(not controls(0) and not controls(nil))
@@ -1854,6 +1871,17 @@ local TESTS = {
     end
     assert(found == #BOT_STYLES, "every style comes up")
     GetRandomInt = dice
+  end,
+
+  ["a computer whose attacks fail keeps growing, and does not spend it all on dead heroes"] = function()
+    LOSING = true
+    impl.ReviveHero = function(u) u.life = 100; return true end
+    computerMatch(4)
+    LOSING, impl.ReviveHero = false, nil
+    local b = bots[1]
+    assert(b.revived > 0 and b.revived <= b.earned * BOT_REVIVE, "revived for " .. b.revived .. " of " .. b.earned)
+    assert(income[1] > 1500, "income " .. income[1])
+    note("income " .. income[1])
   end,
 
   ["Insane computers mine double gold, as in the normal game, and only once"] = function()
