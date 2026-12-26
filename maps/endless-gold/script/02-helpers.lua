@@ -47,7 +47,7 @@ function isPlaying(id)
 end
 
 function isPerson(id)
-  return GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_PLAYING
+  return not departed[id] and GetPlayerSlotState(Player(id)) == PLAYER_SLOT_STATE_PLAYING
     and GetPlayerController(Player(id)) == MAP_CONTROL_USER
 end
 

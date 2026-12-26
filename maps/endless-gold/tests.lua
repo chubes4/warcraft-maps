@@ -36,7 +36,7 @@ local function restart()
   meals, spelled, castClock = {}, {}, 0.0
   titansBought = {}
   scoreboard, scoreRows, watched = nil, {}, {}
-  packed, trainingHero, raceLoaded = {}, {}, {}
+  packed, trainingHero, raceLoaded, departed, chooser = {}, {}, {}, {}, nil
   king, queued, bounty, fort, guards, toldToWait = nil, {}, {}, {}, {}, {}
   fury, provoked, fortTowers, citadel = 0, {}, {}, nil
 end
@@ -402,6 +402,8 @@ local TESTS = {
       for _, model in ipairs(list.models) do if shown[model] then n = n + 1 end end
       return n == #list.spells + #list.models, n
     end
+    config(); main(); assert(not loaded(LOAD_ALWAYS), "off for now"); restart()
+    LOAD_AHEAD = true
     config(); main()
     assert(gone == 0, "models stay while the map loads")
     assert(loaded(LOAD_ALWAYS), "heroes for everyone load under the loading screen")
@@ -537,6 +539,20 @@ local TESTS = {
     click(0, "Human"); click(1, "Human"); leave(0); click(2, "Human"); assert(not started, "one still picks")
     leave(3); assert(started and not site[0] and not site[3] and #mines == 2)
     advance(120); assert(#mines == 2, "old timers of leavers do nothing")
+  end,
+
+  ["a player who is dropped while the others pick does not stop the match"] = function()
+    -- The game still calls him playing in the moment he leaves (Chubes: no town hall after Marty was dropped).
+    HUMANS = 2
+    config(); main(); advance(1); click(0, "Co-op against waves"); click(0, "Orc"); assert(not started)
+    run(leavers[1]); assert(started and #mines == 1 and site[0] and not site[1], "starts at once")
+    -- Or it never tells the script that he left.
+    restart(); HUMANS = 2
+    config(); main(); advance(1); click(0, "Co-op against waves"); click(0, "Orc"); gone[1] = true
+    advance(2); assert(started and #mines == 1 and not site[1], "starts within two seconds")
+    restart(); HUMANS = 2
+    config(); main(); advance(1); gone[0] = true; advance(3)
+    click(1, "Co-op against waves"); click(1, "Orc"); assert(started, "and somebody else picks the mode")
   end,
 
   ["the next player picks the mode when the host leaves"] = function()

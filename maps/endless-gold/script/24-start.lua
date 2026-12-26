@@ -47,10 +47,8 @@ function beginMatch()
     queued[id] = {}
     SetPlayerState(Player(id), PLAYER_STATE_FOOD_CAP_CEILING, 100000)
   end
-  startBuildings()
-  startArmies()
-  startBounty()
-  startRacial()
+  -- One step that fails must not keep the others, and the bases, from appearing.
+  for _, step in ipairs({ startBuildings, startArmies, startBounty, startRacial }) do safe(step)() end
   MeleeStartingHeroLimit()
   watched, trainingHero = {}, {}
   -- The game's own limit of three heroes is off: it seemed to count a titan (Chubes). limitHeroes does it.
@@ -64,7 +62,7 @@ function beginMatch()
   end
   every(1.0, checkTitans)
   SetFloatGameState(GAME_STATE_TIME_OF_DAY, 8.0)
-  for _, id in ipairs(playing()) do createBase(id) end
+  for _, id in ipairs(playing()) do safe(function() createBase(id) end)() end
   fillMines()
   every(30.0, fillMines)
   if mode == "co-op" then startCoop() else startVersus() end
@@ -166,11 +164,18 @@ function watchLeavers()
     local left = CreateTrigger()
     TriggerRegisterPlayerEvent(left, Player(id), EVENT_PLAYER_LEAVE)
     TriggerAddAction(left, safe(function()
+      departed[id] = true
       say(GetPlayerName(Player(id)) .. " left the game.")
       if started then return knockOut(id) end
       if mode then beginMatch() elseif id == chooser then chooseMode() end
     end))
   end
+end
+
+-- Every second until the match starts, so that nobody waits for a player who is gone, whatever the game told us about it.
+function watchStart()
+  if started then return end
+  if mode then beginMatch() elseif chooser and not isPerson(chooser) then chooseMode() end
 end
 
 function main()
@@ -193,6 +198,7 @@ function main()
   safe(watchLeavers)()
   safe(function() loadHeroes(LOAD_ALWAYS) end)()
   after(1.0, chooseMode)
+  every(1.0, watchStart, 1.5)
 end
 
 START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, [7] = 9 }

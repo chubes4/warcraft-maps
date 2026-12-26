@@ -5,6 +5,7 @@
 -- loading screen. Those of a race load when somebody picks it, so races nobody plays cost no time (Marty: loading takes too long).
 -- No hero is created for it: spawning them all during play is what v0.63 to v0.66 did.
 function loadHeroes(list)
+  if not LOAD_AHEAD then return end
   local x, y = VIEW.left + 256.0, VIEW.bottom + 256.0
   local reader = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("hpea"), x, y, 270.0)
   ShowUnit(reader, false)
