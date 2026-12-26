@@ -1306,6 +1306,14 @@ local TESTS = {
     use("brownie"); assert(undying[hero] and not undying[friend], "only the hero"); advance(wareOf("brownie").seconds + 1); assert(not undying[hero] and not grown[hero], "small again")
     local life = foe.life; use("trip"); use("lava")
     assert(foe.life < life, "lava")
+    -- The Pink Pony Club.
+    advance(20); hero.life = 100; foe.life = 5000; local slow = ownSpeed(foe)
+    use("dance"); advance(3.5); assert(hero.life > 100 and foe.life == 5000 and friend.speed > ownSpeed(friend), "they dance"); advance(8); assert(friend.speed == ownSpeed(friend), "the song is over")
+    use("disco"); assert(foe.speed < slow and lit[foe] and not lit[friend], "enemies dance"); advance(9); assert(foe.speed == slow and not lit[foe], "home again")
+    local swing = BlzGetUnitAttackCooldown(hero, 0); use("boots"); assert(BlzGetUnitAttackCooldown(hero, 0) < swing and hero.speed > ownSpeed(hero), "boots"); advance(21); assert(math.abs(BlzGetUnitAttackCooldown(hero, 0) - swing) < 0.001 and hero.speed == ownSpeed(hero), "boots off")
+    local resets, reset = 0, UnitResetCooldown
+    UnitResetCooldown = function(u) assert(u == hero); resets = resets + 1 end
+    use("encore"); assert(resets == 1, "one more time"); UnitResetCooldown = reset
     local random = GetRandomInt
     for roll = 1, 4 + #WARES - 1 do
       GetRandomInt = function(low, high) assert(high == 4 + #WARES - 1); return roll end
@@ -1420,7 +1428,7 @@ local TESTS = {
         assert(u.type == "n0FB" or u.type == "n0SD" or away > 2500 and away < 3500, u.type .. " is " .. away .. " from the fountain")
       end
     end
-    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 5 and count.n0SL == 1 and count.n0FB == 1 and count.n0SD == 1, "twelve shops")
+    assert(count.n0LS == 1 and count.n0RC == 1 and count.n0LI == 2 and count.n0TV == 4 and count.n0PC == 1 and count.n0SL == 1 and count.n0FB == 1 and count.n0SD == 1, "twelve shops")
     assert(#ROCKERS == 24, "the Grateful Dead, eight guests, a cat, two kittens as one and two Pranksters")
   end,
 

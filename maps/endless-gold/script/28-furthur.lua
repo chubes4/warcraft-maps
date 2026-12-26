@@ -88,6 +88,36 @@ function WARE.lava(u, w, p, x, y)
   for _, foe in ipairs(foesAround(p, x, y, w.range)) do spellDamage(u, foe, w.damage) end
 end
 
+-- The Pink Pony Club (Matt).
+function WARE.dance(u, w, p, x, y)
+  local friends = friendsAround(p, x, y, w.range)
+  for _, friend in ipairs(friends) do bend(friend, w.factor, w.seconds) end
+  for second = 1, w.seconds do
+    after(second * 1.0, function()
+      for _, friend in ipairs(friends) do
+        if isAlive(friend) then heal(friend, GetUnitState(friend, UNIT_STATE_MAX_LIFE) * w.share) end
+      end
+    end)
+  end
+end
+
+function WARE.disco(u, w, p, x, y)
+  boom("Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl", x, y, 1.5)
+  local foes = foesAround(p, x, y, w.range)
+  for _, foe in ipairs(foes) do bend(foe, w.factor, w.seconds) end
+  give(lit, foes, { more = -w.less, heal = 0.0 }, w.seconds, "Abilities\\Spells\\Undead\\Sleep\\SleepTarget.mdl", "overhead")
+end
+
+function WARE.boots(u, w)
+  bend(u, w.factor, w.seconds)
+  hasten(u, "boots", w.share, w.seconds)
+end
+
+function WARE.encore(u)
+  UnitResetCooldown(u)
+  SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
+end
+
 function WARE.mystery(u, w, p, x, y)
   local odd = {
     function() SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + w.gold); return w.gold .. " gold!" end,

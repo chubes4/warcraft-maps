@@ -645,11 +645,11 @@ const ringSpot = (n) => {
   assert(best, `no room for a tavern at ${cx},${cy}`)
   return [best.x, best.y]
 }
-const taverns = [0, 2, 4, 8, 10].map(ringSpot)
+const taverns = [0, 2, 4, 10].map(ringSpot), club = ringSpot(8) // the Pink Pony Club (Matt), beside Rosa's Cantina
 const palace = ringSpot(1), legendShops = [3, 9].map(ringSpot), shroomSpot = ringSpot(5), cantina = ringSpot(7), lounge = ringSpot(11) // the palace is due north, with room for the stealie behind it
 // Where Furthur pops up (Chubes): by the Kush Palace, in the gap south of the fountain, and beside the roads all over the map. The
 // bus and its shop leave the lanes free. The other stands block nothing, but stay off the lanes and out of the trees too.
-const reached = explore([CENTER]), shopSpots = [...taverns, palace, ...legendShops, shroomSpot, cantina, lounge]
+const reached = explore([CENTER]), shopSpots = [...taverns, club, palace, ...legendShops, shroomSpot, cantina, lounge]
 const away = ([x, y], spots) => Math.min(...spots.map(([a, b]) => Math.hypot(a - x, b - y)))
 const clear = ([x, y], r) => { for (let i = -r - 1; i <= r; i++) for (let j = -r - 1; j <= r; j++) if (grid.has(key(x + i, y + j)) || BASES.some((b) => inside(b, x + i, y + j))) return false; return reached.has(key(x, y)) }
 const near = ([x, y], from, to) => { const spots = []; for (let i = -to; i <= to; i++) for (let j = -to; j <= to; j++) if (Math.hypot(i, j) >= from && Math.hypot(i, j) <= to) spots.push([x + i, y + j]); return spots.sort((p, q) => away(p, [[x, y]]) - away(q, [[x, y]]) || p[0] - q[0] || p[1] - q[1]) }
@@ -702,7 +702,7 @@ const lua = [
   'KING_LANES = ' + roadList(kingLanes),
   'FRONT_LANE = ' + roadList([frontLane]),
   'TAVERNS = ' + list(taverns.map(place)),
-  'PALACE_SPOT = ' + place(palace), 'CANTINA_SPOT = ' + place(cantina), 'LOUNGE_SPOT = ' + place(lounge), 'SHROOM_SPOT = ' + place(shroomSpot), 'STOPS = ' + list(stops.map((s) => `{ bus = ${place(s.bus)}, stall = ${place(s.stall)}, lot = ${list(s.lot.map(place))} }`)),
+  'PALACE_SPOT = ' + place(palace), 'CANTINA_SPOT = ' + place(cantina), 'LOUNGE_SPOT = ' + place(lounge), 'CLUB_SPOT = ' + place(club), 'SHROOM_SPOT = ' + place(shroomSpot), 'STOPS = ' + list(stops.map((s) => `{ bus = ${place(s.bus)}, stall = ${place(s.stall)}, lot = ${list(s.lot.map(place))} }`)),
   'LEGEND_SPOTS = ' + list(legendShops.map(place)),
   'ARENA_ANGLES = ' + list(Array.from({ length: BASES.length + 1 }, (_, n) => gapAngle(n).toFixed(4))),
   'KING_SPOT = ' + spot(KING, [0, 0]),

@@ -67,7 +67,7 @@ const wall = { health: [800, 1800, 3500], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1000, 2200, 4200], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./pink-pony').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -1080,6 +1080,10 @@ Object.assign(items.custom, wares.items)
 Object.assign(abilities.custom, wares.abilities)
 units.custom['n0FB:ngme'] = [
   str('unam', 'Furthur'), str('ides', 'The ultimate wook trap. It never stays long.'), str('umdl', require('./furthur').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNGoblinZeppelin.blp'), real('usca', 1), str('umki', ''), str('useu', rockers.LEGENDS.filter((h) => h.bus).map((h) => h.id).join(',')), str('usei', wares.bus.join(',')),
+]
+// The Pink Pony Club (Matt) sells what keeps a party going.
+units.custom['n0PC:ngme'] = [
+  str('unam', 'Pink Pony Club'), str('ides', 'Where everybody dances.'), str('umdl', require('./pink-pony').FILE), str('uico', 'ReplaceableTextures\\CommandButtons\\BTNSorceressMaster.blp'), real('usca', 1), str('umki', ''), str('useu', ''), str('usei', wares.club.join(',')),
 ]
 // Shakedown Street (Chubes) comes with the bus. So do the wooks, when somebody buys nitrous.
 units.custom['n0SD:ngme'] = [

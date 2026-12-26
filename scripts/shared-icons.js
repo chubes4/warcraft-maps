@@ -26,7 +26,7 @@ const find = (id) => ['unit', 'ability', 'upgrade', 'item'].map((k) => read(k, i
 const START = Object.fromEntries(Object.entries({ Human: 'H', Orc: 'O', 'Night Elf': 'E', Undead: 'U', 'Blood Orc': 'B', Naga: 'N', Murloc: 'M', Draenei: 'D', Pandaren: 'P', Quilboar: 'Q', Satyr: 'S', 'High Elf': 'Y' })
   .map(([race, c]) => [race, [{ H: 'hpea', O: 'opeo', E: 'ewsp', U: 'uaco' }[c] || `o${c}00`, `w${c}00`, `O0T${c}`]]))
 const STANDIN = /^n\w\wT$/ // what the altar sells for a titan is swapped for him at once
-const CENTER = ['n0LS', 'n0RC', 'n0SL', 'n0FB', 'n0SD', 'n0LI', 'n0TV', 'n0FR'] // the shops in the middle
+const CENTER = ['n0LS', 'n0RC', 'n0SL', 'n0PC', 'n0FB', 'n0SD', 'n0LI', 'n0TV', 'n0FR'] // the shops in the middle
 function everything(start) {
   const seen = new Map(), queue = [...start]
   while (queue.length) {
