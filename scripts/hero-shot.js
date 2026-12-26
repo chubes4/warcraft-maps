@@ -1,5 +1,5 @@
 // Draws every custom hero for the bottom of the loading screen (Matt) into maps/endless-gold/loading-heroes.blp: the Grateful
-// Dead on risers in the middle, Rush and the other regulars of Rosa's Cantina in front of them, the heroes of the custom
+// Dead on risers in the middle, Rush on their own riser in front of them between the other regulars of Rosa's Cantina, the heroes of the custom
 // races in groups on both sides. Run it after adding or changing a hero. A new race takes its place by itself.
 // Usage: node scripts/hero-shot.js. Needs the internet the first time, for the game's models.
 const fs = require('fs'), path = require('path')
@@ -10,7 +10,9 @@ const legends = require(dir + '/legends'), { RACES } = require(dir + '/races')
 const { WIDTH, HEIGHT, TOP, COLORS } = require('./loading-layout').HEROES
 const SX = 2048 / 1728, SY = 1024 / 1080
 const DEAD = [['keith', 'brent', 'vince', 'tc', 'donna'], ['billy', 'phil', 'jerry', 'bobby', 'pigpen', 'mickey']]
-const FRONT = ['abe', 'jose', 'geddy', 'neil', 'alex', 'fella', 'trey', 'bond', 'jimmy', 'kesey', 'cassady', 'slim'] // Salem and Rosie lie in front of everyone (Matt)
+const RUSH = ['geddy', 'neil', 'alex'] // on their own riser in the middle (Matt)
+const FRONT = [['abe', 'fella', 'jose', 'bond'], ['trey', 'jimmy', 'kesey', 'cassady', 'slim']] // left and right of Rush
+// Salem and Rosie lie in front of everyone (Matt)
 const canvas = new Float32Array(WIDTH * HEIGHT * 3)
 
 // Light behind a group, and the step it stands on.
@@ -75,16 +77,19 @@ function reduce(count) {
 }
 async function main() {
   const by = Object.fromEntries(legends.LEGENDS.map((h) => [h.file, h]))
-  const missing = Object.keys(by).filter((f) => ![...DEAD.flat(), ...FRONT, 'kittens'].includes(f))
+  const missing = Object.keys(by).filter((f) => ![...DEAD.flat(), ...RUSH, ...FRONT.flat(), 'kittens'].includes(f))
   if (missing.length) throw new Error('not in the picture: ' + missing)
   const legend = (file, place) => hero(legends.files[`${legends.FOLDER}eg-${file}.mdx`] || legends.files[Object.keys(legends.files).find((f) => f.endsWith(`${file}.mdx`))], { textures: legends.TEXTURES, ...place })
   light(864, 660, 330, 260, [70, 30, 95]); light(300, 860, 330, 150, [20, 60, 75]); light(1428, 860, 330, 150, [80, 50, 20])
   const SIZES = { fella: 1.08, jose: 0.8 } // the rest are all as tall
-  const row = async (files, x0, x1, y, high) => { const w = (x1 - x0) / files.length; for (const [i, f] of [...files.entries()].sort((a, b) => (a[1] === 'jose') - (b[1] === 'jose'))) await legend(f, { // José last, or a guitar hides his face
-    x: x0 + w * (i + 0.5), y, high: high * (SIZES[f] || 1), wide: w * 2.1, yaw: 270 + (i - (files.length - 1) / 2) * -5 }) }
+  const LAYER = (f) => (f === 'jose' ? 1 : f === 'fella' ? -1 : 0) // José last, or a guitar hides his face. The Big Fella first, or his beer hides Abe's
+  const row = async (files, x0, x1, y, high, wide = 2.1) => { const w = (x1 - x0) / files.length; for (const [i, f] of [...files.entries()].sort((a, b) => LAYER(a[1]) - LAYER(b[1]))) await legend(f, {
+    x: x0 + w * (i + 0.5), y, high: high * (SIZES[f] || 1), wide: w * wide, yaw: 270 + (i - (files.length - 1) / 2) * -5 }) }
   step(615, 1113, 648, 150, [58, 40, 30]); await row(DEAD[0], 640, 1088, 655, 145)
   step(595, 1133, 798, 160, [58, 40, 30]); await row(DEAD[1], 612, 1116, 806, 148)
-  step(0, 1728, 940, 60, [40, 38, 44]); await row(FRONT, 556, 1172, 950, 146)
+  step(0, 1728, 940, 60, [40, 38, 44])
+  light(864, 870, 150, 110, [120, 24, 28]); step(752, 976, 934, 30, [110, 36, 36]); await row(RUSH, 760, 968, 940, 146)
+  await row(FRONT[0], 548, 748, 952, 142, 2.7); await row(FRONT[1], 976, 1184, 952, 142, 2.7)
   await hero(legends.POD, { textures: legends.TEXTURES, x: 864, y: 977, high: 62, wide: 120 })
   // Every race is a group of three: one behind, two in front.
   const half = Math.ceil(RACES.length / 2)
