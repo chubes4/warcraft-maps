@@ -28,8 +28,13 @@ const SPELLS = {
     text: (n) => `A jade serpent circles the hero for 8 seconds. Every second it heals friends within 600 for ${40 + 20 * n} and burns enemies for ${40 + 25 * n}.` }),
   sound: ult('O0PL', 'Wall of Sound', 'BTNShockWave', 3, { range: 900, area: () => 250, damage: (n) => 300 + 150 * n,
     text: (n) => `Sends a wall of sound 1200 ahead. It deals ${300 + 150 * n} damage to every enemy it meets and pushes units back all the way, but not heroes.` }),
-  stones: ult('O0BB', 'Throwing Stones', 'BTNGolemStormBolt', 0, { area: () => 900, damage: (n) => 90 + 45 * n, splash: 200, waves: 10, stun: 0.75, heroStun: 0.4,
-    text: (n) => `Throws 10 rocks at random enemies within 900. Each deals ${90 + 45 * n} damage to enemies within 200 of where it lands and stuns them for a moment.` }),
+  // Bobby's cowboy songs (Matt: he should feel better than a race hero). They deal damage, where he had a small chill and Spell Steal.
+  rain: own('Cold Rain and Snow', 'BTNFrost', 3, 'flamestrike', { hero: 'O0BB', cool: () => 12, cost: 95, range: 800, area: () => 325, damage: (n) => 20 + 16 * n, slow: 0.4, waves: 6, stun: 1.5, heroStun: 0.75, cast: ['flamestrike', 'spot', 0],
+    text: (n) => `A storm over a spot for 6 seconds: ${20 + 16 * n} damage a second to enemies within 325, who move 40% slower. Whoever is still in it at the end freezes solid for 1.5 seconds, heroes for 0.75.` }),
+  uncle: own('Me and My Uncle', 'BTNEgSixShooter', 0, 'stomp', { hero: 'O0BB', cool: () => 9, cost: 85, area: () => 750, damage: (n) => 35 + 22 * n, gold: 25, waves: 6, cast: ['stomp', 'self', 0, 700],
+    text: (n) => `Empties his six-shooter while he walks and fights: 6 shots at the closest enemies within 750, ${35 + 22 * n} damage each. One enemy alone takes all six. Grabs 25 gold for every kill.` }),
+  stones: ult('O0BB', 'Throwing Stones', 'BTNGolemStormBolt', 0, { area: () => 900, damage: (n) => 90 + 50 * n, splash: 275, waves: 12, stun: 0.75, heroStun: 0.4,
+    text: (n) => `Throws 12 rocks at random enemies within 900 while he walks and fights. Each deals ${90 + 50 * n} damage to enemies within 275 of where it lands and stuns them for a moment.` }),
   lovelight: ult('O0PP', 'Turn On Your Lovelight', 'BTNInnerFireOn', 0, { area: () => 800, more: (n) => 20 + 3 * n, heal: (n) => 10 + n, seconds: 12,
     text: (n) => `Gets everybody dancing: for 12 seconds friends who were within 800 deal ${20 + 3 * n}% more damage and are healed for ${10 + n}% of what they deal.` }),
   // Trey (Chubes): the opposite of the Dreadlord titan's Disease Cloud, in tie-dye. Always on. Same strength: 2 health a second for each level.

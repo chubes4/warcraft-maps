@@ -157,6 +157,51 @@ function ULTIMATE.sound(u, p, s, n, x, y)
   end
 end
 
+-- Bobby's cowboy songs.
+function ULTIMATE.rain(u, p, s, n, x, y)
+  for second = 1, s.waves do
+    after(second * 1.0, function()
+      for i = 1, 5 do
+        local angle = i / 2.5 * math.pi + second
+        boom("Abilities\\Spells\\Human\\Blizzard\\BlizzardTarget.mdl", x + Cos(angle) * s.area[n] * 0.6, y + Sin(angle) * s.area[n] * 0.6, 1.2)
+      end
+      for _, foe in ipairs(foesAround(p, x, y, s.area[n])) do
+        spellDamage(u, foe, s.damage[n])
+        if isAlive(foe) then
+          bend(foe, 1.0 - s.slow, 1.2)
+          if second == s.waves then
+            flash("Abilities\\Spells\\Undead\\FrostNova\\FrostNovaTarget.mdl", foe)
+            hold(foe, s.stun, s.heroStun)
+          end
+        end
+      end
+    end)
+  end
+end
+
+function ULTIMATE.uncle(u, p, s, n)
+  for shot = 1, s.waves do
+    after(shot * 0.15, function()
+      if not isAlive(u) then return end
+      local x, y = GetUnitX(u), GetUnitY(u)
+      local foes, far = foesAround(p, x, y, s.area[n]), {}
+      if #foes == 0 then return end
+      for i, foe in ipairs(foes) do
+        local dx, dy = GetUnitX(foe) - x, GetUnitY(foe) - y
+        far[foe] = { dx * dx + dy * dy, i }
+      end
+      table.sort(foes, function(a, b) if far[a][1] ~= far[b][1] then return far[a][1] < far[b][1] end return far[a][2] < far[b][2] end)
+      local foe = foes[(shot - 1) % math.min(#foes, s.waves) + 1]
+      flash("Abilities\\Weapons\\Rifle\\RifleImpact.mdl", foe)
+      spellDamage(u, foe, s.damage[n])
+      if not isAlive(foe) then
+        SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + s.gold)
+        floatText(p, GetUnitX(foe), GetUnitY(foe), "+" .. s.gold)
+      end
+    end)
+  end
+end
+
 function ULTIMATE.stones(u, p, s, n)
   for stone = 1, s.waves do
     after(stone * 0.4, function()

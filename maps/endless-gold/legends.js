@@ -719,6 +719,9 @@ portrait('Punchline', [90, 40, 130], (x, y) => { // a microphone, and what comes
 })
 portrait('Spaghetti', [50, 90, 60], (x, y) => [[32, 21], [23, 27], [41, 27]].some(([a, b]) => oval(x, y, a, b, 5.5, 5.2)) ? [110, 60, 36] : oval(x, y, 32, 29, 15, 7) ? [204, 48, 28]
   : oval(x, y, 32, 39, 23, 13) && y < 47 ? (Math.sin(x * 0.9 + Math.sin(y * 0.7) * 3) > 0.55 ? [196, 150, 70] : [248, 220, 136]) : oval(x, y, 32, 46, 28, 8) ? [238, 238, 244] : null)
+// Bobby's six-shooter: a revolver seen from the side, at sunset.
+portrait('SixShooter', [214, 110, 50], (x, y) => y > 19 && y < 26 && x > 5 && x < 40 || x > 5 && x < 9 && y > 15 && y < 20 ? shade([150, 158, 172], 1.3 - (y - 19) * 0.06) : x >= 26 && x < 42 && y > 17 && y < 34 ? shade([176, 184, 198], (y - 18) % 5 < 1 ? 0.55 : 1.15 - (y - 18) * 0.02)
+  : x >= 40 && x < 50 && y > 17 && y < 33 || Math.abs(x - 49 - (18 - y) * 0.5) < 2 && y > 9 && y < 19 ? [120, 128, 142] : y >= 30 && y < 56 && Math.abs(x - 45 - (y - 30) * 0.4) < 6 ? shade([128, 70, 36], y % 5 === 0 ? 0.8 : 1.15) : oval(x, y, 35, 37, 7, 6) && !oval(x, y, 35, 37, 5, 4) ? [110, 116, 130] : null)
 // Neil's drum solo: a red drum from above, two sticks and the shock around it.
 portrait('Solo', [70, 10, 16], (x, y) => {
   for (const k of [-1, 1]) { const along = (x - 32) * k * 0.6 + (32 - y) * 0.8, off = (x - 32) * k * 0.8 - (32 - y) * 0.6; if (Math.hypot(along - 3, off) < 3 || (along > 3 && along < 33 && Math.abs(off) < 1.7)) return [240, 204, 140] }

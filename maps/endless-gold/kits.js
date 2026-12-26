@@ -17,7 +17,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace
   O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'script:solo'],
-  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'Afra', 'Asps', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
+  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['Afzy', 'script:rain', 'script:uncle', 'script:stones'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
   O0DJ: ['script:siren', 'script:wail', 'script:dancin', 'script:band'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
@@ -149,8 +149,6 @@ const UNITS = {
   ACnr: { name: 'Box of Rain', icon: 'BTNRegenerate', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their health a second.` },
   AIsr: { name: 'Unbroken Chain', icon: 'BTNSpellShieldAmulet', B: even(0.15, 0.5), text: (n) => `Spells deal ${exact(even(0.15, 0.5)(n))} less damage to this hero.` },
   Afzy: { name: 'Hell in a Bucket', icon: 'BTNBerserk', cool: down(30, 20), A: (n) => upTo(1, 0.27 + 0.03 * n), C: (n) => upTo(0.4, 0.14 + 0.01 * n), text: (n) => `Attacks ${pct(upTo(1, 0.27 + 0.03 * n))} and moves ${pct(upTo(0.4, 0.14 + 0.01 * n))} faster for 20 seconds.` },
-  Afra: { name: 'Cold Rain and Snow', icon: 'BTNFrost', dur: even(1.5, 8), hero: even(1.25, 5), text: (n) => `Attacks chill the target, which moves and attacks slower for ${tenth(even(1.5, 8)(n))} seconds, heroes for ${tenth(even(1.25, 5)(n))}.` },
-  Asps: { name: 'Me and My Uncle', icon: 'BTNSpellStealOn', auto: true, cool: down(3, 1), cost: (n) => 77 - 2 * n, text: (n) => `Steals a good spell from an enemy for a friend, or moves a bad one from a friend to an enemy. ${77 - 2 * n} mana.` },
   ANse: { name: 'Hard to Handle', icon: 'BTNLionHorn', A: down(40, 15), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Blocks an enemy spell against friends within ${upTo(900, 385 + 15 * n)} every ${Math.round(down(40, 15)(n))} seconds.` },
   Aasl: { name: 'Easy Wind', icon: 'BTNWandOfCyclone', A: even(-0.15, -0.4), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${exact(even(0.15, 0.4)(n))} slower.` },
   Adda: { name: "Death Don't Have No Mercy", icon: 'BTNDeathPact', A: 250, B: (n) => 200 + 150 * n, C: 450, D: (n) => 100 + 75 * n, targets: 'ground,structure,debris,enemy', text: (n) => `Explodes when he dies: ${200 + 150 * n} damage to enemies close by, ${100 + 75 * n} further out.` },
