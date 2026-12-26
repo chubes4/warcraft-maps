@@ -136,25 +136,31 @@ function ULTIMATE.serpent(u, p, s, n)
   end
 end
 
-SOUND_STEP, SOUND_STEPS = 75.0, 16
-function ULTIMATE.sound(u, p, s, n, x, y)
-  local fromX, fromY, hit = GetUnitX(u), GetUnitY(u), {}
-  local angle = Atan2(y - fromY, x - fromX)
-  local dx, dy = Cos(angle) * SOUND_STEP, Sin(angle) * SOUND_STEP
-  for step = 1, SOUND_STEPS do
-    after(step * 0.06, function()
-      local atX, atY = fromX + dx * step, fromY + dy * step
-      if step % 2 == 0 then boom("Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl", atX, atY, 1.0) end
-      for _, foe in ipairs(foesAround(p, atX, atY, s.area[n])) do
-        if not hit[foe] then
-          hit[foe] = true
-          spellDamage(u, foe, s.damage[n])
-        end
-        -- SetUnitPosition keeps them off walls and trees, but they forget their orders. pushAttackers sends them on.
-        if isAlive(foe) and not IsUnitType(foe, UNIT_TYPE_HERO) then SetUnitPosition(foe, GetUnitX(foe) + dx, GetUnitY(foe) + dy) end
+-- Phil's Box of Rain (Chubes): a gentle missile. The model floats by itself, so only its place changes here.
+function ULTIMATE.rainbox(u, p, s, n, x, y)
+  local atX, atY = GetUnitX(u), GetUnitY(u)
+  local angle = Atan2(y - atY, x - atX)
+  local dx, dy = Cos(angle) * s.speed * 0.05, Sin(angle) * s.speed * 0.05
+  local box, last = AddSpecialEffect("war3mapImported\\eg-box-of-rain.mdx", atX, atY), math.floor(s.seconds * 20)
+  floatText(p, atX, atY, "It's just a box of rain")
+  local function drift(step)
+    if gameOver then return DestroyEffect(box) end
+    atX, atY = atX + dx, atY + dy
+    BlzSetSpecialEffectX(box, atX)
+    BlzSetSpecialEffectY(box, atY)
+    if step % 10 == 0 then
+      boom("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", atX, atY, 1.2)
+      for _, foe in ipairs(foesAround(p, atX, atY, s.area[n], true)) do
+        local part = GetRandomInt(0, 100)
+        if part > 50 then flash("Abilities\\Spells\\Other\\AcidBomb\\BottleImpact.mdl", foe) end
+        spellDamage(u, foe, s.damage[n] * part / 100.0 / (foe == king and s.king or 1))
+        if isAlive(foe) and not IsUnitType(foe, UNIT_TYPE_STRUCTURE) then bend(foe, 1.0 - s.slow, 0.7) end
       end
-    end)
+    end
+    if step == last then return DestroyEffect(box) end
+    after(0.05, function() drift(step + 1) end)
   end
+  after(0.05, function() drift(1) end)
 end
 
 -- Bobby's cowboy songs.

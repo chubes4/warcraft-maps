@@ -17,7 +17,7 @@ const KITS = { // the ultimate comes last. Summoning is written as 'army:' and t
   O0PB: ['ANbf', 'ANdh', 'ANdb', 'ANef'], O0PE: ['ANic', 'Ablo', 'Aliq', 'ANvc'], O0PM: ['Arej', 'Adsm', 'Ahwd', 'script:serpent'],
   // Rock legends (legends.js), sold in the Kush Palace
   O0JG: ['Arpm', 'Aroa', 'army:n0DB', 'script:dew'], O0NP: ['Aakb', 'AIms', 'Apig', 'script:solo'],
-  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:sound'], O0BB: ['script:direwolf', 'script:rain', 'script:uncle', 'script:terrapin'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
+  O0PL: ['ACtc', 'ACnr', 'AIsr', 'script:rainbox'], O0BB: ['script:direwolf', 'script:rain', 'script:uncle', 'script:terrapin'], O0PP: ['ANse', 'Aasl', 'Adda', 'script:lovelight'], O0TR: ['ACbf', 'script:disease', 'ACde', 'script:bouncing'],
   O0BK: ['ACtb', 'Aweb', 'AIlf', 'script:eleven'], O0MH: ['AIfb', 'ACad', 'Atdg', 'script:devils'], O0TC: ['Aadm', 'Acmg', 'AImb', 'script:darkstar'], O0KG: ['Arpb', 'AIsi', 'ANpi', 'script:flood'],
   O0DJ: ['script:siren', 'script:wail', 'script:dancin', 'script:band'], O0BM: ['AIob', 'Acor', 'AIx1', 'script:engines'], O0VW: ['ANss', 'Apo2', 'ANia', 'script:roses'],
   O0AL: ['Adts', 'Adch', 'Aabr', 'army:n0SU'], // Abe Lincoln
@@ -146,7 +146,7 @@ const UNITS = {
   AIms: { name: 'Red Barchetta', icon: 'BTNBootsOfSpeed', A: (n) => 10 + 2 * n, text: (n) => `Moves ${10 + 2 * n} faster.` },
   Apig: { name: 'Cymbal Crash', icon: 'BTNImmolationOn', A: (n) => 8 * n, text: (n) => `Enemies on the ground beside this hero take ${8 * n} damage a second.` },
   ACtc: { name: 'Phil Bomb', icon: 'BTNGolemThunderclap', cool: 8, cost: 90, A: (n) => 40 + 35 * n, C: (n) => slow(n), D: (n) => slow(n), area: (n) => upTo(450, 245 + 10 * n), targets: 'ground,enemy,neutral', text: (n) => `A bass note that deals ${40 + 35 * n} damage to enemies on the ground around and slows them by ${pct(slow(n))}.` },
-  ACnr: { name: 'Box of Rain', icon: 'BTNRegenerate', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their health a second.` },
+  ACnr: { name: 'Pride of Cucamonga', icon: 'BTNRegenerate', A: even(0.005, 0.02), area: 900, text: (n) => `Friends nearby regain ${(even(0.5, 2)(n)).toFixed(2)}% of their health a second.` },
   AIsr: { name: 'Unbroken Chain', icon: 'BTNSpellShieldAmulet', B: even(0.15, 0.5), text: (n) => `Spells deal ${exact(even(0.15, 0.5)(n))} less damage to this hero.` },
   ANse: { name: 'Hard to Handle', icon: 'BTNLionHorn', A: down(40, 15), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Blocks an enemy spell against friends within ${upTo(900, 385 + 15 * n)} every ${Math.round(down(40, 15)(n))} seconds.` },
   Aasl: { name: 'Easy Wind', icon: 'BTNWandOfCyclone', A: even(-0.15, -0.4), area: (n) => upTo(900, 385 + 15 * n), text: (n) => `Enemies within ${upTo(900, 385 + 15 * n)} move ${exact(even(0.15, 0.4)(n))} slower.` },

@@ -722,6 +722,12 @@ portrait('Spaghetti', [50, 90, 60], (x, y) => [[32, 21], [23, 27], [41, 27]].som
 // Bobby's six-shooter: a revolver seen from the side, at sunset.
 portrait('SixShooter', [214, 110, 50], (x, y) => y > 19 && y < 26 && x > 5 && x < 40 || x > 5 && x < 9 && y > 15 && y < 20 ? shade([150, 158, 172], 1.3 - (y - 19) * 0.06) : x >= 26 && x < 42 && y > 17 && y < 34 ? shade([176, 184, 198], (y - 18) % 5 < 1 ? 0.55 : 1.15 - (y - 18) * 0.02)
   : x >= 40 && x < 50 && y > 17 && y < 33 || Math.abs(x - 49 - (18 - y) * 0.5) < 2 && y > 9 && y < 19 ? [120, 128, 142] : y >= 30 && y < 56 && Math.abs(x - 45 - (y - 30) * 0.4) < 6 ? shade([128, 70, 36], y % 5 === 0 ? 0.8 : 1.15) : oval(x, y, 35, 37, 7, 6) && !oval(x, y, 35, 37, 5, 4) ? [110, 116, 130] : null)
+// Phil's box of rain: an open box with a cloud above it and drops below.
+portrait('BoxOfRain', [34, 58, 120], (x, y) => {
+  if ([[22, 17, 9, 7], [33, 13, 11, 9], [44, 18, 8, 6]].some(([a, b, c, d]) => oval(x, y, a, b, c, d))) return shade([224, 232, 248], 1.15 - y * 0.012)
+  if (y >= 22 && y < 44 && Math.abs(x - 32) < 19) return y < 25 || y > 41 || Math.abs(x - 32) > 16 ? [226, 182, 80] : oval(x, y, 32, 33, 5, 5) ? [214, 36, 54] : shade([158, 108, 62], y % 6 === 0 ? 0.7 : 1.1)
+  return y > 46 && y < 61 && (x + 1) % 8 < 2 && (y + x * 3) % 9 < 6 && Math.abs(x - 32) < 22 ? [150, 214, 255] : null
+})
 // Bobby's train from the front: a dark boiler with a terrapin on it, the headlight above and the cowcatcher below.
 portrait('Terrapin', [66, 44, 110], (x, y) => {
   if (oval(x, y, 32, 11, 7, 7)) return oval(x, y, 32, 11, 5, 5) ? [255, 246, 200] : [206, 156, 48]

@@ -14,7 +14,7 @@ For every race, sold in the middle of the map: the Grateful Dead in the Kush Pal
 |---|---|---|---|---|---|---|---|---|
 | Jerry's Ghost (Jerry Garcia) | INT ranged | 14 (+2.35) | 10 (+1.25) | 27 (+3.1) | 305 | 240 | Ripple, Touch of Grey, Dancing Bears, Morning Dew | Brilliance |
 | Bobby (Bob Weir) | AGI ranged | 22 (+1.65) | 30 (+2.55) | 20 (+2) | 90 | 310 | Dire Wolf, Cold Rain and Snow, Me and My Uncle, Terrapin Station Suite | Trueshot |
-| Phil (Phil Lesh) | STR ranged | 31 (+3.2) | 14 (+1.7) | 23 (+2.2) | 170 | 280 | Phil Bomb, Box of Rain, Unbroken Chain, Wall of Sound | Devotion |
+| Phil (Phil Lesh) | STR ranged | 31 (+3.2) | 14 (+1.7) | 23 (+2.2) | 170 | 280 | Phil Bomb, Pride of Cucamonga, Unbroken Chain, Box of Rain | Devotion |
 | Pigpen (Ron McKernan) | STR melee | 28 (+3) | 16 (+1.8) | 15 (+1.5) | 185 | 290 | Hard to Handle, Easy Wind, Death Don't Have No Mercy, Turn On Your Lovelight | Vampiric |
 | Billy (Bill Kreutzmann) | STR melee | 25 (+2.65) | 18 (+1.9) | 12 (+1.2) | 170 | 290 | The Other One, Slipknot!, Not Fade Away, The Eleven | Devotion |
 | Mickey (Mickey Hart) | AGI melee | 20 (+1.96) | 25 (+2.45) | 12 (+1.1) | 185 | 310 | Fire on the Mountain, Greatest Story Ever Told, Planet Drum, Rhythm Devils | Endurance |

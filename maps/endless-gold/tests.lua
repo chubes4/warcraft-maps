@@ -1446,7 +1446,11 @@ local TESTS = {
     scene("O0DE"); impl.UnitDamageTarget = plain; cast(me, S.naaru.id); own.life = 50; hit(foe, own, 500, false); assert(own.life == 1, "cannot die"); hit(foe, own, 500, false); assert(own.life == 1, "still not")
     advance(5); hit(foe, own, 500, false); assert(own.life <= 0, "over")
     scene("O0PM"); own.life = 1000; cast(me, S.serpent.id); advance(9); assert(lost(foe) == 8 * S.serpent.damage[1] and own.life >= 1000 + 8 * S.serpent.heal[1], "serpent"); clean("serpent")
-    scene("O0PL"); cast(me, S.sound.id, spot); advance(2); assert(lost(foe) == S.sound.damage[1] and lost(hero) == S.sound.damage[1] and foe.x > 1100 and hero.x == 300 and own.x == 100, "pushed"); clean("sound")
+    local luck, rolls = GetRandomInt, 0
+    GetRandomInt = function(a, b) if b ~= 100 then return luck(a, b) end rolls = rolls + 1; return rolls % 2 == 0 and 100 or 20 end
+    scene("O0PL"); local hall = unit(1, "htow", 250); cast(me, S.rainbox.id, spot); advance(0.6); assert(lost(foe) + lost(hero) + lost(hall) > 0 and lost(foe) ~= lost(hero), "it melts roughly")
+    assert(near(GetUnitMoveSpeed(foe), GetUnitDefaultMoveSpeed(foe) * 0.7), "in the rain"); advance(6); local wet = lost(foe); assert(wet > 5 * S.rainbox.damage[1] * 0.2 and lost(hall) > 0)
+    advance(8); assert(lost(foe) == wet and GetUnitMoveSpeed(foe) == GetUnitDefaultMoveSpeed(foe), "it drifted on"); clean("rainbox"); RemoveUnit(hall); GetRandomInt = luck
     scene("O0BB"); local pack = #attackers; cast(me, S.direwolf.id)
     local wolf = attackers[#attackers].unit; assert(#attackers == pack + 1 and wolf.type == FourCC("n0DW") and wolf.owner == Player(FOE + 1), "the wolf came in")
     assert(wolf.maxLife == S.direwolf.health[1] and wolf.life == wolf.maxLife and wolf.damage[0] >= S.direwolf.bite[1], "six hundred pounds"); RemoveUnit(wolf)

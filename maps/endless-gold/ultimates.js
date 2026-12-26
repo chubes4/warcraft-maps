@@ -26,8 +26,9 @@ const SPELLS = {
     text: (n) => `For ${tenth(4 + 0.4 * n)} seconds, no friend who was within 700 can die, heroes too. Their health stops at 1.` }),
   serpent: ult('O0PM', 'Dance of the Jade Serpent', 'BTNWindSerpent', 0, { area: () => 600, damage: (n) => 40 + 25 * n, heal: (n) => 40 + 20 * n, waves: 8,
     text: (n) => `A jade serpent circles the hero for 8 seconds. Every second it heals friends within 600 for ${40 + 20 * n} and burns enemies for ${40 + 25 * n}.` }),
-  sound: ult('O0PL', 'Wall of Sound', 'BTNShockWave', 3, { range: 900, area: () => 250, damage: (n) => 300 + 150 * n,
-    text: (n) => `Sends a wall of sound 1200 ahead. It deals ${300 + 150 * n} damage to every enemy it meets and pushes units back all the way, but not heroes.` }),
+  // Phil's ultimate (Chubes): "a gentle missile that melts everything poorly and roughly". So every drop rolls its own damage.
+  rainbox: ult('O0PL', 'Box of Rain', 'BTNEgBoxOfRain', 3, { range: 900, area: () => 350, damage: (n) => 120 + 60 * n, seconds: 12, speed: 130, slow: 0.3, king: 4,
+    text: (n) => `Lets go of a box of rain, which drifts gently ahead for 12 seconds, over walls and all. Its rain melts everything within 350, buildings too, but does it poorly and roughly: every half second, each enemy takes anything from 0 to ${120 + 60 * n} damage. Enemies in the rain move 30% slower.` }),
   // Bobby's cowboy songs (Matt: he should feel better than a race hero). They deal damage, where he had a small chill and Spell Steal.
   direwolf: own('Dire Wolf', 'BTNDireWolf', 0, 'spiritwolf', { hero: 'O0BB', cool: () => 45, cost: 110, health: (n) => 900 + 200 * n, bite: (n) => 40 + 12 * n, seconds: 45, cast: ['spiritwolf', 'self', 0, 900],
     text: (n) => `Six hundred pounds of sin come to his window: a huge Dire Wolf with ${900 + 200 * n} health and ${40 + 12 * n} attack damage, whose bites are sometimes critical. It fights for 45 seconds.` }), // Chubes
