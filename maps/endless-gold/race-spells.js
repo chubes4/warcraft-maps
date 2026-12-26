@@ -176,8 +176,8 @@ const KITS = { O0DE: ['ancestorstep', 'spiritwave', 'vengeance', 'naaru'], O0DX:
   O0YF: ['farshot', 'vault', 'volleyline', 'arrowsky'], O0YM: ['sunlance', 'repulse', 'fallingstars', 'secondsun'], O0YW: ['dawnward', 'galewall', 'sunbreak', 'untouchable'], O0TY: ['solarflare', 'burningtrail', 'rekindle', 'firstdawn'] }
 // The Blood Orc Wolf Rider had Pillage, which only paid gold (Chubes: useless).
 const WOLFRIDER = {
-  ridedown: ability({ name: 'Ride Them Down', icon: 'BTNDireWolf', aim: 3, order: 'flamestrike', cool: () => 9, cost: 80, range: 800, area: () => 200, damage: (n) => 70 + 45 * n, does: ['dash'], bleed: 0.5, slow: 0.4, seconds: 4, fx: 'blood', cast: ['flamestrike', 'spot', 0],
-    text: (n) => `Charges up to 800 far on his wolf: ${70 + 45 * n} damage to every enemy on the way, and half as much again as they bleed. They move 40% slower for 4 seconds.` }),
+  ridedown: ability({ name: 'Ride Them Down', icon: 'BTNDireWolf', aim: 3, order: 'flamestrike', cool: () => 12, cost: 100, range: 800, area: () => 200, damage: (n) => 50 + 30 * n, does: ['dash'], bleed: 0.5, slow: 0.4, seconds: 4, fx: 'blood', cast: ['flamestrike', 'spot', 0],
+    text: (n) => `Charges up to 800 far on his wolf: ${50 + 30 * n} damage to every enemy on the way, and half as much again as they bleed. They move 40% slower for 4 seconds.` }),
 }
 const SPELLS = { ...WOLFRIDER, ...QUILBOAR, ...SATYR, ...HIGHELF, ...DRAENEI }
 
