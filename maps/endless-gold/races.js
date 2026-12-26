@@ -1,4 +1,4 @@
-// Naga, Murloc, Draenei and Pandaren, and the Quilboar, Satyrs and High Elves from files of their own. Units keep their own game model, sound and missile through `base`.
+// Naga, Murloc, Draenei and Pandaren, and the Quilboar, Satyrs, High Elves and Bandits from files of their own. Units keep their own game model, sound and missile through `base`.
 // Every number that matters is set here, because the originals are creeps and campaign units.
 // Buildings are copies of Orc ones (so halls, altars and footprints work) wearing each race's own models.
 const icon = (name) => `ReplaceableTextures\\CommandButtons\\BTN${name}.blp`
@@ -150,6 +150,7 @@ const RACES = [
   require('./quilboar'),
   require('./satyr'),
   require('./highelf'),
+  require('./bandit'),
 ]
 
 const buildingId = (r, part) => `o${r.code}${part}`

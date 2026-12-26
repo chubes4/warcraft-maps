@@ -69,6 +69,10 @@ const ELITES = [
   { at: 'oQsl', base: 'nqb3', name: 'Elder Spinehide', key: 'E', icon: 'MonsterLure', gold: 650, hp: 1150, armor: 2, plus: 44, sides: 12, cooldown: 1.2, range: 600, scale: 1.8, tint: [200, 120, 110], speed: 340, up: own('Q'), abilities: 'Aroa', mana: 400, targets: AIR, tip: 'Fast ranged beast with splash damage. Its roar makes friends hit harder. Hits ground and air.' },
   { at: 'oQto', base: 'nogr', name: 'Avatar of Thorns', key: 'A', gold: 900, hp: 2300, armor: 4, plus: 64, sides: 18, scale: 2.4, tint: [150, 190, 120], speed: 340, up: own('Q'), abilities: 'ACah',
     model: 'Units\\Creeps\\Bristleback\\Bristleback', sound: 'Bristleback', tip: 'Huge, fast melee fighter. Enemies that hit nearby friends in melee are hurt by thorns.' },
+
+  { at: 'oZba', base: 'nass', name: 'Silent Partner', key: 'S', icon: 'Assassin', gold: 650, hp: 1250, armor: 3, plus: 38, sides: 10, cooldown: 0.95, scale: 1.4, speed: 340, up: own('Z'), abilities: 'ACev', tip: 'Fast melee fighter who is never where the blow lands. Dodges some attacks.' },
+  { at: 'oZsl', base: 'nwzd', name: 'Fortune Teller', key: 'E', gold: 700, hp: 1000, armor: 2, plus: 48, sides: 13, cooldown: 1.6, range: 600, scale: 1.4, tint: [225, 175, 235], speed: 280, up: own('Z'), abilities: 'Acri', mana: 500, targets: AIR, tip: 'Caster. Sees a short future for an enemy, who then moves, attacks and hits much weaker. Hits ground and air.' },
+  { at: 'oZto', base: 'nogm', name: 'Tax Collector', key: 'T', model: 'Units\\Creeps\\OgreLord\\OgreLord', sound: 'OgreLord', icon: 'OgreLord', gold: 900, hp: 2300, armor: 5, plus: 60, sides: 16, cooldown: 1.4, scale: 1.6, speed: 280, up: own('Z'), abilities: 'ACtc', tip: "Collects the king's taxes, and hands them back. Huge melee fighter whose club shakes the ground." },
 ]
 // What the game's own buildings train. The other races' lists are in races.js and objects.js.
 const STOCK_TRAINS = {

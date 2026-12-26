@@ -5,7 +5,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 
 ## Built (Matt has loaded and played an earlier build; the newest one still needs a playtest)
 ### Basics
-- 1 to 8 players (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei, Pandaren, Quilboar, Satyr or High Elf.
+- 1 to 8 players (Matt). Host picks co-op or Free for all (Chubes: that name, also with two players), where the last player standing wins. Players pick Human, Orc, Night Elf, Undead, Blood Orc, Naga, Murloc, Draenei, Pandaren, Quilboar, Satyr, High Elf or Bandit.
 - Start with 2500 gold, 500 lumber, six workers and a free first hero.
 - Unlimited gold mines, kept for now (Matt); Chubes raised an income-only model. Trees never fall: huge health, so workers can still harvest.
 - Gold and lumber gathering: 10 per trip, +5 per level, 8 levels, max 50 (Matt). (proposed) Levels 3-5 need a tier 2 hall, 6-8 tier 3.
@@ -20,7 +20,7 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - Reviving a hero at the altar takes longer with every level (Chubes): 1.5 seconds a level, 90 at most (numbers proposed). The same for every hero, also those from the middle and the taverns (Chubes). Prices are the game's own: 40% of the hero's price, 10% more for each level, 700 at most. Computers pay the same.
 - Shops upgrade twice, at a tier 2 and a tier 3 town hall (Matt). Upgrades cost 100 gold and 50 lumber, then 250 gold and 150 lumber (proposed).
   - Weapon and armor items grow with the shop level (Matt): claws +25 / +50 / +100, ring +8 / +16 / +30. Everything in the race shops was made much stronger at the same prices, because it was useless (Matt), healing and mana items included, also at the taverns. Everything else with a number grows with the shop too (Matt), at the same price: healing doubles each level, speed scrolls last longer, the Sobi Mask gives more mana, the Rod of Necromancy raises more skeletons, and the level 3 orb has 80 damage and a stronger effect for 1200 gold. Items a hero already carries do not change. (numbers proposed)
-  - Level 2 adds potions and one orb per race (Matt): 40 damage and an effect of its own. Human fire splash, Orc purge, Night Elf poison, Undead less armor, Blood Orc life steal, Naga chill, Murloc slow, Draenei stun, Pandaren critical hits, Quilboar faster attacks, Satyr critical hits, High Elf mana burn. Every orb lets a melee hero attack air (Chubes). (effects and 600 gold proposed)
+  - Level 2 adds potions and one orb per race (Matt): 40 damage and an effect of its own. Human fire splash, Orc purge, Night Elf poison, Undead less armor, Blood Orc life steal, Naga chill, Murloc slow, Draenei stun, Pandaren critical hits, Quilboar faster attacks, Satyr critical hits, High Elf mana burn, Bandit stun. Every orb lets a melee hero attack air (Chubes). (effects and 600 gold proposed)
   - Level 3 adds a Crown of Kings +25, and Belt +40 strength, Boots +40 agility, Mantle +40 intelligence (Matt). (1500 and 800 gold proposed)
   - Every shop is full at every level, with the same mix for every race (Matt): 11 items and the upgrade at levels 1 and 2, 12 items at level 3. Level 1 adds common items (+12 to one attribute, a Ring of Regeneration) and, for every race, Boots of Speed that give a hero the game's top speed (Matt), for 1000 gold (price proposed). Level 2 has one strong hero item per race, 500 gold each. Levels 1 and 2 have a Sobi Mask instead of clarity potions (Matt). Every level has an item that heals and one that helps the army or the hero, which differs by race at level 3. (items proposed)
 - Every race has an item shop its worker can build (Matt): the game's own for Human, Orc, Undead and Night Elf, and one each for the other five races.
@@ -188,6 +188,12 @@ Status: **built** = in the latest map, **planned** = agreed or requested by Matt
 - The race of range (Matt): everyone shoots or throws, from 350 to 1400 away, and is frail up close. Farstrider, Glaive Guard, Sunpiercer, Sunpriest, Windcaller, Stargazer, Dragonhawk Lancer and Royal Sunguard. Elites: Dawnstring, High Astromancer, Long Arm of the Sun.
 - Race upgrades: Clear Sightlines (more damage from further away), Force Bolts (stronger up close, and throws melee attackers back), Threading Shots (hits the next one behind too), Mark of the Sunwell (the army shoots at one lit enemy and hurts it more).
 - Towers reach 150 further than others, burn from tier 2, and end in the Eye of the Sun.
+
+### Bandit
+- A full race of its own (Matt: a sneaky bunch with Robin Hood-like honor, despite their shady dealings, as complex and balanced as the others), in `bandit.js`: eight units, three elites, three heroes, a titan, and its own buildings, walls, gates, towers and upgrades. (units, names, looks and numbers proposed)
+- Cutpurse, Poacher, Powder Thieves, Hedge Friar, Charlatan, Highwayman, Ogre Bouncer and Gryphon Rustler. Elites: Silent Partner, Fortune Teller, Tax Collector. Titan: the King of Thieves.
+- Race upgrades: Stab in the Back (more damage to enemies busy with somebody else), Sticky Fingers (steals an enemy's strength for a while), Give to the Poor (damage heals the worst hurt friend), Gone in Smoke (once per life, attacks miss a badly hurt unit). None of them pays gold.
+- Towers slow with nets and gain critical hits from tier 2, and end in The Long Arm.
 
 ## Planned
 - Matt will say more about walls.

@@ -88,7 +88,7 @@ function beginMatch()
 end
 
 -- Two pages, because Random was button 13 and did nothing (Chubes). A menu is said to handle 12.
-RACES_A_PAGE = 6
+RACES_A_PAGE = 7
 
 tookRandom = {} -- players who picked Random
 

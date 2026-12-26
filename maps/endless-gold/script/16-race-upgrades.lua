@@ -41,6 +41,9 @@ KEG_REST = 4.0
 THORN_TURNS, THORN_FAR, THORN_MOST, THORN_SHARE = 4, 225.0, 8, 0.2 -- seconds, and patches at once for each player
 FEAR_HITS, FEAR_TIME = 5, 4.0
 MARK_TIME, MARK_ARMY, MARK_BOWS = 5.0, 8, 6
+BUSY_TIME = 3.0 -- how long after its last attack an enemy counts as busy with somebody
+STEAL_CHANCE, STEAL_TIME, STOLEN = 0.25, 5.0, 0.25
+SMOKE_BELOW = 1 / 3
 
 function chance(share) return share > 0 and GetRandomReal(0.0, 1.0) < share end
 
@@ -184,6 +187,19 @@ function strikeFriend(u, amount)
     end
     if best then burn(isAlive(song.by) and song.by or u, best, amount) end
   end)
+end
+
+-- Give to the Poor: of a unit and the friends beside it, the one with the smallest share of its health.
+function givePoor(source, id, amount)
+  local best, least = nil, 1.0
+  local function look(u)
+    if not isAlive(u) then return end
+    local share = GetUnitState(u, UNIT_STATE_LIFE) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
+    if share < least then best, least = u, share end
+  end
+  look(source)
+  for _, friend in ipairs(company(source, id)) do look(friend) end
+  if best then heal(best, amount) end
 end
 
 function stanceNow() return math.floor(racialClock / STANCE_TIME) % 3 end -- 0 storm, 1 earth, 2 fire
@@ -441,6 +457,11 @@ function strike(source, target, amount, mine, id)
     amount = amount * (1 + mine.cuts * cut.deep)
     cut.deep, cut.till = math.min(CUTS_MOST, cut.deep + 1), racialClock + CUTS_TIME
   end
+  if mine.backstab and not IsUnitType(target, UNIT_TYPE_STRUCTURE) then
+    local fight = busy[target]
+    if fight and fight.till > racialClock and fight.with ~= source then amount = amount * (1 + mine.backstab) end
+  end
+  if mine.fingers then amount = amount * (1 + marked(loot, source)) end
   if mine.tide and highTide() then amount = amount * (1 + mine.tide) end
   if mine.bigfish and full > GetUnitState(source, UNIT_STATE_MAX_LIFE) then amount = amount * (1 + mine.bigfish) end
   if mine.stored and stored[source] then
@@ -456,6 +477,7 @@ end
 
 -- What the target's upgrades make of damage.
 function defend(target, source, amount, theirs, attack, id)
+  if attack and marked(smoked, target) > 0 then return 0 end
   if attack and theirs.barrier and (barrier[target] or 0) <= racialClock then
     barrier[target] = racialClock + theirs.barrier
     return 0
@@ -500,6 +522,10 @@ function defend(target, source, amount, theirs, attack, id)
   if rest > 0.405 then
     if theirs.wild and not wild[target] and rest < WILD_BELOW * full and not IsUnitType(target, UNIT_TYPE_MECHANICAL) then turnWild(target, theirs.wild) end
     if theirs.due and not doomed[target] and rest < DUE_BELOW * full then goBerserk(target, theirs.due) end
+    if theirs.smoke and not smoked[target] and rest < SMOKE_BELOW * full then
+      smoked[target] = { till = racialClock + theirs.smoke, value = 1 }
+      flash("Abilities\\Spells\\Human\\CloudOfFog\\CloudOfFog.mdl", target)
+    end
   end
   return amount
 end
@@ -523,6 +549,12 @@ function afterStrike(source, target, amount, mine, id)
   end
   if mine.spirits and chance(SPIRIT_CHANCE) then chainSpirits(source, target, mine.spirits * amount) end
   if mine.mark and not building and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and not (sunlit[target] and sunlit[target].till > racialClock) then markFoe(source, target, mine.mark, id) end
+  if mine.fingers and common(target) and marked(robbed, target) == 0 and chance(STEAL_CHANCE) then
+    robbed[target] = { till = racialClock + STEAL_TIME, value = STOLEN }
+    loot[source] = { till = racialClock + STEAL_TIME, value = mine.fingers }
+    flash("UI\\Feedback\\GoldCredit\\GoldCredit.mdl", source)
+  end
+  if mine.poor and not building then givePoor(source, id, mine.poor * math.min(amount, GetUnitState(target, UNIT_STATE_LIFE))) end
   if mine.bleed and not building then wound(source, target, mine.bleed * amount) end
   if mine.repel and not IsUnitType(target, UNIT_TYPE_RANGED_ATTACKER) and IsUnitType(source, UNIT_TYPE_RANGED_ATTACKER) and common(target) and closeBy(source, target) and (repelled[target] or 0) <= racialClock and chance(REPEL_CHANCE) then
     repelled[target] = racialClock + REPEL_REST
@@ -577,8 +609,10 @@ function onDamage()
   if fear and fear.hits >= FEAR_HITS and chance(marked(afraid, source)) then return BlzSetEventDamage(0.0) end
   if mine and mine.kegs then lastFight[source] = racialClock end
   if theirs and theirs.kegs then lastFight[target] = racialClock end
+  if attack and theirs and theirs.backstab then busy[source] = { with = target, till = racialClock + BUSY_TIME } end
   if mine and attack then amount = strike(source, target, amount, mine, id) end
   amount = amount * (1 + marked(soaked, target)) * (1 - marked(numbed, source))
+  if attack then amount = amount * (1 - marked(robbed, source)) end
   if theirs then
     amount = defend(target, source, amount, theirs, attack, whose)
   end
@@ -621,6 +655,7 @@ function racialDeath(u, killer)
   soaked[u], numbed[u], barrier[u], strikes[u] = nil, nil, nil, nil
   lastAttack[u], galloping[u], wounds[u] = nil, nil, nil
   hasty[u], cuts[u], repelled[u], avenging[u], stored[u] = nil, nil, nil, nil, nil
+  busy[u], robbed[u], loot[u], smoked[u] = nil, nil, nil, nil
   local plague = marked(plagued, u) > 0 and plagued[u]
   beside[u], glowing[u], wild[u], doomed[u], charmed[u], plagued[u], afraid[u], sunlit[u], lastFight[u] = nil, nil, nil, nil, nil, nil, nil, nil, nil
   if plagueRisen[u] then plagueCount[plagueRisen[u]] = plagueCount[plagueRisen[u]] - 1; plagueRisen[u] = nil end

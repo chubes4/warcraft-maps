@@ -479,7 +479,7 @@ local TESTS = {
   end,
 
   ["a race and its titan have the same number"] = function()
-    local letters = { "H", "O", "E", "U", "B", "N", "M", "D", "P", "Q", "S", "Y" }
+    local letters = { "H", "O", "E", "U", "B", "N", "M", "D", "P", "Q", "S", "Y", "Z" }
     for n in ipairs(RACES) do assert(TITANS[n] == "O0T" .. letters[n], RACES[n].name .. " gets " .. TITANS[n]) end
   end,
 
@@ -623,7 +623,7 @@ local TESTS = {
     assert(shown().buttons[1].text == "Random (+250 gold)")
     local seen = {}
     for _ = 1, 2 do
-      assert(#shown().buttons <= 8, "the menu fits")
+      assert(#shown().buttons <= 9, "the menu fits")
       for _, b in ipairs(shown().buttons) do seen[b.text] = true end
       if seen["Back"] then click(0, "Back") else click(0, "More races") end
     end
@@ -848,7 +848,7 @@ local TESTS = {
   end,
 
   ["weapon research of the new races reaches their units"] = function()
-    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar", "Satyr", "High Elf" }) do
+    for _, name in ipairs({ "Pandaren", "Naga", "Murloc", "Draenei", "Blood Orc", "Quilboar", "Satyr", "High Elf", "Bandit" }) do
       restart(); techCount = {}
       start(2, "Free for all", { name, "Human" }); advance(1)
       local tech = SCORE_RESEARCH[name][1]
@@ -1156,6 +1156,36 @@ local TESTS = {
       assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
       assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0 and not bent[foe], key .. " lets everyone go")
     end end
+    impl.UnitDamageTarget = plain
+  end,
+
+  ["the spells of the bandit heroes and their titan"] = function()
+    start(2, "Free for all", { "Bandit", "Orc" })
+    local by = {}
+    for _, spell in ipairs(RACE_SPELLS) do by[spell.key] = spell end
+    local dealt, plain, casts = {}, impl.UnitDamageTarget, 0
+    impl.UnitDamageTarget = function(u, t, d) dealt[t] = (dealt[t] or 0) + d; return true end
+    local function unit(id, type, x) local u = CreateUnit(Player(id), type, x, 0, 0); u.life, u.maxLife = 50000, 100000; return u end
+    local hero, titan = unit(0, "O0ZP", 0), unit(9, "O0TZ", 0)
+    local foe, big, own, far, tower = unit(1, "hfoo", 150), unit(1, "Obla", 170), unit(0, "hfoo", 100), unit(1, "hfoo", 6000), unit(1, "htow", 160)
+    local kits = { [hero] = { "ricochet", "robtherich", "ropeswing", "fairshares", "poisonedapple", "smokepowder", "blackcats", "witchinghour", "arrest", "dirtyfighting", "pardon", "laststand" }, [titan] = { "grandheist", "shortdrop", "cutandrun", "everythief" } }
+    for _, caster in ipairs({ hero, titan }) do for _, key in ipairs(kits[caster]) do
+      local spell = by[key]
+      casts = casts + 1
+      for _, u in ipairs({ hero, titan, own }) do u.x, u.y, u.life = 0, 0, 50000 end
+      foe.x, foe.y, big.x, big.y, foe.life, big.life, dealt = 150, 0, 170, 0, 50000, 50000, {}
+      local slow = BlzGetUnitAttackCooldown(caster, 0)
+      cast(caster, spell.id, foe); advance(1)
+      if spell.quick then assert(BlzGetUnitAttackCooldown(caster, 0) < slow, key .. " makes the caster faster") end
+      if spell.more then assert(coldOne[caster], key .. " makes the caster stronger") end
+      advance(16)
+      assert(math.abs(BlzGetUnitAttackCooldown(caster, 0) - slow) < 0.001 and not coldOne[caster] and not coldOne[own], key .. " wears off")
+      if spell.damage[1] > 0 then assert((dealt[foe] or 0) + (dealt[big] or 0) >= spell.damage[1], key .. " deals damage") end
+      if spell.heal then assert(caster.life > 50000, key .. " heals") end
+      assert(not dealt[own] and not dealt[far] and not dealt[tower], key .. " hits nobody else")
+      assert((foe.paused or 0) == 0 and (big.paused or 0) == 0 and (caster.paused or 0) == 0 and not bent[foe] and not bent[caster], key .. " lets everyone go")
+    end end
+    assert(casts == 16, "all sixteen")
     impl.UnitDamageTarget = plain
   end,
 
@@ -1805,7 +1835,7 @@ local TESTS = {
   ["titans march on their own and each costs more"] = function()
     start(2, "Co-op against waves", { "Naga", "Human" })
     local sales = TITAN_SALES.O0TN
-    assert(#TITANS == 12 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
+    assert(#TITANS == 13 and #sales == 20 and UNIT_GOLD[sales[1]] == 2500 and UNIT_GOLD[sales[2]] == 3500, "prices")
     assert(techMax["0" .. sales[1]] == 0, "none at tier 1")
     techCount["0oNh2"] = 1; advance(2); assert(techMax["0" .. sales[1]] == 0, "none at tier 2")
     techCount["0oNh3"] = 1; advance(2)
@@ -2095,6 +2125,11 @@ local TESTS = {
     set(0, "rush", 1); kill(b, a); assert(a.cooldown < 1.35, "killing spree")
     set(1, "stagger", 3); reads(hit(a, b, 400), 200, "stagger"); advance(3); assert(b.life < 750 and b.life > 600, "bit by bit"); advance(40); assert(math.abs(b.life - 600) < 0.1, "all of it: " .. b.life)
     b.life = 250; hit(a, b, 400); advance(40); assert(isAlive(b) and b.life >= 1, "never kills")
+    -- The Bandits: b and c belong to player 1, a to player 0.
+    set(1, "backstab", 1); reads(hit(b, a, 100), 100, "a fair fight"); hit(a, c, 1); reads(hit(b, a, 100), 120, "busy with c"); reads(hit(c, a, 100), 100, "not for c, who it looks at"); advance(4); reads(hit(b, a, 100), 100, "looks up again")
+    set(1, "fingers", 1); reads(hit(a, b, 100), 100, "armed"); random = 0.0; hit(b, a, 10); random = 1.0; reads(hit(a, b, 100), 75, "robbed"); reads(hit(b, a, 100), 140, "with its own weapon"); advance(6); reads(hit(a, b, 100), 100, "found another"); reads(hit(b, a, 100), 100, "sold it")
+    set(1, "poor", 1); b.life, c.life = 900, 300; hit(b, a, 100); advance(0.1); reads(c.life, 315, "to the poorest"); reads(b.life, 900, "not to the richer")
+    set(1, "smoke", 1); reads(hit(a, b, 600), 600, "seen"); reads(hit(a, b, 100), 100, "below a third"); reads(hit(a, b, 100), 0, "gone"); advance(3); reads(hit(a, b, 50), 50, "back"); reads(hit(a, b, 50), 50, "only once")
   end,
 
   ["race upgrades at a death"] = function()

@@ -68,6 +68,7 @@ One per race, bought at the altar. 2500 gold, then 1000 more for each one after,
 | Quilboar | Great Boar (Gorrhak the First) | STR melee | Ground to Dust, Tusk Furrow, Rain of Spines, The Old Boar Remembers | Unholy |
 | Satyr | Nightmare Satyr (Zhar the Thousandfold) | AGI melee | Thousandfold, Raking Claws, Night Terror, Never to Wake | Vampiric |
 | High Elf | Sun Phoenix (Belanor the First Dawn) | INT ranged, 1000 | Solar Flare, Trail of Fire, Rekindle, The First Dawn | Trueshot |
+| Bandit | King of Thieves (Old Jack Gallows) | AGI melee | The Big Job, Short Drop, Cut and Run, Every Thief in the Land | Endurance |
 
 - STR: 45 (+5.7), AGI 22 (+2.38), INT 28 (+2.38), 1500 health before strength.
 - AGI: STR 36 (+4.28), AGI 45 (+3.8), INT 25 (+2.38), 1500 health before strength.
@@ -264,8 +265,24 @@ The script does all of their spells (`race-spells.js`).
 - Spells: Ward of Dawn, Gale Wall, Sunbreak. Ultimate: None Shall Come Near. Self-growing aura: Devotion Aura.
 - STR hero, ranged 450, speed 300. STR 23 (+2.6), AGI 14 (+1.4), INT 16 (+2).
 
+## Bandit
+
+The script does all of their spells (`race-spells.js`).
+
+**Prince of Thieves (Robin Lackland)**: Archer who robs the strong and shares it with his men.
+- Spells: Trick Shot, Rob the Rich, Rope Swing. Ultimate: Everybody Gets a Share. Self-growing aura: Trueshot Aura.
+- AGI hero, ranged 650, speed 320. STR 15 (+1.7), AGI 26 (+2.9), INT 12 (+1.4).
+
+**Hedge Wizard (Mother Nightshade)**: Caster of smoke, poison and bad luck.
+- Spells: Poisoned Apple, Smoke Powder, Black Cats. Ultimate: Midnight in the Greenwood. Self-growing aura: Brilliance Aura.
+- INT hero, ranged 600, speed 300. STR 14 (+1.4), AGI 16 (+1.5), INT 23 (+3.1).
+
+**Turncoat Captain (Guy the Unhanged)**: Tank who was once the sheriff's man.
+- Spells: In the Sheriff's Name, Sand in the Eyes, King's Pardon. Ultimate: Hold the Bridge. Self-growing aura: Devotion Aura.
+- STR hero, melee, speed 300. STR 25 (+2.8), AGI 15 (+1.8), INT 13 (+1.4).
+
 ## Worth deciding
 
-- **Attributes:** the 24 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
+- **Attributes:** the 27 custom heroes each have their own, with the same total as each other (`STATS` in `kits.js`).
 - **Numbers of heroes:** the four original races have four heroes to pick from, the custom races three.
 - **Blood Orcs:** their heroes deal chaos damage, but hit about 13% weaker and walk 10% slower.

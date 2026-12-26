@@ -20,7 +20,7 @@ for (const legend of LEGENDS) {
   let now = start, best = cost(now), better = wrong(now) > 1e-9 || strength(now).some((x) => x < 1.126 || x > 1.149)
   while (better) {
     better = false
-    for (const a of KEYS) for (const up of [-1, 1]) for (const b of [null, ...KEYS]) for (const also of b ? [-1, 1] : [0]) {
+    for (const a of KEYS) for (const up of [-4, -2, -1, 1, 2, 4]) for (const b of [null, ...KEYS]) for (const also of b ? [-4, -2, -1, 1, 2, 4] : [0]) {
       const next = { ...now, [a]: now[a] + up * STEP[a] }
       if (b) next[b] += also * STEP[b]
       if (next.uhpm < 50 || KEYS.some((k) => next[k] <= 0)) continue

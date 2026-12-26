@@ -41,6 +41,7 @@ RACES = {
   { name = "Quilboar", key = "Q", hall = "oQh1", worker = "oQ00" },
   { name = "Satyr", key = "S", hall = "oSh1", worker = "oS00" },
   { name = "High Elf", key = "L", hall = "oYh1", worker = "oY00" },
+  { name = "Bandit", key = "T", hall = "oZh1", worker = "oZ00" },
 }
 
 mode = nil

@@ -90,6 +90,7 @@ function startRacial()
   soaked, numbed, barrier, strikes = {}, {}, {}, {}
   avenging, stored, staggered, staggering = {}, {}, {}, {}
   beside, glowing, wild, doomed, berserk, charmed, plagued, afraid, sunlit, sunMarks = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+  busy, robbed, loot, smoked = {}, {}, {}, {}
   lastFight, thorns, plagueRisen, plagueCount = {}, {}, {}, {}
   lastAttack, galloping, wounds, bleeding = {}, {}, {}, {}
   hasty, cuts, repelled, pierced = {}, {}, {}, {}

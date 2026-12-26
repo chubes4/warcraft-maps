@@ -66,7 +66,7 @@ const wall = { health: [880, 1980, 3850], gold: 10, lumber: 30, tip: 'Blocks gro
 const gate = { health: [1100, 2420, 4620], gold: 20, lumber: 60, abilities: 'A0LK', extra: [unreal('ucol', 16)], // like the game's own buildings that units walk over
   tip: 'Stays open for you and your ally, and closes when enemies come near. Can be locked shut.' }
 // Ids: h, the race letter, the shape (H and V walls, S stubs, G and T gates along x and y) and the level.
-Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./pink-pony').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, require('./freight-train').files, require('./box-of-rain').files, rockers.files)
+Object.assign(imports, skins.files, require('./decorations').files, require('./murloc-buildings').files, require('./quilboar-buildings').files, require('./satyr-buildings').files, require('./highelf-buildings').files, require('./bandit-buildings').files, require('./dive-bar').files, require('./furthur').files, require('./shakedown').files, require('./rosas-cantina').files, require('./spring-lounge').files, require('./pink-pony').files, require('./trampoline').files, require('./tie-dye').files, require('./cheeseburger').files, require('./freight-train').files, require('./box-of-rain').files, rockers.files)
 const ICONS = path.join(__dirname, 'icons')
 for (const file of fs.readdirSync(ICONS)) {
   const icon = fs.readFileSync(path.join(ICONS, file)), dark = Buffer.from(icon)
@@ -546,6 +546,7 @@ const SHOPS = [
   ['oDsh', 'D', 'Crystal Vault', ['hslv', 'shas', 'rwiz', 'dust', BOOTS], ['hslv', 'shas', 'rwiz', 'dust', 'spsh'], ['hslv', 'kpin']],
   ['oPsh', 'P', 'Wandering Market', ['sreg', 'shas', 'rwiz', 'gcel', BOOTS], ['sreg', 'shas', 'rwiz', 'dust', 'hcun'], ['sreg', 'lhst']],
   ['oYsh', 'Y', 'Silk Pavilion', ['hslv', 'shas', 'rwiz', 'dust', BOOTS], ['hslv', 'shas', 'rwiz', 'dust', 'hcun'], ['hslv', 'kpin']],
+  ['oZsh', 'Z', 'The Fence', ['hslv', 'shas', 'rwiz', 'dust', BOOTS], ['hslv', 'shas', 'rwiz', 'dust', 'evtl'], ['hslv', 'sbch']],
   ['oSsh', 'S', "Fence's Hollow", ['hslv', 'shas', 'rwiz', 'skul', BOOTS], ['hslv', 'shas', 'rwiz', 'dust', 'pmna'], ['hslv', 'spre']],
   ['oQsh', 'Q', 'Loot Cart', ['hslv', 'shas', 'rwiz', 'dust', BOOTS], ['hslv', 'shas', 'rwiz', 'dust', 'evtl'], ['hslv', 'ajen']],
 ]
@@ -602,6 +603,8 @@ return {
     [reach('SpiritOfVengeanceMissile\\SpiritOfVengeanceMissile'), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, best ? 200 : 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
   P: ['Orb of the Tiger', 'BTNOrbOfDeathOn', 'Attacks have a 20% chance to deal ' + (best ? 'four times the' : 'triple') + ' damage.', [reach('DruidoftheTalonMissile\\DruidoftheTalonMissile'), ['AIcs', [['unreal', 'Ocr1', 1, 20], ['unreal', 'Ocr2', 2, best ? 4 : 3]]]]],
   Y: ['Orb of the Sunwell', 'BTNManaStone', 'Attacks burn ' + (best ? 80 : 40) + ' mana of the target and deal that much more damage.', [reach('BloodElfSpellThiefMISSILE\\BloodElfSpellThiefMISSILE'), ['Afbk', [['unreal', 'fbk1', 1, best ? 80 : 40], ['unreal', 'fbk2', 2, 1], ['unreal', 'fbk3', 3, best ? 80 : 40], ['unreal', 'fbk4', 4, 1]]]]],
+  Z: ['Orb of the Highwayman', 'BTNOrbOfDarkness', 'Attacks have a 15% chance to knock the target out for 1 second and deal ' + (best ? 200 : 100) + ' more damage.',
+    [reach('Arrow\\ArrowMissile'), ['AIbx', [['unreal', 'Hbh1', 1, 15], ['unreal', 'Hbh3', 3, best ? 200 : 100], ['unreal', 'adur', 0, 1], ['unreal', 'ahdu', 0, 1]]]]],
   S: ['Orb of Nightmares', 'BTNOrbOfCorruption', 'Attacks have a 25% chance to deal ' + (best ? 'triple' : 'double') + ' damage.', [reach('AvengerMissile\\AvengerMissile'), ['AIcs', [['unreal', 'Ocr1', 1, 25], ['unreal', 'Ocr2', 2, best ? 3 : 2]]]]],
   Q: ['Orb of the Hunt', 'BTNOrbOfSlowness', 'Attacks come ' + (best ? 40 : 25) + '% faster.', [reach('HunterMissile\\HunterMissile'), ['AIsx', [['unreal', 'Isx1', 1, best ? 0.4 : 0.25]]]]],
 }
@@ -719,9 +722,9 @@ const BUILDINGS = [
 // The copy sits at a free spot, because the original's button could cover another spell.
 const AURA_RANKS = 6
 const AURAS = {
-  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0KK,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin,O0YW'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir,O0QS,O0SS,O0SW,O0YM'],
-  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0JB,O0CY,O0SR,O0WR,O0DE,O0MC,O0TO,O0TM,Nbst,O0QC,O0SK'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU,Nbrn,O0TQ'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN,Nplh,O0SH,O0TS'],
-  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE,Nngs,O0YF,O0TY'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF,Nalc,O0QB'],
+  AHad: ['A1AD', 'Devotion Aura', 'Hmkg,O0PL,O0BK,O0AL,O0LX,O0JC,O0KK,O0DX,O0PB,O0NC,O0TH,O0TP,Npbm,Ntin,O0YW,O0ZC'], AHab: ['A1AB', 'Brilliance Aura', 'Hblm,Ofar,Ulic,O0JG,O0TR,O0KG,O0DJ,O0BW,O0MS,O0NO,O0PM,O0TD,Nfir,O0QS,O0SS,O0SW,O0YM,O0ZW'],
+  AOae: ['A1AE', 'Endurance Aura', 'Obla,O0NP,O0MH,O0BF,O0JB,O0CY,O0SR,O0WR,O0DE,O0MC,O0TO,O0TM,Nbst,O0QC,O0SK,O0TZ'], AUau: ['A1AU', 'Unholy Aura', 'Oshd,O0TC,O0MN,O0TU,Nbrn,O0TQ'], AUav: ['A1AV', 'Vampiric Aura', 'Edem,O0PP,O0FW,O0TB,O0TN,Nplh,O0SH,O0TS'],
+  AEar: ['A1AR', 'Trueshot Aura', 'Ewar,O0BB,O0BM,O0NS,O0TE,Nngs,O0YF,O0TY,O0ZP'], AEah: ['A1AH', 'Thorns Aura', 'Ucrl,O0VW,O0PE,O0DF,Nalc,O0QB'],
 }
 const BODY_ABILITIES = { Hblm: 'AInv,Asph', Edem: 'AInv,Ault', Ewar: 'Ashm,AInv,Ault' } // the game's own, where it is more than the inventory
 for (const [aura, [copy, name, heroes]] of Object.entries(AURAS)) {
@@ -1130,7 +1133,7 @@ units.custom['n0LI:ngme'] = [
 
 // Icons drawn from the unit's own model by scripts/icons.js, for units that shared one with another of their race or showed
 // something else (Chubes). Later levels of a building look the same as the first, so they get its icon.
-const LATER = { oMtb: ['oM02', 'oM03', 'oM04', 'oM05'], oPtb: ['oP02', 'oP03', 'oP04', 'oP05'], oMh1: ['oMh2', 'oMh3'], oQh1: ['oQh2', 'oQh3'], oSh1: ['oSh2', 'oSh3'], oYh1: ['oYh2', 'oYh3'], oBsh: ['hVB2', 'hVB3'], oNsh: ['hVN2', 'hVN3'], oMsh: ['hVM2', 'hVM3'], O0TM: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nM.T$/.test(id)), O0TS: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nS.T$/.test(id)), O0TH: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nH.T$/.test(id)) }
+const LATER = { oMtb: ['oM02', 'oM03', 'oM04', 'oM05'], oPtb: ['oP02', 'oP03', 'oP04', 'oP05'], oMh1: ['oMh2', 'oMh3'], oQh1: ['oQh2', 'oQh3'], oSh1: ['oSh2', 'oSh3'], oYh1: ['oYh2', 'oYh3'], oZh1: ['oZh2', 'oZh3'], oBsh: ['hVB2', 'hVB3'], oNsh: ['hVN2', 'hVN3'], oMsh: ['hVM2', 'hVM3'], O0TM: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nM.T$/.test(id)), O0TS: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nS.T$/.test(id)), O0TH: Object.keys(units.custom).map((key) => key.slice(0, 4)).filter((id) => /^nH.T$/.test(id)) }
 for (const file of fs.readdirSync(ICONS)) {
   const id = (file.match(/^BTNEg-(\w{4})\.blp$/) || [])[1]
   if (!id) continue

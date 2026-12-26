@@ -101,6 +101,24 @@ const RESEARCH = {
     { at: 'oYto', name: 'Royal Plate', icon: 'ArcaniteArmor', tier: 3, for: ['nY08'], stats: [HP(250)], tip: 'Royal Sunguards have 250 more health.' },
     { at: 'oYto', name: 'Sunlit Ward', icon: 'ControlMagic', tier: 3, for: ['nY08'], spell: 'Assk', data: [['Ssk3', 20, 3]], tip: 'Every attack on a Royal Sunguard deals 20 less damage.' },
   ],
+  Z: [
+    { at: 'oZba', name: 'Padded Jerkins', icon: 'LeatherUpgradeOne', tier: 1, for: ['nZ01'], stats: [HP(100)], tip: 'Cutpurses have 100 more health.' },
+    { at: 'oZba', name: 'Quick Knives', icon: 'SteelMelee', tier: 2, for: ['nZ01'], stats: [HASTE(0.15), MOVE(20)], tip: 'Cutpurses attack 15% faster and move 20 faster.' },
+    { at: 'oZba', name: 'Yew Longbows', icon: 'ImprovedBows', tier: 2, for: ['nZ02'], stats: [RANGE(150)], tip: 'Poachers shoot from 150 further away.' },
+    { at: 'oZba', name: 'Two at a Time', icon: 'Marksmanship', tier: 3, for: ['nZ02'], stats: [HASTE(0.25)], tip: 'Poachers shoot 25% faster.' },
+    { at: 'oZba', name: 'Short Fuses', icon: 'FragmentationBombs', tier: 3, for: ['nZ03'], stats: [HASTE(0.25)], tip: 'Powder Thieves fire 25% faster.' },
+    { at: 'oZsl', name: 'Friar Training', icon: 'PriestAdept', for: ['nZ04'], unit: 'Hedge Friars', spells: [
+      { name: 'Alms for All', icon: 'HealingSpray', spell: 'AChv', tip: 'can send out a healing wave that jumps from one hurt friend to the next' },
+      { name: 'Rousing Sermon', icon: 'BattleRoar', spell: 'Aroa', tip: 'can preach until every friend nearby hits harder' }] },
+    { at: 'oZsl', name: 'Charlatan Training', icon: 'SorceressAdept', for: ['nZ05'], unit: 'Charlatans', spells: [
+      { name: 'Loaded Dice', icon: 'Hex', spell: 'ACsw', tip: 'can curse an enemy with bad luck, who then moves and attacks slower' },
+      { name: 'Now You See Him', icon: 'Banish', spell: 'ACbn', tip: 'can make an enemy half vanish: it cannot attack or be attacked for a while, and spells hurt it more. Not heroes' }] },
+    { at: 'oZto', name: 'Stolen Barding', icon: 'AnimalWarTraining', tier: 3, for: ['nZ06'], stats: [HP(200)], tip: 'Highwaymen have 200 more health.' },
+    { at: 'oZto', name: 'Your Money or Your Life', icon: 'BootsOfSpeed', tier: 3, for: ['nZ06'], stats: [HASTE(0.2)], tip: 'Highwaymen attack 20% faster.' },
+    { at: 'oZto', name: 'Thick Skull', icon: 'HardenedSkin', tier: 3, for: ['nZ07'], stats: [HP(300)], tip: 'Ogre Bouncers have 300 more health.' },
+    { at: 'oZto', name: 'Want Some?', icon: 'Taunt', tier: 3, for: ['nZ07'], spell: 'ANta', free: true, tip: 'Ogre Bouncers dare the enemies around them to hit somebody their own size, and they do.' },
+    { at: 'oZto', name: 'Clipped Papers', icon: 'WindWalkOn', tier: 3, for: ['nZ08'], stats: [HP(100), MOVE(40)], tip: 'Gryphon Rustlers have 100 more health and fly 40 faster.' },
+  ],
   S: [
     { at: 'oSba', name: 'Honed Knives', icon: 'SteelMelee', tier: 1, for: ['nS01'], stats: [HASTE(0.2)], tip: 'Knifehooves attack 20% faster.' },
     { at: 'oSba', name: 'Thick Pelts', icon: 'LeatherUpgradeOne', tier: 2, for: ['nS01'], stats: [HP(100)], tip: 'Knifehooves have 100 more health.' },

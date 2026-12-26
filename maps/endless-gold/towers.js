@@ -207,6 +207,12 @@ const TOWERS = [
       ['Great Thorn', corrupted, NONE, M.quill], ['Totem of the Boar', burrow, NONE, M.quill], ['Thousand Quills', watch, NONE, M.quill], ['Loot Heap', burrow, NONE, M.quill], ['Mud Den', burrow, NONE]],
     final: 'Mother Bramble',
     special: special('D', 'BTNThorns', { tip: 'Magic damage.' }), specialAbilities: [], support: support('BTNThorns'), auras: [thorns('Briar Wall', [0.2, 0.4, 0.7])] },
+  { code: 'Z', worker: 'oZ00', race: 'Bandit', damage: 0.95, price: 0.95, health: 0.95, slow: slow('Weighted Nets', 'BTNEnsnare', [0.25, 0.35, 0.45]),
+    trait: crit('Cheap Shot', [0, 12, 16], [0, 2.5, 3]),
+    looks: [['Lookout', watch, NONE, M.arrow], ['Stolen Mortar', human('upgrade,second'), NONE, M.cannon], ['Tar Kettle', defense('third'), NONE, M.fire], ['Net Thrower', burrow, NONE, M.spear], ['Fowler', watch, NONE, M.arrow], ['Trapdoor', burrow, NONE],
+      ['Wishing Well', dalaran, NONE, M.bolt], ['Signal Post', watch, NONE, M.arrow], ['Volley Nest', watch, NONE, M.arrow], ['Hollow Oak', burrow, NONE, M.arrow], ['Forgery', burrow, NONE]],
+    final: 'The Long Arm',
+    special: special('D', 'BTNClusterRockets', { tip: 'Fireworks. Magic damage.' }), specialAbilities: [], support: support('BTNCommand'), auras: [drums('Merry Songs', [0.1, 0.2, 0.35])] },
 ]
 
 const baseId = (r) => towerId(r, 0, 0)

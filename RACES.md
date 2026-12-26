@@ -1,7 +1,7 @@
-# The twelve peoples
+# The thirteen peoples
 
 What each race is comes first, and its upgrades come out of that (Chubes). An upgrade earns its place when it could belong to nobody else.
-Focuses of Human, Night Elf and Orc are from Chubes, those of Quilboar (speed), Satyr (attack speed) and High Elf (range) from Matt. The rest is proposed.
+Focuses of Human, Night Elf and Orc are from Chubes, those of Quilboar (speed), Satyr (attack speed) and High Elf (range) from Matt, who also asked for the Bandits (sneaky, shady, honor like Robin Hood). The rest is proposed.
 Values are in `maps/endless-gold/racial.js`. How they were balanced is in `NOTES.md`.
 
 ## Human: the wall that holds
@@ -99,3 +99,12 @@ Rangers who can hit a coin across a valley, and will tell you about it. The Sunw
 - **Threading Shots**: one arrow, two enemies.
 - **Force Bolts**: nobody asked you to come closer.
 - **Mark of the Sunwell**: the first arrow lights an enemy up, and the whole line turns its bows on it.
+
+## Bandit: steal from the rich, give to the poor
+Runaway serfs, poachers, one unfrocked friar and an ogre who got tired of being shouted at. The king calls them bandits. The villages leave the back door open.
+Everything they own was somebody else's first: the mortar, the horses, even the gryphon. They lie, cheat and rob, but nobody in the camp goes hungry.
+- Strong: numbers on one target, and staying alive by sharing. Fears: a fair fight, and thick armor.
+- **Stab in the Back**: honor is for people who can afford it. Hit whoever is busy with somebody else.
+- **Sticky Fingers**: they take the enemy's good weapon, and use it.
+- **Give to the Poor**: what one of them takes goes to whoever is hurt worst.
+- **Gone in Smoke**: just when you had him.

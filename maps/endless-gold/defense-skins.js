@@ -490,6 +490,41 @@ const SKINS = {
       })
     },
   },
+  // Whatever the forest gave and the road brought by: sharpened logs, patched canvas, and shields of people who should have paid the toll.
+  Z: {
+    textures: { fire: veins([230, 90, 20], [255, 225, 130], 505), glow: halo([255, 160, 70]) },
+    stake(m, x, y, z, r, lean = 0) { m.tube('log', [[[x, y, 0], r], [[x + lean, y, z], r * 0.88], [[x + lean, y, z + r * 2.2], 0]], 7) },
+    shield(m, x, y, z, r, look) { m.tube('metal', [[[x, y, z], r], [[x + 3, y, z], r]], 10).tube(look, [[[x + 3, y, z], r * 0.84], [[x + 6, y, z], r * 0.6]], 10).ball('metal', [x + 6, y, z], [4, r * 0.26, r * 0.26], 7, 4) },
+    post(m, y, w, high, tier) {
+      for (const [x, s] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) m.tube('log', [[[x * (w - 9), y + s * (w - 9), 0], 9], [[x * (w - 10), y + s * (w - 10), high], 8], [[x * (w - 10), y + s * (w - 10), high + 14 + tier * 5], 0]], 7)
+      m.tube('stone', [[[0, y, 0], w], [[0, y, 16], w - 5]], 8).box('door', [-w + 10, y - w + 10, 12], [w - 10, y + w - 10, high - 6])
+      for (const z of [high * 0.36, high * 0.8]) m.tube('canvas', [[[0, y, z], w - 1], [[0, y, z + 7], w - 1]], 8)
+      if (tier > 1) both(m, () => { m.box('metal', [w - 5, y - 5, high * 0.56 - 7], [w + 3, y + 5, high * 0.56 + 9]).ball('fire', [w + 1, y, high * 0.56], [4, 5, 6], 7, 5); m.halo('glow', [w + 4, y, high * 0.56], 16) })
+    },
+    wall(m, inner, high, tier) {
+      m.box('stone', [-19, -inner, 0], [19, inner, 14], [0.8, 1])
+      spread(9, -inner, inner).forEach((y, i) => this.stake(m, wobble(i, 5) * 3, y, high - 12 + (i % 3) * 6, 10.5))
+      both(m, () => {
+        for (const z of [high * 0.3, high * 0.68]) m.tube('log', [[[12, -inner, z], 5], [[13, inner, z + 3], 5]], 6)
+        spread(tier + 1, -inner, inner).forEach((y, i) => { if (Math.abs(y) > 14) this.shield(m, 17, y * 0.86, high * 0.5, 13, i % 2 ? 'canvas' : 'door') })
+        if (tier > 1) for (const y of spread(tier + 1, -inner, inner)) m.tube('log', [[[12, y, 12], 5], [[36, y, 34], 4], [[46, y, 44], 0]], 6)
+      })
+    },
+    beam(m, inner, z, tier) {
+      m.tube('log', [[[0, -inner - 6, z + 6], 11], [[0, inner + 6, z + 6], 11]], 8).solid('roof', [[-24, -inner - 4, z + 16], [24, -inner - 4, z + 16], [24, inner + 4, z + 16], [-24, inner + 4, z + 16]], [[-3, -inner, z + 32 + tier * 5], [3, -inner, z + 32 + tier * 5], [3, inner, z + 32 + tier * 5], [-3, inner, z + 32 + tier * 5]])
+      both(m, () => { this.shield(m, 11, 0, z + 6, 16, 'canvas'); if (tier > 1) for (const s of [-1, 1]) { m.box('metal', [11, s * 40 - 4, z - 14], [18, s * 40 + 4, z - 2]).ball('fire', [15, s * 40, z - 9], [4, 5, 5], 7, 5); m.halo('glow', [18, s * 40, z - 9], 18) } })
+    },
+    shaft(m, high, tier) {
+      m.tube('stone', [[[0, 0, 0], 54], [[0, 0, 16], 47]], 9).box('door', [-24, -24, 12], [24, 24, high * 0.62])
+      quarters(m, () => {
+        m.tube('log', [[[40, 40, 0], 8], [[30, 30, high - 10], 7]], 7).tube('log', [[[38, -36, 18], 4], [[31, 31, high * 0.6], 4]], 6)
+        if (tier > 1) this.shield(m, 26, 0, high * 0.4, 14, 'canvas')
+        if (tier > 2) m.tube('log', [[[34, 0, 8], 6], [[56, 0, 34], 5], [[66, 0, 46], 0]], 6)
+      })
+      m.box('door', [-42, -42, high - 12], [42, 42, high])
+      quarters(m, () => m.box('log', [38, -42, high], [42, 42, high + 5]).box('canvas', [42, -26, high - 30 - tier * 3], [44, 26, high - 4]))
+    },
+  },
   // A grove gone bad: bent trunks, ram horns and violet mushrooms on old stones.
   S: {
     textures: { fire: veins([30, 130, 40], [200, 255, 130], 311), cap: plain([112, 58, 148], [176, 110, 200], 0.5, 312), glow: halo([120, 255, 90]) },
@@ -577,7 +612,7 @@ const BODY = [[0.84, 1.1], [1.06, 0.68], [0.98, 0.88], [0.88, 0.98], [0.74, 1.24
 const KIND_NAMES = ['shot', 'siege', 'splash', 'slow', 'air']
 
 // Player color for races whose own style has none: a pennant on towers and a small banner on walls.
-const PLAIN = 'EUNMDPQSY'
+const PLAIN = 'EUNMDPQSYZ'
 const pennant = (m, z) => {
   m.tube('door', [[[-38, 34, z - 6], 2.5], [[-38, 34, z + 62], 2]], 4)
   m.solid('team', [[-38, 34, z + 60], [-38, 34, z + 34], [-32, 74, z + 47]], [[-36, 34, z + 60], [-36, 34, z + 34], [-30, 74, z + 47]])
@@ -591,6 +626,7 @@ const PAINTED = {
   D: { stone: GAME.crag, trim: GAME.bronze, door: GAME.post, metal: GAME.bronze },
   P: { red: GAME.redwood, plaster: GAME.plaster, tile: GAME.jade, stone: GAME.cobble, door: GAME.planks, metal: GAME.gold },
   Y: { stone: GAME.ivory, roof: GAME.violet, fret: GAME.lattice, arch: GAME.arcade, base: GAME.marbled, gold: GAME.gold, door: GAME.planks, metal: GAME.steel },
+  Z: { log: GAME.log, canvas: GAME.hide, stone: GAME.boulder, roof: GAME.thatch, door: GAME.planks, metal: GAME.steel },
   S: { trunk: GAME.bark, moss: GAME.moss, horn: GAME.bone, stone: GAME.boulder, door: GAME.planks, metal: GAME.steel },
   Q: { bramble: GAME.bark, thorn: GAME.bone, mud: GAME.cliff, bone: GAME.bone, hide: GAME.leather, stone: GAME.masonry, door: GAME.planks, metal: GAME.iron },
 }

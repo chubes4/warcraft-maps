@@ -89,10 +89,17 @@ const RACIAL = {
     { power: 'pierce', name: 'Threading Shots', icon: 'ImprovedBows', values: [0.18, 0.3, 0.42], tip: (v) => `Ranged attacks of your units fly on and hit the next enemy behind the target for ${pct(v)} of the damage.` },
     { power: 'mark', name: 'Mark of the Sunwell', icon: 'ImmolationOn', values: [0.15, 0.3, 0.45], tip: (v) => `The first arrow lights an enemy up for 5 seconds. Your ranged units nearby turn their bows on it, and your whole army deals ${pct(v)} more damage to it. One mark for every 8 units in your army.` },
   ],
+  // Rob the rich, give to the poor: sneaky, but with honor (Martinglage).
+  Z: [
+    { power: 'backstab', name: 'Stab in the Back', icon: 'DaggerOfEscape', values: [0.2, 0.35, 0.5], tip: (v) => `Never fight fair: attacks of your units deal ${pct(v)} more damage to an enemy who is busy fighting somebody else.` },
+    { power: 'fingers', name: 'Sticky Fingers', icon: 'GoldRing', values: [0.4, 0.6, 0.8], tip: (v) => `One in four attacks steals the enemy's good weapon. For 5 seconds the enemy deals 25% less damage, and the thief ${pct(v)} more. Not from heroes, titans or buildings.` },
+    { power: 'poor', name: 'Give to the Poor', icon: 'Devotion', values: [0.15, 0.25, 0.35], tip: (v) => `What they take, they share: ${pct(v)} of the damage your units deal with attacks heals whoever is hurt worst among them and the friends beside them. Not from buildings.` },
+    { power: 'smoke', name: 'Gone in Smoke', icon: 'Cloak', values: [1.5, 2, 2.5], tip: (v) => `Once in its life, a unit that falls below a third of its health vanishes in a cloud of smoke. For ${v} seconds every attack on it misses.` },
+  ],
 }
-const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo', Y: 'oYfo' }
+const FORGE_OF = { H: 'hbla', O: 'ofor', E: 'edob', U: 'ugrv', B: 'oBfo', N: 'oNfo', M: 'oMfo', D: 'oDfo', P: 'oPfo', Q: 'oQfo', S: 'oSfo', Y: 'oYfo', Z: 'oZfo' }
 const SPOTS = [['Q', 0, 0], ['W', 1, 0], ['E', 2, 0], ['R', 3, 0]] // the top row of the forge, for these alone (Chubes)
-const NAMES = { H: 'Human', O: 'Orc', E: 'Night Elf', U: 'Undead', B: 'Blood Orc', N: 'Naga', M: 'Murloc', D: 'Draenei', P: 'Pandaren', Q: 'Quilboar', S: 'Satyr', Y: 'High Elf' }
+const NAMES = { H: 'Human', O: 'Orc', E: 'Night Elf', U: 'Undead', B: 'Blood Orc', N: 'Naga', M: 'Murloc', D: 'Draenei', P: 'Pandaren', Q: 'Quilboar', S: 'Satyr', Y: 'High Elf', Z: 'Bandit' }
 const racialId = (code, n) => `R1${code}${n + 1}`
 
 function build({ str, int, unreal, art }) {

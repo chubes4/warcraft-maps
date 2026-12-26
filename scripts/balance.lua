@@ -19,7 +19,7 @@ local function open(phase)
   units, attackers = {}, {} -- only the battle
   techCount = {}
   for _, t in ipairs({ "beside", "glowing", "wild", "doomed", "berserk", "charmed", "plagued", "afraid", "sunlit", "sunMarks", "lastFight", "thorns", "plagueRisen", "plagueCount",
-    "soaked", "numbed", "barrier", "strikes", "avenging", "stored", "staggered", "staggering", "lastAttack", "galloping", "wounds", "bleeding", "hasty", "cuts", "repelled", "pierced", "bent", "forged" }) do G[t] = {} end
+    "soaked", "numbed", "barrier", "strikes", "avenging", "stored", "staggered", "staggering", "lastAttack", "galloping", "wounds", "bleeding", "hasty", "cuts", "repelled", "pierced", "bent", "forged", "busy", "robbed", "loot", "smoked" }) do G[t] = {} end
   racialClock = phase
   wave = 0
 end

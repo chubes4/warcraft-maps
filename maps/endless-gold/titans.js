@@ -25,6 +25,7 @@ const TITANS = [
   { code: 'S', altar: 'oSal', kind: 'agility', name: 'Nightmare Satyr', proper: 'Zhar the Thousandfold', key: 'T', model: 'Units\\Creeps\\satyrhellcaller\\satyrhellcaller', icon: 'Satyr', scale: 3, tint: [190, 130, 255], sound: 'Satyr', speed: 320 },
   { code: 'Y', altar: 'oYal', kind: 'intelligence', name: 'Sun Phoenix', proper: 'Belanor the First Dawn', key: 'T', model: 'units\\human\\phoenix\\phoenix', icon: 'MarkOfFire', scale: 1.7, sound: 'Phoenix', range: 1000,
     missile: 'PhoenixMissile\\Phoenix_Missile' },
+  { code: 'Z', altar: 'oZal', kind: 'agility', name: 'King of Thieves', proper: 'Old Jack Gallows', key: 'T', model: 'Units\\Creeps\\BanditLord\\BanditLord', icon: 'BanditLord', scale: 2.3, sound: 'Bandit', speed: 320 },
 ]
 const { SPELLS } = require('./race-spells') // scripted spells: aim 0 self, 1 enemy, 3 spot
 const titanId = (t) => `O0T${t.code}`

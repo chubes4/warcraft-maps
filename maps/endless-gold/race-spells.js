@@ -170,16 +170,55 @@ const DRAENEI = {
   fallofargus: ability({ name: 'The Fall of Argus', icon: 'BTNMonsoon', aim: 3, order: 'blizzard', count: ULTIMATE, cool: last, cost: 150, range: 900, area: () => 550, damage: (n) => 60 + 42 * n, does: ['zone'], waves: 10, each: 0.6, slow: 0.4, slowFor: 1, fx: 'star', ring: 10, cast: ['blizzard', 'spot', 0],
     text: (n) => `His lost world comes down in pieces for 6 seconds: 10 waves of ${60 + 42 * n} damage to every enemy within 550, heroes too, who move 40% slower.` }),
 }
+const BANDIT = {
+  // Prince of Thieves
+  ricochet: ability({ name: 'Trick Shot', icon: 'BTNSearingArrowsOn', aim: 1, order: 'chainlightning', cool: () => 9, cost: 85, range: 900, area: () => 450, damage: (n) => 60 + 42 * n, does: ['chain'], jumps: 4, keep: 0.9, fx: 'arrow',
+    text: (n) => `Off a helmet, off a shield, off a bell: an arrow deals ${60 + 42 * n} damage and bounces to up to 4 more enemies, each for 10% less.` }),
+  robtherich: ability({ name: 'Rob the Rich', icon: 'BTNTransmute', aim: 1, order: 'thunderbolt', cool: () => 12, cost: 90, range: 700, damage: (n) => 80 + 55 * n, does: ['chain', 'mend'], jumps: 0, keep: 1, heal: (n) => 80 + 55 * n, slow: 0.3, seconds: 4, fx: 'light',
+    text: (n) => `Takes ${80 + 55 * n} health from one enemy and keeps it, over 4 seconds. The victim walks 30% slower, looking for its purse.` }),
+  ropeswing: ability({ name: 'Rope Swing', icon: 'BTNEvasion', aim: 3, order: 'flamestrike', cool: () => 14, cost: 70, range: 800, area: () => 160, damage: (n) => 40 + 30 * n, does: ['dash', 'quicken'], quick: (n) => 30 + 1.5 * n, seconds: 6, fx: 'gust',
+    text: (n) => `Swings up to 800 far: ${40 + 30 * n} damage to every enemy he kicks on the way. Then he shoots ${Math.round(30 + 1.5 * n)}% faster for 6 seconds.` }),
+  fairshares: ability({ name: 'Everybody Gets a Share', icon: 'BTNGoldMine', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 800, damage: (n) => 70 + 50 * n, does: ['volley', 'heal', 'quicken'], army: true, heal: (n) => 200 + 120 * n, quick: (n) => 30 + 3 * n, waves: 20, each: 0.4, seconds: 8, fx: 'arrow', ring: 8,
+    text: (n) => `He and every friend within 800 heal ${200 + 120 * n} health and attack ${30 + 3 * n}% faster for 8 seconds, while his men in the trees put 20 arrows in random enemies, ${70 + 50 * n} damage each.` }),
+  // Hedge Wizard
+  poisonedapple: ability({ name: 'Poisoned Apple', icon: 'BTNAcidBomb', aim: 1, order: 'thunderbolt', cool: () => 9, cost: 95, range: 800, damage: (n) => 60 + 40 * n, does: ['chain'], jumps: 0, keep: 1, bleed: 1.5, slow: 0.4, seconds: 5, fx: 'rot',
+    text: (n) => `So shiny. ${60 + 40 * n} damage to one enemy, one and a half times as much again as the poison works, and 40% slower for 5 seconds.` }),
+  smokepowder: ability({ name: 'Smoke Powder', icon: 'BTNCloudOfFog', aim: 3, order: 'blizzard', cool: () => 13, cost: 105, range: 800, area: () => 320, damage: (n) => 18 + 13 * n, does: ['zone'], waves: 5, each: 1, slow: 0.6, seconds: 1.2, fx: 'dust', ring: 6,
+    text: (n) => `Stinging smoke hangs over an area of 320 for 5 seconds. Enemies in it crawl, 60% slower, and take ${18 + 13 * n} damage a second.` }),
+  blackcats: ability({ name: 'Black Cats', icon: 'BTNDoom', aim: 0, order: 'roar', cool: () => 14, cost: 110, area: () => 900, damage: (n) => 45 + 28 * n, does: ['volley'], waves: 9, each: 0.4, stun: 0.6, heroStun: 0.3, fx: 'shadow',
+    text: (n) => `9 black cats cross the path of random enemies within 900: ${45 + 28 * n} damage each, and the enemy trips over for 0.6 seconds, heroes for 0.3.` }),
+  witchinghour: ability({ name: 'Midnight in the Greenwood', icon: 'BTNSleep', aim: 3, order: 'rainoffire', count: ULTIMATE, cool: last, cost: 150, range: 1000, area: () => 550, damage: (n) => 50 + 36 * n, does: ['zone', 'volley'], waves: 9, each: 0.9, bleed: 0.3, slow: 0.4, slowFor: 1.2, fx: 'hex', ring: 9,
+    text: (n) => `The trees remember who cut them. 9 times over 8 seconds every enemy within 550 takes ${50 + 36 * n} damage and 30% more as it bleeds, and moves 40% slower. A random enemy around her is struck each time too.` }),
+  // Turncoat Captain
+  arrest: ability({ name: "In the Sheriff's Name", icon: 'BTNDefend', aim: 1, order: 'thunderbolt', cool: () => 11, cost: 85, range: 500, damage: (n) => 60 + 42 * n, does: ['chain'], jumps: 0, keep: 1, stun: 2, heroStun: 1, fx: 'stomp',
+    text: (n) => `Arrests an enemy, out of habit: ${60 + 42 * n} damage, and it cannot do anything for 2 seconds, heroes for 1.` }),
+  dirtyfighting: ability({ name: 'Sand in the Eyes', icon: 'BTNDisenchant', aim: 0, order: 'stomp', cool: () => 10, cost: 80, area: () => 320, damage: (n) => 45 + 32 * n, does: ['hit'], slow: 0.6, seconds: 3, bleed: 0.3, fx: 'dust', ring: 6,
+    text: (n) => `Fights like they taught him in the woods: ${45 + 32 * n} damage to every enemy within 320, 30% more as they bleed, and 60% slower for 3 seconds.` }),
+  pardon: ability({ name: "King's Pardon", icon: 'BTNScrollOfTownPortal', aim: 0, order: 'roar', cool: () => 18, cost: 95, area: () => 500, does: ['heal', 'mend'], heal: (n) => 55 + 32 * n, seconds: 5, fx: 'light', ring: 6,
+    text: (n) => `Forged, but it looks real. He and every friend within 500 heal ${55 + 32 * n} health, and he heals as much again over 5 seconds.` }),
+  laststand: ability({ name: 'Hold the Bridge', icon: 'BTNSpikedBarricades', aim: 0, order: 'whirlwind', count: ULTIMATE, cool: last, cost: 150, area: () => 600, damage: (n) => 90 + 70 * n, does: ['hit', 'rally', 'mend'], push: 250, army: true, haste: 0.2, more: (n) => 20 + 3 * n, heal: (n) => 500 + 250 * n, seconds: 10, fx: 'roar', ring: 6,
+    text: (n) => `This far and no further. Enemies within 600 take ${90 + 70 * n} damage and are thrown 250 back, heroes half as far. For 10 seconds he and all friends there move 20% faster and deal ${20 + 3 * n}% more damage with attacks, and he heals ${500 + 250 * n} health.` }),
+  // Titan
+  grandheist: ability({ name: 'The Big Job', icon: 'BTNSpy', aim: 3, order: 'flamestrike', cool: () => 13, cost: 100, range: 800, area: () => 450, damage: (n) => 25 + 17 * n, does: ['pull', 'zone'], waves: 4, each: 1, seconds: 4, fx: 'dust', ring: 7,
+    text: (n) => `A trapdoor opens. Enemy units within 450 are dragged in for 4 seconds, but not heroes, and every enemy there takes ${25 + 17 * n} damage a second.` }),
+  shortdrop: ability({ name: 'Short Drop', icon: 'BTNShadowStrike', aim: 1, order: 'thunderbolt', cool: () => 10, cost: 90, range: 700, damage: (n) => 90 + 65 * n, does: ['step'], stun: 1.5, heroStun: 0.75, fx: 'shadow',
+    text: (n) => `Drops out of a tree behind an enemy up to 700 away: ${90 + 65 * n} damage, and it cannot do anything for 1.5 seconds, heroes for 0.75.` }),
+  cutandrun: ability({ name: 'Cut and Run', icon: 'BTNFanOfKnives', aim: 3, order: 'shockwave', cool: () => 12, cost: 90, range: 900, area: () => 220, damage: (n) => 60 + 42 * n, does: ['dash', 'mend'], heal: (n) => 120 + 80 * n, bleed: 0.4, seconds: 5, fx: 'knife',
+    text: (n) => `Runs up to 900 far through the enemy: ${60 + 42 * n} damage to all on the way and 40% more as they bleed. He heals ${120 + 80 * n} health over 5 seconds.` }),
+  everythief: ability({ name: 'Every Thief in the Land', icon: 'BTNFlare', aim: 3, order: 'blizzard', count: ULTIMATE, cool: last, cost: 150, range: 1300, area: () => 320, damage: (n) => 170 + 130 * n, does: ['herd', 'rally'], army: true, haste: 0.3, more: (n) => 15 + 3 * n, seconds: 10, slow: 0.5, fx: 'knife',
+    text: (n) => `He whistles, and they all come. A mob 640 wide runs 1300 far: ${170 + 130 * n} damage to every enemy it meets, at half speed for 10 seconds. Friends within 320 of him move 30% faster and deal ${15 + 3 * n}% more damage with attacks meanwhile.` }),
+}
 const KITS = { O0DE: ['ancestorstep', 'spiritwave', 'vengeance', 'naaru'], O0DX: ['naaruhammer', 'mendinglight', 'holyground', 'judgment'], O0DF: ['stormcall', 'crystalprison', 'shardrain', 'fallofargus'], // naaru is in ultimates.js
   O0QC: ['gore', 'warsqueal', 'wallow', 'kraulcharge'], O0QB: ['quillburst', 'hitandrun', 'pincushion', 'needles'], O0QS: ['bramblepatch', 'boarspirits', 'mudbath', 'thornheart'], O0TQ: ['trample', 'bonequake', 'spinestorm', 'lastboar'],
   O0SK: ['flurry', 'shadowstep', 'hamstring', 'thousandknives'], O0SH: ['packfrenzy', 'nightmare', 'feast', 'longnight'], O0SW: ['hexbolt', 'mirebog', 'madden', 'unravel'], O0TS: ['thousandfold', 'rakingclaws', 'terror', 'nevertowake'],
+  O0ZP: ['ricochet', 'robtherich', 'ropeswing', 'fairshares'], O0ZW: ['poisonedapple', 'smokepowder', 'blackcats', 'witchinghour'], O0ZC: ['arrest', 'dirtyfighting', 'pardon', 'laststand'], O0TZ: ['grandheist', 'shortdrop', 'cutandrun', 'everythief'],
   O0YF: ['farshot', 'vault', 'volleyline', 'arrowsky'], O0YM: ['sunlance', 'repulse', 'fallingstars', 'secondsun'], O0YW: ['dawnward', 'galewall', 'sunbreak', 'untouchable'], O0TY: ['solarflare', 'burningtrail', 'rekindle', 'firstdawn'] }
 // The Blood Orc Wolf Rider had Pillage, which only paid gold (Chubes: useless).
 const WOLFRIDER = {
   ridedown: ability({ name: 'Ride Them Down', icon: 'BTNDireWolf', aim: 3, order: 'flamestrike', cool: () => 12, cost: 100, range: 800, area: () => 200, damage: (n) => 50 + 30 * n, does: ['dash'], bleed: 0.5, slow: 0.4, seconds: 4, fx: 'blood', cast: ['flamestrike', 'spot', 0],
     text: (n) => `Charges up to 800 far on his wolf: ${50 + 30 * n} damage to every enemy on the way, and half as much again as they bleed. They move 40% slower for 4 seconds.` }),
 }
-const SPELLS = { ...WOLFRIDER, ...QUILBOAR, ...SATYR, ...HIGHELF, ...DRAENEI }
+const SPELLS = { ...WOLFRIDER, ...QUILBOAR, ...SATYR, ...HIGHELF, ...BANDIT, ...DRAENEI }
 
 // The same numbers for the script. idOf gives the id that a spell got in kits.js.
 const STEPS = ['dash', 'hit', 'zone', 'volley', 'chain', 'herd', 'pull', 'heal', 'mend', 'rally', 'quicken', 'step', 'snipe', 'away']
