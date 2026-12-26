@@ -913,7 +913,7 @@ local TESTS = {
     assert(#said[1] == 0, "nothing without units, and nobody sees yours")
     for _ = 1, 100 do train(0, "hfoo") end
     advance(60); impl.DisplayTimedTextToPlayer = plain
-    assert(#said[0] == 2 and said[0][2]:find("You send 200 units", 1, true), "packed units all count")
+    assert(#said[0] == 2 and said[0][2]:find("You send 74 units", 1, true), "as many as fit: " .. tostring(said[0][2]))
   end,
 
   ["armies have a limit and the rest wait"] = function()
@@ -922,13 +922,12 @@ local TESTS = {
     advance(211)
     local function army() local n, stands = 0, 0; for _, u in ipairs(owned(9)) do if u.life > 0 then n = n + 1; stands = stands + (packed[u] or 1) end end; return n, stands end
     local n, stands = army()
-    assert(n <= 15 and stands == 80 and #queued[0] == 0, "80 units march as 15 at most, and nobody waits")
+    assert(n == 30 and stands == 30 and #queued[0] == 25, "30 march, each for itself, and the rest wait")
     local big = owned(9)[1]
-    assert(big.maxLife == 100 * packed[big] and big.damage[0] == 10 * packed[big] + 2 * (packed[big] - 1), "as strong as all of them")
+    for _, u in ipairs(owned(9)) do assert(u.maxLife == 100 and u.damage[0] == 10 and not packed[u], "a unit of a large army is a normal unit") end
     local food = state(0, PLAYER_STATE_RESOURCE_FOOD_USED)
-    kill(big); assert(state(0, PLAYER_STATE_RESOURCE_FOOD_USED) == food - 6, "gives back the food of all of them")
-    for _ = 1, 40 do train(0, "hfoo") end
-    advance(60); n, stands = army(); assert(n <= 30 and #queued[0] == 0, "still nobody waits")
+    local second = owned(9)[2]; assert(second ~= big); kill(big); kill(second); advance(60)
+    n = army(); assert(n == 30 and #queued[0] == 24, "those who wait take the place of the fallen")
     for _ = 1, 4 do train(0, "hfoo"); advance(60) end
     n = army(); assert(n <= 30, "never more than the limit, got " .. n)
   end,
@@ -1886,7 +1885,7 @@ local TESTS = {
     second.life = 0; train(0, "hfoo"); releaseArmies(true)
     assert(owned(9)[5].y ~= hall.y - 336, "outside again with the round")
     for _ = 1, 60 do train(0, "hfoo") end
-    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] == 0 and #owned(9) <= 46, "a large army is packed")
+    assert(#queued[0] == 60); releaseArmies(true); assert(#queued[0] > 0 and #owned(9) <= 80, "a large army stops at the limit")
   end,
 
   ["units and heroes recover near a town hall"] = function()

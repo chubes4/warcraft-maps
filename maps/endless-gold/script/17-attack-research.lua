@@ -2,9 +2,8 @@
 -- die can always roll a 1: the most a unit can deal climbs and the least hardly moves (Chubes). So the research has no
 -- effect of its own, and the script adds solid damage every second: an average roll of the die for each level, which moves
 -- both numbers by the same amount, and ATTACK_EXTRA on top for units. Summoned units count too. Heroes do not.
--- A unit that stands for several (packed) gets the damage of all of them.
 function forgeUnit(u, level, extra)
-  local stands, state = packed[u] or 1, forged[u] or {}
+  local state = forged[u] or {}
   forged[u] = state
   for weapon = 0, 1 do
     local sides, now = BlzGetUnitDiceSides(u, weapon), BlzGetUnitBaseDamage(u, weapon)
@@ -12,8 +11,7 @@ function forgeUnit(u, level, extra)
       -- A different number than the one set here means a new form or a tower's next tier. That number is the new start.
       local w = state[weapon]
       if not w or w.set ~= now then w = { own = now }; state[weapon] = w end
-      local dice = (stands - 1) * (sides + 1) // 2 -- the rolls of the others
-      w.set = math.min(1000000000, w.own * stands + dice + stands * (level * (sides + 1) // 2 + level * extra))
+      w.set = math.min(1000000000, w.own + level * (sides + 1) // 2 + level * extra)
       if w.set ~= now then BlzSetUnitBaseDamage(u, w.set, weapon) end
     end
   end
@@ -67,7 +65,7 @@ function tendArmies()
   for _, id in ipairs(standing()) do checkResearch(id) end
   forgeArmies()
   armySize = {}
-  for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + (packed[a.unit] or 1) end end
+  for _, a in ipairs(attackers) do if a.from and isAlive(a.unit) then armySize[a.from] = (armySize[a.from] or 0) + 1 end end
   for _, id in ipairs(standing()) do
     local mine = powers[id]
     if mine and (mine.medics or mine.kegs or mine.stances or mine.schooling or mine.enchanted) then
