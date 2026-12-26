@@ -211,4 +211,9 @@ function build({ str, int, unreal, data, art, units, abilities, upgrades }) {
 const lua = `UNIT_RESEARCH = { ${Object.keys(RESEARCH).map((code) => `${code} = { ${all().filter((r) => r.code === code).map((r) => `"${r.id}"`).join(', ')} }`).join(', ')} }\n` +
   `UNIT_SPELLS = { ${all().flatMap((r) => r.teaches).map((s) => `{ id = "${s.id}", like = "${s.spell}" }`).join(', ')} }\n`
 
-module.exports = { RESEARCH, REWORKED, all, build, lua, STOCK }
+// Plain numbers (health, range, speed, damage) are not sold (Chubes): units get them for free with the town hall that used to unlock
+// them. What gives a unit something new to do stays for sale. These are the game's own ones with nothing but numbers.
+const PLAIN = ['Reib', 'Remk', 'Rhan', 'Rhri', 'Rotr', 'Robs', 'Rugf', 'Rusl', 'Rwdm']
+const freeTier = Object.fromEntries([...[...PLAIN, ...Object.keys(REWORKED)].map((id) => [id, STOCK[id].tiers[0]]), ...all().filter((r) => r.stats).map((r) => [r.id, r.tier])])
+
+module.exports = { RESEARCH, REWORKED, all, build, lua, STOCK, freeTier }

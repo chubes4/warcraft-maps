@@ -215,16 +215,16 @@ if (fs.existsSync(objectsFile)) {
     for (const [id, mods] of Object.entries(allUnits)) for (const up of (mods.filter((m) => m.id === 'ures').pop()?.value || '').split(',')) assert(!objects.RETIRED.includes(up), `${id} still sells ${up}`)
     for (const u of Object.values(racial.RACIAL).flat()) assert.equal(u.values.length, 3, `${u.name} has three levels`)
     for (const u of Object.values(racial.RACIAL).flat()) assert(script.includes(`power = "${u.power}"`) && new RegExp(`(\\.|")${u.power}\\b`).test(script.slice(script.indexOf('-- Helpers'))), `${u.power} does nothing`)
-    // Every race has as much research for single units as the races of the normal game (Chubes), all of it on its own button and
+    // Research for single units is for sale only where it gives a unit something new (Chubes), all of it on its own button and
     // key, for units trained there, with a picture that exists. A spell that is not tied to its research would work without it.
     const depth = require('../maps/endless-gold/unit-research')
     const stockLists = require('../maps/endless-gold/stock-upgrades.json'), pictureNames = new Set(Object.values(require('../maps/endless-gold/stock-icons.json')).flatMap((t) => Object.values(t).map((v) => String(v[1]).toLowerCase())))
     const soldAt = (at) => { const t = objects.units, k = Object.keys(t.custom).find((x) => x.startsWith(at + ':')), own = (k ? t.custom[k] : t.original[at] || []).filter((m) => m.id === 'ures').pop(); return (own ? own.value : stockLists[at].researches).split(',').filter(Boolean) }
     const counts = {}
     for (const e of require('../maps/endless-gold/elites').ELITES) { const code = /^o[A-Z]/.test(e.at) ? e.at[1] : e.at[0].toUpperCase(); counts[code] = (counts[code] || 0) + soldAt(e.at).length }
-    const least = Math.min(...['H', 'O', 'E', 'U'].map((c) => counts[c]))
     console.log('unit research: ' + Object.entries(counts).map(([c, n]) => `${c} ${n}`).join(', '))
-    for (const [code, n] of Object.entries(counts)) assert(n >= least, `${code} has ${n} upgrades for single units, the normal races at least ${least}`)
+    for (const e of require('../maps/endless-gold/elites').ELITES) for (const id of soldAt(e.at)) assert(!depth.freeTier[id], `${e.at} sells ${id}, which is only numbers`)
+    for (const id of Object.keys(depth.freeTier)) assert(script.includes(`{ "${id}", `), `nobody gets ${id}`)
     // Unrelated races share no spell (Chubes). Orc and Blood Orc may.
     const teachers = {}
     for (const r of depth.all()) for (const s of r.teaches) (teachers[s.spell] ||= new Set()).add(r.code)

@@ -114,4 +114,4 @@ const idsOf = (forge) => Object.entries(FORGE_OF).filter(([, id]) => id === forg
 const lua = `RACIAL = { ${Object.entries(RACIAL).flatMap(([code, list]) => list.map((u, n) =>
   `{ id = "${racialId(code, n)}", power = "${u.power}", values = { ${u.values.join(', ')} } }`)).join(', ')} }\n`
 
-module.exports = { RACIAL, FORGE_OF, racialId, build, idsOf, lua }
+module.exports = { NAMES, RACIAL, FORGE_OF, racialId, build, idsOf, lua }

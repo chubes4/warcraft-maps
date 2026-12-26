@@ -133,7 +133,9 @@ local function computerMatch(n, level)
   for _, id in ipairs({ "R0TD", "R0TA", "R0TR", plan.towers[2] }) do assert(made.types[id], who .. " upgrades its base: " .. id) end
   local single = 0
   for _, r in ipairs(plan.research) do if r.kind == "units" and made.types[r.id] then single = single + 1 end end
-  assert(single >= 4, who .. " researches for single units: " .. single)
+  local sold = 0
+  for _, r in ipairs(plan.research) do if r.kind == "units" then sold = sold + 1 end end
+  assert(single >= math.min(4, sold), who .. " researches for single units: " .. single)
   local kinds, elite = 0, false
   for _, a in ipairs(plan.army) do for _, type in ipairs(a.units) do
     if made.types[type] then kinds = kinds + 1; elite = elite or COMPUTER_TIERS[type] == 3 end
@@ -349,6 +351,17 @@ local TESTS = {
     local known = {}
     for _, s in ipairs(UNIT_SPELLS) do known[s.like] = true end
     for _, like in ipairs({ "Arej", "Acri", "Alsh" }) do assert(known[like] and seen[like], like) end
+  end,
+
+  ["plain numbers for units come with the town hall, once each"] = function()
+    start(2, "Free for all", { "Human", "Satyr" }); advance(2)
+    local said, plain = 0, impl.DisplayTimedTextToPlayer
+    impl.DisplayTimedTextToPlayer = function(p, _, _, _, text) if p.id == 0 and text:find("Your new town hall") then said = said + 1 end end
+    assert(techCount["0Rhri"] == 1 and techCount["9Rhri"] == 1, "Long Rifles from the start, the army too")
+    assert((techCount["0Rhan"] or 0) == 0 and techCount["1R2S1"] == 1 and (techCount["1Rhri"] or 0) == 0, "not yet, and only the own race's")
+    techCount["0hkee"] = 1; advance(1.1); assert(techCount["9Rhfl"] == 1 and (techCount["9Rhan"] or 0) == 0, "tier 2")
+    techCount["0hkee"], techCount["0hcas"] = 0, 1; advance(3); assert(techCount["0Rhan"] == 1 and techCount["9Rhan"] == 1, "tier 3")
+    assert(said == 2, "told once for each town hall: " .. said); impl.DisplayTimedTextToPlayer = plain
   end,
 
   ["armies fight each other only in Free for all, and creeps in co-op"] = function()

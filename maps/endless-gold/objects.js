@@ -1015,6 +1015,16 @@ for (const table of [units.original, units.custom]) for (const key of Object.key
   if (!mods.some((m) => m.id === 'udup')) mods.push(unreal('udup', 1))
 }
 ;(abilities.original.Amic ||= []).push(int('abpx', 3)) // Call to Arms out of the corner of the town hall's upgrades
+// Upgrades with nothing but numbers leave the shops and come with the town hall (Chubes), see freeTier in unit-research.js.
+const freeResearch = {}
+for (const { at } of elites.ELITES) {
+  const key = Object.keys(units.custom).find((k) => k.startsWith(at + ':')), mods = key ? units.custom[key] : (units.original[at] ||= [])
+  const sold = (mods.filter((m) => m.id === 'ures').pop()?.value ?? STOCK_UPGRADES[at].researches).split(',').filter(Boolean)
+  const race = racial.NAMES[/^o[A-Z]/.test(at) ? at[1] : at[0].toUpperCase()]
+  for (const id of sold) if (unitResearch.freeTier[id]) (freeResearch[race] ||= {})[id] = unitResearch.freeTier[id]
+  for (let i; (i = mods.findIndex((m) => m.id === 'ures')) >= 0;) mods.splice(i, 1)
+  mods.push(str('ures', sold.filter((id) => !unitResearch.freeTier[id]).join(',')))
+}
 // Every unit's upgrades go under its button (Chubes), see button-layout.js.
 {
   const tables = [units.custom, units.original], entry = (t, id) => { for (const key of Object.keys(t)) if (key.split(':')[0] === id) return [key.split(':')[1] || id, t[key]] }
@@ -1158,4 +1168,4 @@ require('./icons').apply({ units, abilities, upgrades, items, str })
 
 const computers = require('./computers')({ units, abilities, upgrades }, [...HEROES, ...CUSTOM_HEROES, ...ROCKERS], heroKits.casts)
 
-module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `GROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }
+module.exports = { armyTypes, ARMY_RESEARCH, RETIRED, forges: FORGES, heroKits, modelFile, BUILDINGS, SHOPS, shopId, items, units, upgrades, misc, abilities, buffs, destructables, imports, lua: lua + require('./hero-loading')(units, [...TAVERN_HEROES, ...ROCKERS], RACE_HEROES.map((heroes, i) => [...heroes, titans.titanId(titans.TITANS[i])])) + racial.lua + unitResearch.lua + `FREE_RESEARCH = { ${Object.entries(freeResearch).map(([race, list]) => `["${race}"] = { ${Object.entries(list).map(([id, tier]) => `{ "${id}", ${tier} }`).join(', ')} }`).join(', ')} }\nGROWING_AURAS = ${names([...Object.values(AURAS).map(([copy]) => copy), 'A1AS', 'A1AT', 'A1AX'])}\nBOND_AURA, BOND_RANGE = "A1AX", "${BOND_RANGE}"\nAURA_RANKS = ${AURA_RANKS}\nARMY_INCOME = ${ARMY_INCOME}\nUNIT_GOLD = { ${prices.join(', ')} }\nBOUNTY_PRICES = { ${bounties.join(', ')} }\nFARM_GOLD = { ${farmPrices.join(', ')} }\nATTACK_TOWERS = ${names(attackTowers)}\nMENU_SWAPS = { ${menus.join(', ')} }\n` + computers }

@@ -24,9 +24,25 @@ function switchOn(id)
   end
 end
 
+-- What a unit's own upgrades used to add in plain numbers comes with the town hall (Chubes), for the player and their army.
+function grantResearch(id)
+  local tier, names = heroLimit(id), {}
+  if freeTier[id] and freeTier[id] >= tier then return end
+  for _, free in ipairs(FREE_RESEARCH[RACES[race[id]].name] or {}) do
+    if free[2] <= tier and free[2] > (freeTier[id] or 0) then
+      SetPlayerTechResearched(Player(id), FourCC(free[1]), 1)
+      SetPlayerTechResearched(Player(FOE + 1 + id), FourCC(free[1]), 1)
+      names[#names + 1] = GetObjectName(FourCC(free[1]))
+    end
+  end
+  freeTier[id] = tier
+  if tier > 1 and #names > 0 then DisplayTimedTextToPlayer(Player(id), 0.0, 0.0, 12.0, "|cffffcc00Your new town hall makes your units stronger:|r " .. table.concat(names, ", ")) end
+end
+
 -- Armies belong to an empty slot, so nobody can order them around. That slot gets its player's research.
 -- Research reaches the army when it finishes (shareResearch). This catches any the game did not report, every second.
 function checkResearch(id)
+  grantResearch(id)
   local pair, missed = SCORE_RESEARCH[RACES[race[id]].name], false
   local techs = { pair[1], pair[2], "R0US" }
   for _, u in ipairs(RACIAL) do techs[#techs + 1] = u.id end
@@ -52,7 +68,7 @@ function shareResearch(id)
 end
 
 function startArmies()
-  armyUnits, armyTurn = {}, {}
+  armyUnits, armyTurn, freeTier = {}, {}, {}
   for type, price in pairs(UNIT_GOLD) do armyUnits[FourCC(type)] = price end -- the order does not matter
   for _, r in ipairs(RACES) do armyUnits[FourCC(r.worker)] = nil end
   for _, hero in ipairs(ALL_HEROES) do armyUnits[FourCC(hero)] = nil end

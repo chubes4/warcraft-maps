@@ -1,22 +1,101 @@
-# What each race is
+# The twelve peoples
 
-Every race upgrade has to earn its place (Chubes): it shows off one of its race's strengths, adds to its lore, and no other race has it.
-Human, Night Elf and Orc focuses are from Chubes; Quilboar, Satyr and High Elf focuses from Matt; the rest is proposed.
-Weaknesses are what we aim for. They are not measured yet. "New" and "moves" are proposals and not in the map yet.
+What each race is comes first, and its upgrades come out of that (Chubes). An upgrade earns its place when it could belong to nobody else.
+Focuses of Human, Night Elf and Orc are from Chubes, those of Quilboar (speed), Satyr (attack speed) and High Elf (range) from Matt. The rest is proposed.
+**New** and **changed** upgrades are a plan and not in the map yet.
 
-| Race | Focus | Strong | Weak | The four forge upgrades |
-|---|---|---|---|---|
-| Human | Armor, spells, beefy melee | Holds the line, best casters | Slow, little burst | Shield Wall (stays), Forged Plate (new: melee units gain armor), Arcane Schooling (new: casters get more mana, and it comes back faster), Combined Arms (stays) |
-| Night Elf | Healing, shapeshifting, stealth | Long fights, first strike | Fragile when caught in the open | Rejuvenation (moves from Human Field Medics), Wild Shape (new: a badly hurt unit turns into a beast once and fights on), From the Shadows (stays), Return to Nature (stays) |
-| Orc | Tough, brutal, shamanistic, tribal | Wins head-on melee | Little healing, short reach | Brutal Strikes (stays), Thick Skulls (new: less damage below half health), Wrath of the Spirits (new: attacks can call chain lightning), Blood of the Clan (moves from Human Avenge the Fallen) |
-| Undead | The dead keep fighting | Wins by attrition | Weak until things start dying | All four stay |
-| Blood Orc | Power paid for in blood | Highest damage, snowballs | Takes more damage, falls apart when behind | All four stay |
-| Naga | The sea wears enemies down | Weakens and drowns big targets | Few, expensive units | All four stay |
-| Murloc | There is always another one | Numbers | Each one is feeble, area damage | All four stay |
-| Draenei | Light and crystal shields | Survives big hits | Slow, low damage | All four stay |
-| Pandaren | Balance and brew | Better the longer a duel lasts | Slow start, many small enemies | All four stay |
-| Quilboar | Speed | Hits first, runs enemies down | Long standing fights | All four stay |
-| Satyr | Attack speed | Shreds single targets | Armor, being outranged | All four stay |
-| High Elf | Range | Kills before contact | Melee that gets through | All four stay |
+## Human: the wall that holds
+The last kingdoms standing, and they stand together. Farm boys in dwarven steel, with the wizards of Dalaran behind them.
+- Strong: armor, spells, beefy melee. Fears: being pulled apart, and anything that never comes close.
+- **Shield Wall** (changed): soldiers who stand side by side cover each other. Alone, a footman is just a man.
+- **Forged Plate** (new): the dwarves armor everyone who fights hand to hand.
+- **Arcane Schooling** (new): Dalaran sends its teachers. Casters cast more, and more often.
+- **Enchanted Steel** (new): swords glow while a caster stands behind them. The two halves of the army need each other.
 
-Out under this plan: Blessing of Elune, Elusive Grace, Berserker Rage, Earthshaker Blows, Overkill.
+## Orc: the clan does not break
+Shamans and warriors who won their freedom back. Everybody fights, and the ancestors watch.
+- Strong: tough, brutal, shamanistic, tribal. Fears: being kited, and slow death without healing.
+- **Brutal Strikes** (stays): now and then an axe comes down twice as hard.
+- **Too Stubborn to Die** (new): the worse an Orc is hurt, the harder it is to finish him.
+- **Wrath of the Spirits** (new): the elements answer, and lightning jumps from the blow through the enemy line.
+- **Blood of the Clan** (from the Humans' Avenge the Fallen): kill one, and those beside him come for you.
+
+## Night Elf: the forest takes care of its own
+Ten thousand years of guarding the woods. You do not see them until they want it.
+- Strong: healing, shapeshifting, stealth. Fears: a fight in the open that starts on someone else's terms.
+- **Rejuvenation** (from the Humans' Field Medics): wounds close as they walk.
+- **Wild Shape** (new): close to death, the beast inside takes over and fights on.
+- **From the Shadows** (stays): the first blow lands before the enemy knows there is a fight.
+- **Return to Nature** (stays): whoever falls gives their life back to the others.
+
+## Undead: every death is a recruit
+The Scourge does not win battles, it outlasts them. Your dead serve, and so do theirs.
+- Strong: the longer it lasts, the more of them there are. Fears: a quick, clean defeat with no bodies.
+- **Vampiric Hunger** (stays): they feed on what they hit.
+- **Endless Legion** (stays): their fallen get up again.
+- **Corpse Explosion** (stays): and those who do not, burst.
+- **Plague of Undeath** (new, for Grim Harvest): whoever dies sick with the plague rises for the Scourge.
+
+## Blood Orc: the pact
+They drank the blood of Mannoroth. It gave them everything, and it is still collecting.
+- Strong: raw slaughter that feeds itself. Fears: a fight without a kill in it.
+- **Fel Frenzy** (stays): they hit harder and bleed easier. That is the deal.
+- **Bloodbath** (stays): every kill closes their wounds.
+- **Boiling Blood** (stays): cut one, and it burns you.
+- **Mannoroth's Due** (new, for Rampage and the Orcs' Berserker Rage): near death they go berserk and nothing can heal them, until they or the enemy drop.
+
+## Naga: what the sea keeps
+Queen Azshara's court, drowned and changed. Patient, proud, and sure that everything sinks in the end.
+- Strong: few, big, and they make enemies smaller. Fears: being swarmed on dry land.
+- **Crushing Depths** (changed, takes in Numbing Cold): whoever fights them feels the weight of the water, weaker and softer with every blow.
+- **High Tide** (stays): the tide comes in, and then you run.
+- **Drag Under** (stays): sometimes a hand comes out of the deep.
+- **Siren's Song** (new): an enemy hears the singing and turns on its friends for a moment.
+
+## Murloc: mrglglgl
+Nobody respects them, and nobody has ever found the last one.
+- Strong: numbers and bad manners. Fears: anything that hits many at once.
+- **Overflowing Eggs** (stays): there was one, now there are two.
+- **Strength in Numbers** (stays): one is a joke, forty are not.
+- **Play Dead** (stays): it was not dead.
+- **Biggest Fish** (stays): the bigger you are, the more there is to eat.
+
+## Draenei: the exiles
+Chased from world to world, they learned to survive together. The Light and their crystals are all they brought.
+- Strong: they are very hard to kill. Fears: running out of time, because they kill slowly.
+- **Crystal Barrier** (stays): the first blow breaks on crystal.
+- **Light of the Naaru** (stays): their attacks mend their friends.
+- **Shared Burden** (changed Crystal Resonance): a heavy blow rings through the crystals, and everyone nearby carries a piece.
+- **Stored Light** (stays): what is done to them, they give back.
+
+## Pandaren: no hurry
+Wanderers, monks and brewers who would rather be drinking. Balance in everything, and then a kick to the head.
+- Strong: rhythm and patience. Fears: never getting a breather.
+- **Flowing Strikes** (stays): one, two, three, and the fourth is the one that hurts.
+- **Drunken Stagger** (stays): they will feel that tomorrow.
+- **Storm, Earth and Fire** (new, for Tiger's Focus): the army changes stance as it fights: quick, then sturdy, then fierce.
+- **One for the Road** (new, for Iron Brew): between fights the kegs go around, and everyone feels better.
+
+## Quilboar: the children of Agamaggan
+Their god was a giant boar who died fighting demons, and thorns grew where he bled. They have been charging ever since.
+- Strong: speed. Fears: a fight that stands still.
+- **Stampede** (stays): the whole herd runs.
+- **Headlong Charge** (stays): and does not brake.
+- **Barbed Quills** (stays): the quills stay in.
+- **Blood of Agamaggan** (new, for Run Them Down): thorns grow where one of them falls and hold on to the enemy.
+
+## Satyr: a thousand cruel little cuts
+Elves who took Xavius' bargain and enjoyed it. They do not want you dead yet.
+- Strong: a storm of fast hits. Fears: thick armor, and being shot on the way in.
+- **Restless Claws** (stays): they cannot keep their hands still.
+- **Thousand Cuts** (stays): every scratch makes the next one worse.
+- **Killing Spree** (stays): blood makes them faster.
+- **Waking Nightmare** (new, for Both Hands): whoever is cut often enough starts seeing things, and strikes at shadows.
+
+## High Elf: the sun never sets on Quel'Thalas
+Rangers who can hit a coin across a valley, and will tell you about it. The Sunwell does the rest.
+- Strong: range. Fears: whoever gets through.
+- **Clear Sightlines** (stays): the further away, the better the shot.
+- **Threading Shots** (stays): one arrow, two enemies.
+- **Force Bolts** (stays): nobody asked you to come closer.
+- **Mark of the Sunwell** (new, for Never There): the first arrow lights an enemy up, and the whole line turns its bows on it.
