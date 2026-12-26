@@ -784,16 +784,29 @@ local TESTS = {
       start(2, "Co-op against waves", { r.name, "Human" })
       local cells = scoreboard.cells
       assert(scoreboard.rows == 3 and scoreboard.title == "Before round 1", "a row each")
-      assert(cells["1,1"] == "+90" and cells["1,2"] == "+30" and cells["1,7"] == "-", "income, no heroes yet")
+      assert(cells["1,1"] == "+90" and cells["1,2"] == "+30" and cells["1,8"] == "-", "income, no heroes yet")
       local hero = CreateUnit(Player(0), "Obla", 0, 0, 0); hero.level = 7; watchHero(hero)
       techCount["0" .. SCORE_RESEARCH[r.name][2]] = 4; techCount["0R0US"] = 2
       advance(2)
-      assert(cells["1,5"] == "4" and cells["1,6"] == "2" and cells["1,7"] == "7", "research and hero levels")
-      assert(cells["2,7"] == "-", "each their own")
-      hero.life = 0; advance(1); assert(cells["1,7"] == "|cff8080807|r", "a fallen hero is gray")
+      assert(cells["1,5"] == "4" and cells["1,6"] == "2" and cells["1,8"] == "7", "research and hero levels")
+      assert(cells["2,8"] == "-", "each their own")
+      hero.life = 0; advance(1); assert(cells["1,8"] == "|cff8080807|r", "a fallen hero is gray")
       advance(210); assert(scoreboard.title == "Round 1", "the round")
-      out[1] = true; advance(1); assert(cells["2,7"] == "out", "a beaten player stays on the board")
+      out[1] = true; advance(1); assert(cells["2,8"] == "out", "a beaten player stays on the board")
     end
+  end,
+
+  ["the scoreboard counts hero kills and deaths"] = function()
+    start(2, "Free for all", { "Human", "Orc" })
+    local cells = scoreboard.cells
+    local function hero(id) local u = CreateUnit(Player(id), "Obla", 0, 0, 0); watchHero(u); return u end
+    local a, b = hero(0), hero(1)
+    kill(b, a); updateScores(); assert(cells["1,7"] == "1/0" and cells["2,7"] == "0/1", "a kill")
+    b.life = 100; kill(b, CreateUnit(Player(FOE + 1), "hfoo", 0, 0, 0)); assert(heroScore(0) == "2/0", "by the army")
+    kill(a, nil); assert(heroScore(0) == "2/1" and heroScore(1) == "0/2", "without a killer")
+    b.life = 100; kill(b, CreateUnit(Player(1), "hfoo", 0, 0, 0)); assert(heroScore(1) == "0/3", "no point for your own hero")
+    kill(CreateUnit(Player(1), "Obla", 0, 0, 0), a); kill(CreateUnit(Player(1), "hfoo", 0, 0, 0), a); assert(heroScore(0) == "2/1", "only heroes that were summoned")
+    out[1] = true; b.life = 100; kill(b, a); updateScores(); assert(cells["2,7"] == "0/3" and cells["1,7"] == "2/1", "a beaten player keeps the score")
   end,
 
   ["trained units spawn outside the entrances and march on the enemy alone"] = function()

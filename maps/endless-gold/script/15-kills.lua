@@ -44,6 +44,7 @@ end
 function onKill()
   local u, killer = GetTriggerUnit(), GetKillingUnit()
   if u == fountain then return takeFountain(killer) end
+  countHero(u, killer)
   racialDeath(u, killer)
   freeFood(u)
   local gold, stands = bounty[u], packed[u] or 1
