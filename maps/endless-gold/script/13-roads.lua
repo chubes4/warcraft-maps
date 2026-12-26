@@ -26,6 +26,9 @@ function creepRoads(id)
 end
 
 lastTurn = 0 -- the group the last unit went to (castSpells)
+PUSH_EVERY = 5.0 -- seconds until pushAttackers looks at the same unit again
+PUSH_TURNS = 50 -- the units take turns in this many groups. All of them in one frame were 173000 calls to the game with 240 in the middle
+pushTurn, lastPush = 0, 0 -- the group whose turn it is, and the one the last unit went to
 
 -- target is a player number, or "king" for armies in co-op. from is the player whose army it is, nil for creeps.
 function addAttacker(u, target, road, from)
@@ -33,6 +36,8 @@ function addAttacker(u, target, road, from)
   attackers[#attackers + 1] = a
   lastTurn = lastTurn % CAST_TURNS + 1
   a.turn = lastTurn -- also without spells: titans get theirs later
+  lastPush = lastPush % PUSH_TURNS + 1
+  a.push = lastPush
   autocast(u)
   march(a)
 end
@@ -184,13 +189,25 @@ function followRoads()
   end
 end
 
--- Every 5 seconds. Attackers stuck at a wall break it. Idle ones go for whatever still stands.
-function pushAttackers()
-  if gameOver then return end
+function forgetFallen()
   local living = {}
+  for _, a in ipairs(attackers) do if isAlive(a.unit) then living[#living + 1] = a end end
+  attackers = living
+end
+
+-- Runs PUSH_TURNS times in PUSH_EVERY seconds, each time for another group of units.
+function pushNext()
+  if gameOver then return end
+  pushTurn = pushTurn % PUSH_TURNS + 1
+  if pushTurn == 1 then forgetFallen() end
+  pushAttackers(pushTurn)
+end
+
+-- Attackers stuck at a wall break it. Idle ones go for whatever still stands. turn: only this group, or everyone without it.
+function pushAttackers(turn)
+  if gameOver then return end
   for _, a in ipairs(attackers) do
-    if isAlive(a.unit) then
-      living[#living + 1] = a
+    if (not turn or a.push == turn) and isAlive(a.unit) then
       local x, y = GetUnitX(a.unit), GetUnitY(a.unit)
       local dx, dy = x - a.x, y - a.y
       a.still = dx * dx + dy * dy < 64.0 * 64.0 and a.still + 1 or 0
@@ -220,6 +237,5 @@ function pushAttackers()
       end
     end
   end
-  attackers = living
 end
 

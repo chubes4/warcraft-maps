@@ -196,6 +196,32 @@ local TESTS = {
     assert(worst < 10000, "too much in one frame: " .. worst) -- 126000 in v0.83
   end,
 
+  ["ten armies waiting in the middle do not do all their work in one frame"] = function()
+    HUMANS = 5; SEATED = {}
+    for id = 5, 9 do SEATED[id] = AI_DIFFICULTY_NORMAL end
+    config(); main(); advance(1); click(0, "Players vs computers")
+    for id = 0, 4 do click(id, "Human") end
+    advance(1); assert(started and #playing() == 10)
+    local looked, plain = {}, fightForMiddle
+    fightForMiddle = function(a, idle) looked[a] = (looked[a] or 0) + 1; plain(a, idle) end
+    for i = 1, 240 do
+      local id = i % 10
+      local u = CreateUnit(Player(FOE + 1 + id), "hfoo", CENTER[1] + (i % 16 - 8) * 60, CENTER[2] + (i // 16 - 7) * 60, 0.0)
+      u.life, u.maxLife = 100000, 100000
+      addAttacker(u, "center", nil, id)
+    end
+    local function total() local n = 0; for _, c in pairs(calls) do n = n + c end return n end
+    local worst = 0
+    local function watch(seconds) for _ = 1, seconds * 50 do local before = total(); advance(0.02); worst = math.max(worst, total() - before) end end
+    watch(20) -- the first look only notes where a unit stands
+    for _, a in ipairs(attackers) do assert(looked[a] >= 3 and looked[a] <= 5, "everyone gets a turn every 5 seconds: " .. (looked[a] or 0)) end
+    note("calls to the game in the worst frame: " .. worst)
+    assert(worst < 10000, "too much in one frame: " .. worst) -- 173000 in v0.139
+    kill(attackers[1].unit); local many = #attackers; advance(5.1); assert(#attackers == many - 1, "the fallen are forgotten")
+    worst = 0; watch(210 - now); note("worst frame when a round starts: " .. worst)
+    fightForMiddle = plain; SEATED = {}
+  end,
+
   ["every race starts with a hall, 6 workers and the right resources"] = function()
     for i, r in ipairs(RACES) do
       restart()

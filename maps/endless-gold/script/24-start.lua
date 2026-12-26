@@ -77,7 +77,7 @@ function beginMatch()
   startScores()
   startComputers()
   every(INCOME_EVERY, payIncome)
-  every(5.0, function() command(pushAttackers) end) -- command, because heroes in the army are still the player's
+  every(PUSH_EVERY / PUSH_TURNS, function() command(pushNext) end) -- command, because heroes in the army are still the player's
   every(1.0, function() command(followRoads) end)
   every(CAST_EVERY / CAST_TURNS, function() command(castSpells) end)
   every(1.0, checkBases)

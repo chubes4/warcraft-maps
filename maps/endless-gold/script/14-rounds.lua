@@ -36,7 +36,7 @@ end
 function spawnWave()
   if gameOver then return end
   wave = wave + 1
-  command(pushAttackers)
+  forgetFallen()
   local slots, marching = { enemy = fortInvader() }, {}
   local most = math.min(100, MAX_WAVE_UNITS // math.max(1, #standing()))
   for _, a in ipairs(attackers) do
