@@ -587,10 +587,10 @@ for (const b of BASES) {
   const apart = (p, list, d) => list.every((q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])) >= d)
   const inWay = (p, more) => ways.some(([to, d]) => toWay(p, to) < d - more)
   b.guards = []
-  for (const p of [...spots].sort((p, q) => far(p, door) - far(q, door))) if (b.guards.length < 4 && far(p, door) > 4 && clear(p, 1) && !inWay(p, 1) && apart(p, b.guards, 3)) b.guards.push(p)
+  for (const p of [...spots].sort((p, q) => far(p, door) - far(q, door))) if (b.guards.length < 6 && far(p, door) > 4 && clear(p, 1) && !inWay(p, 1) && apart(p, b.guards, 3)) b.guards.push(p)
   b.yards = []
   for (const p of spots) if (b.yards.length < 24 && far(p, hall) >= 6 && clear(p, 2) && !inWay(p, 0) && apart(p, [mine], 5) && apart(p, b.yards, 5) && apart(p, b.guards, 4)) b.yards.push(p)
-  assert(b.guards.length === 4 && b.yards.length >= 14, b.name + ': a computer player has only ' + b.yards.length + ' yards and ' + b.guards.length + ' tower spots')
+  assert(b.guards.length === 6 && b.yards.length >= 14, b.name + ': a computer player has only ' + b.yards.length + ' yards and ' + b.guards.length + ' tower spots')
 }
 
 // What the script needs. Positions are in game units, trees are rows of [x, y, length, type, looks].

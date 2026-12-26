@@ -134,10 +134,21 @@ function onLock()
   moveGates()
 end
 
+-- No buildings in the way. Runs under the loading screen.
+function clearPassages()
+  for _, p in ipairs(PASSAGES) do
+    for _, r in ipairs(p.rooms) do
+      for x = r[1] + 16.0, r[3], 32.0 do
+        for y = r[2] + 16.0, r[4], 32.0 do SetTerrainPathable(x, y, PATHING_TYPE_BUILDABILITY, false) end
+      end
+    end
+  end
+end
+
 -- Passages between neighboring bases (Chubes). Each has a gate that nobody owns or can attack: two doors side by side.
 -- It is open while friends live on both sides, and shut otherwise, also next to an empty base.
 function startPassages()
-  for n, p in ipairs(PASSAGES) do
+  for _, p in ipairs(PASSAGES) do
     p.open, p.parts = false, {}
     for i, off in ipairs({ -128.0, 128.0 }) do
       local part = { x = p.across and p.x or p.x + off, y = p.across and p.y + off or p.y, wide = not p.across }
@@ -146,13 +157,6 @@ function startPassages()
       blockDoorway(part, true)
       p.parts[i] = part
     end
-    after(0.1 * n, function() -- no buildings in the way
-      for _, r in ipairs(p.rooms) do
-        for x = r[1] + 16.0, r[3], 32.0 do
-          for y = r[2] + 16.0, r[4], 32.0 do SetTerrainPathable(x, y, PATHING_TYPE_BUILDABILITY, false) end
-        end
-      end
-    end)
   end
   movePassages()
   every(1.0, movePassages)

@@ -81,6 +81,7 @@ function beginMatch()
   every(1.0, function() command(followRoads) end)
   every(CAST_EVERY / CAST_TURNS, function() command(castSpells) end)
   every(1.0, checkBases)
+  every(1.0, function() command(recallArmies) end, 0.4)
   isHall = {}
   for _, r in ipairs(RACES) do isHall[FourCC(r.hall)] = true end
   for _, tier in ipairs(TIER_HALLS) do for _, hall in ipairs(tier) do isHall[FourCC(hall)] = true end end
@@ -244,6 +245,11 @@ function main()
   SetPlayerName(Player(FOE), "The Wave")
   timed("trees", safe(createForests))
   safe(startSnow)()
+  -- These were part of the start of the match, on top of everything else that appears then (Marty: lag at the beginning).
+  SetBlight(Player(FOE), KING_SPOT[1], KING_SPOT[2], 3350.0, true)
+  safe(decorateFort)()
+  safe(decorateMap)()
+  safe(clearPassages)()
   safe(watchLeavers)()
   after(2.0, function() loadSlowly(LOAD_ALWAYS) end)
   after(3.0, tellTimes)

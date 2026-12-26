@@ -19,23 +19,24 @@ BOT_GEAR = 0.1 -- the share of all its gold that it spends on items for its hero
 -- How hard each one is comes from its slot in the lobby (Chubes), and works as in the normal game: Easy and Normal play by the same
 -- income as people, and the workers of an Insane one bring in double gold. Income of the rounds is never doubled, or it snowballs.
 -- slow: it thinks only every so many turns, so it is slower to spend, like Easy in the normal game.
+-- guard: how large its home guard is. portal: whether its heroes take portals to defend (30-defense.lua).
 -- tier3: the round from which it saves for a tier 3 town hall. upgrades: how much more of its gold may go there.
 BOT_LEVELS = {
-  easy = { name = "Easy", tier3 = 5, upgrades = 1.0, slow = 4 },
-  normal = { name = "Normal", tier3 = 5, upgrades = 1.0 },
-  insane = { name = "Insane", tier3 = 4, upgrades = 1.25, double = true },
+  easy = { name = "Easy", tier3 = 5, upgrades = 1.0, slow = 4, guard = 0.5 },
+  normal = { name = "Normal", tier3 = 5, upgrades = 1.0, guard = 1.0, portal = true },
+  insane = { name = "Insane", tier3 = 4, upgrades = 1.25, double = true, guard = 1.5, portal = true },
 }
 -- Every computer draws one of these when the match starts, and its own habits on top (Chubes: not the same strategy every game).
 -- They cost nothing extra and give nothing extra, so a level stays as hard. debt: how far its base may go ahead of its army. upgrades: gold for
 -- them, against the usual. gear: share for items. towers: how many at each town hall tier. tech: the round from which it leaves tier 1.
 -- tier3: rounds later or sooner than usual. likes: the kind of upgrade it spends twice as much on. shop: whether the shop comes first at tier 2.
 BOT_STYLES = {
-  { name = "all-rounder", debt = 1.0, upgrades = 1.0, gear = 1.0, towers = { 1, 2, 4 }, tech = 1, tier3 = 0 },
-  { name = "raider", debt = 0.6, upgrades = 1.0, gear = 1.0, towers = { 0, 1, 2 }, tech = 2, tier3 = 1, likes = "army" },
-  { name = "climber", debt = 0.7, upgrades = 0.6, gear = 1.0, towers = { 1, 1, 3 }, tech = 0, tier3 = -1, likes = "gather" },
-  { name = "fortress", debt = 1.2, upgrades = 1.0, gear = 0.8, towers = { 2, 4, 4 }, tech = 1, tier3 = 0, likes = "towers" },
-  { name = "warlord", debt = 0.8, upgrades = 0.8, gear = 1.6, towers = { 1, 2, 3 }, tech = 1, tier3 = 0, shop = true },
-  { name = "smith", debt = 1.0, upgrades = 1.4, gear = 0.8, towers = { 1, 2, 3 }, tech = 1, tier3 = 0, likes = "units" },
+  { name = "all-rounder", debt = 1.0, upgrades = 1.0, gear = 1.0, towers = { 2, 3, 5 }, tech = 1, tier3 = 0 },
+  { name = "raider", debt = 0.6, upgrades = 1.0, gear = 1.0, towers = { 1, 2, 4 }, tech = 2, tier3 = 1, likes = "army" },
+  { name = "climber", debt = 0.7, upgrades = 0.6, gear = 1.0, towers = { 2, 2, 4 }, tech = 0, tier3 = -1, likes = "gather" },
+  { name = "fortress", debt = 1.2, upgrades = 1.0, gear = 0.8, towers = { 3, 5, 6 }, tech = 1, tier3 = 0, likes = "towers" },
+  { name = "warlord", debt = 0.8, upgrades = 0.8, gear = 1.6, towers = { 2, 3, 5 }, tech = 1, tier3 = 0, shop = true },
+  { name = "smith", debt = 1.0, upgrades = 1.4, gear = 0.8, towers = { 2, 3, 5 }, tech = 1, tier3 = 0, likes = "units" },
 }
 BOT_MOOD = { 5, 9 } -- rounds until it changes its favorite units
 
@@ -378,6 +379,7 @@ function think(id)
     return
   end
   if #own.workers < BOT_WORKERS[tier] and gold >= 50 and IssueImmediateOrderById(hall, FourCC(RACES[race[id]].worker)) then gold = gold - 50 end
+  if b.clock <= (b.wait or 0.0) then b.had = purse(id) return end
   -- The first hero is free.
   local altar = (own.buildings[FourCC(plan.altar)] or {})[1]
   b.altar = altar
@@ -483,8 +485,11 @@ function leadHeroes(id)
         h.busy = h.busy - 2.0
         local share = GetUnitState(u, UNIT_STATE_LIFE) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
         h.hurt = share < b.nerve or (h.hurt and share < 0.9)
-        if h.hurt then
-          IssuePointOrder(u, "move", x, y - 336.0)
+        if takePortal(id, u, h) then
+          h.busy = 0.0
+        elseif h.hurt then
+          local hx, hy = home(h.host or id)
+          IssuePointOrder(u, "move", hx, hy - 336.0)
         elseif h.busy <= 0.0 then
           local foes, friends = around(u, 700.0)
           if #foes > 0 then
@@ -493,7 +498,7 @@ function leadHeroes(id)
             end
           end
           if h.busy <= 0.0 and (#foes == 0 or GetUnitCurrentOrder(u) == 0) then
-            local goal = threat or company(u)
+            local goal = h.host and invasion(h.host).enemy or threat or company(u)
             if goal then
               IssuePointOrder(u, "attack", GetUnitX(goal), GetUnitY(goal))
             elseif distanceTo(u, { x, y }) > 900.0 then
@@ -511,6 +516,8 @@ function startComputers()
   local ids = {}
   for id = 0, SLOTS - 1 do if bots[id] then ids[#ids + 1] = id end end
   if #ids == 0 then return end
+  -- They start to build one after another, so that their new models do not all load at once (Marty: lag at the beginning).
+  for n, id in ipairs(ids) do bots[id].wait = THINK_EVERY * (n - 1) end
   for _, id in ipairs(ids) do if bots[id].level.double then watchFirstLoad(id) end end
   local function each(fn)
     for _, id in ipairs(ids) do if not gameOver and not out[id] then fn(id) end end

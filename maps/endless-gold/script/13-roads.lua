@@ -79,6 +79,7 @@ end
 
 -- True when the unit got a new goal. Nobody leaves the middle while enemies are in it (Chubes).
 function battleForMiddle(a)
+  if a.home then return end -- it defends its base
   if a.target == "center" then
     local foe = controls(a.from) and (not a.road or distanceTo(a.unit, CENTER) < MIDDLE_RANGE) and not middleThreat(a.from) and nextFoe(a.from)
     if foe then fromMiddle(a, foe) end
@@ -92,6 +93,10 @@ end
 
 -- Every 5 seconds, for those waiting in the middle. Enemies first, then the fountain.
 function fightForMiddle(a, idle)
+  if a.home then
+    if idle then march(a) end
+    return
+  end
   if #around(a.unit, 700.0) > 0 then
     if idle then march(a) end
   elseif sameSide(holder, a.from) and middleThreat(a.from) then
@@ -126,6 +131,7 @@ function march(a)
   local spot = a.road and a.road[a.step]
   local x, y
   if not spot and a.target == "king" then spot = KING_SPOT end
+  if not spot and a.home then spot = defendSpot(a.from) end
   if not spot and a.target == "center" then spot = CENTER end
   if spot then
     x, y = spot[1], spot[2]

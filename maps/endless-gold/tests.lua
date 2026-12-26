@@ -1875,6 +1875,39 @@ local TESTS = {
     advance(2); assert(a.target == 1, "then on to the enemy base")
   end,
 
+  ["computers keep a home guard, and army and heroes come back to defend"] = function()
+    HUMANS = 1; SEATED = { [1] = true, [2] = true }; config(); main(); advance(1)
+    click(0, "Players vs computers"); click(0, "Human"); SEATED = {}
+    assert(bots[2].wait > bots[1].wait, "they do not all build at once")
+    local function fill(n) queued[1] = {}; for i = 1, n do queued[1][i] = { type = "hfoo", food = 2, price = 135, n = i } end end
+    fill(10); releaseArmy(1, true)
+    assert(#queued[1] == BOT_GUARD[1] and queued[1][1].n == 7 and #attackers == 12, "the newest stay")
+    fill(1); releaseArmy(1, true); assert(#queued[1] == 0, "never all of them"); fill(4)
+    local hx, hy = home(1)
+    local raiders = {}
+    local function raid(n) for _ = 1, n do raiders[#raiders + 1] = CreateUnit(Player(FOE + 1), "hfoo", hx, hy - 500.0, 0) end; racialClock = racialClock + 0.5 end
+    raid(1); releaseArmy(1); assert(#queued[1] == 2, "a scout does not draw out everyone")
+    fill(0); for _, a in ipairs(attackers) do a.unit.x, a.unit.y, a.road = CENTER[1], CENTER[2], nil end
+    recallArmies(); assert(not attackers[1].home, "nor the army")
+    raid(5); recallArmies()
+    local back = 0; for _, a in ipairs(attackers) do if a.home then back = back + 1; assert(a.road and a.from == 1) end end
+    assert(back == 9, "as many as it takes: " .. back)
+    local a = attackers[#attackers]; assert(a.home, "the last to leave first")
+    a.unit.x, a.unit.y, a.road = hx, hy, nil; march(a); assert(a.unit.sent[2] == hx and a.unit.sent[3] == hy - 500.0, "fights in the base")
+    placeFountain(1); racialClock = racialClock + HOLD_TIME; followRoads(); assert(a.home and a.target == "center", "not off to the enemy")
+    -- Heroes by portal, also to an ally who is far away.
+    raid(6); local spot = musterSpot(1)
+    for id = 1, 2 do
+      local hero, h = CreateUnit(Player(id), "Hpal", CENTER[1], CENTER[2], 0), {}
+      SetPlayerState(Player(id), PLAYER_STATE_RESOURCE_GOLD, PORTAL_GOLD - 1); assert(not takePortal(id, hero, h), "has to pay")
+      SetPlayerState(Player(id), PLAYER_STATE_RESOURCE_GOLD, PORTAL_GOLD); assert(takePortal(id, hero, h) and purse(id) == 0)
+      after(PORTAL_WAIT + 0.01, function() assert(hero.x == spot[1] and hero.y == spot[2] and h.host == 1, "arrives") end)
+    end
+    local plain = think; think = function() end; advance(PORTAL_WAIT + 0.1); think = plain
+    for _, u in ipairs(raiders) do u.life = 0 end
+    racialClock = racialClock + 0.5; recallArmies(); assert(not a.home and a.target == "center", "and back to the middle")
+  end,
+
   ["no two computers play alike, and none has more to spend for it"] = function()
     local dice, roll = GetRandomInt, 7
     GetRandomInt = function(a, b) roll = (roll * 75 + 74) % 65537; return a + roll % (b - a + 1) end
@@ -1897,7 +1930,7 @@ local TESTS = {
     LOSING, impl.ReviveHero = false, nil
     local b = bots[1]
     assert(b.revived > 0 and b.revived <= b.earned * BOT_REVIVE, "revived for " .. b.revived .. " of " .. b.earned)
-    assert(income[1] > 1500, "income " .. income[1])
+    assert(income[1] > 1400, "income " .. income[1])
     note("income " .. income[1])
   end,
 

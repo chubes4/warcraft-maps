@@ -97,12 +97,7 @@ function allyInNeed(id)
   local ally, enemy, most = nil, nil, HELP_FROM - 1
   for _, other in ipairs(standing()) do
     if other ~= id and sameSide(other, id) and site[other] ~= site[id] then
-      local known = invasions[other]
-      if not known or known.at ~= racialClock then
-        known = { at = racialClock }
-        known.enemy, known.n = invader(other)
-        invasions[other] = known
-      end
+      local known = invasion(other)
       if known.n > most and isAlive(known.enemy) then ally, enemy, most = other, known.enemy, known.n end
     end
   end
@@ -142,8 +137,8 @@ end
 -- of an ally: then they come out there (Chubes).
 function releaseArmy(id, newRound)
   if gameOver or #queued[id] == 0 then return end
-  local enemy, host = invader(id), id
-  local own = enemy
+  local enemy, inside = invader(id)
+  local own, host = enemy, id
   if not enemy then
     local ally, foe = allyInNeed(id)
     if ally then host, enemy = ally, foe end
@@ -155,7 +150,9 @@ function releaseArmy(id, newRound)
   for _, a in ipairs(attackers) do if a.from == id and not a.risen and isAlive(a.unit) then alive = alive + 1 end end
   local room = math.min(most - alive, math.max(ALWAYS_ROOM, math.floor(most * CROWDED) - alive))
   if own then room = math.max(0, room) + math.min(40, MAX_DEFENDERS // math.max(1, #standing())) end -- an army far away does not keep defenders in
+  local guard = holdBack(id, guardSize(id, newRound, own and inside))
   local groups, size = mergeArmy(id, room)
+  for _, order in ipairs(guard) do table.insert(queued[id], order) end
   -- With enemies in the base, units appear at the town hall and fight them before they march (Chubes).
   local muster = enemy and musterSpot(host)
   if newRound then tellArmy(id, groups, size, muster or armyRoad(id, target)[1]) end
@@ -246,10 +243,16 @@ end
 
 function releaseArmies(newRound)
   if newRound then raiseTitans() end
+  local late = 0.0
   for _, id in ipairs(standing()) do
-    releaseArmy(id, newRound)
-    if newRound then sendHeroes(id) end
-    if newRound and #queued[id] > 0 then tell(id, "Your army is at its limit. " .. #queued[id] .. " trainings wait for a later round.") end
+    if newRound and bots[id] then -- one computer after another, or every army appears in the same frame (Marty: lag at the beginning)
+      late = late + 0.25
+      after(late, function() if not out[id] then releaseArmy(id, true); sendHeroes(id) end end)
+    else
+      releaseArmy(id, newRound)
+      if newRound then sendHeroes(id) end
+      if newRound and #queued[id] > 0 then tell(id, "Your army is at its limit. " .. #queued[id] .. " trainings wait for a later round.") end
+    end
   end
 end
 
