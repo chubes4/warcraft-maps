@@ -37,15 +37,17 @@ function beginMatch()
   end
   local friends, foes = bj_ALLIANCE_ALLIED_VISION, bj_ALLIANCE_UNALLIED
   local together = mode == "co-op"
+  for _, id in ipairs(playing()) do if mode == "versus" then side[id] = not teams and id or bots[id] and "computers" or "people" end end
   for id = 0, SLOTS - 1 do
     local army = FOE + 1 + id
     relate(id, FOE, foes)
     relate(army, FOE, foes) -- armies fight the creeps they meet, in both modes (Matt)
     for other = 0, SLOTS - 1 do
-      relate(id, FOE + 1 + other, (together or other == id) and friends or foes)
+      relate(id, FOE + 1 + other, (together or other == id or sameSide(id, other)) and friends or foes)
       if other > id then
-        relate(id, other, together and friends or foes)
-        relate(army, FOE + 1 + other, together and bj_ALLIANCE_ALLIED or foes) -- armies that meet on the road fight (Matt)
+        local allies = together or sameSide(id, other)
+        relate(id, other, allies and friends or foes)
+        relate(army, FOE + 1 + other, allies and bj_ALLIANCE_ALLIED or foes) -- armies that meet on the road fight (Matt)
       end
     end
     income[id] = BASE_INCOME
@@ -137,7 +139,7 @@ function dealBases()
     for _, other in ipairs(playing()) do
       if other == id then
         tell(id, "You start at |cffffcc00" .. base.name .. "|r.")
-      elseif mode == "co-op" then
+      elseif mode == "co-op" or teams and not bots[id] and not bots[other] then
         tell(other, GetPlayerName(Player(id)) .. " starts at " .. base.name .. ".")
       end
     end
@@ -154,13 +156,16 @@ function chooseMode()
   else
     say("For Free for all, add players or computers in the lobby.")
   end
+  if #ids + #seatedComputers() >= 3 and #seatedComputers() > 0 then
+    modes[3] = { name = "Players vs computers", key = "P", mode = "versus", teams = true }
+  end
   if #ids >= 2 then say(GetPlayerName(Player(ids[1])) .. " is choosing the mode.") end
   ask(ids[1], "Choose a mode", modes, function(choice)
-    mode = modes[choice].mode
+    mode, teams = modes[choice].mode, modes[choice].teams or false
     if mode == "versus" then
       seatComputers()
     elseif #seatedComputers() > 0 then
-      say("Computer players only join Free for all.")
+      say("Computer players only join Free for all and Players vs computers.")
     end
     chooseRaces()
   end)
@@ -233,7 +238,7 @@ START_BASES = { [0] = 1, [1] = 4, [2] = 2, [3] = 10, [4] = 8, [5] = 6, [6] = 7, 
 
 function config()
   SetMapName("Endless Gold")
-  SetMapDescription("Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing.")
+  SetMapDescription("Unlimited gold mines and nine races. You lead the heroes and build the towers and walls; the units you train march on the enemy by themselves. Co-op: survive the waves and kill the enemy king. Free for all: be the last one standing. Players vs computers: all people together against the computers in the lobby.")
   -- The enemy is not in the lobby, or its slot shows as open (Chubes). Like the armies, it only owns units.
   SetPlayers(SLOTS)
   SetTeams(1)

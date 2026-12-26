@@ -11,9 +11,9 @@ MIDDLE_INCOME = 10 -- percent more income for who controls the middle (Free for 
 MIDDLE_RANGE = 900.0 -- who is this close has arrived
 heldSince, controlTold = 0.0, false
 
--- Who controls the middle in Free for all: whoever has held the fountain for a moment.
+-- Who controls the middle in Free for all, together with their side: whoever has held the fountain for a moment.
 function controls(id)
-  return id and holder == id and racialClock - heldSince >= HOLD_TIME
+  return id and (holder == id or sameSide(holder, id)) and racialClock - heldSince >= HOLD_TIME
 end
 
 -- Every second.
@@ -23,7 +23,11 @@ function tellControl()
   local foe = nextFoe(holder)
   if not foe then return end
   controlTold = true
-  say(GetPlayerName(Player(holder)) .. " controls the middle, earns " .. MIDDLE_INCOME .. "% more income and marches on " .. GetPlayerName(Player(foe)) .. "!")
+  if teams then
+    say((bots[holder] and "The computers control" or "The players control") .. " the middle, earn " .. MIDDLE_INCOME .. "% more income and march on the other side!")
+  else
+    say(GetPlayerName(Player(holder)) .. " controls the middle, earns " .. MIDDLE_INCOME .. "% more income and marches on " .. GetPlayerName(Player(foe)) .. "!")
+  end
 end
 
 -- owner: as holder. The fountain never belongs to the player itself but to

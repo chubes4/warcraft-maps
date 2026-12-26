@@ -49,9 +49,10 @@ end
 function waveHealth(n) return compound(1.06, n - 1) end
 function waveDamage(n) return compound(1.04, n - 1) end
 
-function targetFor(id)
+-- from: whose army asks, nil for creeps.
+function targetFor(id, from)
   if not out[id] and isPlaying(id) then return id end
-  return nextFoe(id)
+  return nextFoe(from or id)
 end
 
 -- The next player who is still standing: in line, and in Free for all counterclockwise around the middle (Chubes).
@@ -60,7 +61,7 @@ function nextFoe(id)
     local function angle(other) return Atan2(site[other].middle[2] - CENTER[2], site[other].middle[1] - CENTER[1]) end
     local best, least
     for other = 0, SLOTS - 1 do
-      if other ~= id and isPlaying(other) and not out[other] and site[other] then
+      if not sameSide(other, id) and isPlaying(other) and not out[other] and site[other] then
         local turn = (angle(other) - angle(id)) % (2 * math.pi)
         if not best or turn < least then best, least = other, turn end
       end

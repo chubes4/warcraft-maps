@@ -83,6 +83,10 @@ function standing()
   return ids
 end
 
+-- Which side each player is on in Free for all and in Players vs computers (Matt): in the first everyone is a side of their own.
+side = {}
+function sameSide(a, b) return side[a or -1] ~= nil and side[a] == side[b or -1] end
+
 -- Winning and losing
 
 LOOK_AROUND = 20.0 -- seconds to see the whole map before the last window, which covers it
@@ -111,6 +115,11 @@ function finish(winners)
   end)
 end
 
+function lastSide(left)
+  for _, id in ipairs(left) do if not sameSide(id, left[1]) then return false end end
+  return true
+end
+
 function knockOut(id)
   if not started or gameOver or out[id] then return end
   out[id] = true
@@ -120,8 +129,10 @@ function knockOut(id)
   for _, other in ipairs(left) do person = person or not bots[other] end
   if not person then -- computer players do not play on by themselves
     finish({})
-  elseif mode == "versus" and #left == 1 then
-    finish({ [left[1]] = true })
+  elseif mode == "versus" and lastSide(left) then -- also those of the side who fell before
+    local winners = {}
+    for _, other in ipairs(playing()) do winners[other] = sameSide(other, left[1]) end
+    finish(winners)
   else
     say(GetPlayerName(Player(id)) .. " has fallen!")
   end

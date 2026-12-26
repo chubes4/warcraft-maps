@@ -83,10 +83,10 @@ end
 function fightForMiddle(a, idle)
   if #around(a.unit, 700.0) > 0 then
     if idle then march(a) end
-  elseif holder == a.from and middleThreat(a.from) then
+  elseif sameSide(holder, a.from) and middleThreat(a.from) then
     local foe = middleThreat(a.from)
     IssuePointOrder(a.unit, "attack", GetUnitX(foe), GetUnitY(foe))
-  elseif fountain and holder ~= a.from then
+  elseif fountain and not sameSide(holder, a.from) then
     IssueTargetOrder(a.unit, "attack", fountain)
   elseif idle and distanceTo(a.unit, CENTER) > MIDDLE_RANGE then
     march(a)
@@ -104,7 +104,7 @@ function closestGoal(u, id)
       end
     end
   end
-  if goal == "center" or goal == id then return "center", roadFrom(u, armyRoad(id, "center")) end
+  if goal == "center" or sameSide(goal, id) then return "center", roadFrom(u, armyRoad(id, "center")) end
   local road = {}
   for n = 2, #lanesOf(site[goal])[1] do road[#road + 1] = lanesOf(site[goal])[1][n] end
   return goal, roadFrom(u, road)
@@ -152,7 +152,7 @@ function followRoads()
   if gameOver then return end
   for _, a in ipairs(attackers) do
     local moved = mode ~= "co-op" and isAlive(a.unit) and battleForMiddle(a)
-    local id = not moved and a.target ~= "king" and a.target ~= "center" and isAlive(a.unit) and targetFor(a.target)
+    local id = not moved and a.target ~= "king" and a.target ~= "center" and isAlive(a.unit) and targetFor(a.target, a.from)
     if moved then
       march(a)
     elseif id and id ~= (a.goal or a.target) then

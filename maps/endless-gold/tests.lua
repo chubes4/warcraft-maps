@@ -324,6 +324,32 @@ local TESTS = {
     SEATED = {}
   end,
 
+  ["players vs computers has two sides that march, win and lose together"] = function()
+    local function begin()
+      HUMANS = 2; SEATED = { [2] = AI_DIFFICULTY_NEWBIE, [4] = AI_DIFFICULTY_NEWBIE }; config(); main(); advance(1)
+      click(0, "Players vs computers"); click(0, "Human"); click(1, "Orc"); advance(1)
+      assert(started and #playing() == 4)
+    end
+    begin()
+    local function foes(a, b) return alliance[a .. "-" .. b] == bj_ALLIANCE_UNALLIED and alliance[b .. "-" .. a] == bj_ALLIANCE_UNALLIED end
+    for _, first in ipairs({ 0, FOE + 1 }) do for _, second in ipairs({ 0, FOE + 1 }) do
+      assert(not foes(first, second + 1) and not foes(first + 2, second + 4), "allies, their armies too")
+      assert(foes(first, second + 2) and foes(first + 1, second + 4), "people against computers")
+    end end
+    for _, id in ipairs({ 0, 1 }) do assert(bots[nextFoe(id)]) end
+    for _, id in ipairs({ 2, 4 }) do assert(not bots[nextFoe(id)]) end
+    placeFountain(0); racialClock = racialClock + HOLD_TIME
+    assert(controls(0) and controls(1) and not controls(2) and middleShare(1) > 100, "the side controls the middle")
+    placeFountain(nil); assert(not controls(0) and not controls(nil))
+    razeBase(2); assert(out[2] and not gameOver and nextFoe(0) == 4 and targetFor(2, 1) == 4, "on to the other one")
+    razeBase(1); assert(out[1] and not gameOver)
+    razeBase(4); advance(LOOK_AROUND); assert(results[0] == "win" and results[1] == "win", "also who fell before")
+    restart(); results = {}; begin()
+    razeBase(0); assert(not gameOver, "the other one plays on")
+    razeBase(1); advance(LOOK_AROUND); assert(results[0] == "loss" and results[1] == "loss")
+    SEATED = {}
+  end,
+
   ["without computers in the lobby there are none, and they stay out of co-op"] = function()
     start(2, "Free for all", { "Orc", "Human" })
     assert(#playing() == 2 and not next(bots) and #mines == 2)
